@@ -154,3 +154,15 @@ SELECT setval('seq_ce10_ace100', GREATEST((SELECT last_value FROM seq_ce10_ace10
       (SELECT COALESCE(max(ace100),0) FROM tc30_bp04),(SELECT COALESCE(max(ace100),0) FROM tc31_bp),
       (SELECT COALESCE(max(ace100),0) FROM tc32_bp),(SELECT COALESCE(max(ace100),0) FROM tc93_ssbp)
     )+1), 10000001));
+
+-- ===== 桥单 20261130-060 B6-2 工资域: 序列抬段(表 max 实扫, e2e 撞号修复) =====
+SELECT setval('seq_tc93_check_checkid', GREATEST(
+  (SELECT COALESCE(MAX(checkid),0) FROM tc93_check), 166608::bigint)+10);
+SELECT setval('seq_tc93_pjgz_id', GREATEST(
+  (SELECT COALESCE(MAX(id),0) FROM tc93_pjgz), 1)+10);
+SELECT setval('seq_tc8m_atc8m0', GREATEST(
+  (SELECT last_value FROM seq_tc8m_atc8m0),
+  (SELECT COALESCE(MAX(atc8m0),0) FROM tc8m), 36732::bigint)+10);
+SELECT setval('seq_sys_baz002', GREATEST(
+  (SELECT last_value FROM seq_sys_baz002),
+  (SELECT COALESCE(MAX(baz002),0) FROM tc8m))+10);

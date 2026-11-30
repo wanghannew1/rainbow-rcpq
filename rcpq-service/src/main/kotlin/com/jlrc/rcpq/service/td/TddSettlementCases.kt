@@ -32,7 +32,8 @@ class TddSettlementCases(
     val err = -1
 
     /** PRC_MOD_TC91 等价: 折子贪心扣款(按 seq 顺序, 余额扣至 0, 流水入 TC91_LOG) */
-    private fun modTc91(atc900: Long, moneyIn: BigDecimal, atc930: Long): BigDecimal? {
+    /** 包内开放给 TdFzJsCases 转发(桥单060 新结算 SALARYCOMPUTE 调用面); 语义=PRC_MOD_TC91 等价 */
+    fun modTc91(atc900: Long, moneyIn: BigDecimal, atc930: Long): BigDecimal? {
         var remaining = moneyIn
         val books = jdbcTemplate.query(
             "SELECT atc910, atc913, atc916 FROM tc91 WHERE atc913 > 0 AND atc900=? ORDER BY seq",
