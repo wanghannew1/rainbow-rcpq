@@ -166,3 +166,8 @@ SELECT setval('seq_tc8m_atc8m0', GREATEST(
 SELECT setval('seq_sys_baz002', GREATEST(
   (SELECT last_value FROM seq_sys_baz002),
   (SELECT COALESCE(MAX(baz002),0) FROM tc8m))+10);
+
+-- 2026-12-01 B6-4(桥单 064): seq_tb98_atb980 落后(3439<Oracle max 3495, 同步行零耗序列病同族)
+-- → 统一 1e7 地板(seq_tb9a 已在册同款, 幂等不回落)
+SELECT setval('seq_tb98_atb980', GREATEST((SELECT last_value FROM seq_tb98_atb980),
+    (SELECT COALESCE(max(atb980),0)::bigint+1 FROM tb98), 10000001));
