@@ -27,9 +27,23 @@ class TdcTaxHuipanCases(
 ) {
     val ok = 1
     val err = -1
-    private val NF = DateTimeFormatter.ofPattern("yyyy-M-d") // Oracle TO_DATE 'yyyy-mm-dd' 宽容量
 
     private class RuleException(val msg: String) : Exception(msg)
+
+    /**
+     * Oracle TO_DATE('yyyy-mm-dd') 宽松度对齐(修单 051 任务3, 20261130 实测):
+     * '2099-01-15'/'2099/01/15'(斜分隔)/'20990115'(紧凑无分隔)/'2099-1-5'(单位数) 均解析通过;
+     * 月/日越界('2099-99-99'/'2099-02-30')报错(STRICT 日界, SMART 会把 02-30 收敛到月末=真偏差)。
+     */
+    private fun parseDateLoose(s: String?): java.time.LocalDate {
+        val v = (s ?: "").trim()
+        for (p in listOf("uuuu-M-d", "uuuu/M/d", "uuuuMMdd")) {
+            try {
+                return java.time.LocalDate.parse(v, DateTimeFormatter.ofPattern(p).withResolverStyle(java.time.format.ResolverStyle.STRICT))
+            } catch (e: Exception) { /* 试下一形态 */ }
+        }
+        throw java.time.format.DateTimeParseException("ORA-01861/01847: 日期格式或日值越界", v, 0)
+    }
 
     private fun clean(v: String?): String? =
         v?.replace("\r", "")?.replace("\n", "")?.replace("\t", "")?.replace("x", "X")?.replace(" ", "")
@@ -87,7 +101,7 @@ class TdcTaxHuipanCases(
                 }
                 val abp003 = rec["abp003"] as String?
                 val d = if (abp003 != null) {
-                    try { java.time.LocalDate.parse(abp003.trim(), NF) }
+                    try { parseDateLoose(abp003) }
                     catch (e: Exception) { nOk = "2"; msg = (msg ?: "") + "所得期间起格式不正确|"; throw RuleException("") }
                 } else {
                     nOk = "2"; msg = (msg ?: "") + "所得期间起不能为空，请填写年月日|"; throw RuleException("")
@@ -187,7 +201,7 @@ class TdcTaxHuipanCases(
                     id18, aac003).firstOrNull()
                 if (tc90 == null) { nOk = "2"; msg = (msg ?: "") + "不存在该人员的有效合同信息|"; throw RuleException("") }
                 val abp003 = rec["abp003"] as String?
-                val d = try { java.time.LocalDate.parse((abp003 ?: "").trim(), NF) }
+                val d = try { parseDateLoose(abp003) }
                 catch (e: Exception) { nOk = "2"; msg = (msg ?: "") + "所得期间起格式不正确|"; throw RuleException("") }
                 toNum(rec["abp00h"] as String?, "累计收入额")
                 toNum(rec["abp00i"] as String?, "累计减除费用")
@@ -287,7 +301,7 @@ class TdcTaxHuipanCases(
                     nOk = "2"; msg = (msg ?: "") + "根据身份证号码和姓名未匹配到基本信息|"; throw RuleException("")
                 }
                 val abp003 = rec["abp003"] as String?
-                val d = try { java.time.LocalDate.parse((abp003 ?: "").trim(), NF) }
+                val d = try { parseDateLoose(abp003) }
                 catch (e: Exception) { nOk = "2"; msg = (msg ?: "") + "所得期间起格式不正确|"; throw RuleException("") }
                 toNum(rec["abp00h"] as String?, "累计收入额")
                 toNum(rec["abp00i"] as String?, "累计减除费用")

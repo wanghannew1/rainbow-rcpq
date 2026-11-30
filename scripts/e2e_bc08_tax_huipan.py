@@ -282,6 +282,22 @@ def main():
     rec("㉝错误面-实际纳税无基本信息", ok,
         f"行={nom.get('ace10a') if nom else None}/'{nom.get('ace10b') if nom else None}'")
 
+    # ── 修单051 任务3: TO_DATE 宽松度(斜分隔/紧凑串可解析, 月/日越界仍拒) ──
+    for pid, dstr, ymexp in ((2099091198, '2099/01/15', 209901), (2099091197, '20990115', 209901)):
+        sql(f"INSERT INTO tc30_bp (id, ace100, aac002, aac003, abp003, abp00b, abp00n) VALUES ("
+            f"{pid}, {B_JIN}, '{id1}', '{NAME}', '{dstr}', '111', '60000')")
+    proc("PKG_税务接口.PRC_薪金所得回盘校验", {"ace100": str(B_JIN)})
+    s_slash = sql_row(f"SELECT ace10a, aae002 FROM tc30_bp WHERE id=2099091198")
+    s_comp = sql_row(f"SELECT ace10a, aae002 FROM tc30_bp WHERE id=2099091197")
+    s_bad = sql_row(f"SELECT ace10a FROM tc30_bp WHERE id=2099091199")
+    ok = (s_slash.get("ace10a") == "3" and s_slash.get("aae002") == ymexp
+          and s_comp.get("ace10a") == "3" and s_comp.get("aae002") == ymexp
+          and s_bad.get("ace10a") == "2")
+    rec("修单051-TO_DATE宽松度", ok,
+        f"斜分隔='2099/01/15'→{s_slash.get('ace10a')}/AAE002={s_slash.get('aae002')}(应3/209901) "
+        f"紧凑='20990115'→{s_comp.get('ace10a')}/{s_comp.get('aae002')}(应3/209901) "
+        f"越界='2099-99-99'→{s_bad.get('ace10a')}(应2)")
+
     # ── 清场(与旧套件同口径) ──
     for stmt in [f"DELETE FROM tc30 WHERE aac003 IN ('{NAME}','{NAME_STF}')",
                  f"DELETE FROM tc30_bp WHERE ace100 IN ({B_JIN},{B_XGS})",
