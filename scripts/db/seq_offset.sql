@@ -95,3 +95,26 @@ SELECT setval('seq_tb9a_atb9a0', GREATEST((SELECT last_value FROM seq_tb9a_atb9a
     (SELECT COALESCE(max(atb9a0),0)::bigint+1 FROM tb9a), 10000001));
 SELECT setval('seq_tc07_atc070', GREATEST((SELECT last_value FROM seq_tc07_atc070),
     (SELECT COALESCE(max(atc070),0)::bigint+1 FROM tc07), 10000001));
+
+-- 2026-11-30 BC-08(桥单 20261130-049, e2e_bc08_tax_huipan 首跑 pk_tc30 撞号 500 实证):
+-- 税务回盘族三序列落后/贴线同族病(tc30_atc300 960282<max 961242 首插即撞 / tc31_atc310
+-- 27561 仅高于 max 17 / tc32_atc320 461 仅高 4, 同步行零耗序列)。Oracle 键域(=PG 同步 max
+-- 证据): tc30~96万/tc31~2.8万/tc32~460 → 1e7 地板余量充足。不回落式抬段(幂等)。
+SELECT setval('seq_tc30_atc300', GREATEST((SELECT last_value FROM seq_tc30_atc300),
+    (SELECT COALESCE(max(atc300),0)::bigint+1 FROM tc30), 10000001));
+SELECT setval('seq_tc31_atc310', GREATEST((SELECT last_value FROM seq_tc31_atc310),
+    (SELECT COALESCE(max(atc310::numeric),0)::bigint+1 FROM tc31), 10000001));
+SELECT setval('seq_tc32_atc320', GREATEST((SELECT last_value FROM seq_tc32_atc320),
+    (SELECT COALESCE(max(atc320),0)::bigint+1 FROM tc32), 10000001));
+-- 同批 seq_sys_baz001(员工导入造新人三配号之一): 13331249 < ac01.baz001 max 13407806。
+-- 共享发号器键域考据(铁律: 抬段前扫全库该列 max): baz001 列全库 max=65470980(aa73;
+-- sys_err_log/ce10 同族 6510 万)——Oracle SYS_BAZ001 实发域已过 6500 万, 5e7 段必撞
+-- (比 tb91 27M→5e7 先例更高的域)。抬 1e8 不相交段(65.5M→1e8 余量 34.5M, 发号低频)。
+SELECT setval('seq_sys_baz001', GREATEST((SELECT last_value FROM seq_sys_baz001),
+    (SELECT COALESCE(max(baz001),0)::bigint+1 FROM ac01), 100000001));
+
+-- 2026-11-30 BC-08 回归面(同日第二例): seq_tb91_atb910 50000004 < tb91 max 50000195——
+-- 各波 e2e 夹具以显式 5e7 段键写 tb91(bc41/bc47 族), 挤到发号器前面; 业务 e2e 员工导入
+-- 提交(insert tb91)首插即撞 pk_tb91(500 实证)。不回落式抬段(幂等), 段位不变(Oracle 27M 外)。
+SELECT setval('seq_tb91_atb910', GREATEST((SELECT last_value FROM seq_tb91_atb910),
+    (SELECT COALESCE(max(atb910),0)::bigint+1 FROM tb91), 50000001));
