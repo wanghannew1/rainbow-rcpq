@@ -23,18 +23,33 @@ class TdSettleSupport(val jdbc: JdbcTemplate, private val ds: DataSource) {
     /** 表列名缓存(小写) */
     private val cols = HashMap<String, Set<String>>()
 
+    /** 列 PG 类型缓存(table → col → type); 062 起 insertRow 按列类型显式 ::cast */
+    private val colTypes = HashMap<String, Map<String, String>>()
+
     @Synchronized
-    fun tableCols(table: String): Set<String> {
-        cols[table]?.let { return it }
+    fun tableCols(table: String): Set<String> = tableColMeta(table).first
+
+    /** (列名集, 列名→PG 类型名) 双取; 062 起通用 insert 的 varchar→numeric 类型漂移防护 */
+    @Synchronized
+    fun tableColMeta(table: String): Pair<Set<String>, Map<String, String>> {
+        cols[table]?.let { cached ->
+            @Suppress("UNCHECKED_CAST")
+            return cached to (colTypes[table] ?: emptyMap())
+        }
         // 每次取还(桥单 20261127-045 根因修复: 原构造器抢池连接+首用即关 → 字段残留
         // 已关代理, 第二个未缓存表 tableCols 必死 'Connection is closed'; Hikari leak
         // 栈 TdSettleSupport.kt:23 实证)
         ds.connection.use { c ->
             val md = c.metaData.getColumns(null, null, table, "%")
             val s = mutableSetOf<String>()
-            while (md.next()) s.add(md.getString("COLUMN_NAME").lowercase())
+            val t = mutableMapOf<String, String>()
+            while (md.next()) {
+                s.add(md.getString("COLUMN_NAME").lowercase())
+                t[md.getString("COLUMN_NAME").lowercase()] = md.getString("TYPE_NAME").lowercase()
+            }
             cols[table] = s
-            return s
+            colTypes[table] = t
+            return s to t.toMap()
         }
     }
 
@@ -50,11 +65,18 @@ class TdSettleSupport(val jdbc: JdbcTemplate, private val ds: DataSource) {
         jdbc.queryForList("SELECT * FROM sys_org_user_unit WHERE aae011=?", aae011).singleOrNull()
             ?: throw SettleRet(-1, "查询经办人信息出错，无法结算")
 
-    /** 动态整行 INSERT(列交集; 值按 queryForList 原生类型直绑) */
+    /** 动态整行 INSERT(列交集; 值按目标列 PG 类型显式 ::cast — varchar 值绑 numeric 列的
+     *  类型漂移防护, 铁律5/桥单062; varchar/文本列不 cast 保持原样) */
     fun insertRow(table: String, row: Map<String, Any?>): Int {
-        val keys = row.keys.filter { it.lowercase() in tableCols(table) }
+        val meta = tableColMeta(table)
+        val keys = row.keys.filter { it.lowercase() in meta.first }
         if (keys.isEmpty()) return 0
-        val sql = "INSERT INTO $table (${keys.joinToString(",")}) VALUES (${keys.joinToString(",") { "?" }})"
+        fun cast(k: String): String = when (meta.second[k.lowercase()]) {
+            "numeric", "int8", "int4", "int2", "float8", "float4" -> "?::numeric"
+            "timestamp", "timestamptz", "date" -> "?::timestamp"
+            else -> "?"
+        }
+        val sql = "INSERT INTO $table (${keys.joinToString(",")}) VALUES (${keys.joinToString(",") { cast(it) }})"
         return jdbc.update(sql, *keys.map { row[it] }.toTypedArray())
     }
 
