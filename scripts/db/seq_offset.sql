@@ -126,3 +126,31 @@ CREATE SEQUENCE IF NOT EXISTS seq_tc93_db_id START 10000001;
 CREATE SEQUENCE IF NOT EXISTS seq_tc30_bp01_id START 10000001;
 CREATE SEQUENCE IF NOT EXISTS seq_tc30_bp02_id START 10000001;
 CREATE SEQUENCE IF NOT EXISTS seq_tc30_bp03_id START 10000001;
+
+-- 20261130 桥单 056(税务工作台): 税务回盘五件接入 /import/sys 引擎, idSeq 接线时发现
+-- 五序列全缺(同 BC-12 四序列族, 旧 SEQ_ID 共享发号器→新 hbm per-table 权威):
+-- seq_tc30_id/seq_tc30_bp04_id/seq_tc31_id/seq_tc32_id/seq_tc93_ssbp_id。
+-- 表内 max: 1490950/182284/27847/0/40332 全在旧段 → 1e7 地板。
+CREATE SEQUENCE IF NOT EXISTS seq_tc30_id START 10000001;
+CREATE SEQUENCE IF NOT EXISTS seq_tc30_bp04_id START 10000001;
+CREATE SEQUENCE IF NOT EXISTS seq_tc31_id START 10000001;
+CREATE SEQUENCE IF NOT EXISTS seq_tc32_id START 10000001;
+CREATE SEQUENCE IF NOT EXISTS seq_tc93_ssbp_id START 10000001;
+
+-- 20261130 桥单 056 续(批次探测误中实证): seq_ce10_ace100 落后于"批次表家族"的 ace100
+-- 全家 max(旧 e2e 残行 tb97_bp@10000765 恰撞今日新发号)——家族 20 表 ace100 max=10000768
+-- > 序列 10000765。教训: ce10 大扫描漏了消费面, ace100 的 max 要跨全部 bp 批次表族取。
+-- 不回落式抬段(幂等), 家族 20 表全联取 max。
+SELECT setval('seq_ce10_ace100', GREATEST((SELECT last_value FROM seq_ce10_ace100),
+    (SELECT GREATEST(
+      (SELECT COALESCE(max(ace100),0) FROM tc90_bp),(SELECT COALESCE(max(ace100),0) FROM tc90_bp1),
+      (SELECT COALESCE(max(ace100),0) FROM tc90_bp2),(SELECT COALESCE(max(ace100),0) FROM tc90_bp3),
+      (SELECT COALESCE(max(ace100),0) FROM tc90_bp4),(SELECT COALESCE(max(ace100),0) FROM tc93_bp1),
+      (SELECT COALESCE(max(ace100),0) FROM tb97_bp),(SELECT COALESCE(max(ace100),0) FROM tb97_bp01),
+      (SELECT COALESCE(max(ace100),0) FROM tb97_bp02),(SELECT COALESCE(max(ace100),0) FROM tb99_bp),
+      (SELECT COALESCE(max(ace100),0) FROM tc04_bp),(SELECT COALESCE(max(ace100),0) FROM tc05_bp),
+      (SELECT COALESCE(max(ace100),0) FROM tc06_bp),(SELECT COALESCE(max(ace100),0) FROM tc07_bp),
+      (SELECT COALESCE(max(ace100),0) FROM td04_bp),(SELECT COALESCE(max(ace100),0) FROM tc30_bp),
+      (SELECT COALESCE(max(ace100),0) FROM tc30_bp04),(SELECT COALESCE(max(ace100),0) FROM tc31_bp),
+      (SELECT COALESCE(max(ace100),0) FROM tc32_bp),(SELECT COALESCE(max(ace100),0) FROM tc93_ssbp)
+    )+1), 10000001));

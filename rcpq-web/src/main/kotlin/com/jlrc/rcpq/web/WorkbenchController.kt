@@ -171,6 +171,15 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             "tc06_bp" to listOf("aac002", "aac003", "atc061", "atc06a", "atc06c", "ace10a", "ace10b"),
             "tc07_bp" to listOf("aac002", "aac003", "bba200", "baa200", "ace10a", "ace10b"),
             "td04_bp" to listOf("aac002", "aac003", "atd041", "atd042", "atd043", "ace10a", "ace10b"),
+            // 税务五套批次表(2026-11-30, 税务工作台; 桥单 056, 07-税务组 §1/2/6/7/8)
+            "tc30_bp" to listOf("aac002", "aac003", "abp003", "abp00b", "abp00c", "abp00d", "abp00e", "abp00f",
+                "abp00n", "abp00o", "abp00q", "abp00r", "atc900", "aae002", "ace10a", "ace10b"),
+            "tc30_bp04" to listOf("aac002", "aac003", "abp003", "abp004", "abp00h", "abp00i", "abp00j", "abp00r",
+                "abp00u", "abp00v", "abp00w", "abp00x", "abp00y", "atc900", "aae002", "ace10a", "ace10b"),
+            "tc31_bp" to listOf("aac002", "aac003", "abp003", "abp006", "abp00h", "abp00i", "abp00j", "abp00r",
+                "abp00u", "abp00v", "abp00w", "abp00x", "abp00y", "aae002", "ace10a", "ace10b"),
+            "tc32_bp" to listOf("aac002", "aac003", "aae002", "abp005", "ace10a", "ace10b"),
+            "tc93_ssbp" to listOf("aac002", "aac003", "s_date", "sslb", "ssje", "year", "ace10a", "ace10b"),
         )
         for ((table, cols) in specs) {
             val rows = jdbcTemplate.queryForList(
@@ -271,6 +280,46 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             """SELECT aaa102, aaa102||'-'||aaa103 AS item FROM aa10
                WHERE aaa100=? ORDER BY aaa102""", category)
     }
+
+    // ── 税务工作台查询面(桥单 056, 07-税务组; 查询面 Controller 先例, 只读) ──
+
+    /** 险金户头(aa03×ab01, 报盘三页的 aaa030 下拉; label=aaa030+户头名) */
+    @GetMapping("/tax/heads")
+    fun taxHeads(): List<Map<String, Any?>> = jdbcTemplate.queryForList(
+        """SELECT a.aaa030::bigint AS aaa030, b.aab001,
+               COALESCE(b.aaa031, a.aaa031, '') AS aaa031
+           FROM aa03 a JOIN ab01 b ON b.aaa030 = a.aaa030
+           ORDER BY a.aaa030""")
+
+    /** TC30_BP01 人员增减报盘行(报盘后预览+导出) */
+    @GetMapping("/tax/bp01")
+    fun taxBp01(@RequestParam aaa030: String, @RequestParam aae002: String): List<Map<String, Any?>> =
+        jdbcTemplate.queryForList(
+            """SELECT id, aac003, aac002, abp002, abp003, abp004, abp005, abp007, abp008, abp009,
+               abp00a, atc30z, abp006, aaa030, aaa031, aac001, atc900, aae002, aae011
+               FROM tc30_bp01 WHERE aaa030=? AND aae002=? ORDER BY id""", aaa030.toLong(), aae002.toLong())
+
+    /** TC30_BP02 薪金报盘行 */
+    @GetMapping("/tax/bp02")
+    fun taxBp02(@RequestParam aaa030: String, @RequestParam aae002: String): List<Map<String, Any?>> =
+        jdbcTemplate.queryForList(
+            """SELECT id, aac003, aac002, abp000, abp00r, abp003, abp004, abp005, abp006, abp007,
+               abp008, aae013, aaa030, aaa031, atc900, aae002, aae011
+               FROM tc30_bp02 WHERE aaa030=? AND aae002=? ORDER BY id""", aaa030.toLong(), aae002.toLong())
+
+    /** TC30_BP03 一次性奖金报盘行 */
+    @GetMapping("/tax/bp03")
+    fun taxBp03(@RequestParam aaa030: String, @RequestParam aae002: String): List<Map<String, Any?>> =
+        jdbcTemplate.queryForList(
+            """SELECT id, aac003, aac002, abp003, aaa030, aaa031, atc900, aae002, aae011
+               FROM tc30_bp03 WHERE aaa030=? AND aae002=? ORDER BY id""", aaa030.toLong(), aae002.toLong())
+
+    /** TC93_DB 税收比对结果行(tdcj 确认网格 + tdcm 只读查询) */
+    @GetMapping("/tax/db")
+    fun taxDb(@RequestParam year: String): List<Map<String, Any?>> = jdbcTemplate.queryForList(
+        """SELECT id, aac003, aac002, aac001, aae002, atb900, atb930, atb931, bbb001, bbb002,
+           aaa030, aaa031, atc93d, ssje, bdce, isbt, aae214, aae011
+           FROM tc93_db WHERE aae002=? ORDER BY id""", year.toLong())
 
     /** 最近到账(TB97) */
     @GetMapping("/arrivals")

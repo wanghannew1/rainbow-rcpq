@@ -50,6 +50,10 @@ class SysImportController(private val jdbcTemplate: JdbcTemplate, private val au
         "tc9w_bp04" to "seq_tc9w_bp04_id",
         // 税务/个税域三件(桥单 20261127-042 可行性接线; hbm SEQ_TC97_BP_ID/SEQ_TC97_BP_WYH_ID/SEQ_TC95_ID)
         "tc97_bp" to "seq_tc97_bp_id", "tc97_bp_wyh" to "seq_tc97_bp_wyh_id", "tc95_bp" to "seq_tc95_id",
+        // 税务回盘五件(桥单 20261130-056, 07-税务组; hbm SEQ_TC30_ID/SEQ_TC30_BP04_ID/
+        // SEQ_TC31_ID/SEQ_TC32_ID/SEQ_TC93_SSBP_ID — 序列按 seq_offset 1e7 地板核对后启用)
+        "tc30_bp" to "seq_tc30_id", "tc30_bp04" to "seq_tc30_bp04_id", "tc31_bp" to "seq_tc31_id",
+        "tc32_bp" to "seq_tc32_id", "tc93_ssbp01" to "seq_tc93_ssbp_id",
     )
 
     @PostMapping("/{importId}")
