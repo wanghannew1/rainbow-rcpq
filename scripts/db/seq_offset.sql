@@ -118,3 +118,11 @@ SELECT setval('seq_sys_baz001', GREATEST((SELECT last_value FROM seq_sys_baz001)
 -- 提交(insert tb91)首插即撞 pk_tb91(500 实证)。不回落式抬段(幂等), 段位不变(Oracle 27M 外)。
 SELECT setval('seq_tb91_atb910', GREATEST((SELECT last_value FROM seq_tb91_atb910),
     (SELECT COALESCE(max(atb910),0)::bigint+1 FROM tb91), 50000001));
+
+-- 20261130 BC-12(桥单 050): seq_tc93_db_id/seq_tc30_bp01/02/03_id 四序列缺失(旧侧用共享
+-- SEQ_ID 发 bp 批次 id, 新侧 hbm 权威=per-table 序列名, /import/sys idSeq 同口径)——
+-- 全部新建 1e7 地板(表内 max: bp01 298647/bp02 157540/bp03 0/tc93_db 17392, 全在旧段)。
+CREATE SEQUENCE IF NOT EXISTS seq_tc93_db_id START 10000001;
+CREATE SEQUENCE IF NOT EXISTS seq_tc30_bp01_id START 10000001;
+CREATE SEQUENCE IF NOT EXISTS seq_tc30_bp02_id START 10000001;
+CREATE SEQUENCE IF NOT EXISTS seq_tc30_bp03_id START 10000001;

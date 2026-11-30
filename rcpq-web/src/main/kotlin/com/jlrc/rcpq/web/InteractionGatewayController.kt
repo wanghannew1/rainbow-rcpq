@@ -309,11 +309,11 @@ class InteractionGatewayController(
                 "saveConfirm" -> {
                     val ids = (body["ids"] as? List<*>)?.mapNotNull { it?.toString()?.toLongOrNull() }
                         ?: return mapOf("error" to "缺少 ids", "code" to -30001)
-                    return mapOf("interaction" to code, "saveConfirm" to tdcjCases.saveConfirm(ids))
+                    return mapOf("interaction" to code, "saveConfirm" to tdcjCases.saveConfirm(ids, body["aae011"]?.toString()))
                 }
                 "AllConfirm" -> {
                     val year = body["year"]?.toString() ?: return mapOf("error" to "缺少 year", "code" to -30001)
-                    return mapOf("interaction" to code, "allConfirm" to tdcjCases.allConfirm(year))
+                    return mapOf("interaction" to code, "allConfirm" to tdcjCases.allConfirm(year, body["aae011"]?.toString()))
                 }
             }
         }
