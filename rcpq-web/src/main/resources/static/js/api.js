@@ -34,6 +34,13 @@ WB.ui = WB.ui || {};
   function wb(path, body) { return body === undefined ? get("/wb" + path) : post("/wb" + path, body); }
   /** 交互网关行编辑保存(整行提交) */
   function interaction(code, body) { return post("/interaction/" + encodeURIComponent(code), body); }
+  /** 交互网关查询腿(GET → QueryExecutor 等值+前缀, 10 行/页); 桥单 071 审核台 */
+  function iquery(code, params) {
+    const u = new URLSearchParams();
+    for (const [k, v] of Object.entries(params || {})) if (v !== "" && v != null) u.set(k, v);
+    const q = u.toString();
+    return get("/interaction/" + encodeURIComponent(code) + (q ? "?" + q : ""));
+  }
 
   /** 码表缓存: codes('AAE00P') → Promise["1-派遣", ...] */
   const codeCache = {};
@@ -82,7 +89,7 @@ WB.ui = WB.ui || {};
   /** ISO 串 → 日期部分 */
   function fmtD(s) { return s ? String(s).slice(0, 10) : ""; }
 
-  WB.api = { store, post, get, proc, wb, interaction, codes, loadOpers, operBae, operAae,
+  WB.api = { store, post, get, proc, wb, interaction, iquery, codes, loadOpers, operBae, operAae,
     batchLabel, batchType, contractState, contractStateType, nowLocal, fmtDT, fmtD,
     YMD: new Date().toISOString().slice(0, 10) };
 })();
