@@ -1,57 +1,36 @@
-/* 工资核对: 编制 TC93 当月行(/wb/salary-setup, 从合同带单位/结算单元) →
-   核对批次(TC93_BP1 + PRC_CHECK_TC93 三金额比对) → 提交(最低工资 80% 门槛, atc93p='0')。
-   另接 8b 费用结算确认/取消(PKG_RCPQ_FZ.PRC_SALARYCOMPUTE/CANCLESALARYCOMPUTE, 东软 td/d/d):
-   按结算单元+费用年月+次第逐未结算 TC93 行落账(atc93g='1'+折子贪心扣款+TC9P 标记),
-   取消为忠实坏功能第六例(非孤儿行 TC31 无列报错即止)。
-   端到端参照 e2e_business.py 步 5-7 与 e2e_import_sys.py §9。 */
+/* 工资工作台(五标签, 桥单 20261201-075 缺口余项波):
+   ①工资核对+②费用结算确认/取消(原有面): 编制 TC93 当月行(/wb/salary-setup) →
+   核对批次(TC93_BP1 + PRC_CHECK_TC93 三金额比对) → 提交(最低工资 80% 门槛, atc93p='0');
+   8b 结算确认/取消(PKG_RCPQ_FZ.PRC_SALARYCOMPUTE/CANCLESALARYCOMPUTE, td/d/d)。
+   ③导入工资审核(tddg, 东软 td/d/g): Excel→/import/sys tc95_bp 批次 → 提交=
+   PKG_工资发放.PRC_工资导入提交(ace100+atb930+aae002+atc937; tc95 表头行 aac003='姓名'
+   ace10a='1' 面) → 工资信息网格 → 审核通过=PKG_工资发放.PRC_TC93_PASS(atc930 逗号串;
+   旧端两键=校验/不校验最低工资限制, 新侧单过程同门)。
+   ④导出工资名册(tddb, td/d/b): tb90 查询 → 名册弹窗(tc90) → 导出工资名册=
+   PKG_工资发放.PRC_修改工资细项模板(atb930+atc931+atc932+atc937, 名字叫模板实为名册导出面)。
+   ⑤平均工资(tdix, td/i/x): 按应发工资(lb=1)/按实发工资(lb=2)=PKG_工资发放.
+   PRC_按单位计算平均工资(atb930+ksny+jsny+lb+nzj) → tc93_pjgz 结果网格;
+   ⑥经济补偿金(tddx, td/d/x): td04 网格 + 重新计算补偿金=PKG_工资发放.PRC_计算补偿金
+   (atc900+atb930+atd049) + 保存(REQ update rows); 确认/删除/打印=tip。
+   端到端参照 e2e_business.py 步 5-7 / e2e_bc62_wage.py(后端六件已绿) / e2e_import_sys.py §9。 */
 (() => {
   const { reactive, ref, computed, onMounted } = Vue;
   const { api } = WB;
+  const { ElMessage, ElMessageBox } = ElementPlus;
+  const W = "PKG_工资发放.";
 
+  function iquery(code, params) { return api.iquery(code, params); }
+
+  // ── ① 工资核对 (原有) ──
   const salary = reactive({ atc900: "", ym: "202611", atc93aa: 6800, atb930: null,
-    contract: null, tc930: "", log: "", busy: false });
+    contract: null, tc930: "", log: "", busy: false, atc93p: null, batchDone: false });
   const step = computed(() => (salary.atc93p ? 3 : (salary.batchDone ? 2 : (salary.tc930 ? 1 : 0))));
   const batchRows = ref([]);
-
-  // 8b 费用结算确认/取消
-  const stl = reactive({ atb930: null, atc931: "202611", atc932: "202611", atc937: "1",
-    log: "", busy: false });
-  const settleUnits = ref([]);
-  const _now = () => new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0");
-  stl.atc931 = _now(); stl.atc932 = _now();
-
-  async function settleRun(cancel) {
-    if (!stl.atb930) { ElementPlus.ElMessage.warning("先选结算单元"); return; }
-    if (cancel) {
-      try { await ElementPlus.ElMessageBox.confirm(
-        "取消结算: 非孤儿工资行(关联真实合同)会触发忠实坏功能第六例——TC31 无 atc930 列," +
-        "旧系统运行时同样报错, TC9P 重置生效后中断。确认继续?", "结算取消"); }
-      catch (e) { return; }
-    }
-    stl.busy = true; stl.log = "";
-    try {
-      const r = await api.proc(cancel ? "PKG_RCPQ_FZ.PRC_CANCLESALARYCOMPUTE"
-                                      : "PKG_RCPQ_FZ.PRC_SALARYCOMPUTE",
-        { atb930: String(stl.atb930), atc931: stl.atc931, atc932: stl.atc932,
-          atc937: String(stl.atc937), aae011: api.store.oper.aae011 });
-      stl.log = cancel
-        ? `结算取消完成: 逆转 ${r.cancelled ?? 0} 行(孤儿行物理删=忠实行为)`
-        : `结算确认完成: 落账 ${r.settled ?? 0} 行(atc93g='1'+折子扣款+TC9P 标记), 体检费孤儿行生成 ${r.orphanExamRows ?? 0}`;
-      ElementPlus.ElMessage.success(stl.log.split("（")[0].split("(")[0]);
-    } catch (e) { stl.log = (cancel ? "取消" : "确认") + "失败: " + e.message; }
-    stl.busy = false;
-  }
-
-  async function loadSettleBase() {
-    try { settleUnits.value = (await api.wb("/settle-units")) || []; } catch (e) { /* 保底 */ }
-  }
-
   function onPick(row) {
     salary.atc900 = row.atc900; salary.atb930 = row.atb930; salary.contract = row;
   }
-
   async function run() {
-    if (!salary.atc900) { ElementPlus.ElMessage.warning("先在下方搜索并选择合同"); return; }
+    if (!salary.atc900) { ElMessage.warning("先在下方搜索并选择合同"); return; }
     salary.busy = true; salary.log = ""; batchRows.value = [];
     salary.tc930 = ""; salary.batchDone = false; salary.atc93p = null;
     try {
@@ -77,82 +56,413 @@
     salary.busy = false;
   }
 
+  // ── ② 费用结算确认/取消 (原有) ──
+  const stl = reactive({ atb930: null, atc931: "202611", atc932: "202611", atc937: "1",
+    log: "", busy: false });
+  const settleUnits = ref([]);
+  const _now = () => new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0");
+  stl.atc931 = _now(); stl.atc932 = _now();
+  async function settleRun(cancel) {
+    if (!stl.atb930) { ElMessage.warning("先选结算单元"); return; }
+    if (cancel) {
+      try { await ElMessageBox.confirm(
+        "取消结算: 非孤儿工资行(关联真实合同)会触发忠实坏功能第六例——TC31 无 atc930 列," +
+        "旧系统运行时同样报错, TC9P 重置生效后中断。确认继续?", "结算取消"); }
+      catch (e) { return; }
+    }
+    stl.busy = true; stl.log = "";
+    try {
+      const r = await api.proc(cancel ? "PKG_RCPQ_FZ.PRC_CANCLESALARYCOMPUTE"
+                                      : "PKG_RCPQ_FZ.PRC_SALARYCOMPUTE",
+        { atb930: String(stl.atb930), atc931: stl.atc931, atc932: stl.atc932,
+          atc937: String(stl.atc937), aae011: api.store.oper.aae011 });
+      stl.log = cancel
+        ? `结算取消完成: 逆转 ${r.cancelled ?? 0} 行(孤儿行物理删=忠实行为)`
+        : `结算确认完成: 落账 ${r.settled ?? 0} 行(atc93g='1'+折子扣款+TC9P 标记), 体检费孤儿行生成 ${r.orphanExamRows ?? 0}`;
+      ElMessage.success(stl.log.split("（")[0].split("(")[0]);
+    } catch (e) { stl.log = (cancel ? "取消" : "确认") + "失败: " + e.message; }
+    stl.busy = false;
+  }
+  async function loadSettleBase() {
+    try { settleUnits.value = (await api.wb("/settle-units")) || []; } catch (e) { /* 保底 */ }
+  }
+
+  // ── ③ 导入工资审核 (tddg) ──
+  const tddg = reactive({ file: null, ace: "", atb930: null, aae002: _now(), atc937: "1",
+    log: "", busy: false, rows: [], sel: [], passLog: "" });
+  async function tddgUpload() {
+    if (!tddg.file) { ElMessage.warning("先选择工资导入 Excel(tc95_bp 模板)"); return; }
+    if (!tddg.atb930) { ElMessage.warning("先选结算单元(提交必填)"); return; }
+    tddg.busy = true; tddg.log = "";
+    try {
+      const fd = new FormData();
+      fd.append("file", tddg.file);
+      fd.append("parameters", JSON.stringify({ aae011: api.store.oper.aae011 }));
+      const resp = await fetch("/import/sys/tc95_bp", { method: "POST", body: fd });
+      const j = await resp.json();
+      if (!j.succeed) throw new Error(j.msg || ("HTTP " + resp.status));
+      tddg.ace = (j.ce10 || [])[0] || "";
+      tddg.log = `导入成功: 批次 ${tddg.ace}` +
+        ((j.errors || []).length ? `, 超长列 ${j.errors.length} 处` : "");
+    } catch (e) { tddg.log = "导入失败: " + e.message; }
+    tddg.busy = false;
+  }
+  async function tddgCommit() {
+    if (!tddg.ace) { ElMessage.warning("先导入产生批次"); return; }
+    tddg.busy = true;
+    try {
+      const r = await api.proc(W + "PRC_工资导入提交",
+        { ace100: String(tddg.ace), atb930: String(tddg.atb930), aae002: tddg.aae002,
+          atc937: String(tddg.atc937), aae011: api.store.oper.aae011 });
+      tddg.log = `工资导入提交完成: ${JSON.stringify(r).slice(0, 120)}`;
+      ElMessage.success("导入提交完成");
+      tddgLoad();
+    } catch (e) { tddg.log = "提交失败: " + e.message; }
+    tddg.busy = false;
+  }
+  async function tddgLoad() {
+    if (!tddg.atb930) return;
+    try {
+      const r = await iquery("REQ-tddd_dialog_compute-tc93Store-Q",
+        { store: "tc93Store", atb930: tddg.atb930, atc931: tddg.aae002, atc937: tddg.atc937 });
+      tddg.rows = r.rows || [];
+    } catch (e) { tddg.rows = []; }
+  }
+  async function tddgPass() {
+    const keys = tddg.sel.map(r => r.atc930);
+    if (!keys.length) { ElMessage.warning("先勾选工资行"); return; }
+    try {
+      await ElMessageBox.confirm(`审核通过 ${keys.length} 行(TC93_PASS, atc93p 审计七列面)。确认?`, "审核通过");
+    } catch (e) { return; }
+    tddg.passLog = "";
+    try {
+      const r = await api.proc(W + "PRC_TC93_PASS",
+        { atc930: keys.join(","), atc932: tddg.aae002, aae011: api.store.oper.aae011 });
+      tddg.passLog = "审核通过完成: " + JSON.stringify(r).slice(0, 120);
+      ElMessage.success("审核通过完成");
+      tddgLoad();
+    } catch (e) { tddg.passLog = "审核失败: " + e.message; }
+  }
+
+  // ── ④ 导出工资名册 (tddb) ──
+  const tddb = reactive({ q: { aab004__like: "" }, rows: [], busy: false, sel: null,
+    dlg: false, c90: [], c90sel: [], atc931: _now(), atc932: _now(), atc937: "1", log: "" });
+  async function tddbLoad() {
+    tddb.busy = true;
+    try {
+      const r = await iquery("REQ-tddb_cont-tb90Store-Q", Object.assign({ store: "tb90Store" }, tddb.q));
+      tddb.rows = r.rows || [];
+    } catch (e) { ElMessage.error(e.message); }
+    tddb.busy = false;
+  }
+  async function tddbDlg() {
+    if (!tddb.sel) { ElMessage.warning("先选结算单元行"); return; }
+    tddb.dlg = true;
+    try {
+      const r = await iquery("REQ-tddb_dialog_export-tc90Store-Q",
+        { store: "tc90Store", atb930: tddb.sel.atb900 });
+      tddb.c90 = r.rows || [];
+    } catch (e) { tddb.c90 = []; }
+  }
+  async function tddbExport() {
+    if (!tddb.c90sel.length) { ElMessage.warning("先勾选员工(导出名册)"); return; }
+    try {
+      const r = await api.proc(W + "PRC_修改工资细项模板",
+        { atb930: String(tddb.sel.atb900), atc931: tddb.atc931, atc932: tddb.atc932,
+          atc937: String(tddb.atc937), aae011: api.store.oper.aae011 });
+      tddb.log = "工资名册导出面完成: " + JSON.stringify(r).slice(0, 120);
+      ElMessage.success("导出完成(细项模板面)");
+    } catch (e) { tddb.log = "导出失败: " + e.message; }
+  }
+
+  // ── ⑤ 平均工资 (tdix) ──
+  const tdix = reactive({ atb930: null, ksnyV: "", jsnyV: "", nzj: "0",
+    rows: [], busy: false, log: "" });
+  tdix.ksnyV = _now(); tdix.jsnyV = _now();
+  async function tdixRun(lb) {
+    if (!tdix.atb930) { ElMessage.warning("先选结算单元"); return; }
+    tdix.busy = true; tdix.log = "";
+    try {
+      const r = await api.proc(W + "PRC_按单位计算平均工资",
+        { atb930: String(tdix.atb930), ksny: tdix.ksnyV, jsny: tdix.jsnyV,
+          lb: String(lb), nzj: tdix.nzj, aae011: api.store.oper.aae011 });
+      tdix.log = `平均工资计算完成(${lb === 1 ? "应发" : "实发"}): ` + JSON.stringify(r).slice(0, 100);
+      tdixLoad();
+    } catch (e) { tdix.log = "计算失败: " + e.message; }
+    tdix.busy = false;
+  }
+  async function tdixLoad() {
+    if (!tdix.atb930) return;
+    try {
+      const r = await iquery("REQ-ea143cb5a32f48288ab1b6effc573f9c",
+        { store: "tc93_pjgzStore_1", atb930: tdix.atb930 });
+      tdix.rows = r.rows || [];
+    } catch (e) { tdix.rows = []; }
+  }
+
+  // ── ⑥ 经济补偿金 (tddx) ──
+  const tddx = reactive({ rows: [], busy: false, sel: null, form: {},
+    atc900: "", atb930: null, atd049: "1", log: "", busy2: false });
+  const TD04COLS = ["atc900", "aac003", "aac002", "atd041", "atd045", "atd046", "atd042", "atd043", "atd044", "aae002"];
+  async function tddxLoad() {
+    tddx.busy = true;
+    try {
+      // td04 无专页查询码: 通用 Q 码+显式 store 兜底(零新增后端)
+      const r = await iquery("REQ-tddg_cont-Q", { store: "td04Store_no" });
+      tddx.rows = r.rows || [];
+    } catch (e) { tddx.rows = []; }
+    tddx.busy = false;
+  }
+  function tddxPick(row) {
+    tddx.sel = row; tddx.form = {};
+    TD04COLS.forEach(c => { tddx.form[c] = row[c] != null ? String(row[c]) : ""; });
+  }
+  async function tddxSave() {
+    if (!tddx.sel) { ElMessage.warning("先选行"); return; }
+    try {
+      const r = await api.interaction("REQ-f779089b55d84503869fe4a06ba7e77b",
+        { rows: [Object.assign({}, tddx.sel, tddx.form)], aae011: api.store.oper.aae011 });
+      ElMessage.success("已保存 (update 通道)");
+      tddxLoad();
+    } catch (e) { ElMessage.error("保存失败: " + e.message); }
+  }
+  async function tddxCalc() {
+    if (!tddx.atc900 || !tddx.atb930) { ElMessage.warning("填合同号+选结算单元"); return; }
+    tddx.busy2 = true; tddx.log = "";
+    try {
+      const r = await api.proc(W + "PRC_计算补偿金",
+        { atc900: String(tddx.atc900), atb930: String(tddx.atb930), atd049: tddx.atd049 });
+      tddx.log = "补偿金计算完成: " + JSON.stringify(r).slice(0, 160);
+      ElMessage.success("计算完成");
+      tddxLoad();
+    } catch (e) { tddx.log = "计算失败: " + e.message; }
+    tddx.busy2 = false;
+  }
+
+  function onMountedAll() {
+    const q = new URLSearchParams(location.search);
+    if (q.get("sub")) tab.tab = q.get("sub"); // ?tab=salary&sub=tddg 深链接
+    loadSettleBase();
+  }
+  const tab = reactive({ tab: "check" });
+
   WB.pages.salary = {
     template: `
     <div class="page">
-      <el-steps :active="step" simple style="margin-bottom:14px">
-        <el-step title="① 编制 TC93" :description="salary.tc930 ? 'atc930=' + salary.tc930 : ''"/>
-        <el-step title="② 核对" :description="salary.batchDone ? 'ace10a=3' : ''"/>
-        <el-step title="③ 提交" :description="salary.atc93p ? 'atc93p=' + salary.atc93p : ''"/>
-      </el-steps>
-      <el-form inline label-width="110px">
-        <el-form-item label="年月">
-          <el-date-picker v-model="salary.ym" type="month" value-format="YYYYMM"
-                          placeholder="202611" style="width:120px"/></el-form-item>
-        <el-form-item label="本次工资总额">
-          <el-input-number v-model="salary.atc93aa" :min="0" :precision="2" :controls="false"
-                           placeholder="6800" style="width:130px"/></el-form-item>
-      </el-form>
-      <wb-contract-pick @pick="onPick"/>
-      <template v-if="salary.contract">
-        <el-descriptions :column="4" border size="small" style="margin:10px 0">
-          <el-descriptions-item label="合同号">{{ salary.contract.atc900 }}</el-descriptions-item>
-          <el-descriptions-item label="姓名">{{ salary.contract.aac003 }}</el-descriptions-item>
-          <el-descriptions-item label="结算单元">{{ salary.contract.atb930 }}</el-descriptions-item>
-          <el-descriptions-item label="单位">{{ salary.contract.aab004 }}</el-descriptions-item>
-        </el-descriptions>
-        <wb-dsf-tip menu="工资(薪酬)" page="td/d/g 工资核对(工资次第信息)"
-          area="导入核对批次 TC93_BP1" btn="核对/提交(PKG_IMP.CHECK_TC93)"
-          note="新系统一键编制 TC93 当月行→核对→提交; 核对含三金额比对/最低工资 80% 门槛">
-          <el-button type="primary" :loading="salary.busy" @click="run">一键: 编制 → 核对 → 提交</el-button>
-        </wb-dsf-tip>
-      </template>
-      <pre class="log" v-if="salary.log">{{ salary.log }}</pre>
-      <template v-if="batchRows.length">
-        <h4>核对批次明细 (tc93_bp1)</h4>
-        <el-table :data="batchRows" size="small" border>
-          <el-table-column prop="aac003" label="姓名" width="100"/>
-          <el-table-column prop="atc93aa" label="本次工资总额" width="120"/>
-          <el-table-column label="核对" width="80">
-            <template #default="{ row }">
-              <el-tag :type="api.batchType(row.ace10a)" size="small">{{ api.batchLabel(row.ace10a) }}</el-tag>
-            </template>
-          </el-table-column>
-          <el-table-column prop="ace10b" label="原因" min-width="220" show-overflow-tooltip/>
-        </el-table>
-      </template>
-      <div class="kv">核对逻辑: 找同键 TC93 比对工资总额/年终奖/经济补偿金; 提交判 AA99 最低工资 80% 门槛</div>
+      <el-tabs v-model="tab.tab">
+      <el-tab-pane name="check" label="工资核对">
+        <el-steps :active="step" simple style="margin-bottom:14px">
+          <el-step title="① 编制 TC93" :description="salary.tc930 ? 'atc930=' + salary.tc930 : ''"/>
+          <el-step title="② 核对" :description="salary.batchDone ? 'ace10a=3' : ''"/>
+          <el-step title="③ 提交" :description="salary.atc93p ? 'atc93p=' + salary.atc93p : ''"/>
+        </el-steps>
+        <el-form inline label-width="110px">
+          <el-form-item label="年月">
+            <el-date-picker v-model="salary.ym" type="month" value-format="YYYYMM" style="width:120px"/></el-form-item>
+          <el-form-item label="本次工资总额">
+            <el-input-number v-model="salary.atc93aa" :min="0" :precision="2" :controls="false" style="width:130px"/></el-form-item>
+        </el-form>
+        <wb-contract-pick @pick="onPick"/>
+        <template v-if="salary.contract">
+          <el-descriptions :column="4" border size="small" style="margin:10px 0">
+            <el-descriptions-item label="合同号">{{ salary.contract.atc900 }}</el-descriptions-item>
+            <el-descriptions-item label="姓名">{{ salary.contract.aac003 }}</el-descriptions-item>
+            <el-descriptions-item label="结算单元">{{ salary.contract.atb930 }}</el-descriptions-item>
+            <el-descriptions-item label="单位">{{ salary.contract.aab004 }}</el-descriptions-item>
+          </el-descriptions>
+          <wb-dsf-tip menu="工资(薪酬)" page="td/d/g 工资核对(工资次第信息)" area="导入核对批次 TC93_BP1"
+            btn="核对/提交(PKG_IMP.CHECK_TC93)" note="一键编制 TC93 当月行→核对→提交; 含三金额比对/最低工资 80% 门槛">
+            <el-button type="primary" :loading="salary.busy" @click="run">一键: 编制 → 核对 → 提交</el-button>
+          </wb-dsf-tip>
+        </template>
+        <pre class="log" v-if="salary.log">{{ salary.log }}</pre>
+        <template v-if="batchRows.length">
+          <h4>核对批次明细 (tc93_bp1)</h4>
+          <el-table :data="batchRows" size="small" border>
+            <el-table-column prop="aac003" label="姓名" width="100"/>
+            <el-table-column prop="atc93aa" label="本次工资总额" width="120"/>
+            <el-table-column label="核对" width="80">
+              <template #default="{ row }">
+                <el-tag :type="api.batchType(row.ace10a)" size="small">{{ api.batchLabel(row.ace10a) }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="ace10b" label="原因" min-width="220" show-overflow-tooltip/>
+          </el-table>
+        </template>
+        <div class="kv">核对逻辑: 找同键 TC93 比对工资总额/年终奖/经济补偿金; 提交判 AA99 最低工资 80% 门槛</div>
 
-      <h4>费用结算确认 / 取消（东软 td/d/d 8b · 按结算单元+费用年月+次第整批落账）</h4>
-      <el-form inline label-width="110px">
-        <el-form-item label="结算单元">
-          <el-select v-model="stl.atb930" filterable placeholder="选结算单元" style="width:240px">
-            <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930"
-                       :label="s.atb930 + ' ' + s.atb931"/>
-          </el-select></el-form-item>
-        <el-form-item label="费用年月">
-          <el-date-picker v-model="stl.atc931" type="month" value-format="YYYYMM" style="width:120px"/></el-form-item>
-        <el-form-item label="工资年月">
-          <el-date-picker v-model="stl.atc932" type="month" value-format="YYYYMM" style="width:120px"/></el-form-item>
-        <el-form-item label="次第">
-          <el-input-number v-model="stl.atc937" :min="1" :max="9" :controls="false" style="width:70px"/></el-form-item>
-        <el-form-item>
-          <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认" area="结算工作流" btn="结算确认"
-            note="PKG_RCPQ_FZ.PRC_SALARYCOMPUTE — 逐未结算 TC93 行(atc93g<>'1'): 金额合计→折子贪心扣款(TC91/TC91_LOG)→atc93g='1'+TC9P 标记→首次工资当月 AC10 落位">
-            <el-button type="primary" :loading="stl.busy" @click="settleRun(false)">结算确认</el-button>
+        <h4>费用结算确认 / 取消（东软 td/d/d 8b · 按结算单元+费用年月+次第整批落账）</h4>
+        <el-form inline label-width="110px">
+          <el-form-item label="结算单元">
+            <el-select v-model="stl.atb930" filterable placeholder="选结算单元" style="width:240px">
+              <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
+            </el-select></el-form-item>
+          <el-form-item label="费用年月">
+            <el-date-picker v-model="stl.atc931" type="month" value-format="YYYYMM" style="width:120px"/></el-form-item>
+          <el-form-item label="工资年月">
+            <el-date-picker v-model="stl.atc932" type="month" value-format="YYYYMM" style="width:120px"/></el-form-item>
+          <el-form-item label="次第">
+            <el-input-number v-model="stl.atc937" :min="1" :max="9" :controls="false" style="width:70px"/></el-form-item>
+          <el-form-item>
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认" area="结算工作流" btn="结算确认"
+              note="PKG_RCPQ_FZ.PRC_SALARYCOMPUTE — 逐未结算 TC93 行: 金额合计→折子贪心扣款→atc93g='1'+TC9P 标记">
+              <el-button type="primary" :loading="stl.busy" @click="settleRun(false)">结算确认</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认" area="结算工作流" btn="取消结算"
+              note="忠实坏功能第六例: 非孤儿行 TC31 无 atc930 列报错即止(旧系统同样报错)">
+              <el-button type="warning" plain :loading="stl.busy" @click="settleRun(true)">取消结算</el-button>
+            </wb-dsf-tip>
+          </el-form-item>
+        </el-form>
+        <pre class="log" v-if="stl.log">{{ stl.log }}</pre>
+        <div class="kv">核对提交只置 atc93p='0'(已核对), 结算确认才置 atc93g='1'(已结算落账+折子扣款)</div>
+      </el-tab-pane>
+
+      <el-tab-pane name="tddg" label="导入工资审核">
+        <el-form inline size="small">
+          <el-form-item label="结算单元">
+            <el-select v-model="tddg.atb930" filterable placeholder="选结算单元" style="width:220px">
+              <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
+            </el-select></el-form-item>
+          <el-form-item label="费用年月">
+            <el-date-picker v-model="tddg.aae002" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+          <el-form-item label="次第"><el-input-number v-model="tddg.atc937" :min="1" :max="9" :controls="false" style="width:60px"/></el-form-item>
+          <el-form-item><input type="file" @change="e=>{tddg.file=e.target.files[0]||null}"/></el-form-item>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_cont" area="工资信息导入" btn="导入"
+            note="Excel→/import/sys tc95_bp 批次(seq_tc95_id); 表头行 aac003='姓名' 判别面">
+            <el-button :loading="tddg.busy" @click="tddgUpload">导入 Excel</el-button>
           </wb-dsf-tip>
-          <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认" area="结算工作流" btn="取消结算"
-            note="PKG_RCPQ_FZ.PRC_CANCLESALARYCOMPUTE — 忠实坏功能第六例: 非孤儿行 TC31 无 atc930 列报错即止(旧系统同样报错); 仅孤儿行(atc900=0)可物理删逆转">
-            <el-button type="warning" plain :loading="stl.busy" @click="settleRun(true)">取消结算</el-button>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_cont" area="工资信息导入" btn="提交"
+            note="PKG_工资发放.PRC_工资导入提交(ace100+atb930+aae002+atc937); 重复导入 DUP 门面在过程内">
+            <el-button type="primary" :loading="tddg.busy" @click="tddgCommit">提交(工资导入提交)</el-button>
           </wb-dsf-tip>
-        </el-form-item>
-      </el-form>
-      <pre class="log" v-if="stl.log">{{ stl.log }}</pre>
-      <div class="kv">结算与核对的关系: 核对提交只置 atc93p='0'(已核对), 结算确认才置 atc93g='1'(已结算落账+折子扣款)</div>
+        </el-form>
+        <pre class="log" v-if="tddg.log">{{ tddg.log }}</pre>
+        <el-table :data="tddg.rows" size="small" border max-height="300" @selection-change="r=>tddg.sel=r">
+          <el-table-column type="selection" width="36"/>
+          <el-table-column v-for="c in ['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']" :key="c" :prop="c" :label="c" min-width="90"/>
+        </el-table>
+        <el-form inline size="small" style="margin-top:6px">
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过"
+            note="PKG_工资发放.PRC_TC93_PASS(atc930 逗号串); 旧端两键=校验/不校验最低工资限制, 新侧单过程同门">
+            <el-button type="success" @click="tddgPass">审核通过</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_salarydetail" area="工资细项" btn="jsid_mod 细项调整"
+            note="未接线: AA90 细项模板域无前端面(二阶段)">
+            <el-button disabled>细项调整</el-button>
+          </wb-dsf-tip>
+          <el-button @click="tddgLoad">刷新工资行</el-button>
+        </el-form>
+        <pre class="log" v-if="tddg.passLog">{{ tddg.passLog }}</pre>
+      </el-tab-pane>
+
+      <el-tab-pane name="tddb" label="导出工资名册">
+        <el-form inline size="small">
+          <el-form-item label="单位名称"><el-input v-model="tddb.q.aab004__like" style="width:140px"/></el-form-item>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_cont" area="查询条件" btn="查询"
+            note="GET REQ-tddb_cont-tb90Store-Q (tb90)">
+            <el-button type="primary" :loading="tddb.busy" @click="tddbLoad">查询</el-button>
+          </wb-dsf-tip>
+        </el-form>
+        <el-table :data="tddb.rows" size="small" border max-height="220" highlight-current-row @current-change="r=>tddb.sel=r">
+          <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" :label="c" min-width="90"/>
+        </el-table>
+        <el-button style="margin-top:6px" :disabled="!tddb.sel" @click="tddbDlg">工资名册</el-button>
+        <pre class="log" v-if="tddb.log">{{ tddb.log }}</pre>
+        <el-dialog title="工资名册 (tc90)" v-model="tddb.dlg" width="720px">
+          <el-form inline size="small">
+            <el-form-item label="工资年月">
+              <el-date-picker v-model="tddb.atc931" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+            <el-form-item label="结算年月">
+              <el-date-picker v-model="tddb.atc932" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+            <el-form-item label="次第"><el-input-number v-model="tddb.atc937" :min="1" :max="9" :controls="false" style="width:60px"/></el-form-item>
+          </el-form>
+          <el-table :data="tddb.c90" size="small" border max-height="240" @selection-change="r=>tddb.c90sel=r">
+            <el-table-column type="selection" width="36"/>
+            <el-table-column v-for="c in ['atc900','aac003','aac002','atc905','atb90r']" :key="c" :prop="c" :label="c" min-width="90"/>
+          </el-table>
+          <div style="margin-top:6px">
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_dialog_export" area="派遣员工信息" btn="导出工资名册"
+              note="PKG_工资发放.PRC_修改工资细项模板(atb930+atc931+atc932+atc937) — 名字叫模板实为名册导出面(审批清单原文)">
+              <el-button type="primary" @click="tddbExport">导出工资名册</el-button>
+            </wb-dsf-tip>
+            <el-button @click="tddb.dlg=false">关闭</el-button>
+          </div>
+        </el-dialog>
+      </el-tab-pane>
+
+      <el-tab-pane name="tdix" label="平均工资">
+        <el-form inline size="small">
+          <el-form-item label="结算单元">
+            <el-select v-model="tdix.atb930" filterable placeholder="选结算单元" style="width:220px">
+              <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
+            </el-select></el-form-item>
+          <el-form-item label="开始年月"><el-date-picker v-model="tdix.ksnyV" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+          <el-form-item label="结束年月"><el-date-picker v-model="tdix.jsnyV" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+          <el-form-item label="含年终奖"><el-select v-model="tdix.nzj" style="width:80px">
+            <el-option value="0" label="0 不含"/><el-option value="1" label="1 含"/></el-select></el-form-item>
+          <wb-dsf-tip menu="人才派遣管理›事项管理›平均工资（按结算单元）" page="td/i/x tdix_cont" area="查询结果" btn="按应发工资"
+            note="PKG_工资发放.PRC_按单位计算平均工资(lb=1) → tc93_pjgz; bc62 后端 e2e 12700/4=3175 已绿">
+            <el-button type="primary" :loading="tdix.busy" @click="tdixRun(1)">按应发工资</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›事项管理›平均工资（按结算单元）" page="td/i/x tdix_cont" area="查询结果" btn="按实发工资"
+            note="PKG_工资发放.PRC_按单位计算平均工资(lb=2) → tc93_pjgz">
+            <el-button type="primary" plain :loading="tdix.busy" @click="tdixRun(2)">按实发工资</el-button>
+          </wb-dsf-tip>
+          <el-button @click="tdixLoad">刷新结果</el-button>
+        </el-form>
+        <pre class="log" v-if="tdix.log">{{ tdix.log }}</pre>
+        <el-table :data="tdix.rows" size="small" border max-height="300">
+          <el-table-column v-for="c in ['aac003','aac002','dbegin','dend','pjgz','gzze','gzys']" :key="c" :prop="c" :label="c" min-width="90"/>
+        </el-table>
+      </el-tab-pane>
+
+      <el-tab-pane name="tddx" label="经济补偿金">
+        <el-form inline size="small">
+          <el-form-item label="合同号"><el-input v-model="tddx.atc900" style="width:110px"/></el-form-item>
+          <el-form-item label="结算单元">
+            <el-select v-model="tddx.atb930" filterable placeholder="选结算单元" style="width:220px">
+              <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
+            </el-select></el-form-item>
+          <el-form-item label="atd049"><el-input v-model="tddx.atd049" style="width:60px"/></el-form-item>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="重新计算补偿金"
+            note="PKG_工资发放.PRC_计算补偿金(atc900+atb930+atd049); TB93 atb90y 门在过程内">
+            <el-button type="primary" :loading="tddx.busy2" @click="tddxCalc">重新计算补偿金</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="查询"
+            note="td04Store_no(通用 Q 码+显式 store 兜底, 零新增后端)">
+            <el-button :loading="tddx.busy" @click="tddxLoad">查询</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="批量导入"
+            note="已在 special.js 补偿金路(td04_bp)接线, 此处不重复">
+            <el-button disabled>批量导入</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="确认/删除/打印"
+            note="未接线: 确认=审核标记域/删除=逻辑删除铁律/打印=无后端(二阶段)">
+            <el-button disabled>确认/删除/打印</el-button>
+          </wb-dsf-tip>
+        </el-form>
+        <pre class="log" v-if="tddx.log">{{ tddx.log }}</pre>
+        <el-table :data="tddx.rows" size="small" border max-height="260" highlight-current-row @current-change="tddxPick">
+          <el-table-column v-for="c in TD04COLS" :key="c" :prop="c" :label="c" min-width="90"/>
+        </el-table>
+        <el-form inline size="small" style="margin-top:6px">
+          <el-form-item v-for="c in TD04COLS" :key="c" :label="c"><el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="保存"
+            note="REQ-f779089b→LemisBusinessMgrPoJo.update (update 通道 rows 整行)">
+            <el-button type="success" :disabled="!tddx.sel" @click="tddxSave">保存</el-button>
+          </wb-dsf-tip>
+        </el-form>
+      </el-tab-pane>
+      </el-tabs>
     </div>`,
     setup() {
-      onMounted(loadSettleBase);
-      return { salary, step, batchRows, onPick, run, stl, settleUnits, settleRun, api };
+      onMounted(onMountedAll);
+      return { tab, salary, step, batchRows, onPick, run, stl, settleUnits, settleRun,
+        tddg, tddgUpload, tddgCommit, tddgLoad, tddgPass,
+        tddb, tddbLoad, tddbDlg, tddbExport,
+        tdix, tdixRun, tdixLoad,
+        tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, api };
     },
   };
 })();
