@@ -3,6 +3,7 @@
 
 链路(同人递进): tc90_bp 新签(生成 AC01/TC90 待审) → 审核通过 → tc90_bp2 更新(改电话落账)
 → tc90_bp3 续签(写 TC90_QDLS + atc90f='2') → tc90_bp4 新增保险(校验面)。
+基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 81; 运行: python3 scripts/e2e_import_sys.py
 前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人; 单位 151/协议 58332/结算单元 37312。
 用法: python3 scripts/e2e_import_sys.py
 说明: Excel 由下载的模板反向填充(按列头中文定位), 同时测到模板生成端点; 断言一律按本 run

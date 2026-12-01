@@ -3,6 +3,7 @@
 
 前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人。
 每一节点走新系统 API(/proc 过程网关 + /interactions 交互网关), 断言跨环节数据传播。
+基线: 桥前鼻祖套件(2026-11-21 前后端缺口总账波); 断言 21; 运行: python3 scripts/e2e_business.py
 用法: python3 scripts/e2e_business.py
 """
 import json
