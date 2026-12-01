@@ -15,3 +15,5 @@ work/seed_tj0*.sql
 scripts/__pycache__/
 work/seed_tc91*.sql
 .codegraph/
+*.class
+__pycache__/
