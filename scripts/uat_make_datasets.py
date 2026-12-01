@@ -101,13 +101,17 @@ def preset_employees():
     sql("INSERT INTO ac01 (aac001, aac002, aac003, aac004, aac006, aab299) VALUES "
         f"(209876002, '{ID2}', '{NAME2}', '{g2}', '1989-11-08', '220100000000')")
     for atc, nm, pid, aac1 in ((209876001, NAME1, ID1, 209876001), (209876002, NAME2, ID2, 209876002)):
+        # 089 polish: atc90p=NULL(未报增→生成名单可命中) / aaa100=经办区划前8位(生成名单
+        # aaa100=oper.aae022[0:8]='41010000', 克隆真值 220100000000 不命中) /
+        # atc90c=2099-11-01(合同起始月=2099, 免跨年分段 82 行/人)
         ov = {"atc900": (atc, False), "aac001": (aac1, False), "aac002": (pid, True),
-              "aac003": (nm, True), "atb90r": ("3", True), "aae002": (YM, False), "aae003": (YM, False)}
+              "aac003": (nm, True), "atb90r": ("3", True), "aae002": (YM, False), "aae003": (YM, False),
+              "atc90p": (None, None), "aaa100": ("41010000", True), "atc90c": ("2099-11-01", True)}
         sel = []
         for c in cols:
             if c in ov:
                 v, is_str = ov[c]
-                sel.append(f"'{v}'" if is_str else str(v))
+                sel.append("NULL" if v is None else (f"'{v}'" if is_str else str(v)))
             else:
                 sel.append(base[c])
         sql("INSERT INTO tc90 (%s) SELECT %s FROM tc90 WHERE atc900=14931"
