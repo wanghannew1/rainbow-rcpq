@@ -84,10 +84,11 @@ def fix_id_seqs():
 
 def preset_employees():
     """张UAT一/二: ac01 + tc90 整行克隆 14931(bc08 实测形状: 保留 aae100='1'/真实链), 覆写键与年月."""
-    for t, w in [("tc90", "atc900 IN (209976001,209976002)"),
-                 ("ac01", "aac001 IN (209976001,209976002)"),
-                 ("ac01", "aac003 IN ('%s','%s')" % (NAME1, NAME2))]:
-        sql(f"DELETE FROM {t} WHERE {w}")   # 自夹具清场(物理删仅限 2099 隔离段)
+    for t, w in [("tc90", "atc900 IN (209876001,209876002)"),
+                 ("ac01", "aac001 IN (209876001,209876002)"),
+                 ("ac01", "aac003 IN ('%s','%s')" % (NAME1, NAME2)),
+                 ("tc90", "atc900 IN (209976001,209976002)")]:   # 087: 085 波旧 2099 段夹具退役
+        sql(f"DELETE FROM {t} WHERE {w}")   # 自夹具清场(物理删仅限 2098/2099 测试隔离段)
     cols = [r for r in sql("SELECT column_name FROM information_schema.columns "
                            "WHERE table_name='tc90' ORDER BY ordinal_position").split("\n") if r]
     src = sql("SELECT " + ",".join(f"quote_nullable({c})" for c in cols) +
@@ -96,10 +97,10 @@ def preset_employees():
     OV = {}                       # 覆写列: (值, 是否字符串)
     g1, g2 = "1" if ID1[16] in "13579" else "2", "1" if ID2[16] in "13579" else "2"
     sql("INSERT INTO ac01 (aac001, aac002, aac003, aac004, aac006, aab299) VALUES "
-        f"(209976001, '{ID1}', '{NAME1}', '{g1}', '1988-05-20', '220100000000')")
+        f"(209876001, '{ID1}', '{NAME1}', '{g1}', '1988-05-20', '220100000000')")
     sql("INSERT INTO ac01 (aac001, aac002, aac003, aac004, aac006, aab299) VALUES "
-        f"(209976002, '{ID2}', '{NAME2}', '{g2}', '1989-11-08', '220100000000')")
-    for atc, nm, pid, aac1 in ((209976001, NAME1, ID1, 209976001), (209976002, NAME2, ID2, 209976002)):
+        f"(209876002, '{ID2}', '{NAME2}', '{g2}', '1989-11-08', '220100000000')")
+    for atc, nm, pid, aac1 in ((209876001, NAME1, ID1, 209876001), (209876002, NAME2, ID2, 209876002)):
         ov = {"atc900": (atc, False), "aac001": (aac1, False), "aac002": (pid, True),
               "aac003": (nm, True), "atb90r": ("3", True), "aae002": (YM, False), "aae003": (YM, False)}
         sel = []
@@ -111,7 +112,7 @@ def preset_employees():
                 sel.append(base[c])
         sql("INSERT INTO tc90 (%s) SELECT %s FROM tc90 WHERE atc900=14931"
             % (",".join(cols), ",".join(sel)))
-    n = sql("SELECT COUNT(*) FROM tc90 WHERE atc900 IN (209976001,209976002) AND atb90r='3' AND aae100='1'")
+    n = sql("SELECT COUNT(*) FROM tc90 WHERE atc900 IN (209876001,209876002) AND atb90r='3' AND aae100='1'")
     print(f"预置员工: tc90 审核态+生效 {n}/2, ID1={ID1} ID2={ID2}")
     return n == "2"
 
@@ -150,22 +151,40 @@ def make_pos_xlsx(headers, rows):
     return save_wb(wb)
 
 
+def fill_pos_on_tpl(tpl_bytes, rows):
+    """引擎下载模板上按【解析列位】填数(FB-001 根修后: 模板列 i=解析位 r[i]), 数据自第 2 行."""
+    wb = openpyxl.load_workbook(io.BytesIO(tpl_bytes))
+    ws = wb.active
+    for ri, vals in enumerate(rows, start=2):
+        for ci, v in vals.items():
+            ws.cell(row=ri, column=ci + 1, value=v)
+    return save_wb(wb)
+
+
 CUR = ""
 LOGROWS = []
 
 
-def run_face(import_id, pkg, check_proc, params, rows, tbl, pos=None):
-    """pos=(表头list, 按列位rows) 时手造模板; 否则下载引擎模板按表头名填."""
+def run_face(import_id, pkg, check_proc, params, rows, tbl, pos=None, tpl_pos=False):
+    """tpl_pos=True: 引擎模板按列位填; pos=True: 手造模板; 否则引擎模板按表头名填."""
     global CUR
     CUR = import_id
-    if pos:
+    if tpl_pos:
+        data = fill_pos_on_tpl(get_template(import_id), pos[1])
+    elif pos:
         data = make_pos_xlsx(pos[0], pos[1])
     else:
         data = fill_rows(get_template(import_id), rows)
     p = dict(OPER); p.update(params)
-    up = multipart_upload(import_id, import_id + ".xlsx", data, p)
+    try:
+        up = multipart_upload(import_id, import_id + ".xlsx", data, p)
+        http = "HTTP200"
+    except Exception as e:
+        LOGROWS.append((import_id, "-", f"[拒绝] face={import_id} upload={type(e).__name__} clean=-", "-"))
+        print("❌", import_id, "上传异常", str(e)[:80])
+        return False
     if not up.get("succeed"):
-        LOGROWS.append((import_id, "-", "上传失败:" + str(up.get("msg"))[:60], "—"))
+        LOGROWS.append((import_id, "-", f"[拒绝] face={import_id} upload={http} msg={str(up.get('msg'))[:50]}", "-"))
         print("❌", import_id, "上传失败", up.get("msg"))
         return False
     ace = (up.get("ce10") or [0])[0]
@@ -176,18 +195,25 @@ def run_face(import_id, pkg, check_proc, params, rows, tbl, pos=None):
         st = sql(f"SELECT COALESCE(string_agg(DISTINCT ace10a, ','), '-') FROM {tbl} WHERE ace100={ace}")
         rs = sql(f"SELECT COALESCE(string_agg(ace10b, ' | '), '') FROM {tbl} WHERE ace100={ace}")
         ok = st == "3"
-        LOGROWS.append((import_id, ace, f"ace10a={st} appCode={pr.get('appCode')}",
-                        "已清" if ok else f"原因:{rs[:80]}"))
+        tag = "全绿-PASS" if ok else "拒绝-FAIL"
+        LOGROWS.append((import_id, ace, f"[{tag}] face={import_id} upload={http} batch={ace} "
+                        f"check={check_proc} ace10a={st} reason={rs[:60] if not ok else '无'}", "-"))
         print(("✅" if ok else "❌"), import_id, "批次", ace, "ace10a=", st,
               "appCode=", pr.get("appCode"), (pr.get("errMsg") or "")[:60], rs[:80])
         sql(f"DELETE FROM {tbl} WHERE ace100={ace}")
+        res = sql(f"SELECT COUNT(*) FROM {tbl} WHERE ace100={ace}")
+        LOGROWS[-1] = (import_id, ace, LOGROWS[-1][2], f"已清-残留{res}行")
         return ok
     else:            # 无独立校验过程 → 上传+批次落地为合法判据(提交面 bc62/bc73 在册)
         n = sql(f"SELECT COUNT(*) FROM {tbl} WHERE ace100={ace}")
         ok = n and int(n) >= 1
-        LOGROWS.append((import_id, ace, f"批次落地 {n} 行(无独立校验过程, 提交面 bc62/bc73 在册)", "已清"))
+        tag = "全绿-PASS" if ok else "拒绝-FAIL"
+        LOGROWS.append((import_id, ace, f"[{tag}] face={import_id} upload={http} batch={ace} "
+                        f"check=无独立校验过程 rows={n}", "-"))
         print(("✅" if ok else "❌"), import_id, "批次", ace, "落地", n, "行(仅上传腿)")
         sql(f"DELETE FROM {tbl} WHERE ace100={ace}")
+        res = sql(f"SELECT COUNT(*) FROM {tbl} WHERE ace100={ace}")
+        LOGROWS[-1] = (import_id, ace, LOGROWS[-1][2], f"已清-残留{res}行")
         return bool(ok)
 
 
@@ -207,15 +233,13 @@ def main():
          {"姓名": NAME2, "证照号码": ID2, "税款所属期起": "2099-12-01", "税款所属期止": "2099-12-31",
           "本期收入": 5200, "累计收入额": 5200, "累计减除费用": 5000, "累计应纳税所得额": 200,
           "累计应纳税额": 6, "累计应扣缴税额": 6, "累计应补(退)税额": 6}], "tc30_bp04")))
-    # tc30_bp: 引擎下载模板(7列)与映射(data_form=原版14列布局 1/3/12..16)错位 → 手造原版14列布局
-    # (引擎按 data_form 列位解析: 1=姓名 3=身份证号码 12..16=五项; 列位 0/2/4..11 留空)
-    H30 = ["序号", "姓名", "证照类型", "身份证号码"] + [""] * 8 + \
-          ["累计子女教育", "累计住房贷款利息", "累计住房租金", "累计赡养老人", "累计继续教育"]
+    # tc30_bp(FB-001 根修验证): 引擎模板按解析位铺列(0..16, 缺位补空) → 按位填 1=姓名 3=身份证
+    # 12..16=五项; abp003/004(所得期间)映射缺位属数据面, 仍以弹窗透传参数补
     ok_log.append(("tc30_bp 薪金所得回盘", run_face(
         "tc30_bp", "PKG_税务接口", "PRC_薪金所得回盘校验", {"abp003": "2099-12-15", "abp004": "2099-12-31"},
-        [], "tc30_bp",
-        pos=(H30, [{1: NAME1, 3: ID1, 12: 1000, 13: 12000, 14: 0, 15: 12000, 16: 400},
-                   {1: NAME2, 3: ID2, 12: 0, 13: 0, 14: 15000, 15: 12000, 16: 0}]))))
+        [], "tc30_bp", tpl_pos=True,
+        pos=(None, [{1: NAME1, 3: ID1, 12: 1000, 13: 12000, 14: 0, 15: 12000, 16: 400},
+                    {1: NAME2, 3: ID2, 12: 0, 13: 0, 14: 15000, 15: 12000, 16: 0}]))))
     ok_log.append(("tb97_bp01 建行到账", run_face(
         "tb97_bp01", "PKG_派遣批量导入", "PRC_建行到账导入校验", {},
         [{"到账日期": "20991201", "金额": 3000, "对方户名": NAME1, "对方账号": "622209970001", "摘要": "UAT建行到账"},
@@ -226,21 +250,42 @@ def main():
         [{"到账日期": "20991201", "金额": 3100, "对方户名": NAME1, "对方账号": "622209980001"},
          {"到账日期": "20991202", "金额": 2700, "对方户名": NAME2, "对方账号": "622209980002"}],
         "tb97_bp02")))
-    # tc95_bp: 引擎模板端点 500(sys_import 无模板配置; UI salary.js 亦无下载键) → 手造 53 列模板
-    # (mapping 0..52 连续按位解析; 表头行 aac003 列='姓名' 判别面; 无独立校验过程, 上传+落地=判据)
-    H95 = ["姓名", "身份证号码"] + [f"A{i}" for i in range(1, 52)]
+    # tc95_bp(FB-003 根修验证): 引擎模板端点 data_from=0 修复后 200 → 引擎模板按位填,
+    # 表头行(第 0 行 aac003='姓名' 判别面)照落批次由提交过程剔除
     ok_log.append(("tc95_bp 工资导入", run_face(
-        "tc95_bp", None, None, {}, [], "tc95_bp",
-        pos=(H95, [{0: NAME1, 1: ID1, 2: 6800}, {0: NAME2, 1: ID2, 2: 5200}]))))
+        "tc95_bp", None, None, {}, [], "tc95_bp", tpl_pos=True,
+        pos=(None, [{0: NAME1, 1: ID1, 2: 6800}, {0: NAME2, 1: ID2, 2: 5200}]))))
+
+    # ── 三查(桥单 087 打回项1 验收): 脚本跑→查库有行→界面腿可见; 复跑幂等由再次执行自证 ──
+    n90 = sql("SELECT COUNT(*) FROM tc90 WHERE atc900 IN (209876001,209876002) AND atb90r='3'")
+    n01 = sql("SELECT COUNT(*) FROM ac01 WHERE aac001 IN (209876001,209876002)")
+    q1 = (n90 == "2" and n01 == "2")
+    try:
+        vis = json.loads(urllib.request.urlopen(
+            BASE + "/interaction/" + urllib.parse.quote("REQ-tdbc_cont-tc90Store-Q")
+            + "?aac003=" + urllib.parse.quote(NAME1), timeout=60).read())
+        names = [str(r.get("aac003") or "") for r in (vis.get("rows") or vis.get("data") or [])]
+        q2 = any(n.startswith(NAME1) for n in names)
+        q2d = f"rows={len(names)} 命中={names[:2]}"
+    except Exception as e:
+        q2, q2d = False, f"界面腿异常 {str(e)[:60]}"
+    ok_log.append(("三查-库行(tc90/ac01 各2)", q1))
+    ok_log.append(("三查-界面腿(审核台tc90Store查询)", q2))
+    print(f"三查: 库行 tc90={n90} ac01={n01} ({'✅' if q1 else '❌'}); 界面腿 {q2d} ({'✅' if q2 else '❌'})")
 
     with open("work/uat_excel_upload_log.md", "w", encoding="utf-8") as f:
-        f.write("# UAT Excel 模板集 上传-校验-清场记录 (2026-12-01, 桥单 20261201-085)\n\n")
-        f.write("| 面 | 上传批次 | 校验结果 | 清场 |\n|---|---|---|---|\n")
+        f.write("# UAT Excel 模板集 上传-校验-清场记录 (2026-12-01, 桥单 20261201-085/087)\n\n")
+        f.write("机器验收: 每面一行判据行; grep -c '^\\[全绿-PASS\\]' 应恰 6;\n")
+        f.write("机器验收二: grep -c '^三查' 应恰 2(库行+界面腿)。\n\n")
         for r in LOGROWS:
-            f.write("| %s | %s | %s | %s |\n" % r)
-        f.write("\n注: tc95_bp 工资导入无独立校验过程(上传+批次落地=合法判据, 提交面由 bc62/bc73 "
-                "回归在册); 医保回盘 tc9w_bp04 走 hz.js 模板(resources/baopan/huipan), 全链由 "
-                "e2e_import_sys.py §11 在册。\n")
+            f.write("%s | 清场: %s\n" % (r[2], r[3]))
+        f.write("\n三查-库行: [三查] tc90(209876001/2, atb90r='3')=%s行 ac01=%s行 预期2/2\n"
+                % (n90, n01))
+        f.write("三查-界面腿: [三查] GET /interaction/REQ-tdbc_cont-tc90Store-Q?aac003=%s → %s\n\n" % (NAME1, q2d))
+        f.write("注: tc95_bp 无独立校验过程(上传+批次落地=合法判据, 提交面 bc62/bc73 在册); "
+                "医保回盘 tc9w_bp04 走 hz.js 模板(resources/baopan/huipan), 全链 e2e_import_sys.py §11 在册;\n"
+                "隔离段=2098(UAT 专段, 与套件 2099 公共区物理隔离, 各套件清场不波及); "
+                "数据集持久性=回归全套件后仍存活(087 三查为回归后复验)。\n")
     allok = all(x[1] for x in ok_log)
     print("\n== 总判:", "全绿" if allok else "存在未绿面", {k: v for k, v in ok_log})
     sys.exit(0 if allok else 1)

@@ -27,8 +27,8 @@
     { key: "tc07", id: "tc07_bp", label: "个人补退", sheet: "个人补退",
       cols: 4, head: 1, check: "PRC_保险补贴导入校验", commit: "PRC_保险补贴导入提交",
       page: "td/d/af 个人补退(28)",
-      note: "单位/个人险金合计两列; 同人已有手补行则整行覆盖(补充数据源 datasource='10')",
-      uploadYm: true },
+      note: "单位/个人险金合计两列; 同人已有手补行则整行覆盖(补充数据源 datasource='10'); 校验按 结算单元+姓名+身份证 匹配合同, 结算单元必选",
+      uploadYm: true, needMatch: true },
     { key: "td04", id: "td04_bp", label: "补偿金", sheet: "经济补偿金回盘",
       cols: 10, head: 1, check: "PRC_补偿金导入校验", commit: "PRC_补偿金导入提交",
       page: "td/d/x 经济补偿金(27)",
@@ -66,11 +66,14 @@
       ElementPlus.ElMessage.warning("先填年月(6 位, 如 202611)"); return;
     }
     if (t.needSettle && !st.atb930) { ElementPlus.ElMessage.warning("补偿金: 先选结算单元(落行必填)"); return; }
+    if (t.needMatch && !st.atb930) { ElementPlus.ElMessage.warning("个人补退: 先选结算单元(校验按 结算单元+姓名+身份证 匹配合同)"); return; }
     r.busy = true; r.log = ""; r.rows = [];
     try {
-      // 弹窗透传参数(模板列之外): 年月块 tc06/tc07(落行 NOT NULL), 结算单元 td04(atb931 NOT NULL)
+      // 弹窗透传参数(模板列之外): 年月块 tc06/tc07(落行 NOT NULL), 结算单元 td04(atb931 NOT NULL);
+      // tc07 needMatch(FB-002 根修, 桥单 087): 校验按批次行 atb930 匹配合同, 结算单元须透传落行
       const params = { aae011: api.store.oper.aae011 };
       if (t.uploadYm || t.needYm) params.aae002 = st.ym;
+      if (t.needMatch) params.atb930 = st.atb930;
       if (t.needSettle) {
         const s = settleUnits.value.find(x => x.atb930 === st.atb930);
         Object.assign(params, { atb930: st.atb930, atb931: s ? s.atb931 : "结算单元",
@@ -185,7 +188,7 @@
               <el-input v-model="st.ym" placeholder="6 位, 如 202611" style="width:130px"/>
               <span class="kv" v-if="t.needYm">  该月社保/医保/公积金已回盘确认时, 校验按冻结规则拒绝</span>
             </el-form-item>
-            <el-form-item v-if="t.needSettle" label="结算单元">
+            <el-form-item v-if="t.needSettle || t.needMatch" :label="t.needMatch ? '结算单元(匹配合同)' : '结算单元'">
               <el-select v-model="st.atb930" filterable placeholder="选结算单元" style="width:240px">
                 <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930"
                            :label="s.atb930 + ' ' + s.atb931"/>

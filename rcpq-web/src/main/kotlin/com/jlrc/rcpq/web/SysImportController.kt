@@ -229,13 +229,19 @@ class SysImportController(private val jdbcTemplate: JdbcTemplate, private val au
         val phys = if (table.isEmpty()) emptySet() else jdbcTemplate.query(
             "SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=?",
             { rs, _ -> rs.getString(1) }, table).toSet()
-        val cols = jdbcTemplate.query(
+        val mapped = jdbcTemplate.query(
             "SELECT data_form::int AS df, min(coalesce(description, data_to)) AS label, min(data_to) AS col " +
                 "FROM sys_import_mapping WHERE import_id=? AND data_form ~ '^[0-9]+$' " +
                 "GROUP BY data_form::int ORDER BY 1",
             { rs, _ -> Triple(rs.getInt("df"), rs.getString("label"), rs.getString("col")) }, importId)
-            .map { (_, label, col) -> if (phys.isNotEmpty() && col !in phys) "※$label" else label }
-        if (cols.isEmpty()) return ResponseEntity.notFound().build()
+        if (mapped.isEmpty()) return ResponseEntity.notFound().build()
+        // FB-001 根修(桥单 20261201-087): 稀疏 data_form 按【解析位】铺列+缺位补空列头——
+        // 模板第 i 列=引擎解析读的 r[i]; 旧 GROUP BY 压缩连排使 tc30_bp 下载模板 7 连列
+        // 对照解析位 1/3/12..16 全错位(FB-001)。映射表为同步表只读, 布局修正只在生成器。
+        val maxDf = mapped.maxOf { it.first }
+        val byDf = mapped.associate { (df, label, col) ->
+            df to if (phys.isNotEmpty() && col !in phys) "※$label" else label }
+        val cols = (0..maxDf).map { byDf[it] ?: "" }
 
         XSSFWorkbook().use { wb ->
             val sheet = wb.createSheet("Sheet0")
@@ -280,13 +286,18 @@ class SysImportController(private val jdbcTemplate: JdbcTemplate, private val au
                         (DATE_HINTS[importId]?.let { "; $it" } ?: ""))
             }
 
-            val hr = row(startRow - 1)
+            // FB-003 根修(桥单 20261201-087): data_from=0 面(tc95_bp 工资导入)列头落第 0 行、
+            // 数据自第 1 行——旧 row(startRow-1)=row(-1) POI 抛异常=模板端点 500。
+            // 引擎 headRowNumber(0) 整读: 表头行照落批次, 提交过程按 aac003='姓名' 判别面剔除(东软同款)。
+            val hdrAt = if (startRow >= 1) startRow - 1 else 0
+            val bodyFrom = maxOf(startRow, 1)
+            val hr = row(hdrAt)
             cols.forEachIndexed { i, name ->
                 hr.createCell(i).apply { setCellStyle(headStyle); setCellValue(name) }
                 sheet.setColumnWidth(i, 20 * 256)
             }
             for (r in 0 until 20) {
-                val fr = row(startRow + r)
+                val fr = row(bodyFrom + r)
                 for (i in cols.indices) fr.createCell(i).cellStyle = bodyStyle
             }
 

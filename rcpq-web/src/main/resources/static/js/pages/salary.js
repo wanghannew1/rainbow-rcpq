@@ -90,6 +90,19 @@
   // ── ③ 导入工资审核 (tddg) ──
   const tddg = reactive({ file: null, ace: "", atb930: null, aae002: _now(), atc937: "1",
     log: "", busy: false, rows: [], sel: [], passLog: "" });
+  async function tddgTemplate() {
+    // FB-003 根修(桥单 087): 引擎模板生成器已支持 data_from=0 面 → 下载键补齐(旧 500 根因=POI row(-1))
+    try {
+      const b = await fetch("/import/sys/tc95_bp/template");
+      if (!b.ok) throw new Error("HTTP " + b.status);
+      const bl = await b.blob();
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(bl);
+      a.download = "工资导入模板(tc95_bp).xlsx";
+      a.click(); URL.revokeObjectURL(a.href);
+      ElMessage.success("模板已下载(53 列; 表头行 aac003='姓名' 为判别面, 下方填数据行)");
+    } catch (e) { ElMessage.error("模板下载失败: " + e.message); }
+  }
   async function tddgUpload() {
     if (!tddg.file) { ElMessage.warning("先选择工资导入 Excel(tc95_bp 模板)"); return; }
     if (!tddg.atb930) { ElMessage.warning("先选结算单元(提交必填)"); return; }
@@ -330,6 +343,7 @@
           <el-form-item><input type="file" @change="e=>{tddg.file=e.target.files[0]||null}"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_cont" area="工资信息导入" btn="导入"
             note="Excel→/import/sys tc95_bp 批次(seq_tc95_id); 表头行 aac003='姓名' 判别面">
+            <el-button @click="tddgTemplate">下载模板</el-button>
             <el-button :loading="tddg.busy" @click="tddgUpload">导入 Excel</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_cont" area="工资信息导入" btn="提交"
@@ -459,7 +473,7 @@
     setup() {
       onMounted(onMountedAll);
       return { tab, salary, step, batchRows, onPick, run, stl, settleUnits, settleRun,
-        tddg, tddgUpload, tddgCommit, tddgLoad, tddgPass,
+        tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass,
         tddb, tddbLoad, tddbDlg, tddbExport,
         tdix, tdixRun, tdixLoad,
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, api };
