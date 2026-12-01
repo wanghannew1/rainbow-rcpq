@@ -55,6 +55,8 @@
       q: "REQ-353af68215864109a067b80c718d8225" },
     { key: "dag", label: "到账批次查询", page: "未入册 tddag_cont", note: "TC01 到账行(未入册页, 查询腿活)",
       q: "REQ-1ad4d531c0d245dbb60866f367945c03" },
+    { key: "tdhaa", label: "工资发放查询(tdhaa)", page: "月费用 tddaa/tdhaa", note: "旧 td/h/aa 工资发放台账(月费用/发放流水宽视图)读面; 桥单 104 补面(096 待补清)",
+      q: "REQ-b27b59136ce24590bd6181da1d5d4df1" },
   ];
 
   const st = reactive({ tab: "hb", grids: {} });
@@ -76,6 +78,27 @@
       ElMessage.success("已保存"); load(k);
     }).catch(e => ElMessage.error("保存失败: " + e.message));
   }
+  // ── azba 家族表单(桥单 104 补面: azba/azbb/azbd 同族一次表单化) ──
+  const azba = reactive({ field: "aac003", q: "", rows: [], row: null, busy: false, saving: false });
+  function azbaSearch() {
+    if (!azba.q) { ElMessage.warning("先输入姓名/身份证前缀"); return; }
+    azba.busy = true;
+    const params = {}; params[azba.field + "__like"] = azba.q;
+    api.iquery("REQ-azba_cont-ac01Store-Query", params).then(r => {
+      azba.rows = r.rows || [];
+      azba.row = azba.rows.length ? Object.assign({}, azba.rows[0]) : null;
+      ElMessage.info(`命中 ${azba.rows.length} 行(每页 10), 已载入第一行可编辑`);
+      azba.busy = false;
+    }).catch(e => { ElMessage.error(e.message); azba.busy = false; });
+  }
+  function azbaSave() {
+    if (!azba.row) { ElMessage.warning("先查询并载入员工"); return; }
+    azba.saving = true;
+    api.interaction("REQ-azba_cont-ac01Store-Save", { rows: [azba.row] }).then(() => {
+      ElMessage.success("变更已保存(changeJbxx→AC01/TC90/TC90_LIST 留痕)");
+      azba.saving = false;
+    }).catch(e => { ElMessage.error("保存失败: " + e.message); azba.saving = false; });
+  }
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
     if (q.get("sub")) st.tab = q.get("sub"); // ?tab=query&sub=hm 深链接
@@ -86,7 +109,7 @@
     template: `
     <div class="page">
       <el-tabs v-model="st.tab" @tab-change="k=>{ if(!st.grids[k].rows.length) load(k) }">
-        <el-tab-pane v-for="t in TABS" :key="t.key" :name="t.key" :label="t.label">
+        <el-tab-pane v-for="t in gridTabs" :key="t.key" :name="t.key" :label="t.label">
           <div class="kv">{{ t.note }}</div>
           <wb-dsf-tip :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="查询"
             note="GET REQ-Q→QueryExecutor(回填清单自动解析 store, 10 行/页)">
@@ -97,12 +120,39 @@
           </el-table>
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>
         </el-tab-pane>
+        <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
+          <div class="kv">azba/azbb/azbd 同族一次表单化(桥单 104): 个人基本信息变更 changeJbxx→AC01/TC90/TC90_LIST 留痕; 查询后编辑三个常用字段保存</div>
+          <el-form inline style="margin-top:8px">
+            <el-form-item label="检索">
+              <el-select v-model="azba.field" style="width:110px">
+                <el-option value="aac003" label="姓名"/>
+                <el-option value="aac002" label="身份证"/>
+              </el-select>
+              <el-input v-model="azba.q" placeholder="前缀, 如: 张UAT" style="width:180px" @keyup.enter="azbaSearch"/>
+              <el-button type="primary" size="small" :loading="azba.busy" @click="azbaSearch">查询</el-button>
+            </el-form-item>
+          </el-form>
+          <el-form v-if="azba.row" label-width="110px" style="max-width:640px">
+            <el-form-item label="姓名"><el-input v-model="azba.row.aac003" disabled/></el-form-item>
+            <el-form-item label="身份证"><el-input v-model="azba.row.aac002" disabled/></el-form-item>
+            <el-form-item label="联系电话"><el-input v-model="azba.row.aae005" placeholder="aae005"/></el-form-item>
+            <el-form-item label="居住地址"><el-input v-model="azba.row.aac010" placeholder="aac010"/></el-form-item>
+            <el-form-item label="户口性质"><el-input v-model="azba.row.aac009" placeholder="aac009"/></el-form-item>
+            <el-form-item>
+              <wb-dsf-tip menu="人才派遣管理›员工管理›个人基本信息变更" page="az/b/a azba_cont" area="基本信息变更" btn="保存"
+                note="REQ-azba_cont-ac01Store-Save→AzbaService.changeJbxx(整行 update 通道)">
+                <el-button type="primary" :loading="azba.saving" @click="azbaSave">保存变更</el-button>
+              </wb-dsf-tip>
+            </el-form-item>
+          </el-form>
+          <div v-else class="kv">先检索并载入员工行</div>
+        </el-tab-pane>
       </el-tabs>
       <div class="kv">未接线名单(079+081): td/h/ab 保险统计☠ + 财务域 8 页☠(tdla 工资发放/tdlc 可发确认/tdld·tdls 到账/tdlt 垫付申请/tdlu 发票申请单位/tdlw 欠费核销/tdlz 垫付审核——卷45 BROKEN)+tdba 新增申请☠+tdna 提醒管理☠(查询腿已在 nb 标签)+td/f 全段无 cont.jsp; tdil/tdim/tdiq/tdis 无注册码; TD10 族待考; 需后端 9 proc(增减确认/过月族)=死候选证据随 079 回执</div>
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, load, onSave, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, onSave, api };
     },
   };
 })();

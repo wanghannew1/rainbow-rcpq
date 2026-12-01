@@ -14,3 +14,14 @@ CREATE INDEX IF NOT EXISTS idx_tb91_atb911_atb91z ON tb91 (atb911, atb91z);
 
 -- 分段视图 join 侧(tc90.atc900 若 PK 已覆盖则本条为 no-op 留档)
 CREATE INDEX IF NOT EXISTS idx_tc90_atc900 ON tc90 (atc900);
+
+-- 桥单 20261201-104 BC-03 改写配套: 三张回盘子表复合索引(LATERAL 探针支撑)
+CREATE INDEX IF NOT EXISTS idx_tc9w_bp_probe ON tc9w_bp (aac002, aac003, aae002);
+CREATE INDEX IF NOT EXISTS idx_tc9w_bp01_probe ON tc9w_bp01 (aac002, aac003, aae002);
+CREATE INDEX IF NOT EXISTS idx_tc9w1_probe ON tc9w1 (aac002, aac003, aae002);
+
+-- 桥单 20261201-104 BC-03 改写配套(补): bp04/bp09/bp02/tc9u_bp03 探针索引
+CREATE INDEX IF NOT EXISTS idx_tc9w_bp04_probe ON tc9w_bp04 (aac002, aac003, aae002);
+CREATE INDEX IF NOT EXISTS idx_tc9w_bp09_probe ON tc9w_bp09 (aac002, aac003, aae002);
+CREATE INDEX IF NOT EXISTS idx_tc9w_bp02_probe ON tc9w_bp02 (aac002, aac003, aae002);
+CREATE INDEX IF NOT EXISTS idx_tc9u_bp03_probe ON tc9u_bp03 (abp002, aac003, aae002);
