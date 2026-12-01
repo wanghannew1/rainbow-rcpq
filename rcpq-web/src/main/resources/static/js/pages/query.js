@@ -51,7 +51,7 @@
       q: "REQ-tdbc_cont-tc90Store-Q" },
     { key: "bb", label: "新增员工信息申请", page: "员工信息查询 tdbb_cont", note: "ALIVE; doNewHt/doTerminate 路由在册",
       q: "REQ-tdbb_cont-tc90Store-Q" },
-    { key: "nb", label: "提醒事项管理", page: "提醒事项 tdnb_cont", note: "TJ0Z3 提醒行; td/n/a 管理页 BROKEN☠(卷45)不接, 查询腿只读",
+    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』实为 tdna 已判死不接; 查询腿只读",
       q: "REQ-353af68215864109a067b80c718d8225" },
     { key: "dag", label: "到账批次查询", page: "未入册 tddag_cont", note: "TC01 到账行(未入册页, 查询腿活)",
       q: "REQ-1ad4d531c0d245dbb60866f367945c03" },
