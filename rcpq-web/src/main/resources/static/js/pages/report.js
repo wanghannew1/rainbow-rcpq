@@ -1,0 +1,183 @@
+/* 异动申请工作台(员工异动/补退费管理族 8 标签, 桥单 20261201-077 B7-4):
+   七险种报增/报减申请页(五险一金 tdca 社保增/tdcb 社保减/tdcaf 市医保减/tdcag 公积金减/
+   tdcax 省医保增/tdcbe 省医保减/tdcbo 省工伤减)+参保异议查询(tdcan)。
+   通道(零新增后端): 生成名单=PKG_保险人员增减.PRC_五险种人员增减(flag 1 增/2 减,
+   bc63 后端 e2e 五险种全绿); 报增员工=PRC_四险种报增员工; 网格=QueryExecutor
+   (tc90Store/tc9wStore_grid 显式 store 兜底)。
+   需后端清单(随回执单列, 键渲染+tip): 三险种增减确认/过月/过月撤销 9 proc
+   (社保/医保/公积金 × 3)——确认可报盘的 COM_TC9W 在册但与确认键配套, 一并 tip 待核发。
+   甄别归档(075 先例三分类): 回盘三页(ah 省医保/aj 公积金/bp 省工伤)=hz.js 六险种回盘已接;
+   月垫付(tdce)=yue.js 已接; 参保地变更(tdcbg)=insure.js W6 已接; 平均工资(tdcao)=
+   salary.js tdix 已接(075); 合同报备(tdcaa)=hz.js M5 报备面; 意外险维护(tdcbh)=
+   哈希码 update-only, 查询腿待核(tip)。 */
+(() => {
+  const { reactive, onMounted } = Vue;
+  const { api } = WB;
+  const { ElMessage } = ElementPlus;
+  const ZR = "PKG_保险人员增减.";
+
+  const KINDS = [
+    { key: "a", label: "社保报增", page: "五险一金 tdca_cont", flag: "1",
+      gen: "PRC_社保人员增减", emp: "PRC_社保报增员工" },
+    { key: "b", label: "社保报减", page: "五险一金 tdcb_cont", flag: "2",
+      gen: "PRC_社保人员增减", emp: null },
+    { key: "af", label: "市医保报减", page: "派遣市医保 tdcaf_cont", flag: "2",
+      gen: "PRC_市医保人员增减", emp: null },
+    { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "2",
+      gen: "PRC_公积金人员增减", emp: null },
+    { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1",
+      gen: "PRC_省医保人员增减", emp: "PRC_省医保报增员工" },
+    { key: "be", label: "省医保报减", page: "基础版 tdcbe_cont", flag: "2",
+      gen: "PRC_省医保人员增减", emp: null },
+    { key: "bo", label: "省工伤报减", page: "省工伤 tdcbo_cont", flag: "2",
+      gen: "PRC_省工伤人员增减", emp: null },
+  ];
+
+  const st = reactive({ tab: "a", aaa030: null, aae002: "", heads: [],
+    tc90: [], tc90sel: null, busy: false,
+    grids: {}, c90sel: [], log: "" });
+  KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false }; });
+
+  function iquery(code, params) { return api.iquery(code, params); }
+
+  async function loadTc90() {
+    st.busy = true;
+    try {
+      const r = await iquery("REQ-tdca_cont-tc90Store-Q", { store: "tc90Store" });
+      st.tc90 = r.rows || [];
+      if ((r.totalCount || 0) > 10) ElMessage.info(`命中 ${r.totalCount} 行(每页 10), 请按身份证等用 /wb 查询面细化`);
+    } catch (e) { ElMessage.error(e.message); }
+    st.busy = false;
+  }
+  async function gen(k) {
+    const K = KINDS.find(x => x.key === k);
+    if (!st.aaa030) { ElMessage.warning("先选险金户头"); return; }
+    if (!/^\d{6}$/.test(st.aae002)) { ElMessage.warning("先填业务年月(6 位)"); return; }
+    st.grids[k].busy = true; st.log = "";
+    try {
+      const r = await api.proc(ZR + K.gen,
+        { aaa030: String(st.aaa030), aae002: st.aae002, flag: K.flag,
+          aae011: api.store.oper.aae011, aaa020: api.store.oper.aae022.slice(0, 8) });
+      st.log = `${K.label} 生成名单完成: ` + JSON.stringify(r).slice(0, 120);
+      ElMessage.success("生成名单完成");
+      loadGrid(k);
+    } catch (e) { st.log = "生成失败: " + e.message; }
+    st.grids[k].busy = false;
+  }
+  async function loadGrid(k) {
+    st.grids[k].busy = true;
+    try {
+      const r = await iquery("REQ-tdca_cont-tc9wStore-Q",
+        { store: "tc9wStore_grid", aaa030: st.aaa030 || "" });
+      st.grids[k].rows = r.rows || [];
+    } catch (e) { st.grids[k].rows = []; }
+    st.grids[k].busy = false;
+  }
+  async function emp(k) {
+    const K = KINDS.find(x => x.key === k);
+    if (!K.emp) return ElMessage.warning("该险种无报增员工过程(报减页)");
+    const row = st.tc90sel;
+    if (!row) { ElMessage.warning("先在上表选员工行"); return; }
+    try {
+      const r = await api.proc(ZR + K.emp,
+        { id: String(row.atc900), aae002: st.aae002, aaa030: String(st.aaa030),
+          aaa020: api.store.oper.aae022.slice(0, 8), aae011: api.store.oper.aae011 });
+      ElMessage.success("报增员工完成");
+      st.log = `${K.label} 报增员工 atc900=${row.atc900}: ` + JSON.stringify(r).slice(0, 100);
+      loadGrid(k);
+    } catch (e) { ElMessage.error("报增员工失败: " + e.message); }
+  }
+
+  // ── 参保异议查询 (tdcan) ──
+  const yy = reactive({ rows: [], busy: false });
+  async function yyLoad() {
+    yy.busy = true;
+    try {
+      const r = await iquery("REQ-tdcan_cont-tc9wStore-Q", { store: "tc9wStore_grid" });
+      yy.rows = r.rows || [];
+    } catch (e) { yy.rows = []; }
+    yy.busy = false;
+  }
+
+  async function loadAaa030() {
+    try { st.heads = (await api.wb("/aaa030s")) || []; } catch (e) { st.heads = []; }
+  }
+  function onMountedAll() {
+    const q = new URLSearchParams(location.search);
+    if (q.get("sub")) st.tab = q.get("sub"); // ?tab=report&sub=a 深链接
+    st.aae002 = new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0");
+    loadAaa030();
+  }
+
+  WB.pages.report = {
+    template: `
+    <div class="page">
+      <el-form inline size="small">
+        <el-form-item label="险金户头">
+          <el-select v-model="st.aaa030" filterable clearable placeholder="选户头(aaa030)" style="width:220px"
+                     allow-create default-first-option>
+            <el-option v-for="h in st.heads" :key="h.aaa030" :value="String(h.aaa030)"
+                       :label="h.aaa030 + ' ' + (h.aaa031 || '')"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item label="业务年月">
+          <el-date-picker v-model="st.aae002" type="month" value-format="YYYYMM" style="width:110px"/>
+        </el-form-item>
+      </el-form>
+      <el-tabs v-model="st.tab">
+        <el-tab-pane v-for="K in KINDS" :key="K.key" :name="K.key" :label="K.label">
+          <div class="kv">{{ K.page }} · 生成名单=PKG_保险人员增减.{{ K.gen }}(flag={{ K.flag }}, bc63 五险种后端 e2e 绿)</div>
+          <el-form inline size="small">
+            <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="查询" btn="查询合同"
+              note="GET REQ-tdca_cont-tc90Store-Q (tc90Store 共表, 每页 10 行)">
+              <el-button :loading="st.busy" @click="loadTc90">查询合同</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="生成名单"
+              :note="'PROC '+ZR+K.gen+'(aaa030+aae002+flag='+K.flag+'+aae011+aaa020)'">
+              <el-button type="primary" :loading="st.grids[K.key].busy" @click="gen(K.key)">生成名单</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.emp" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="报增员工"
+              :note="'PROC '+ZR+K.emp+'(id=atc900+aae002+aaa030+aaa020+aae011)'">
+              <el-button type="success" :disabled="!st.tc90sel" @click="emp(K.key)">报增员工</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="确认可报盘"
+              note="需后端: PKG_人才派遣.PRC_COM_TC9W 在册但配套增减确认 proc 缺(9 件清单随回执)——整键待核发后接线">
+              <el-button disabled>确认可报盘</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="过月撤销/批量修改/导入"
+              note="需后端: 增减确认/过月/过月撤销 3 proc 本险种缺(清单随回执); 批量修改/导入=旧端映射 Q 无独立后端">
+              <el-button disabled>过月撤销/批量修改/导入</el-button>
+            </wb-dsf-tip>
+          </el-form>
+          <h4>合同(TC90)</h4>
+          <el-table :data="st.tc90" size="small" border max-height="200" highlight-current-row
+                    @current-change="r=>st.tc90sel=r">
+            <el-table-column v-for="c in ['atc900','aac003','aac002','atc90a','atb930','aae100']" :key="c" :prop="c" :label="c" min-width="90"/>
+          </el-table>
+          <h4>名单(TC9W)</h4>
+          <el-table :data="st.grids[K.key].rows" size="small" border max-height="220">
+            <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9wp','atc9wq']" :key="c" :prop="c" :label="c" min-width="90"/>
+          </el-table>
+          <pre class="log" v-if="st.log">{{ st.log }}</pre>
+        </el-tab-pane>
+
+        <el-tab-pane name="yy" label="参保异议查询">
+          <el-form inline size="small">
+            <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›参保异议查询" page="五险一金 tdcan_cont" area="查询" btn="查询"
+              note="GET REQ-tdcan_cont-tc9wStore-Q (tc9wStore_grid) 只读">
+              <el-button type="primary" :loading="yy.busy" @click="yyLoad">查询</el-button>
+            </wb-dsf-tip>
+          </el-form>
+          <el-table :data="yy.rows" size="small" border max-height="320">
+            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9wp','atc9wq','aaa050']" :key="c" :prop="c" :label="c" min-width="90"/>
+          </el-table>
+          <div class="kv">异议处理=PRC_异议处理/医保异议同步(在册)——处理键随 hz.js 成果确认面, 此处只读</div>
+        </el-tab-pane>
+      </el-tabs>
+    </div>`,
+    setup() {
+      onMounted(onMountedAll);
+      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, loadAaa030, api };
+    },
+  };
+})();
