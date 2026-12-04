@@ -21,6 +21,7 @@
 | docs/parity-tdp.md | td/p 导入域对照 — 东软导入弹窗族·SY_IMPORT 引擎 ↔ 新系统统一导入通道 |
 | docs/parity-ui.md | 界面对照 — 东软页面 ↔ 新系统工作台（逐页并排） |
 | docs/parity-xaaz.md | xa/az 域对照 — 东软 字典·单位·人员·问题平台 ↔ 新系统泛型通道 |
+| docs/runbook-import-audit-baozeng.md | 新签合同→审核→报增 全流程跑通手册（逐步表变更+验证 SQL+张三111 实操卡，2026-12-04） |
 | docs/sync-table-inventory.md | 同步表清单 — 表名 / 内容 / 所在业务 / 判定依据（182 张，2026-11-21） |
 | docs/sync-table-survey.md | 同步表族调查与每晚同步体系（2026-11-21 定稿） |
 | docs/ui-reference.md | 用户界面参考（自动生成 · 渲染态实测） |
