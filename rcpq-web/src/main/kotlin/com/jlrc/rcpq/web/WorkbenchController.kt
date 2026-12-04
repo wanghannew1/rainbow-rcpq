@@ -57,9 +57,15 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         return mapOf("tc90" to tc90, "tb91" to tb91)
     }
 
-    /** 工资核对: 编制 TC93 当月行(从合同带单位/结算单元/经办信息) + 核对批次行 */
+    /** 工资核对: 编制 TC93 当月行(从合同带单位/结算单元/经办信息) + 核对批次行。
+     *  桥单 20261204-133 T3(回执 132 发现 5 定谳落地): atc93p 初值按户头代发标志分道——
+     *  旧 prc_工资名册导出保存按结算单元查户头 SELECT ATB90Y FROM V_AB01_TB90_TB93
+     *  WHERE ATB930=?(工资发放 body:320-330)→DECODE(ATB90Y,'0','0','1')(body:646,
+     *  '0'=代发单元免审, 其余含查 NULL 需审); aae011 去 'jiaq' 硬编码=会话经办人
+     *  (旧=PRM_AAE011, body:318 SELECT * FROM SYS_ORG_USER_UNIT WHERE AAE011=PRM_AAE011)。 */
     data class SalarySetup(
         val atc900: Long, val ym: Long, val atc93aa: String, val atb930: Long,
+        val aae011: String?,
     )
 
     @PostMapping("/salary-setup")
@@ -69,14 +75,18 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             "SELECT COUNT(*) FROM tc93 WHERE atc900=? AND atc931=?",
             Int::class.java, r.atc900, r.ym) ?: 0
         if (exists == 0) {
+            val atb90y = jdbcTemplate.queryForList(
+                "SELECT atb90y FROM v_ab01_tb90_tb93 WHERE atb930=?", r.atb930)
+                .firstOrNull()?.get("atb90y")?.toString()
+            val atc93p = if (atb90y == "0") "0" else "1" // DECODE(ATB90Y,'0','0','1'): NULL→'1'
             jdbcTemplate.update(
                 """INSERT INTO tc93 (atc900, atc930, baz001, baz002, atb900, aab001, aab004, atb930,
                    atb931, aac001, aac002, aac003, atc931, atc932, atc937, aae001, atc93aa, atc93x,
                    atc93p, aae011)
                    SELECT ?, nextval('seq_tc93_atc930'), nextval('seq_sys_baz001'), nextval('seq_sys_baz002'),
                    t.atb900, t.aab001, t.aab004, t.atb930, t.atc90x, t.aac001, t.aac002, t.aac003,
-                   ?, ?, '1', ?, ?::numeric, ?::numeric, '1', 'jiaq' FROM tc90 t WHERE t.atc900=?""",
-                r.atc900, r.ym, r.ym, r.ym, r.atc93aa, r.atc93aa, r.atc900)
+                   ?, ?, '1', ?, ?::numeric, ?::numeric, ?, ? FROM tc90 t WHERE t.atc900=?""",
+                r.atc900, r.ym, r.ym, r.ym, r.atc93aa, r.atc93aa, atc93p, r.aae011 ?: "", r.atc900)
         }
         val atc930 = jdbcTemplate.queryForObject(
             "SELECT atc930 FROM tc93 WHERE atc900=? AND atc931=? LIMIT 1",

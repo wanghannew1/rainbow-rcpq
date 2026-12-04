@@ -35,7 +35,8 @@
     salary.tc930 = ""; salary.batchDone = false; salary.atc93p = null;
     try {
       const setup = await api.wb("/salary-setup", { atc900: Number(salary.atc900),
-        ym: salary.ym, atc93aa: String(salary.atc93aa ?? ""), atb930: Number(salary.atb930) });
+        ym: salary.ym, atc93aa: String(salary.atc93aa ?? ""), atb930: Number(salary.atb930),
+        aae011: api.store.oper.aae011 }); // 桥单133 T3: 会话经办人随登录(旧名册生成 aae011=PRM_AAE011)
       salary.tc930 = setup.atc930;
       salary.log = "① 编制: TC93 atc930=" + salary.tc930 + "  核对批次 " + setup.ace100 + "\n";
       await api.proc("PKG_IMP.PRC_CHECK_TC93", { ace100: String(setup.ace100),
@@ -66,8 +67,8 @@
     if (!stl.atb930) { ElMessage.warning("先选结算单元"); return; }
     if (cancel) {
       try { await ElMessageBox.confirm(
-        "取消结算: 非孤儿工资行(关联真实合同)会触发忠实坏功能第六例——TC31 无 atc930 列," +
-        "旧系统运行时同样报错, TC9P 重置生效后中断。确认继续?", "结算取消"); }
+        "取消结算: 非孤儿工资行(关联真实合同)会触发忠实坏功能第六例——TC31 回退引用 atc930 列" +
+        "(该列缺失的前提已随卷 53 补列失效, 现为保留性报错), 报错即整事务回滚, 无部分生效。确认继续?", "结算取消"); }
       catch (e) { return; }
     }
     stl.busy = true; stl.log = "";

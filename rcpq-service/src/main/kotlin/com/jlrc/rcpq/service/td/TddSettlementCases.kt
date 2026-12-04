@@ -212,10 +212,13 @@ class TddSettlementCases(
                     jdbcTemplate.update("UPDATE tc93 SET atc93ae='0' WHERE atc930=?", key.toLong())
                 }
                 // 【坏功能第六例】原 "update TC31 set aae100='0', atc930=''" — TC31 表无 atc930 列
-                // (PG 镜像自 Oracle user_tab_columns), 旧 HQL 运行时 ORA-00904 → 顶层 WHEN OTHERS
-                // → appCode=-1, 循环中断。忠实保留: 报错即止(此前 TC9P 重置已生效)
+                // (该前提已随卷 53 补列 2026-11-25 失效, 现为保留性报错; 旧源 OTHERS 不上抛
+                // RCPQ_FZ body:2367-2371 → appCode=-1 循环中断)。忠实保留: @Transactional 内抛出=
+                // 报错即整事务回滚, 无部分生效——上面 TC9P/TC93 重置随回滚一并撤销、不持久
+                // (回执 132 发现 2 定谳: 旧 Java 层提交纪律不可考, 不臆造部分生效语义;
+                // cancelled 恒 0 照旧如实)。桥单 20261204-133 T1/T2。
                 throw IllegalStateException(
-                    "取消费用结算认出错，错误信息：ORA-00904: \"ATC930\": 标识符无效 (TC31 无此列, 旧系统运行时同样报错)，请将错误信息发给维护工程师")
+                    "取消费用结算认出错，错误信息：ORA-00904: \"ATC930\": 标识符无效 (TC31 无此列——前提已随卷 53 补列失效, 现为保留性报错)，请将错误信息发给维护工程师")
                 // 回退折子信息(TC91_LOG 流水还原 TC91, 删流水)
                 val logs = jdbcTemplate.query(
                     "SELECT atc910, atc913, atc916 FROM tc91_log WHERE atc930=?",
