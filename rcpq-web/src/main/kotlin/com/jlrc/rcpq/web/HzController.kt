@@ -910,9 +910,11 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
                     val result = cellStr(row, h["申报结果"])
                     if (result.isNullOrBlank()) continue
                     val idCard = cellStr(row, h["公民身份证号码"])?.let { id15to18(it) }
-                    // 源行为=证件优先+报盘行序兜底(回盘文件行序=推送行序的前提);
-                    // 新系统修正: 回盘文件自带证件号, 证件未命中推送名册=名册与回盘不一致,
-                    // 行序硬对齐会把结果写到别人台账(错配比拒绝危险) → 未命中即拒(2026-11-19)
+                    // 旧校验(单116 勘误, 回执117): PRC_省医保异动回盘校验按证件匹配
+                    // (AAC002→TC90 MAX(ATC900), 未命中 ace10a='2' "匹配员工信息出错|",
+                    // work/reader_corpus.txt:39913-40071 实文)——旧侧无行序兜底。
+                    // 新侧差异: 匹配前移到导入时(推送名册 byId), 未命中即拒不入台账
+                    // (防错配保守化, 2026-11-19; 单116 裁决接受)。
                     val w = idCard?.let { byId[it] }
                     if (w == null) {
                         unmatched++
@@ -951,6 +953,9 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
                         "单位缴纳医疗", "划个人帐户", "单位缴纳工伤", "单位缴纳生育",
                         "费款所属期", "个人编号"))
                     val idCard = cellStr(row, h["身份证号码"])?.let { id15to18(it) }
+                    // 旧校验(PRC_市医保异动回盘校验, work/reader_corpus.txt:41458-41742)按证件
+                    // 匹配(±15↔18 转换)无行序机制; 下行行序兜底=新侧补充(潜在错配风险, 与
+                    // smedical 拒收未对齐, 待裁决——flow-spec 01 册对照表 #14 如实挂账)
                     val w = (idCard?.let { byId[it] }) ?: ids.getOrNull(seq)
                     if (w == null) {
                         unmatched++; rejects.add("R${r + 1}: 无对应名册行"); seq++; continue
