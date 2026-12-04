@@ -12,10 +12,10 @@
   const PKG = "PKG_派遣批量导入.";
 
   const TABS = [
-    { key: "bp", id: "tc90_bp", label: "新签导入", sheet: "人才派遣员工合同报盘表",
-      cols: 54, head: 8, check: "PRC_员工导入校验", commit: "PRC_员工导入提交",
+    { key: "bp", id: "tc90_impnew", label: "新签导入", sheet: "合同批量导入模板",
+      cols: 60, head: 4, check: "PRC_员工导入校验", commit: "PRC_员工导入提交",
       page: "td/b/p 派遣员工管理·新签导入弹窗",
-      note: "Excel 带 人/合同/参保 54 列; 模板前 8 行为表头(列头在第 8 行); 提交后生成 AC01/TC90/TC90_LIST/TB91(20·2 待审), 转新签审核台" },
+      note: "Excel 60 列(人员/合同/五险一金参保全列, 东软同款 tc90_impnew 版式, 旧弹窗静态模板一致); 模板前 4 行为表头(列头第 4 行, 数据自第 5 行); 民族/联系电话/证件有效期/费用开始年月等在模板列内填(AA95: 费用开始年月须≥下月); 弹窗仅透传 单位/协议/结算单元 4 参(东软弹窗同款); 提交后生成 AC01/TC90/TC90_LIST/TB91(20·2 待审), 转新签审核台" },
     { key: "bp2", id: "tc90_bp2", label: "更新导入", sheet: "人才派遣员工合同更新表",
       cols: 15, head: 4, check: "PRC_员工更新校验", commit: "PRC_员工更新提交",
       page: "td/b/p 派遣员工管理·更新导入弹窗",
@@ -34,14 +34,8 @@
     tab: "bp", aab001: null, atb900: null, atb930: null,
     baseErr: "", busy: false,
   });
-  // 新签弹窗参数(东软弹窗字段, 不在 54 列模板内 → parameters 透传): 民族/人员类别等默认值
-  // 与 /wb/hire-batch 单人路线一致; 联系电话+证件有效期是校验硬性必填, 服务费随单位协议填写
-  const bp = reactive({
-    aac005: "01-汉族", aac011: "", aac012: "91-其他人员", aac009: "10-城镇失业",
-    aac013: "1-城镇新增", aae00p: "1-派遣", aae005: "", atc90ax: "", atc902: "",
-    atb90a: null, atb90b: "0",
-  });
-  const ygCodes = ref([]);   // AAE00P 人员类别码表(同 hire 页下拉)
+  // 60 列 impnew 版式自带 民族/人员类别/联系电话/证件有效期/服务费 等列(东软弹窗同款,
+  // parameters 只透传 单位/协议/结算单元 4 参) — 勿再补默认参数透传, 会覆盖 Excel 填值(探针实证)
   // 每路独立的批次运行态: {file, ace, baz002, overlong, log, rows, table}
   const runs = reactive({});
   TABS.forEach(t => { runs[t.key] = reactive({ file: null, ace: null, baz002: null,
@@ -91,7 +85,6 @@
       units.value = (await api.wb("/units")) || [];
       settleUnits.value = (await api.wb("/settle-units")) || [];
       agreementsAll.value = (await api.wb("/agreements").catch(() => [])) || [];
-      ygCodes.value = await api.codes("AAE00P");
       if (!units.value.length) st.baseErr = "单位清单为空(接口通但无数据)";
     } catch (e) { st.baseErr = "基础数据加载失败: " + e.message; }
   }
@@ -122,21 +115,17 @@
     if (!st.aab001 || !st.atb900 || !st.atb930) {
       ElementPlus.ElMessage.warning("单位 / 派遣协议 / 结算单元都要选(东软弹窗公共参数, 透传批次行)"); return;
     }
-    if (t.key === "bp" && (!bp.aae005 || !bp.atc90ax || !bp.aae00p)) {
-      ElementPlus.ElMessage.warning("新签: 人员类别 / 联系电话 / 身份证有效期必填(校验硬性要求)"); return;
-    }
     const unit = units.value.find(u => u.aab001 === st.aab001);
+    // 新签(tc90_impnew 60 列)忠实东软弹窗: 只透传 4 参, 费用开始年月等以 Excel 列值为准(透传会覆盖填表值);
+    // 其余三路维持原参数面(aae002/aaa203 恒下月, AA95 守卫)
     const params = {
       aab001: st.aab001, aab004: unit ? unit.aab004 : "单位名",
       atb900: st.atb900, atb930: st.atb930,
-      aae002: nextMonth(), aaa203: nextMonth(),   // 费用开始年月: 恒下月(AA95 守卫)
       aae011: api.store.oper.aae011,
     };
-    if (t.key === "bp") {
-      Object.assign(params, { aac005: bp.aac005, aac011: bp.aac011 || null,
-        aac012: bp.aac012, aac009: bp.aac009, aac013: bp.aac013, aae00p: bp.aae00p,
-        aae005: bp.aae005, atc90ax: bp.atc90ax, atc902: bp.atc902 || null,
-        atb90a: bp.atb90a == null ? null : String(bp.atb90a), atb90b: String(bp.atb90b ?? "0") });
+    if (t.key !== "bp") {
+      params.aae002 = nextMonth();
+      params.aaa203 = nextMonth();
     }
     r.busy = true; r.log = ""; r.rows = []; r.overlong = [];
     try {
@@ -211,7 +200,7 @@
   WB.pages.imports = {
     template: `
     <div class="page">
-      <h4>① 单位 / 协议 / 结算单元 <span style="font-weight:400;font-size:12px;color:#909399">(东软弹窗公共参数, 透传批次行; 费用开始年月自动填下月)</span></h4>
+      <h4>① 单位 / 协议 / 结算单元 <span style="font-weight:400;font-size:12px;color:#909399">(东软弹窗公共参数, 透传批次行; 更新/续签/新增保险的费用开始年月自动填下月, 新签以模板列为准)</span></h4>
       <div v-if="st.baseErr" class="bad">{{ st.baseErr }}
         <el-button size="small" type="warning" plain @click="loadBase">重试</el-button></div>
       <el-form inline label-width="110px">
@@ -234,30 +223,6 @@
           </el-select>
         </el-form-item>
       </el-form>
-
-      <template v-if="st.tab === 'bp'">
-        <h4 style="margin-top:2px">② 新签弹窗参数 <span style="font-weight:400;font-size:12px;color:#909399">(东软新签弹窗字段, 模板 54 列之外由此透传; 联系电话/身份证有效期必填)</span></h4>
-        <el-form inline label-width="140px">
-          <el-form-item label="人员类别">
-            <el-select v-model="bp.aae00p" style="width:130px">
-              <el-option v-for="c in ygCodes" :key="c" :value="c" :label="c"/>
-            </el-select></el-form-item>
-          <el-form-item label="民族"><el-input v-model="bp.aac005" style="width:130px"/></el-form-item>
-          <el-form-item label="文化程度"><el-input v-model="bp.aac011" placeholder="可空" style="width:130px"/></el-form-item>
-          <el-form-item label="人员类别"><el-input v-model="bp.aac012" style="width:150px"/></el-form-item>
-          <el-form-item label="用工性质"><el-input v-model="bp.aac009" style="width:150px"/></el-form-item>
-          <el-form-item label="用工形态"><el-input v-model="bp.aac013" style="width:150px"/></el-form-item>
-          <el-form-item label="联系电话"><el-input v-model="bp.aae005" placeholder="必填" style="width:150px"/></el-form-item>
-          <el-form-item label="身份证有效期">
-            <el-date-picker v-model="bp.atc90ax" type="date" value-format="YYYY-MM-DD"
-                            placeholder="必填" style="width:150px"/></el-form-item>
-          <el-form-item label="户籍地址"><el-input v-model="bp.atc902" placeholder="可空" style="width:220px"/></el-form-item>
-          <el-form-item label="单位服务费月标准">
-            <el-input-number v-model="bp.atb90a" :min="0" :precision="2" :controls="false" style="width:130px"/></el-form-item>
-          <el-form-item label="个人服务费月标准">
-            <el-input-number v-model="bp.atb90b" :min="0" :precision="2" :controls="false" style="width:130px"/></el-form-item>
-        </el-form>
-      </template>
 
       <el-tabs v-model="st.tab">
         <el-tab-pane v-for="t in tabs" :key="t.key" :name="t.key"
@@ -313,7 +278,7 @@
     </div>`,
     setup() {
       onMounted(loadBase);
-      return { st, runs, tabs: TABS, bp, ygCodes, units, agreements, settleOptions,
+      return { st, runs, tabs: TABS, units, agreements, settleOptions,
         onAgreementChange, onSettleChange, loadBase,
         onFile, pickFile, upload, check, commit, downloadTemplate, api };
     },
