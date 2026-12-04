@@ -899,12 +899,11 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
             var unmatched = 0
             val matchedKeys = mutableSetOf<Long?>()
             val rejects = mutableListOf<String>()
-            var seq = 0 // 行序对齐游标(文件数据行 ↔ 工作表推送序)
             for (r in 1..sheet.lastRowNum) {
                 val row = sheet.getRow(r) ?: continue
                 if (kind == "smedical") {
                     // 省医保回盘(实样 baopan/huipan/1.回盘--2026.05省医保): sheet 首页 7 列,
-                    // 数据自 R2 起(无隐藏元行); 按证件优先/报盘行序对齐 TC9W2 名册
+                    // 数据自 R2 起(无隐藏元行); 按证件对齐 TC9W2 名册(未命中即拒, 见下行注释)
                     val h = hdr(sheet, listOf("申报结果", "保险个人编号", "公民身份证号码", "姓名",
                         "参保年月", "大病险", "滞纳金"))
                     val result = cellStr(row, h["申报结果"])
@@ -954,13 +953,15 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
                         "费款所属期", "个人编号"))
                     val idCard = cellStr(row, h["身份证号码"])?.let { id15to18(it) }
                     // 旧校验(PRC_市医保异动回盘校验, work/reader_corpus.txt:41458-41742)按证件
-                    // 匹配(±15↔18 转换)无行序机制; 下行行序兜底=新侧补充(潜在错配风险, 与
-                    // smedical 拒收未对齐, 待裁决——flow-spec 01 册对照表 #14 如实挂账)
-                    val w = (idCard?.let { byId[it] }) ?: ids.getOrNull(seq)
+                    // 匹配(±15↔18 转换)无行序机制; 新侧同键证件匹配, 未命中即拒不入台账
+                    // (2026-12-04 回执117 裁决 B: 原行序兜底系新侧发明已废除, 与 smedical
+                    // 拒收对齐——"报盘行序≠推送名册行序"错配风险根除)
+                    val w = idCard?.let { byId[it] }
                     if (w == null) {
-                        unmatched++; rejects.add("R${r + 1}: 无对应名册行"); seq++; continue
+                        unmatched++
+                        rejects.add("R${r + 1}: 证件 ${idCard ?: "?"} 无对应推送名册行(该人可能不在本月报增名单)")
+                        continue
                     }
-                    seq++
                     // 逻辑更新: 已有反馈行原地覆盖(不物理删), ace10a 留空待校验
                     val updMed = jdbc.update(
                         """UPDATE tc9w_bp04 SET aac000=?, aac002=?, aac003=?, abp001=?, abp002=?,
@@ -1018,22 +1019,32 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
             }
             // 导入后自动校验(源对话框 doImport 即调 CHECK proc; 逐行按身份证查 TC90
             // MAX(ATC900) 打标, 未命中行 ace10a='2' '匹配员工信息出错|' 留在不符合视图)
-            if (kind == "social") tdck.fallbackCheck(ym, aaa030.toString(), aaa020)
-            val stat = jdbc.queryForList(
-                """SELECT ace10a, count(*) AS n FROM tc9w_bp
-                   WHERE aae002=? AND aaa030=? AND aaa020=? GROUP BY ace10a""",
-                ym.toLong(), aaa030, aaa020)
-            val passed = (stat.firstOrNull { it["ace10a"] == "3" }?.get("n") as Number?)?.toInt() ?: 0
-            val failed = (stat.firstOrNull { it["ace10a"] == "2" }?.get("n") as Number?)?.toInt() ?: 0
-            val rejectList = jdbc.queryForList(
-                """SELECT 'R' || row_number() OVER (ORDER BY id) || ': ' || ace10b AS why
-                   FROM tc9w_bp WHERE aae002=? AND aaa030=? AND aaa020=? AND ace10a='2'
-                   ORDER BY id""", ym.toLong(), aaa030, aaa020)
-                .map { it["why"].toString() }
-            return mapOf("appCode" to 1, "imported" to imported, "unmatched" to failed,
-                "rosterRows" to imported, "rejects" to rejectList,
-                "msg" to ("导入完成：成功 $passed 行，失败 $failed 行" +
-                    (if (failed > 0) "（失败明细见弹窗/台账不符合视图）" else "")))
+            if (kind == "social") {
+                tdck.fallbackCheck(ym, aaa030.toString(), aaa020)
+                // 社保域: 打标在校验过程(tc9w_bp ace10a), 统计/拒收明细取表
+                val stat = jdbc.queryForList(
+                    """SELECT ace10a, count(*) AS n FROM tc9w_bp
+                       WHERE aae002=? AND aaa030=? AND aaa020=? GROUP BY ace10a""",
+                    ym.toLong(), aaa030, aaa020)
+                val passed = (stat.firstOrNull { it["ace10a"] == "3" }?.get("n") as Number?)?.toInt() ?: 0
+                val failed = (stat.firstOrNull { it["ace10a"] == "2" }?.get("n") as Number?)?.toInt() ?: 0
+                val rejectList = jdbc.queryForList(
+                    """SELECT 'R' || row_number() OVER (ORDER BY id) || ': ' || ace10b AS why
+                       FROM tc9w_bp WHERE aae002=? AND aaa030=? AND aaa020=? AND ace10a='2'
+                       ORDER BY id""", ym.toLong(), aaa030, aaa020)
+                    .map { it["why"].toString() }
+                return mapOf("appCode" to 1, "imported" to imported, "unmatched" to failed,
+                    "rosterRows" to imported, "rejects" to rejectList, "matched" to passed,
+                    "msg" to ("导入完成：成功 $passed 行，失败 $failed 行" +
+                        (if (failed > 0) "（失败明细见弹窗/台账不符合视图）" else "")))
+            }
+            // 医保两域(省/市): 匹配在导入内, tc9w_bp 无行——本地计数直返
+            // (回执117 裁决 B 可见性面: 拒收行不入台账, 必须可数可读, 否则静默消失;
+            //  matched 显式回传, 前端不再自行推导)
+            return mapOf("appCode" to 1, "imported" to imported, "unmatched" to unmatched,
+                "rosterRows" to ids.size, "rejects" to rejects, "matched" to imported,
+                "msg" to ("导入完成：成功 $imported 行" +
+                    (if (unmatched > 0) "，拒收 $unmatched 行（证件无对应推送名册行，未入台账）" else "")))
         }
     }
 }

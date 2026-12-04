@@ -121,8 +121,10 @@
           ElementPlus.ElMessage.success(`导入完成：成功 ${j.imported || 0} 行(待成功校验)`);
         } else {
           // 部分失败: 弹明细框逐行列出(旧系统为批次表格红色行+汇总弹窗, 此处等价可读化)
-          // 行数口径: imported=写入台账总行; 其中校验符合 = imported - unmatched(不符行已标 2)
-          const matched = (j.imported || 0) - (j.unmatched || 0);
+          // 行数口径: 符合数=后端 matched 显式回传(回执117 裁决 B: 医保域拒收行不入台账
+          // imported 即全符合; social 不符行已标 2 留台账)——旧式 imported-unmatched 推导
+          // 仅作无 matched 字段的兜底
+          const matched = j.matched != null ? j.matched : (j.imported || 0) - (j.unmatched || 0);
           ElementPlus.ElMessageBox.alert(
             `<div style="font-size:13px;line-height:1.9"><b>导入 ${j.imported || 0} 行</b>（写入回盘台账）：` +
             `<b style="color:#67c23a">符合 ${matched} 行</b>（可点"成功校验→回盘提交"）；` +
