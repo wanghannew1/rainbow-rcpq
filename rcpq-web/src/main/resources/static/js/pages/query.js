@@ -60,20 +60,25 @@
   ];
 
   const st = reactive({ tab: "hb", grids: {} });
-  TABS.forEach(t => { st.grids[t.key] = { rows: [], cols: [], busy: false, page: 1, total: 0, pageSize: 10 }; });
+  TABS.forEach(t => { st.grids[t.key] = { rows: [], cols: [], busy: false, page: 1, total: 0, pageSize: 10,
+    f: { col: "", val: "", mode: "eq" } }; });  // f=查询条件(列从首行键选, 等值/前缀)
 
   // page 参数接 QueryExecutor 原生分页(10 行/页, 主键升序); wb-pager 标准件翻页
   function load(k, page, size) {
     const t = TABS.find(x => x.key === k);
     const g = st.grids[k]; g.page = page || 1;
     if (size || !g.pageSize) g.pageSize = size || 10; g.busy = true;
-    api.iquery(t.q, { page: String(g.page), pageSize: String(g.pageSize) }).then(r => {
+    const q = { page: String(g.page), pageSize: String(g.pageSize) };
+    if (g.f.col && g.f.val) q[g.f.mode === "like" ? g.f.col + "__like" : g.f.col] = g.f.val;
+    api.iquery(t.q, q).then(r => {
       g.rows = r.rows || [];
       g.total = r.totalCount || 0;
       g.cols = g.rows.length ? Object.keys(g.rows[0]).slice(0, 12) : [];
       g.busy = false;
     }).catch(e => { ElMessage.error(e.message); g.busy = false; });
   }
+  function clearF(k) { const g = st.grids[k]; g.f = { col: "", val: "", mode: "eq" }; load(k); }
+
   function onSave(k, row) {
     const t = TABS.find(x => x.key === k);
     if (!t.save) return;
@@ -114,14 +119,40 @@
       <el-tabs v-model="st.tab" @tab-change="k=>{ if(!st.grids[k].rows.length) load(k) }">
         <el-tab-pane v-for="t in gridTabs" :key="t.key" :name="t.key" :label="t.label">
           <div class="kv">{{ t.note }}</div>
-          <wb-dsf-tip :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="查询"
-            note="GET REQ-Q→QueryExecutor(回填清单自动解析 store, 10 行/页)">
-            <el-button type="primary" size="small" :loading="st.grids[t.key].busy" @click="load(t.key)">查询</el-button>
-          </wb-dsf-tip>
-          <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(300)" style="margin-top:8px">
-            <el-table-column v-for="c in st.grids[t.key].cols" :key="c" :prop="c" :label="zh(c)" min-width="100" show-overflow-tooltip/>
+          <el-form inline size="small" style="margin:4px 0">
+            <el-form-item label="条件列">
+              <el-select v-model="st.grids[t.key].f.col" clearable placeholder="选字段" style="width:150px">
+                <el-option v-for="c in st.grids[t.key].cols" :key="c" :value="c"
+                           :label="zh(c) + '(' + c + ')'"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="值">
+              <el-input v-model="st.grids[t.key].f.val" placeholder="等值或前缀" style="width:160px"
+                        @keyup.enter="load(t.key)"/>
+            </el-form-item>
+            <el-form-item label="匹配">
+              <el-select v-model="st.grids[t.key].f.mode" style="width:90px">
+                <el-option value="eq" label="精确"/>
+                <el-option value="like" label="前缀"/>
+              </el-select>
+            </el-form-item>
+            <wb-dsf-tip :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="查询"
+              note="GET REQ-Q→QueryExecutor(回填清单自动解析 store; 条件列等值/字符串列前缀 LIKE xx%)">
+              <el-button type="primary" size="small" :loading="st.grids[t.key].busy" @click="load(t.key)">查询</el-button>
+            </wb-dsf-tip>
+            <el-button size="small" @click="clearF(t.key)">清条件</el-button>
+          </el-form>
+          <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px">
+            <el-table-column v-for="c in st.grids[t.key].cols" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
           </el-table>
-          <wb-pager :page="st.grids[t.key].page" :total="st.grids[t.key].total" @change="(p, s) => load(t.key, p, s)"/>
+          <wb-pager :page="st.grids[t.key].page" :page-size="st.grids[t.key].pageSize" :total="st.grids[t.key].total" @change="(p, s) => load(t.key, p, s)"/>
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>
         </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
@@ -156,7 +187,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, onSave, api, zh: WB.zh };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, onSave, api, zh: WB.zh };
     },
   };
 })();

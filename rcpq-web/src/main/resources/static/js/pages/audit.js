@@ -381,7 +381,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <wb-pager :page="st.page" :total="st.total" @change="load"/>
+        <wb-pager :page="st.page" :page-size="st.pageSize" :total="st.total" @change="load"/>
         <div class="kv">行双击=单笔审核; 批量通过走真 COMFIRM_SH 门(非直注); 日期区间参数等值通道暂不生效</div>
       </el-tab-pane>
 
@@ -436,7 +436,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <wb-pager :page="st.page2" :total="st.total2" @change="load2"/>
+        <wb-pager :page="st.page2" :page-size="st.size2" :total="st.total2" @change="load2"/>
       </el-tab-pane>
 
       <!-- ============ tdae 审核信息处理 ============ -->
@@ -484,7 +484,7 @@
             </template>
           </el-table-column>
         </el-table>
-        <wb-pager :page="st.page3" :total="st.total3" @change="load3"/>
+        <wb-pager :page="st.page3" :page-size="st.size3" :total="st.total3" @change="load3"/>
       </el-tab-pane>
       </el-tabs>
 

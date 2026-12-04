@@ -216,7 +216,14 @@
         </template></el-table-column>
         <el-table-column prop="atj0aa" label="当月新增" width="80"/>
         <template v-for="k in Object.keys(detailRows[0]).filter(k => !['aae002','atc900','atj000','atb930','atb931','aab001','aaa030','aaa031','aaa020','aaa021','aac003','aac002','aaa001','atj0aa','aae011','aae017','aae036','aae019','aae020','aae022'].includes(k))" :key="k">
-          <el-table-column :prop="k" :label="zh(k)" width="105"/>
+          <el-table-column :prop="k" width="105">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(k) }}</div>
+                  <div v-if="zh(k) !== k" style="font-size:11px;color:#909399;font-weight:400">{{ k }}</div>
+                </div>
+              </template>
+            </el-table-column>
         </template>
       </el-table>
 

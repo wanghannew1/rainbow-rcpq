@@ -335,8 +335,15 @@
             <el-table-column prop="aac003" label="姓名" width="100"/>
             <el-table-column prop="aac002" label="身份证" width="170"/>
             <el-table-column v-for="c in Object.keys(runs[t.key].rows[0] || {}).filter(x =>
-              !['id','aac003','aac002'].includes(x))" :key="c" :prop="c" :label="zh(c)"
-              min-width="90" show-overflow-tooltip/>
+              !['id','aac003','aac002'].includes(x))" :key="c" :prop="c"
+              min-width="110" show-overflow-tooltip>
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
           </el-table>
         </el-tab-pane>
 

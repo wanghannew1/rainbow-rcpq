@@ -89,13 +89,14 @@
       hint: { type: String, default: "主键升序同旧系统, 新提交行在尾页 — 用过滤条件定位最快" },
     },
     emits: ["change"],
-    data() { return { sizes: [10, 20, 50, 100] }; },
+    data() { return { sizes: [10, 20, 50, 100], innerSize: this.pageSize }; },
+    watch: { pageSize(v) { this.innerSize = v; } }, // 父级绑定是锚(8c78d88 课: 忘绑则页码组停在 10/页)
     template: `
     <div v-if="total > 0" style="margin:6px 0;display:flex;align-items:center;gap:12px">
       <el-pagination small background layout="total, sizes, prev, pager, next, jumper"
-        :total="total" :page-size="pageSize" :current-page="page" :page-sizes="sizes"
-        @current-change="p => $emit('change', p, pageSize)"
-        @size-change="s => $emit('change', 1, s)"/>
+        :total="total" :page-size="innerSize" :current-page="page" :page-sizes="sizes"
+        @current-change="p => $emit('change', p, innerSize)"
+        @size-change="s => { innerSize = s; $emit('change', 1, s); }"/>
       <span class="wb-pager-hint" style="color:#909399;font-size:12px">{{ hint }}</span>
     </div>`,
   };

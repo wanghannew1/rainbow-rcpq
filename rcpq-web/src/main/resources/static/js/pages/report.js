@@ -157,14 +157,28 @@
           <h4>合同(TC90)</h4>
           <el-table :data="st.tc90" size="small" border max-height="280" highlight-current-row
                     @current-change="r=>st.tc90sel=r">
-            <el-table-column v-for="c in ['atc900','aac003','aac002','atc90a','atb930','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+            <el-table-column v-for="c in ['atc900','aac003','aac002','atc90a','atb930','aae100']" :key="c" :prop="c" min-width="90">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
           </el-table>
-          <wb-pager :page="st.tc90page" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
+          <wb-pager :page="st.tc90page" :page-size="st.tc90size" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
           <el-table :data="st.grids[K.key].rows" size="small" border :height="tH(400)">
-            <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9wp','atc9wq']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+            <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9wp','atc9wq']" :key="c" :prop="c" min-width="90">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
           </el-table>
-          <wb-pager :page="st.grids[K.key].page" :total="st.grids[K.key].total" @change="(p, s) => loadGrid(K.key, p, s)"/>
+          <wb-pager :page="st.grids[K.key].page" :page-size="st.grids[K.key].pageSize" :total="st.grids[K.key].total" @change="(p, s) => loadGrid(K.key, p, s)"/>
           <pre class="log" v-if="st.log">{{ st.log }}</pre>
         </el-tab-pane>
 
@@ -176,9 +190,16 @@
             </wb-dsf-tip>
           </el-form>
           <el-table :data="yy.rows" size="small" border :height="tH(340)">
-            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9wp','atc9wq','aaa050']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9wp','atc9wq','aaa050']" :key="c" :prop="c" min-width="90">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
           </el-table>
-          <wb-pager :page="yy.page" :total="yy.total" @change="(p, s) => yyLoad(p, s)"/>
+          <wb-pager :page="yy.page" :page-size="yy.pageSize" :total="yy.total" @change="(p, s) => yyLoad(p, s)"/>
           <div class="kv">异议处理=PRC_异议处理/医保异议同步(在册)——处理键随 hz.js 成果确认面, 此处只读</div>
         </el-tab-pane>
       </el-tabs>

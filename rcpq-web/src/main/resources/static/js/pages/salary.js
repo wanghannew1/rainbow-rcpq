@@ -364,9 +364,16 @@
         <pre class="log" v-if="tddg.log">{{ tddg.log }}</pre>
         <el-table :data="tddg.rows" size="small" border :height="tH(400)" @selection-change="r=>tddg.sel=r">
           <el-table-column type="selection" width="36"/>
-          <el-table-column v-for="c in ['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+          <el-table-column v-for="c in ['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']" :key="c" :prop="c" min-width="90">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
         </el-table>
-        <wb-pager :page="tddg.page" :total="tddg.total" @change="(p, s) => tddgLoad(p, s)"/>
+        <wb-pager :page="tddg.page" :page-size="tddg.pageSize" :total="tddg.total" @change="(p, s) => tddgLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过"
             note="PKG_工资发放.PRC_TC93_PASS(atc930 逗号串); 旧端两键=校验/不校验最低工资限制, 新侧单过程同门">
@@ -390,9 +397,16 @@
           </wb-dsf-tip>
         </el-form>
         <el-table :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>tddb.sel=r">
-          <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+          <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" min-width="90">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
         </el-table>
-        <wb-pager :page="tddb.page" :total="tddb.total" @change="(p, s) => tddbLoad(p, s)"/>
+        <wb-pager :page="tddb.page" :page-size="tddb.pageSize" :total="tddb.total" @change="(p, s) => tddbLoad(p, s)"/>
         <el-button style="margin-top:6px" :disabled="!tddb.sel" @click="tddbDlg">工资名册</el-button>
         <pre class="log" v-if="tddb.log">{{ tddb.log }}</pre>
         <el-dialog title="工资名册 (tc90)" v-model="tddb.dlg" width="720px">
@@ -439,9 +453,16 @@
         </el-form>
         <pre class="log" v-if="tdix.log">{{ tdix.log }}</pre>
         <el-table :data="tdix.rows" size="small" border :height="tH(340)">
-          <el-table-column v-for="c in ['aac003','aac002','dbegin','dend','pjgz','gzze','gzys']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+          <el-table-column v-for="c in ['aac003','aac002','dbegin','dend','pjgz','gzze','gzys']" :key="c" :prop="c" min-width="90">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
         </el-table>
-        <wb-pager :page="tdix.page" :total="tdix.total" @change="(p, s) => tdixLoad(p, s)"/>
+        <wb-pager :page="tdix.page" :page-size="tdix.pageSize" :total="tdix.total" @change="(p, s) => tdixLoad(p, s)"/>
       </el-tab-pane>
 
       <el-tab-pane name="tddx" label="经济补偿金">
@@ -471,9 +492,16 @@
         </el-form>
         <pre class="log" v-if="tddx.log">{{ tddx.log }}</pre>
         <el-table :data="tddx.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="tddxPick">
-          <el-table-column v-for="c in TD04COLS" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+          <el-table-column v-for="c in TD04COLS" :key="c" :prop="c" min-width="90">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
         </el-table>
-        <wb-pager :page="tddx.page" :total="tddx.total" @change="(p, s) => tddxLoad(p, s)"/>
+        <wb-pager :page="tddx.page" :page-size="tddx.pageSize" :total="tddx.total" @change="(p, s) => tddxLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
           <el-form-item v-for="c in TD04COLS" :key="c" :label="c"><el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="保存"
