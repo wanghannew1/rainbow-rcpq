@@ -1,7 +1,9 @@
 /* 查询与事项工作台(桥单 20261201-079 B7-5 td/h+td/i 差集接线): 九只读/半只读标签配置驱动,
    动态列可配置(字段勾选面板, localStorage 持久, 默认前 12 列)。通道=GET REQ-Q→QueryExecutor(回填清单自动解析 store, 零新增后端)。
-   甄别归档: tdix=salary 已接(075); td/h/ab 保险统计=☠BROKEN 不接(卷45); tdil/tdim/tdiq/
-   tdis=无注册码 tip; tdhq/tdic/tdiu=TC10 族用途待考名单; tddx 已接(072)。
+   甄别归档: tdix=salary 已接(075); td/h/ab 保险统计=☠BROKEN 不接(卷45); tddx 已接(072);
+   tdil/tdim/tdiq/tdis/tdic/tdiu/tdhz 七页签=09册回源定谳「在册可路由」→152 波补接线(八码网关
+   探针全通; tdic 默认候选序落 TC10 基表与旧主网格不符, 显式 pin V_TC90_TB90_TB93);
+   tdhq 用途待考名单维持不接。
    真缺后端 9 proc(增减确认/过月族)=死候选四刀证据随回执(user_objects/user_source 零命中)。 */
 (() => {
   const { reactive, onMounted } = Vue;
@@ -15,14 +17,14 @@
       q: "REQ-271a67cf883f44e9977fdb56562f1b25" },
     { key: "hcc", label: "费用垫付查询", page: "财务管理 tdhcc_cont", note: "V_TB98 垫付视图(SERVICE)", sort: "aae002",
       q: "REQ-273ac97ffe6c4f8c9f734dac951954a9" },
-    { key: "hdd", label: "发票信息查询", page: "发票管理 tdhdd_cont", note: "V_TB99 发票视图; money.js 已有导入面, 此为查询面", sort: "aae036",
-      q: "REQ-85546e723be7485b84358807e9b5b820" },
+    { key: "hdd", label: "发票信息查询", page: "发票管理 tdhdd_cont", note: "V_TB99 发票视图; money.js 已有导入面, 此为查询面; dstatus='1' 预置与旧网格同款默认(152, 用户可清)", sort: "aae036",
+      q: "REQ-85546e723be7485b84358807e9b5b820", preset: { col: "dstatus", val: "1" } },
     { key: "hff", label: "提交审核信息查询", page: "审批 tdhff_cont", note: "V_TC90_TB91 提交面; audit.js 审核族配套", sort: "aae036",
       q: "REQ-6f9ea6c45f0c4375ae983c5dfe3afa6a" },
     { key: "hm", label: "员工信息查询", page: "员工信息查询 tdhm_cont", note: "V_TC90_DZH2 员工合同宽视图(旧 tdhm 主网格同款 REQ-tdhm_cont-Q; 原 V_AC10_TC90 系旧页 7 类子信息弹窗之一, 误作主面已修 20261204-112——待审合同亦可见=旧系统同款)", sort: "aae036",
       q: "REQ-tdhm_cont-Q", store: "v_tc90_dzh2Store" },
-    { key: "ip", label: "生育津贴拨付确认", page: "生育津贴拨付确认 tdip_cont", note: "TC04 津贴行; update 通道在册(REQ-09cae331)", sort: "aae036",
-      q: "REQ-cf26c434ea45471c8eac93b3028ca922",
+    { key: "ip", label: "生育津贴拨付确认", page: "生育津贴拨付确认 tdip_cont", note: "TC04 津贴行(旧 tdip 主网格 tc04Store_new 同款查询 REQ, 09册裁决④改挂; 原 cf26c434 系候选序错位); update 通道在册(REQ-09cae331)", sort: "aae036",
+      q: "REQ-tdip_cont-tc04Store_new-Query",
       save: "REQ-09cae331c8154ee49d34302fde2f5528" },
     { key: "iw", label: "省医保退休补缴", page: "派遣医保 tdiw_cont", note: "TC40 退休补缴行(SERVICE)", sort: "aae036",
       q: "REQ-b1e29c1de5714354b5dbc9e157872a36" },
@@ -31,37 +33,52 @@
     // ── B7-6 收官波五段 (081) ──
     { key: "lv", label: "发票管理", page: "财务管理 tdlv_cont", note: "TB99 发票管理面(SERVICE; money.js 导入配套)", sort: "aae036",
       q: "REQ-9c6f77fe53364b35b8048cedb13bd54a" },
-    { key: "lx", label: "发票申请(个人)", page: "财务管理 tdlx_cont", note: "V_TB97_GR 个人发票申请(旧 tdlx 主网格同款 store; 原 TB99 路由系候选序错位已修)", sort: "aae036",
-      q: "REQ-daf9edafd2b341239366d2873b945c79", store: "v_tb97_grStore_1" },
+    { key: "lx", label: "发票申请(个人)", page: "财务管理 tdlx_cont", note: "V_TB97_GR 个人发票申请(旧 tdlx 主网格同款 store; 原 TB99 路由系候选序错位已修); dstatus='1' 预置与旧网格同款默认(152, 用户可清)", sort: "aae036",
+      q: "REQ-daf9edafd2b341239366d2873b945c79", store: "v_tb97_grStore_1", preset: { col: "dstatus", val: "1" } },
     { key: "bl", label: "变更结算单元调转", page: "员工信息查询 tdbl_cont", note: "TC90 合同行选人调转(旧 tdbl 主网格 tc90Store_old 同款; 原 TB93 路由系候选序错位已修); 归档路由 tdblService.archiveForTransfer 在网关", sort: "aae036",
       q: "REQ-3d16cfb28ee6419a821b1b43f255eb0a", store: "tc90Store_old" },
     { key: "bo", label: "劳动合同终止查询", page: "员工信息查询 tdbo_cont", note: "V_TC90_ZZ 终止合同宽视图(旧 tdbo 主网格同款; 原 V_TC90 路由=全量合同含待审, 候选序错位已修)", sort: "aae036",
       q: "REQ-e5dfd051a90e4de8ac84804906cc3d59", store: "v_tc90_zzStore" },
-    { key: "da", label: "工资项目细项设置", page: "派遣工资 tdda_cont", note: "TB90 选单位→AA90 细项(updateAa90 路由在网关族)", sort: "aae036",
-      q: "REQ-tdda_cont-tb90Store-Q" },
+    { key: "da", label: "工资项目细项设置", page: "派遣工资 tdda_cont", note: "V_AB01_TB90_TB93 单位宽视图(旧 tdda 主网格 v_ab01_tb90_tb93Store_L 同款, 152 pin; 原 tb90 基表路由系候选序错位)→AA90 细项(updateAa90 路由在网关族)", sort: "aae036",
+      q: "REQ-tdda_cont-tb90Store-Q", store: "v_ab01_tb90_tb93Store_L" },
     { key: "dab", label: "工资账号维护", page: "派遣工资 tddab_cont", note: "TC90 工资账号(SERVICE)", sort: "aae036",
       q: "REQ-470083e72d86488fb7a69019c3361af1" },
     { key: "df", label: "工资细项模板维护", page: "派遣工资 tddf_cont", note: "AA80 模板(SERVICE; doSaveAa80/81 路由在册)", sort: "aae036",
       q: "REQ-tddf_cont-Q" },
-    { key: "dc", label: "导入工资信息维护", page: "派遣工资 tddc_cont", note: "MIXED; /import/tddc 等价表单路线在册", sort: "aae036",
-      q: "REQ-tddc_cont-tb90Store-Q" },
+    { key: "dc", label: "导入工资信息维护", page: "派遣工资 tddc_cont", note: "V_AB01_TB90_TB93 单位宽视图(旧 tddc 主网格 v_ab01_tb90_tb93Store_L 同款, 152 pin); /import/tddc 等价表单路线在册", sort: "aae036",
+      q: "REQ-tddc_cont-tb90Store-Q", store: "v_ab01_tb90_tb93Store_L" },
     { key: "bt", label: "应发工资花名册核对", page: "派遣工资 tdbt_cont", note: "TC93_CHECK 核对视图(ALIVE); PRC_工资花名册前台在册", sort: "aae036",
       q: "REQ-1a2f06e2d2ee47e1a17556dac89dc466" },
-    { key: "bc", label: "员工信息变更申请", page: "员工信息查询 tdbc_cont", note: "ALIVE; saveUpdate/changeJbxx 路由在网关", sort: "aae036",
-      q: "REQ-tdbc_cont-tc90Store-Q" },
-    { key: "bb", label: "新增员工信息申请", page: "员工信息查询 tdbb_cont", note: "ALIVE; interactions.json REQ 注册面在册; 网关无 tdbbService 定制路由", sort: "aae036",
-      q: "REQ-tdbb_cont-tc90Store-Q" },
+    { key: "bc", label: "员工信息变更申请", page: "员工信息查询 tdbc_cont", note: "V_TC90_TC90LIST 待审合同镜像(旧 tdbc 主网格 v_tc90_tc90listStore 同款, 152 pin); saveUpdate/changeJbxx 路由在网关", sort: "aae036",
+      q: "REQ-tdbc_cont-tc90Store-Q", store: "v_tc90_tc90listStore" },
+    { key: "bb", label: "合同终止或解除申请", page: "员工信息查询 tdbb_cont", note: "V_TC90 全量合同宽视图(旧 tdbb 主网格 v_tc90Store 同款, 152 pin); 页名恢复旧登记(09册裁决①, 原「新增员工信息申请」系同族页名错挂); 网关无 tdbbService 定制路由", sort: "aae036",
+      q: "REQ-tdbb_cont-tc90Store-Q", store: "v_tc90Store" },
     { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』实为 tdna 已判死不接; 查询腿只读", sort: "aae002",
       q: "REQ-353af68215864109a067b80c718d8225" },
-    { key: "dag", label: "到账批次查询", page: "未入册 tddag_cont", note: "TC01 到账行(未入册页, 查询腿活)",
+    { key: "dag", label: "险金计算器查询", page: "险金计算器 tddag_cont", note: "TC01 险金计算结果行(页名按旧登记「险金计算器」更正, 09册裁决②; 原「到账批次查询」系页名错挂); 查询腿活",
       q: "REQ-1ad4d531c0d245dbb60866f367945c03" },
     { key: "tdhaa", label: "工资发放查询(tdhaa)", page: "月费用 tddaa/tdhaa", note: "V_TB96 月费用宽视图(旧 tdhaa 主网格同款; 原 TB96 基表路由系候选序错位已修); 桥单 104 补面(096 待补清)", sort: "aae036",
       q: "REQ-b27b59136ce24590bd6181da1d5d4df1", store: "v_tb96Store" },
+    // ── 09册裁决⑤补接线 (152): td/i+td/h 七页签, 八码网关探针全通(登记页名=角色界面清单 04/05卷) ──
+    { key: "tdil", label: "工伤认定", page: "工伤认定 tdil_cont", note: "TC02 工伤行(旧 tdil 主网格 tc02Store 同款 REQ; 079「无注册码」经 09册回源定谳在册可路由)", sort: "aae036",
+      q: "REQ-tdil_cont-tc02Store_new-Q" },
+    { key: "tdim", label: "工伤等级鉴定", page: "工伤等级鉴定 tdim_cont", note: "TC02 工伤行(旧 tdim 主网格 tc02Store_form 同款 REQ)", sort: "aae036",
+      q: "REQ-tdim_cont-tc02Store_new-Query" },
+    { key: "tdiq", label: "工伤信息查询", page: "工伤信息查询 tdiq_cont", note: "TC02 工伤行(旧 tdiq 主网格 tc02Store 同款 REQ)", sort: "aae036",
+      q: "REQ-tdiq_cont-tc02Store-Q" },
+    { key: "tdis", label: "生育津贴查询", page: "生育津贴查询 tdis_cont", note: "TC04 津贴行(旧 tdis 主网格 tc04Store 同款 REQ; 与 ip 同实体)", sort: "aae036",
+      q: "REQ-tdis_cont-tc04Store-Q" },
+    { key: "tdhz", label: "退休查询", page: "退休查询 tdhz_cont", note: "TC10 退休行(旧 tdhz 主网格 tc10Store 同款 REQ, 05卷:120)", sort: "aae036",
+      q: "REQ-1066d519918b4255b3e539b18d24f914" },
+    { key: "tdic", label: "退休申报", page: "退休申报 tdic_cont", note: "V_TC90_TB90_TB93 合同宽视图(旧 tdic 主网格 v_tc90_tb90_tb93Store 同款 REQ, 04卷:11/:27; 默认候选序落 TC10 基表与旧主网格不符, 显式 pin)", sort: "aae036",
+      q: "REQ-a7e07973764549e49c7ff812819e380d", store: "v_tc90_tb90_tb93Store" },
+    { key: "tdiu", label: "退休待遇审批", page: "退休待遇审批 tdiu_cont", note: "TC10 退休行(旧 tdiu 主网格 tc10Store 同款查询 REQ cont.js:14, 04卷:13/:54; 行内保存走 :36/:59 REQ-83ee8bc9 update 通道另挂)", sort: "aae036",
+      q: "REQ-319992e09e47431190f4a55f6d04dbc0" },
   ];
 
   const st = reactive({ tab: "hb", grids: {} });
   TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10,
-    f: { col: "", val: "", mode: "eq" },
+    f: t.preset ? { col: t.preset.col, val: t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1' 与旧网格同款默认, 用户可清)
     adv: { join: "and", rows: [] }, filterable: [] }; });  // f=快捷条件; adv=高级组合条件(join=and/or); allCols=物理全池(显示/字段勾选), filterable=store 元数据白名单(过滤下拉, 防元数据缺列静默空转)
   const OPS = { eq: "等于", ne: "不等于", like: "前缀", gt: "大于", ge: "大于等于", lt: "小于", le: "小于等于" };
 
@@ -304,7 +321,7 @@
           <div v-else class="kv">先检索并载入员工行</div>
         </el-tab-pane>
       </el-tabs>
-      <div class="kv">未接线名单(079+081): td/h/ab 保险统计☠ + 财务域 8 页☠(tdla 工资发放/tdlc 可发确认/tdld·tdls 到账/tdlt 垫付申请/tdlu 发票申请单位/tdlw 欠费核销/tdlz 垫付审核——卷45 BROKEN)+tdba 新增申请☠+tdna 提醒管理☠(查询腿已在 nb 标签)+td/f 全段无 cont.jsp; tdil/tdim/tdiq/tdis 无注册码; TD10 族待考; 需后端 9 proc(增减确认/过月族)=死候选证据随 079 回执</div>
+      <div class="kv">未接线名单(079+081, 152 更新): td/h/ab 保险统计☠ + 财务域 8 页☠(tdla 工资发放/tdlc 可发确认/tdld·tdls 到账/tdlt 垫付申请/tdlu 发票申请单位/tdlw 欠费核销/tdlz 垫付审核——卷45 BROKEN)+tdba 新增申请☠+tdna 提醒管理☠(查询腿已在 nb 标签)+td/f 全段无 cont.jsp; tdhq 用途待考维持; 需后端 9 proc(增减确认/过月族)=死候选证据随 079 回执; tdil/tdim/tdiq/tdis/tdic/tdiu/tdhz 七页签原「无码/待考」甄别经 09册回源定谳在册可路由, 152 波已接线(上方七页签)</div>
     </div>`,
     setup() {
       onMounted(onMountedAll);
