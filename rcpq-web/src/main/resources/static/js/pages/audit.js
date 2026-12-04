@@ -91,7 +91,9 @@
 
   const st = reactive({
     tab: "tdbd",
-    f: { atb911: "", atb912: "2", aab00e: "", atb931: "", aac002: "", aac003: "", aae00a: "", aaa031: "" },
+    // f.atb912 默认空=无 912 过滤(旧 tdbd 初始无 912 条件, doQuery 硬条件仅 atb911 六值+order by,
+    // tdbd_cont.jsp 无默认值; 桥单 125 T3 登记面 03 册裁决收敛旧端)
+    f: { atb911: "", atb912: "", aab00e: "", atb931: "", aac002: "", aac003: "", aae00a: "", aaa031: "" },
     npReason: "", // 审核不通过原因(旧 form_2 jsid_aac003_1, tdbd_cont.jsp:183 desc="审核不通过原因")
     rows: [], sel: [], busy: false, page: 1, total: 0, pageSize: 10,
     f2: { atb911: "", atb912: "2", aae019: "", aab004: "" },
@@ -134,7 +136,7 @@
     } catch (e) { ElMessage.error("查询失败: " + e.message); }
     st.busy = false;
   }
-  function clearF() { Object.keys(st.f).forEach(k => { st.f[k] = ""; }); st.f.atb912 = "2"; st.page = 1; }
+  function clearF() { Object.keys(st.f).forEach(k => { st.f[k] = ""; }); st.page = 1; }
 
   /** 批量审核通过(桥单 120 T1; 旧 tdbd_cont.js:211-283 doPass 分桶忠实):
    *  '23'/'27' 入终止桶, 其余入普通桶(:216-226); 含终止行 confirm「所选信息包含终止审核，
@@ -613,7 +615,7 @@
           <el-form-item label="提交经办人"><el-input v-model="st.f3.aae019" style="width:100px"/></el-form-item>
           <el-form-item label="单位名称"><el-input v-model="st.f3.aab004" style="width:150px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›审核信息处理" page="td/a/e tdae_cont" area="审核信息查询条件" btn="查询"
-            note="GET REQ-tdae_cont-tb91Store-Q; 查询域收敛旧域 atb911 in(11,12,13,14) and atb912<>'1','2'(旧 tdae_cont.js:45-47, atb912 排除=业务控制); 审核标志下拉仅'3'/'4'(旧 :38); 默认'3'与旧表单默认'4'不同=有意差异(071 波在册, 120 单未改)——查不通过行请选'4'">
+            note="GET REQ-tdae_cont-tb91Store-Q; 查询域收敛旧域 atb911 in(11,12,13,14) and atb912<>'1','2'(旧 tdae_cont.js:45-47, atb912 排除=业务控制); 审核标志下拉仅'3'/'4'(旧 :38); 默认'4'与旧表单一致(旧 tdae_cont.js:13 页初始化/:58 doReset 双锚 setValue('4'), 123 验收 §四.4 裁决落地——开屏见不通过待处理行)">
             <el-button type="primary" :loading="st.busy3" @click="load3()" style="margin-left:8px">查询</el-button>
           </wb-dsf-tip>
           <el-button @click="clearF3">清空条件</el-button>
