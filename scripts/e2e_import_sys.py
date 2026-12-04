@@ -3,7 +3,7 @@
 
 链路(同人递进): tc90_bp 新签(生成 AC01/TC90 待审) → 审核通过 → tc90_bp2 更新(改电话落账)
 → tc90_bp3 续签(写 TC90_QDLS + atc90f='2') → tc90_bp4 新增保险(校验面)。
-基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 81; 运行: python3 scripts/e2e_import_sys.py
+基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 99(140 波+17, 141 波+1); 运行: python3 scripts/e2e_import_sys.py
 前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人; 单位 151/协议 58332/结算单元 37312。
 用法: python3 scripts/e2e_import_sys.py
 说明: Excel 由下载的模板反向填充(按列头中文定位), 同时测到模板生成端点; 断言一律按本 run
@@ -566,6 +566,8 @@ r = proc("PKG_派遣批量导入.PRC_发票导入校验", {"ace100": str(ACE12)}
 check("§12 校验 appCode=1 且 errMsg 面板 导入1/符合1", r.get("appCode") == 1
       and "共导入【1】" in str(r.get("errMsg")) and "【1】条数据符合要求" in str(r.get("errMsg")),
       str(r)[:120])
+BP12ID = sql(f"SELECT COALESCE(max(id),0) FROM tb99_bp WHERE ace100={ACE12}")
+check("§12 落行 id 走 seq_tb99_id 1e7 抬段(桥单141: 同步域重叠纠错)", int(BP12ID or 0) >= 10000001, f"bp id={BP12ID}")
 check("§12 校验后 ace10a='3'", sql(f"SELECT ace10a FROM tb99_bp WHERE ace100={ACE12}") == "3")
 r = proc("PKG_派遣批量导入.PRC_发票导入提交", {"ace100": str(ACE12), "aae011": "jiaq"})
 check("§12 提交 appCode=1", r.get("appCode") == 1, str(r)[:120])

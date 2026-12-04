@@ -53,14 +53,17 @@ settle = get("/wb/settle-units?aab001=151")
 assert any(s["atb930"] == 37312 for s in settle)
 print(f"① 选择器 OK: 单位'{u151['aab004']}' 协议58332 结算37312 经办{len(opers)}人")
 
-# ② 新签导入链(hire.js 序列)
+# ② 新签导入链(hire.js 序列)——夹具日期动态当月起(133 课: 静态日期过月即挂, 2026-12-04 实证)
+from datetime import date as _date
+_YM = _date.today().strftime("%Y%m"); _D1 = _date.today().strftime("%Y-%m-01")
+_D2 = _date(today_y := _date.today().year + 2, _date.today().month, 1).strftime("%Y-%m-%d")
 r = post("/wb/hire-batch", {
     "aac002": ID18, "aac003": NAME, "aae00p": "1-派遣", "atb930": 37312, "atb900": 58332,
-    "aab001": 151, "atc90a": "1-固定期限", "atc90c": "2026-11-01", "atc90d": "2028-11-01",
-    "atc905": "6800", "aae002": "202611", "aaa401": "1-是",
-    "aaa100": "220100000000-吉林省长春市", "aaa203": "202611",
+    "aab001": 151, "atc90a": "1-固定期限", "atc90c": _D1, "atc90d": _D2,
+    "atc905": "6800", "aae002": _YM, "aaa401": "1-是",
+    "aaa100": "220100000000-吉林省长春市", "aaa203": _YM,
     "aaa301": "6800", "aab004": u151["aab004"],
-    "aae005": "13000000000", "atc90ax": "2035-12-31", "atc90b": "2026-11-01",
+    "aae005": "13000000000", "atc90ax": "2035-12-31", "atc90b": _D1,
     "atb90a": "150", "atb90b": "0"})
 ace = r["ace100"]
 proc("PKG_派遣批量导入.PRC_员工导入校验", {"ace100": str(ace), "aae011": "jiaq"})
@@ -111,14 +114,14 @@ assert not any(r["atc900"] == int(atc900b) for r in get("/wb/audit-queue"))
 print(f"④ 队列→驳回→删净 OK (atc900={atc900b}, 残留 {left})")
 
 # ⑤ 工资核对批次可视化(salary.js 序列, 用④留下的空壳合同已删, 直接用 ③ 的生效合同)
-setup = post("/wb/salary-setup", {"atc900": int(atc900), "ym": 202611, "atc93aa": "6800", "atb930": 37312})
+setup = post("/wb/salary-setup", {"atc900": int(atc900), "ym": int(_YM), "atc93aa": "6800", "atb930": 37312})
 proc("PKG_IMP.PRC_CHECK_TC93", {"ace100": str(setup["ace100"]), "atb930": "37312",
-                                "atc931": "202611", "atc932": "202611", "atc937": "1"})
+                                "atc931": _YM, "atc932": _YM, "atc937": "1"})
 b = get(f"/wb/batch/{setup['ace100']}")
 mine = [r for r in b["rows"] if r["aac003"] == NAME]
 assert mine and mine[0]["ace10a"] == "3", mine
-proc("PKG_IMP.PRC_COMMIT_TC93", {"ace100": str(setup["ace100"]), "atc932": "202611",
-                                 "atc931": "202611", "aae011": "jiaq", "aae017": "4101",
+proc("PKG_IMP.PRC_COMMIT_TC93", {"ace100": str(setup["ace100"]), "atc932": _YM,
+                                 "atc931": _YM, "aae011": "jiaq", "aae017": "4101",
                                  "aae019": "贾悫", "aae020": "吉林省彩虹人才开发咨询服务有限公司",
                                  "aae022": "410100000000"})
 p = sql(f"SELECT atc93p FROM tc93 WHERE atc930={setup['atc930']}")

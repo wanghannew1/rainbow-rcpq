@@ -171,3 +171,9 @@ SELECT setval('seq_sys_baz002', GREATEST(
 -- → 统一 1e7 地板(seq_tb9a 已在册同款, 幂等不回落)
 SELECT setval('seq_tb98_atb980', GREATEST((SELECT last_value FROM seq_tb98_atb980),
     (SELECT COALESCE(max(atb980),0)::bigint+1 FROM tb98), 10000001));
+
+-- 2026-12-04 桥单141(回执 140 验收纠错指令): tb99_bp 发票导入通道接入(/import/sys 引擎 idSeq
+-- 补缺=seq_tb99_id, 回执 140 §二-1), 该序列停在同步域(last=1098, tb99_bp id 域 1..1092 与
+-- Oracle 活跃发号域重叠)——违 W7 "同步集合序列必须硬抬"条款, 对齐上方 seq_tb97_bp_id 先例
+-- 抬 1e7 段(2026-12-04 已跑: setval 1098→10000001, 纯前向修正无迁移):
+SELECT setval('seq_tb99_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tb99_bp), 10000001));
