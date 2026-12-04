@@ -119,7 +119,7 @@
     const r = runs[t.key];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传并校验"); return; }
     try {
-      await ElMessageBox.confirm(
+      await ElementPlus.ElMessageBox.confirm(
         `提交批次 ${r.ace}(${summary(r.rows)})?\n提交后直接落账(${t.label}), 可在对应查询面核对。`, "专项提交");
     } catch (e) { return; }
     r.busy = true;

@@ -66,7 +66,7 @@
   async function commitBank() {
     const b = curBank();
     if (!bk.ace) { ElementPlus.ElMessage.warning("先上传并校验"); return; }
-    try { await ElMessageBox.confirm(`提交批次 ${bk.ace} 到 TB97(${b.label})? 提交后可在"最近到账"中核销。`, "到账提交"); }
+    try { await ElementPlus.ElMessageBox.confirm(`提交批次 ${bk.ace} 到 TB97(${b.label})? 提交后可在"最近到账"中核销。`, "到账提交"); }
     catch (e) { return; }
     bk.busy = true;
     try {

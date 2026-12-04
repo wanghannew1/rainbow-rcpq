@@ -168,7 +168,7 @@
     const r = runs[t.key];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传并校验"); return; }
     try {
-      await ElMessageBox.confirm(
+      await ElementPlus.ElMessageBox.confirm(
         `提交批次 ${r.ace}(${summary(t)})?\n提交后: ${t.key === "bp" ? "生成 AC01/TC90 待审行, 转新签审核台" : "直接落账合同表"}`,
         "导入提交");
     } catch (e) { return; }
