@@ -9,34 +9,51 @@
    甄别归档(075 先例三分类): 回盘三页(ah 省医保/aj 公积金/bp 省工伤)=hz.js 六险种回盘已接;
    月垫付(tdce)=yue.js 已接; 参保地变更(tdcbg)=insure.js W6 已接; 平均工资(tdcao)=
    salary.js tdix 已接(075); 合同报备(tdcaa)=hz.js M5 报备面; 意外险维护(tdcbh)=
-   哈希码 update-only, 查询腿待核(tip)。 */
+   哈希码 update-only, 查询腿待核(tip)。
+   桥单 20261204-107 返工(2026-12-04): aaa020 参保区划原取 aae022.slice(0,8) 系重写自创
+   (旧 tdca_cont.js resetForm 硬编码 12 位 '220100000000' 默认+表单可选, .60 过程
+   AAA100=PRM_AAA020 精确等值)——改表单属地下拉(/wb/districts)+12 位默认, 路 A 恢复可用。
+   同波核查: 市医保/省医保/省工伤 人员增减 过程取参 aaa110(TdIns*ZjProc), 旧页面同样传
+   表单属地(tdcax 默认省直 229900000000)——KINDS 按 proc 配 param 名(aaa020/aaa110),
+   页签切换随旧页面默认翻长春/省直(用户自选优先)。 */
 (() => {
-  const { reactive, onMounted } = Vue;
+  const { reactive, onMounted, watch } = Vue;
   const { api } = WB;
   const { ElMessage } = ElementPlus;
   const ZR = "PKG_保险人员增减.";
 
   const KINDS = [
-    { key: "a", label: "社保报增", page: "五险一金 tdca_cont", flag: "1",
+    { key: "a", label: "社保报增", page: "五险一金 tdca_cont", flag: "1", param: "aaa020",
       gen: "PRC_社保人员增减", emp: "PRC_社保报增员工" },
-    { key: "b", label: "社保报减", page: "五险一金 tdcb_cont", flag: "2",
+    { key: "b", label: "社保报减", page: "五险一金 tdcb_cont", flag: "2", param: "aaa020",
       gen: "PRC_社保人员增减", emp: null },
-    { key: "af", label: "市医保报减", page: "派遣市医保 tdcaf_cont", flag: "2",
+    { key: "af", label: "市医保报减", page: "派遣市医保 tdcaf_cont", flag: "2", param: "aaa110",
       gen: "PRC_市医保人员增减", emp: null },
-    { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "2",
+    { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "2", param: "aaa020",
       gen: "PRC_公积金人员增减", emp: null },
-    { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1",
+    { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1", param: "aaa110",
       gen: "PRC_省医保人员增减", emp: "PRC_省医保报增员工" },
-    { key: "be", label: "省医保报减", page: "基础版 tdcbe_cont", flag: "2",
+    { key: "be", label: "省医保报减", page: "基础版 tdcbe_cont", flag: "2", param: "aaa110",
       gen: "PRC_省医保人员增减", emp: null },
-    { key: "bo", label: "省工伤报减", page: "省工伤 tdcbo_cont", flag: "2",
+    { key: "bo", label: "省工伤报减", page: "省工伤 tdcbo_cont", flag: "2", param: "aaa110",
       gen: "PRC_省工伤人员增减", emp: null },
   ];
 
   const st = reactive({ tab: "a", aaa030: null, aae002: "", heads: [],
+    aaa020: "220100000000", districts: [],
     tc90: [], tc90sel: null, busy: false, tc90page: 1, tc90total: 0, tc90size: 10,
     grids: {}, c90sel: [], log: "" });
   KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false, page: 1, total: 0, pageSize: 10 }; });
+  // 属地默认随页签翻(旧页面各自硬编码: tdca=长春 220100000000 / tdcax=省直 229900000000),
+  // 用户手动选过则不覆盖(仍等于上一页签规范默认值才算未自定义)
+  let prevDef = "220100000000";
+  watch(() => st.tab, k => {
+    const K = KINDS.find(x => x.key === k);
+    if (!K) return;
+    const def = (k === "ax" || k === "be") ? "229900000000" : "220100000000";
+    if (st.aaa020 === prevDef) st.aaa020 = def; // 未自定义则随页签切默认
+    prevDef = def;
+  });
 
   function iquery(code, params) { return api.iquery(code, params); }
 
@@ -58,7 +75,7 @@
     try {
       const r = await api.proc(ZR + K.gen,
         { aaa030: String(st.aaa030), aae002: st.aae002, flag: K.flag,
-          aae011: api.store.oper.aae011, aaa020: api.store.oper.aae022.slice(0, 8) });
+          aae011: api.store.oper.aae011, [K.param]: st.aaa020 });
       st.log = `${K.label} 生成名单完成: ` + JSON.stringify(r).slice(0, 120);
       ElMessage.success("生成名单完成");
       loadGrid(k, st.grids[k].page);
@@ -84,7 +101,7 @@
     try {
       const r = await api.proc(ZR + K.emp,
         { id: String(row.atc900), aae002: st.aae002, aaa030: String(st.aaa030),
-          aaa020: api.store.oper.aae022.slice(0, 8), aae011: api.store.oper.aae011 });
+          aaa020: st.aaa020, aae011: api.store.oper.aae011 });
       ElMessage.success("报增员工完成");
       st.log = `${K.label} 报增员工 atc900=${row.atc900}: ` + JSON.stringify(r).slice(0, 100);
       loadGrid(k, st.grids[k].page);
@@ -106,6 +123,7 @@
 
   async function loadAaa030() {
     try { st.heads = (await api.wb("/aaa030s")) || []; } catch (e) { st.heads = []; }
+    try { st.districts = (await api.wb("/districts")) || []; } catch (e) { st.districts = []; }
   }
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
@@ -128,6 +146,11 @@
         <el-form-item label="业务年月">
           <el-date-picker v-model="st.aae002" type="month" value-format="YYYYMM" style="width:110px"/>
         </el-form-item>
+        <el-form-item label="参保属地">
+          <el-select v-model="st.aaa020" filterable style="width:220px">
+            <el-option v-for="d in st.districts" :key="d.id" :value="d.id" :label="(d.label || '') + ' ' + d.id"/>
+          </el-select>
+        </el-form-item>
       </el-form>
       <el-tabs v-model="st.tab">
         <el-tab-pane v-for="K in KINDS" :key="K.key" :name="K.key" :label="K.label">
@@ -138,11 +161,11 @@
               <el-button :loading="st.busy" @click="loadTc90()">查询合同</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="生成名单"
-              :note="'PROC '+ZR+K.gen+'(aaa030+aae002+flag='+K.flag+'+aae011+aaa020)'">
+              :note="'PROC '+ZR+K.gen+'(aaa030+aae002+flag='+K.flag+'+aae011+'+K.param+'=参保属地12位, 107 单返工后真数据可命中)'">
               <el-button type="primary" :loading="st.grids[K.key].busy" @click="gen(K.key)">生成名单</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.emp" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="报增员工"
-              :note="'PROC '+ZR+K.emp+'(id=atc900+aae002+aaa030+aaa020+aae011)'">
+              :note="'PROC '+ZR+K.emp+'(id=atc900+aae002+aaa030+aaa020=参保属地12位+aae011; 旧页面传名册行 aaa100, 同属12位)'">
               <el-button type="success" :disabled="!st.tc90sel" @click="emp(K.key)">报增员工</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="确认可报盘"
