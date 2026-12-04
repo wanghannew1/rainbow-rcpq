@@ -12,7 +12,12 @@ WB.ui = WB.ui || {};
   async function post(path, body) {
     const r = await fetch(path, { method: "POST",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
-    if (!r.ok) throw new Error("HTTP " + r.status);
+    if (!r.ok) {
+      // 桥单 127: 网关错误面 JSON {error,code} 透出为可读消息(原 "HTTP 500/400" 文案不可定位)
+      let m = "HTTP " + r.status;
+      try { const b = await r.json(); if (b && b.error) m = b.error; } catch (e) { /* 非 JSON 错误体保持状态码文案 */ }
+      throw new Error(m);
+    }
     return r.json();
   }
   async function get(path) {

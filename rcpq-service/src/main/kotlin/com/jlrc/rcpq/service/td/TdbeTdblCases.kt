@@ -12,7 +12,12 @@ import java.time.LocalDateTime
 
 /** td/b/e 单位间转移申请 + td/b/l 结算单元调转归档（旧 tdbeService/tdblService 规格重写） */
 @Component
-class TdbeTdblCases {
+class TdbeTdblCases(
+    /** 桥单 127: 统一走 Spring ObjectMapper(JavaTimeModule+update 通道容忍面,
+     *  查询腿 +08:00 时间形状整行回传可入实体); 原 new ObjectMapper() 无 jsr310 模块,
+     *  任何非空日期串必 IllegalArgumentException(转 unchecked 虽可回滚但属假缺口)。 */
+    private val objectMapper: com.fasterxml.jackson.databind.ObjectMapper,
+) {
     @PersistenceContext
     lateinit var em: EntityManager
 
@@ -106,6 +111,6 @@ class TdbeTdblCases {
 
     @Suppress("UNCHECKED_CAST")
     private inline fun <reified T : Any> toEntity(row: Map<String, Any?>): T =
-        com.fasterxml.jackson.databind.ObjectMapper().convertValue(
+        objectMapper.convertValue(
             row.filterKeys { it != "__state" }, T::class.java)
 }

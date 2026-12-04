@@ -45,13 +45,19 @@ class UpdateExecutor(
 
     data class UpdateResult(var inserted: Int = 0, var updated: Int = 0, var deleted: Int = 0)
 
-    @Transactional
+    /** rollbackFor=Exception(桥单 20261204-127 T1 事务边界根修, 2026-12-04 E1 实测定谳):
+     *  updateValue 撞型抛 InvalidFormatException——checked IOException(Jackson JsonProcessingException 族),
+     *  @Transactional 默认回滚规则只盖 RuntimeException/Error, checked 异常穿透代理时事务照常 COMMIT,
+     *  commit 时 flush 把内存中已改的半行落库=500 前部分提交(回执 124 §五.1 TB90 atb90r='7' 两例实证;
+     *  本波 E1 单请求单行复现: HTTP 500 且 atb90r='7' 已持久化)。rollbackFor 收口后失败路径整体回滚,
+     *  DB 指纹前后不变(探针 scripts/e2e_bc127_update_channel.py §2/§3 钉面)。 */
+    @Transactional(rollbackFor = [Exception::class])
     fun execute(store: String, rows: List<Map<String, Any?>>): UpdateResult =
         execute(store, rows, null)
 
     /** aae011: 请求经办人(登录上下文); 新增行按 DC save 框架语义回填审计列(桥单 dc-audit-backfill,
      *  旧 cp33 LemisPojoUtil.setPojoSysUserInfo 移植——modify 行不回填, BC-10 实证)。 */
-    @Transactional
+    @Transactional(rollbackFor = [Exception::class])
     fun execute(store: String, rows: List<Map<String, Any?>>, aae011: String?): UpdateResult {
         val meta = metadataRegistry.meta(store)
             ?: throw IllegalArgumentException("无store元数据: $store")
