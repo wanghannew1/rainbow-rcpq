@@ -49,7 +49,7 @@
       q: "REQ-1a2f06e2d2ee47e1a17556dac89dc466" },
     { key: "bc", label: "员工信息变更申请", page: "员工信息查询 tdbc_cont", note: "ALIVE; saveUpdate/changeJbxx 路由在网关", sort: "aae036",
       q: "REQ-tdbc_cont-tc90Store-Q" },
-    { key: "bb", label: "新增员工信息申请", page: "员工信息查询 tdbb_cont", note: "ALIVE; doNewHt/doTerminate 路由在册", sort: "aae036",
+    { key: "bb", label: "新增员工信息申请", page: "员工信息查询 tdbb_cont", note: "ALIVE; interactions.json REQ 注册面在册; 网关无 tdbbService 定制路由", sort: "aae036",
       q: "REQ-tdbb_cont-tc90Store-Q" },
     { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』实为 tdna 已判死不接; 查询腿只读", sort: "aae002",
       q: "REQ-353af68215864109a067b80c718d8225" },

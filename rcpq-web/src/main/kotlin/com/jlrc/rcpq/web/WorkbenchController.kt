@@ -271,13 +271,17 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
            FROM sys_org_user_unit ORDER BY aae011""")
 
     /** 码表(AA10): 白名单类别 → "代码-名称"串(库内存储格式, 如 1-派遣) */
+    /** 码表(AA10): 白名单类别 → 行{aaa102, aaa103, "代码-名称"串(库内存储格式, 如 1-派遣)}。
+     *  桥单 20261204-130 T1: 白名单扩 ATB911(25 码)/ATB912(4 码)两族(PG aa10 实查 2026-12-04
+     *  两族有同步正本, 03 册义务 1+发现 2 立项); aaa103 裸名列新增(前端按 aaa102/aaa103 消费,
+     *  既有 .item 消费面不受影响)。命中失败返回空表的语义不变。 */
     @GetMapping("/codes")
     fun codes(@RequestParam category: String): List<Map<String, Any?>> {
         val allowed = setOf("AAE00P", "ATC90A", "ATC90K", "AAC005", "AAC009",
-            "AAC011", "AAC012", "ATC909", "AAC013")
+            "AAC011", "AAC012", "ATC909", "AAC013", "ATB911", "ATB912")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
-            """SELECT aaa102, aaa102||'-'||aaa103 AS item FROM aa10
+            """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
                WHERE aaa100=? ORDER BY aaa102""", category)
     }
 
