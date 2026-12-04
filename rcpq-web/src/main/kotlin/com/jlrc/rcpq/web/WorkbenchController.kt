@@ -359,11 +359,17 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                WHERE aae011 = ? ORDER BY atb970 DESC LIMIT 50""", aae011)
     }
 
-    /** 最近发票(TB99) */
+    /** 最近发票(TB99)——桥单138 T1 收敛旧端: dstatus in('0','1') AND aae011=会话经办人
+     *  (旧锚 tdlb_cont.js:37 verbatim `dstatus in ('0','1') and aae011=…` 非 leader 支; leader 分支只
+     *  dstatus 门=工作台无 leader 面; 125 T3 查询域收敛条款)。缺经办人=不见数; 排序方向与
+     *  LIMIT 50=工作台自裁量(旧 atb990 asc, 备案)。 */
     @GetMapping("/invoices")
-    fun invoices(): List<Map<String, Any?>> = jdbcTemplate.queryForList(
-        """SELECT atb990, atb99y, atb994, aab004, atb993 FROM tb99
-           ORDER BY atb990 DESC LIMIT 50""")
+    fun invoices(@RequestParam(required = false) aae011: String?): List<Map<String, Any?>> {
+        if (aae011.isNullOrBlank()) return emptyList()
+        return jdbcTemplate.queryForList(
+            """SELECT atb990, atb99y, atb994, aab004, atb993 FROM tb99
+               WHERE dstatus IN ('0','1') AND aae011 = ? ORDER BY atb990 DESC LIMIT 50""", aae011)
+    }
 
     // ===== 到账认领(桥单136 T1/T2: 旧 tdld「到账(个人转账确认)」补移植; 核销弹窗族仍挂 07 册费用结算卷语境) =====
 

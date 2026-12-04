@@ -531,6 +531,70 @@ for _s900, _s604, _s609, _spa in _sweep:
     _ok11 += 1
 check("§11 停保扫尾集已回滚(真实域零残留)", _ok11 == len(_sweep), f"restored={_ok11}")
 
+# 12) tb99_bp 发票导入实弹线(桥单138 T2, 06 册发现 9 收口): 13 列夹具→上传(透传 aaa030/aaa031 一次)
+#     → PRC_发票导入校验 → 提交 → TB99 落行断言。断言核心=乱序映射逐值三点(ABP007→ATB994_3/
+#     ABP006→ATB994_8/ABP004→ATB994_1, TdbpImportCases.kt:1997-2010 忠实=dump:7982-7989)
+#     +ATB993 位串归纳('1,2,3,8')+五件(ATB991/992/99Z/DSTATUS/合计)。Excel 列序=data_form 序
+#     (sys_import_mapping 26 行实证: 3>abp005 4>abp006 5>abp007 7>abp004——ABP004 在第 7 列)。
+#     同步共存口径: tb99/tb99_bp 在同步族, 夹具行 e2e 内物理清场(不留同步覆盖歧义)。
+print("\n=== 12. tb99_bp(发票导入实弹): 13 列夹具→校验→提交→乱序映射逐值 ===")
+AAA030_12, AAA031_12 = "1", "吉林省彩虹人才开发咨询服务有限公司"  # 现网同款值域(tb99 实查)
+HEAD12 = ["发票抬头", "借/到账发票", "专/普票", "劳务派遣员工工资", "劳务派遣员工工资(保险费)",
+          "劳务派遣服务费", "劳务派遣管理费", "人事代理服务费", "人事代理管理费", "考试费",
+          "外包服务费", "单位名称", "说明"]
+tpl12 = openpyxl.load_workbook(io.BytesIO(get_template("tb99_bp")))
+ws12 = tpl12["Sheet0"]
+heads12 = [ws12.cell(row=2, column=c).value for c in range(1, 14)]
+check("§12 模板列头 13 列(第 2 行, sys_import data_from=2)", sum(1 for h in heads12 if h) == 13,
+      str(heads12[:3]))
+# 列头在第 2 行→数据自第 3 行起: 直接在下载模板上追加夹具行(列位=data_form 序;
+# abp001=抬头, abp002=1, abp003=1, abp005=200(→_2), abp006=800(→_8), abp007=300(→_3),
+# abp009=空, abp004=100(→_1), abp008/010/011=空, aab004, aae013 无空格(cleanAbp REPLACE 剥空格))
+DATA12 = ["bc138e2e发票抬头", "1", "1", 200, 800, 300, None, 100, None, None, None,
+          "bc138夹具单位", "e2ebc138发票导入实弹"]
+for _j, _v in enumerate(DATA12, start=1):
+    ws12.cell(row=3, column=_j, value=_v)
+buf12 = io.BytesIO(); tpl12.save(buf12)
+up12 = multipart_upload("tb99_bp", "发票导入夹具bc138.xlsx", buf12.getvalue(),
+                        {"aaa030": AAA030_12, "aaa031": AAA031_12, "aae011": "jiaq"})
+check("§12 引擎上传 succeed=true", up12.get("succeed") is True, str(up12)[:120])
+ACE12 = (up12.get("ce10") or [0])[0]
+check("§12 暂存 1 行+透传参数盖章落行(aaa030/aaa031)", sql(
+    f"SELECT COUNT(*)||'/'||COALESCE(max(aaa030::text),'-')||'/'||COALESCE(max(aaa031),'-') "
+    f"FROM tb99_bp WHERE ace100={ACE12}") == f"1/{AAA030_12}/{AAA031_12}")
+r = proc("PKG_派遣批量导入.PRC_发票导入校验", {"ace100": str(ACE12)})
+check("§12 校验 appCode=1 且 errMsg 面板 导入1/符合1", r.get("appCode") == 1
+      and "共导入【1】" in str(r.get("errMsg")) and "【1】条数据符合要求" in str(r.get("errMsg")),
+      str(r)[:120])
+check("§12 校验后 ace10a='3'", sql(f"SELECT ace10a FROM tb99_bp WHERE ace100={ACE12}") == "3")
+r = proc("PKG_派遣批量导入.PRC_发票导入提交", {"ace100": str(ACE12), "aae011": "jiaq"})
+check("§12 提交 appCode=1", r.get("appCode") == 1, str(r)[:120])
+check("§12 提交后 ace10a='1'", sql(f"SELECT ace10a FROM tb99_bp WHERE ace100={ACE12}") == "1")
+T990 = sql(f"SELECT COALESCE(max(atb990),0) FROM tb99 WHERE aae013 LIKE 'e2ebc138%'")
+check("§12 TB99 落行 1 行且 atb990 走 1e7 段", int(T990 or 0) > 10000000, f"atb990={T990}")
+# 乱序映射逐值三点(桥单138 验收标准 2)+第 4 点顺带+合计+位串(round 剥 numeric scale)
+VAL12 = sql(f"""SELECT round(atb994_1)::text||'/'||round(atb994_2)::text||'/'||round(atb994_3)::text
+  ||'/'||round(atb994_8)::text||'/'||round(atb994)::text FROM tb99 WHERE atb990={T990}""")
+check("§12 乱序映射逐值: ABP004→_1=100", VAL12.split("/")[0] == "100", VAL12)
+check("§12 乱序映射逐值: ABP005→_2=200", VAL12.split("/")[1] == "200", VAL12)
+check("§12 乱序映射逐值: ABP007→_3=300", VAL12.split("/")[2] == "300", VAL12)
+check("§12 乱序映射逐值: ABP006→_8=800(乱序要点)", VAL12.split("/")[3] == "800", VAL12)
+check("§12 合计 ATB994=1400", VAL12.split("/")[4] == "1400", VAL12)
+check("§12 ATB993 位串归纳='1,2,3,8'", sql(
+    f"SELECT atb993 FROM tb99 WHERE atb990={T990}") == "1,2,3,8")
+check("§12 五件: 991=1/992=1/99Z=1/DSTATUS=0", sql(
+    f"SELECT atb991||'/'||atb992||'/'||atb99z||'/'||dstatus FROM tb99 WHERE atb990={T990}"
+    ) == "1/1/1/0")
+check("§12 透传落 TB99: aaa030/aaa031+抬头 atb99y", sql(
+    f"SELECT COALESCE(aaa030::text,'-')||'/'||aaa031||'/'||atb99y FROM tb99 WHERE atb990={T990}"
+    ) == f"{AAA030_12}/{AAA031_12}/bc138e2e发票抬头")
+# 清场: 本 run 圈定(冒烟铁律: 禁跨 run LIKE 计数——清场同圈定) bp 批次行+TB99 落行物理删
+sql(f"DELETE FROM tb99_bp WHERE ace100={ACE12}")
+sql(f"DELETE FROM tb99 WHERE atb990={T990}")
+check("§12 清场零残留(bp+tb99)", sql(
+    f"SELECT (SELECT COUNT(*) FROM tb99_bp WHERE ace100={ACE12})"
+    f"||'/'||(SELECT COUNT(*) FROM tb99 WHERE atb990={T990})") == "0/0")
+
 passed = sum(1 for _, ok in results if ok)
 print(f"\n=== 结果: {passed}/{len(results)} PASS ===")
 raise SystemExit(0 if passed == len(results) else 1)

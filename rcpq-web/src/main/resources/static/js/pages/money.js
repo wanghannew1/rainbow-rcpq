@@ -108,9 +108,10 @@
 
   async function loadLists() {
     try {
-      // 桥单136 T4: /arrivals 收敛旧端 aae011=会话经办人(旧锚 tdly_cont.js:23 硬过滤; 缺=不见数)
-      arrivals.value = (await api.wb("/arrivals?aae011=" + encodeURIComponent(api.store.oper.aae011 || ""))) || [];
-      invoices.value = (await api.wb("/invoices")) || [];
+      // 桥单136 T4 /arrivals + 桥单138 T1 /invoices: 双双收敛旧端 aae011=会话经办人(缺=不见数)
+      const me = encodeURIComponent(api.store.oper.aae011 || "");
+      arrivals.value = (await api.wb("/arrivals?aae011=" + me)) || [];
+      invoices.value = (await api.wb("/invoices?aae011=" + me)) || [];
     } catch (e) { /* 列表失败不阻断导入 */ }
   }
 

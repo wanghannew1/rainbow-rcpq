@@ -186,3 +186,11 @@ COMMENT ON TABLE tc9w_bp07 IS '省医保工资表(东软原注释)';
 COMMENT ON TABLE tc9w_bp08 IS '省工伤基数调整补差回盘(东软原注释)';
 COMMENT ON TABLE tc9w_bp09 IS '省工伤异动回盘表(东软原注释)';
 COMMENT ON TABLE tc9w_bp10 IS '市工伤异动回盘表(东软原注释)';
+
+-- ===== TB99 发票族状态/代码字段(2026-12-04 桥单138 T3, 出处=docs/flow-spec/06-发票域链.md §9 底本+dump 逐键锚; 铁律8) =====
+COMMENT ON COLUMN tb99.dstatus IS '数据状态: 0=待开具 1=已开具 -1=逻辑删 -2=作废(tdlv 撤销后可再开具=旧怪癖); 导入通道恒写0(dump:8075), 翻转=tdlv 三键(tdlv_cont.js:74/115/149), tdlb 删除键置-1(tdlb_cont.js:87); PG 实查 1x5748/0x62/-1x214';
+COMMENT ON COLUMN tb99.atb99z IS '开票主体: 1=单位 2=个人; 导入通道恒写1(dump:8074), tdlx 个人申请弹窗置2(tdlx_dialog.js:60), tdlu 单位申请置1; PG 实查无2行';
+COMMENT ON COLUMN tb99.atb991 IS '发票类型: 1=借发票 2=到账发票; Excel ABP002 经 PRC_代码项判断归一(dump:7789-7806, 默认1), 单笔工作台通道固定1';
+COMMENT ON COLUMN tb99.atb992 IS '发票票种: 1=普票 2=专票; Excel ABP003 经 PRC_代码项判断归一(默认1), 单笔工作台通道固定1';
+COMMENT ON COLUMN tb99.atb993 IS '发票项目位串(逗号分隔码, 对 AA10 字典: 1=人事代理服务费 2=劳务派遣员工工资 3=劳务派遣服务 4=人事代理管理费 5=劳务派遣管理费 6=考试费 7=外包服务费 8=劳务派遣员工工资(保险费); 字典义出处=rainbowpq docs/菜单按键分析二期/03-资金管理.md:137); 提交时 8 分项金额>0 自动归纳(dump:7990-8069, 新侧 TdbpImportCases.kt:2002-2010 同构)';
+COMMENT ON COLUMN tb99.atb995 IS '核销标识(死字段): 申请通道(tdlx/tdlu/tdlw/tdls 四 JS)建行置0, 发票导入通道不写(旧 dump R_TB99 赋值段无 ATB995→NULL); 全库无写1通道=06册发现10; PG 实查 0x5416/NULLx608 无1';
