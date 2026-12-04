@@ -23,7 +23,7 @@
     : isHf()
     ? "PKG_保险人员增减.PRC_公积金异动回盘" + base
     : isMed()
-    ? "PKG_保险人员增减.PRC_市医保" + base
+    ? "PKG_保险人员增减.PRC_市医保异动回盘" + base
     : "PKG_保险人员增减.PRC_社保异动回盘" + base;
   const kindQS = () => "&kind=" + rp.kind;
   const rows = ref([]); const heads = ref([]); const units = ref([]);
