@@ -1,7 +1,8 @@
 /* 工资工作台(五标签, 桥单 20261201-075 缺口余项波):
    ①工资核对+②费用结算确认/取消(原有面): 编制 TC93 当月行(/wb/salary-setup) →
    核对批次(TC93_BP1 + PRC_CHECK_TC93 三金额比对) → 提交(最低工资 80% 门槛, atc93p='0');
-   8b 结算确认/取消(PKG_RCPQ_FZ.PRC_SALARYCOMPUTE/CANCLESALARYCOMPUTE, td/d/d)。
+   8b 结算确认/取消(PKG_费用结算.PRC_费用结算/撤销结算=旧活跃键, td/d/d; 桥单144 改接,
+   旧锚 tddd_dialog_compute doConfirm :419/doDel :232; 孤儿对 proc 保留在册=132 发现 1 蓝本)。
    ③导入工资审核(tddg, 东软 td/d/g): Excel→/import/sys tc95_bp 批次 → 提交=
    PKG_工资发放.PRC_工资导入提交(ace100+atb930+aae002+atc937; tc95 表头行 aac003='姓名'
    ace10a='1' 面) → 工资信息网格 → 审核通过=PKG_工资发放.PRC_TC93_PASS(atc930 逗号串;
@@ -57,7 +58,7 @@
     salary.busy = false;
   }
 
-  // ── ② 费用结算确认/取消 (原有) ──
+  // ── ② 费用结算确认/取消 (原有; 桥单144 改接活跃键: 旧 doConfirm :419/doDel :232) ──
   const stl = reactive({ atb930: null, atc931: "202611", atc932: "202611", atc937: "1",
     log: "", busy: false });
   const settleUnits = ref([]);
@@ -67,21 +68,21 @@
     if (!stl.atb930) { ElMessage.warning("先选结算单元"); return; }
     if (cancel) {
       try { await ElMessageBox.confirm(
-        "取消结算: 非孤儿工资行(关联真实合同)会触发忠实坏功能第六例——TC31 回退引用 atc930 列" +
-        "(该列缺失的前提已随卷 53 补列失效, 现为保留性报错), 报错即整事务回滚, 无部分生效。确认继续?", "结算取消"); }
+        "撤销结算: 已确认(费用清单确认)或存在个人清欠记录时会被拦截；否则物理删除目标月 TC93 " +
+        "工资行(旧系统忠实行为, 不可恢复)。确认继续?", "撤销结算"); }
       catch (e) { return; }
     }
     stl.busy = true; stl.log = "";
     try {
-      const r = await api.proc(cancel ? "PKG_RCPQ_FZ.PRC_CANCLESALARYCOMPUTE"
-                                      : "PKG_RCPQ_FZ.PRC_SALARYCOMPUTE",
+      const r = await api.proc(cancel ? "PKG_费用结算.PRC_撤销结算"
+                                      : "PKG_费用结算.PRC_费用结算",
         { atb930: String(stl.atb930), atc931: stl.atc931, atc932: stl.atc932,
           atc937: String(stl.atc937), aae011: api.store.oper.aae011 });
       stl.log = cancel
-        ? `结算取消完成: 逆转 ${r.cancelled ?? 0} 行(孤儿行物理删=忠实行为)`
-        : `结算确认完成: 落账 ${r.settled ?? 0} 行(atc93g='1'+折子扣款+TC9P 标记), 体检费孤儿行生成 ${r.orphanExamRows ?? 0}`;
+        ? "撤销结算完成: 目标月 TC93 行已物理删(旧系统忠实行为)"
+        : "结算确认完成: 目标月 TC93 已落账(atc93g='1'+费率重算+联动侧写)";
       ElMessage.success(stl.log.split("（")[0].split("(")[0]);
-    } catch (e) { stl.log = (cancel ? "取消" : "确认") + "失败: " + e.message; }
+    } catch (e) { stl.log = (cancel ? "撤销" : "确认") + "失败: " + e.message; }
     stl.busy = false;
   }
   async function loadSettleBase() {
@@ -328,12 +329,12 @@
           <el-form-item label="次第">
             <el-input-number v-model="stl.atc937" :min="1" :max="9" :controls="false" style="width:70px"/></el-form-item>
           <el-form-item>
-            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认" area="结算工作流" btn="结算确认"
-              note="PKG_RCPQ_FZ.PRC_SALARYCOMPUTE — 逐未结算 TC93 行: 金额合计→折子贪心扣款→atc93g='1'+TC9P 标记">
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认" area="结算工作流" btn="结算(月费用结算)"
+              note="PKG_费用结算.PRC_费用结算 — 旧弹窗 doConfirm 活跃键(tddd_dialog_compute.js:419): TB93/AB01 门+已确认门+空单元造行+费率重算+联动侧写(桥单144 改接)">
               <el-button type="primary" :loading="stl.busy" @click="settleRun(false)">结算确认</el-button>
             </wb-dsf-tip>
-            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认" area="结算工作流" btn="取消结算"
-              note="忠实坏功能第六例: 非孤儿行 TC31 无 atc930 列报错即止(旧系统同样报错)">
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认" area="结算工作流" btn="撤销结算"
+              note="PKG_费用结算.PRC_撤销结算 — 旧弹窗 doDel(tddd_dialog_compute.js:232): 已确认门+个人清欠门, 过则物理删目标月 TC93 行(桥单144 改接)">
               <el-button type="warning" plain :loading="stl.busy" @click="settleRun(true)">取消结算</el-button>
             </wb-dsf-tip>
           </el-form-item>

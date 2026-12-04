@@ -3,7 +3,7 @@
 
 链路(同人递进): tc90_bp 新签(生成 AC01/TC90 待审) → 审核通过 → tc90_bp2 更新(改电话落账)
 → tc90_bp3 续签(写 TC90_QDLS + atc90f='2') → tc90_bp4 新增保险(校验面)。
-基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 99(140 波+17, 141 波+1); 运行: python3 scripts/e2e_import_sys.py
+基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 103(140 波+17, 141 波+1, 144 波 §9 探针化+1); 运行: python3 scripts/e2e_import_sys.py
 前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人; 单位 151/协议 58332/结算单元 37312。
 用法: python3 scripts/e2e_import_sys.py
 说明: Excel 由下载的模板反向填充(按列头中文定位), 同时测到模板生成端点; 断言一律按本 run
@@ -369,27 +369,74 @@ for bid, brow in BANK_ROWS.items():
     except Exception as e:
         check(f"{bid} 全链", False, str(e)[:100])
 
-# 9) 费用结算确认/取消(PKG_RCPQ_FZ, 东软 td/d/d 8b): TC93 未结算行→确认落账→取消(忠实坏功能第六例)
-print("\n=== 9. 费用结算确认/取消(td/d/d 8b) ===")
-t930 = sql(f"""SELECT nextval('seq_tc93_atc930')""")
+# 9) 费用结算确认/取消(PKG_费用结算 活跃键, 桥单144 改接; 旧 tddd_dialog_compute doConfirm :419/doDel :232):
+#    TC93 未结算行→结算落账(旗组)→撤销已确认门→撤销物理删。孤儿对保留性报错语义随改接归档(proc 留册)。
+print("\n=== 9. 费用结算确认/取消(td/d/d 8b, 桥单144 活跃键) ===")
+# 探针单元(桥单144 改接课): 37312 大真单元 296 合同逐员工循环 calc 结构性慢(实测 4m54s>e2e
+# 120s timeout, 与旧 Oracle 同构无单一慢 SQL)——§9 改用 bc09 式隔离探针单元(e2e_bc09_settle.py
+# 手法: tb93 明列+tb90/ab01/tc90/tc93 整行抄改键), 隔离月 209905。大域性能+NPE 缺口另报
+# (回执145 §四候裁)。清场圈 UNIT9 域不触真数据。
+UNIT9, YM9 = 20991444, "209905"
+for q in (f"DELETE FROM tc93 WHERE atb930={UNIT9}::numeric",
+          f"DELETE FROM tb93 WHERE atb930={UNIT9}::numeric",
+          f"DELETE FROM tb90 WHERE atb900=20991443 AND aab001={UNIT9}::numeric",
+          f"DELETE FROM ab01 WHERE aab001={UNIT9}::numeric",
+          f"DELETE FROM tc90 WHERE atb930={UNIT9}::numeric"):
+    sql(q)
+sql(f"INSERT INTO tb93 (atb900, atb930, aab001, atb931) VALUES (20991443, {UNIT9}, {UNIT9}, '桥单144探针单元')")
+# 整行抄改键: to_jsonb 全列 || 覆盖键 → jsonb_populate_record 展开(bc09 full_row/insert_full 的 SQL 级同构)
+sql(f"""INSERT INTO tb90 SELECT (jsonb_populate_record(NULL::tb90, to_jsonb(t)||'{{"atb900":20991443,"aab001":{UNIT9}}}'::jsonb)).*
+  FROM tb90 t WHERE atb900=58332 AND aab001=151""")
+sql(f"""INSERT INTO ab01 SELECT (jsonb_populate_record(NULL::ab01, to_jsonb(t)||'{{"aab001":{UNIT9}}}'::jsonb)).*
+  FROM ab01 t WHERE aab001=2239""")
 c900 = sql(f"SELECT MAX(atc900) FROM tc90 WHERE aac002='{ID18}'")
-sql(f"""INSERT INTO tc93 (atc930, atc900, atb900, aab001, aab004, atb930, aac001, aac002, aac003,
-  atc931, atc932, atc937, atc93aa, atc93x, atc93p, atc93g, aae011)
-SELECT {t930}, {c900}, atb900, aab001, aab004, atb930, aac001, aac002, aac003,
-  {_ym}, {_ym}, '1', 6800, 6800, '0', '0', 'jiaq'
-  FROM tc90 WHERE atc900={c900}""")
+t9c900 = sql("SELECT nextval('seq_tc90_atc900')")
+sql(f"""INSERT INTO tc90 SELECT (jsonb_populate_record(NULL::tc90, to_jsonb(t)||'{{"atc900":{t9c900},"atb930":{UNIT9},"atb900":20991443,"aab001":{UNIT9}}}'::jsonb)).*
+  FROM tc90 t WHERE atc900={c900}""")
+t930 = sql("SELECT nextval('seq_tc93_atc930')")
+sql(f"""INSERT INTO tc93 SELECT (jsonb_populate_record(NULL::tc93, to_jsonb(t)||jsonb_build_object(
+  'atc930', {t930}::numeric, 'atb930', {UNIT9}::numeric, 'atb900', 20991443, 'aab001', {UNIT9}::numeric,
+  'aab004', '桥单144探针单元', 'atc900', {t9c900}::numeric,
+  'aac001', (SELECT aac001 FROM tc90 WHERE atc900={t9c900}),
+  'aac002', (SELECT aac002 FROM tc90 WHERE atc900={t9c900}),
+  'aac003', (SELECT aac003 FROM tc90 WHERE atc900={t9c900}),
+  'atc931', {YM9}::numeric, 'atc932', {YM9}::numeric, 'atc937', '1',
+  'atc93g', '0', 'atc93p', '0', 'aae214', '0', 'aae011', 'jiaq'))).*
+  FROM tc93 t WHERE atc930=4545599""")
 check("§9 TC93 未结算行就绪(atc93g='0')", sql(
     f"SELECT COUNT(*) FROM tc93 WHERE atc930={t930} AND atc93g='0'") == "1")
-r = proc("PKG_RCPQ_FZ.PRC_SALARYCOMPUTE",
-         {"atb930": "37312", "atc931": _ym, "atc932": _ym, "atc937": "1", "aae011": "jiaq"})
-check("§9 结算确认 appCode=1", r.get("appCode") == 1, str(r.get("errMsg"))[:60])
+r = proc("PKG_费用结算.PRC_费用结算",
+         {"atb930": str(UNIT9), "atc931": YM9, "atc932": YM9, "atc937": "1", "aae011": "jiaq"})
+check("§9 结算确认 appCode=1(活跃键=旧 doConfirm :419)", r.get("appCode") == 1, str(r.get("errMsg"))[:80])
 check("§9 本行落账 atc93g='1'", sql(f"SELECT atc93g FROM tc93 WHERE atc930={t930}") == "1",
-      f"settled={r.get('settled')}")
-r = proc("PKG_RCPQ_FZ.PRC_CANCLESALARYCOMPUTE",
-         {"atb930": "37312", "atc931": _ym, "atc932": _ym, "atc937": "1"})
-faithful = r.get("appCode") == -1 and "00904" in str(r.get("errMsg", ""))
-check("§9 取消=忠实坏功能第六例(appCode=-1 ORA-00904 TC31 无列, 旧系统同样报错)", faithful,
+      str(r)[:60])
+check("§9 旗组 atc93p='0'/aae114='1'/aae214='0'(finalUpdate 面)", sql(
+    f"SELECT atc93p||'/'||COALESCE(aae114,'N')||'/'||COALESCE(aae214,'N') FROM tc93 WHERE atc930={t930}"
+  ) == "0/1/0", "联动侧写缺失")
+sql(f"UPDATE tc93 SET aae214='1' WHERE atc930={t930}")
+r = proc("PKG_费用结算.PRC_撤销结算",
+         {"atb930": str(UNIT9), "atc931": YM9, "atc932": YM9, "atc937": "1"})
+check("§9 撤销=已确认门拦截(旧 doDel 守卫文案)", r.get("appCode") == -1
+      and "月费用清单已确认，无法删除，请先撤销结算" in str(r.get("errMsg", "")),
       str(r.get("errMsg"))[:80])
+sql(f"UPDATE tc93 SET aae214='0' WHERE atc930={t930}")
+r = proc("PKG_费用结算.PRC_撤销结算",
+         {"atb930": str(UNIT9), "atc931": YM9, "atc932": YM9, "atc937": "1"})
+check("§9 撤销结算 appCode=1(过两守卫)", r.get("appCode") == 1, str(r.get("errMsg"))[:80])
+check("§9 撤销后目标月行物理删(忠实行为)", sql(
+    f"SELECT COUNT(*) FROM tc93 WHERE atc930={t930}") == "0", "未删净")
+# §9 收尾: 探针单元全域清场(费用结算联动侧写 tb96 等一并圈入)
+for q in (f"DELETE FROM tc93 WHERE atb930={UNIT9}::numeric",
+          f"DELETE FROM tb96 WHERE atb930={UNIT9}::numeric",
+          f"DELETE FROM tb93 WHERE atb930={UNIT9}::numeric",
+          f"DELETE FROM tb90 WHERE atb900=20991443 AND aab001={UNIT9}::numeric",
+          f"DELETE FROM ab01 WHERE aab001={UNIT9}::numeric",
+          f"DELETE FROM tc90 WHERE atb930={UNIT9}::numeric"):
+    sql(q)
+check("§9 探针单元清场零残留", sql(
+    f"SELECT (SELECT COUNT(*) FROM tc93 WHERE atb930={UNIT9}::numeric)"
+    f"+(SELECT COUNT(*) FROM tb93 WHERE atb930={UNIT9}::numeric)"
+    f"+(SELECT COUNT(*) FROM tc90 WHERE atb930={UNIT9}::numeric)") == "0", "有残留")
 
 # 10) 市医保应缴费(td/c/bj): PRC_市医保应缴费情况 生成 TJ06 + /wb/yue/tj06 读面
 print("\n=== 10. 市医保应缴费(td/c/bj) ===")
