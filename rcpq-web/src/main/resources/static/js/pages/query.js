@@ -60,13 +60,14 @@
   ];
 
   const st = reactive({ tab: "hb", grids: {} });
-  TABS.forEach(t => { st.grids[t.key] = { rows: [], cols: [], busy: false, page: 1, total: 0 }; });
+  TABS.forEach(t => { st.grids[t.key] = { rows: [], cols: [], busy: false, page: 1, total: 0, pageSize: 10 }; });
 
   // page 参数接 QueryExecutor 原生分页(10 行/页, 主键升序); wb-pager 标准件翻页
-  function load(k, page) {
+  function load(k, page, size) {
     const t = TABS.find(x => x.key === k);
-    const g = st.grids[k]; g.page = page || 1; g.busy = true;
-    api.iquery(t.q, { page: String(g.page) }).then(r => {
+    const g = st.grids[k]; g.page = page || 1;
+    if (size || !g.pageSize) g.pageSize = size || 10; g.busy = true;
+    api.iquery(t.q, { page: String(g.page), pageSize: String(g.pageSize) }).then(r => {
       g.rows = r.rows || [];
       g.total = r.totalCount || 0;
       g.cols = g.rows.length ? Object.keys(g.rows[0]).slice(0, 12) : [];
@@ -120,7 +121,7 @@
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(300)" style="margin-top:8px">
             <el-table-column v-for="c in st.grids[t.key].cols" :key="c" :prop="c" :label="zh(c)" min-width="100" show-overflow-tooltip/>
           </el-table>
-          <wb-pager :page="st.grids[t.key].page" :total="st.grids[t.key].total" @change="p => load(t.key, p)"/>
+          <wb-pager :page="st.grids[t.key].page" :total="st.grids[t.key].total" @change="(p, s) => load(t.key, p, s)"/>
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>
         </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">

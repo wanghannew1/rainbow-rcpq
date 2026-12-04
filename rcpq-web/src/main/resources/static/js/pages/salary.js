@@ -89,7 +89,7 @@
 
   // ── ③ 导入工资审核 (tddg) ──
   const tddg = reactive({ file: null, ace: "", atb930: null, aae002: _now(), atc937: "1",
-    log: "", busy: false, rows: [], sel: [], passLog: "", page: 1, total: 0 });
+    log: "", busy: false, rows: [], sel: [], passLog: "", page: 1, total: 0, pageSize: 10 });
   async function tddgTemplate() {
     // FB-003 根修(桥单 087): 引擎模板生成器已支持 data_from=0 面 → 下载键补齐(旧 500 根因=POI row(-1))
     try {
@@ -133,13 +133,14 @@
     } catch (e) { tddg.log = "提交失败: " + e.message; }
     tddg.busy = false;
   }
-  async function tddgLoad(page) {
+  async function tddgLoad(page, size) {
     if (!tddg.atb930) return;
     tddg.page = page || 1;
+    tddg.pageSize = size || tddg.pageSize || 10;
     try {
       const r = await iquery("REQ-tddd_dialog_compute-tc93Store-Q",
         { store: "tc93Store", atb930: tddg.atb930, atc931: tddg.aae002, atc937: tddg.atc937,
-          page: String(tddg.page) });
+          page: String(tddg.page), pageSize: String(tddg.pageSize) });
       tddg.rows = r.rows || []; tddg.total = r.totalCount || 0;
     } catch (e) { tddg.rows = []; }
   }
@@ -162,12 +163,13 @@
   // ── ④ 导出工资名册 (tddb) ──
   const tddb = reactive({ q: { aab004__like: "" }, rows: [], busy: false, sel: null,
     dlg: false, c90: [], c90sel: [], atc931: _now(), atc932: _now(), atc937: "1", log: "",
-    page: 1, total: 0 });
-  async function tddbLoad(page) {
+    page: 1, total: 0, pageSize: 10 });
+  async function tddbLoad(page, size) {
     tddb.busy = true; tddb.page = page || 1;
+    tddb.pageSize = size || tddb.pageSize || 10;
     try {
       const r = await iquery("REQ-tddb_cont-tb90Store-Q",
-        Object.assign({ store: "tb90Store", page: String(tddb.page) }, tddb.q));
+        Object.assign({ store: "tb90Store", page: String(tddb.page), pageSize: String(tddb.pageSize) }, tddb.q));
       tddb.rows = r.rows || []; tddb.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     tddb.busy = false;
@@ -194,7 +196,7 @@
 
   // ── ⑤ 平均工资 (tdix) ──
   const tdix = reactive({ atb930: null, ksnyV: "", jsnyV: "", nzj: "0",
-    rows: [], busy: false, log: "", page: 1, total: 0 });
+    rows: [], busy: false, log: "", page: 1, total: 0, pageSize: 10 });
   tdix.ksnyV = _now(); tdix.jsnyV = _now();
   async function tdixRun(lb) {
     if (!tdix.atb930) { ElMessage.warning("先选结算单元"); return; }
@@ -208,25 +210,28 @@
     } catch (e) { tdix.log = "计算失败: " + e.message; }
     tdix.busy = false;
   }
-  async function tdixLoad(page) {
+  async function tdixLoad(page, size) {
     if (!tdix.atb930) return;
     tdix.page = page || 1;
+    tdix.pageSize = size || tdix.pageSize || 10;
     try {
       const r = await iquery("REQ-ea143cb5a32f48288ab1b6effc573f9c",
-        { store: "tc93_pjgzStore_1", atb930: tdix.atb930, page: String(tdix.page) });
+        { store: "tc93_pjgzStore_1", atb930: tdix.atb930, page: String(tdix.page),
+          pageSize: String(tdix.pageSize) });
       tdix.rows = r.rows || []; tdix.total = r.totalCount || 0;
     } catch (e) { tdix.rows = []; }
   }
 
   // ── ⑥ 经济补偿金 (tddx) ──
   const tddx = reactive({ rows: [], busy: false, sel: null, form: {},
-    atc900: "", atb930: null, atd049: "1", log: "", busy2: false, page: 1, total: 0 });
+    atc900: "", atb930: null, atd049: "1", log: "", busy2: false, page: 1, total: 0, pageSize: 10 });
   const TD04COLS = ["atc900", "aac003", "aac002", "atd041", "atd045", "atd046", "atd042", "atd043", "atd044", "aae002"];
-  async function tddxLoad(page) {
+  async function tddxLoad(page, size) {
     tddx.busy = true; tddx.page = page || 1;
+    tddx.pageSize = size || tddx.pageSize || 10;
     try {
       // td04 无专页查询码: 通用 Q 码+显式 store 兜底(零新增后端)
-      const r = await iquery("REQ-tddg_cont-Q", { store: "td04Store_no", page: String(tddx.page) });
+      const r = await iquery("REQ-tddg_cont-Q", { store: "td04Store_no", page: String(tddx.page), pageSize: String(tddx.pageSize) });
       tddx.rows = r.rows || []; tddx.total = r.totalCount || 0;
     } catch (e) { tddx.rows = []; }
     tddx.busy = false;
@@ -361,7 +366,7 @@
           <el-table-column type="selection" width="36"/>
           <el-table-column v-for="c in ['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
         </el-table>
-        <wb-pager :page="tddg.page" :total="tddg.total" @change="p => tddgLoad(p)"/>
+        <wb-pager :page="tddg.page" :total="tddg.total" @change="(p, s) => tddgLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过"
             note="PKG_工资发放.PRC_TC93_PASS(atc930 逗号串); 旧端两键=校验/不校验最低工资限制, 新侧单过程同门">
@@ -387,7 +392,7 @@
         <el-table :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>tddb.sel=r">
           <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
         </el-table>
-        <wb-pager :page="tddb.page" :total="tddb.total" @change="p => tddbLoad(p)"/>
+        <wb-pager :page="tddb.page" :total="tddb.total" @change="(p, s) => tddbLoad(p, s)"/>
         <el-button style="margin-top:6px" :disabled="!tddb.sel" @click="tddbDlg">工资名册</el-button>
         <pre class="log" v-if="tddb.log">{{ tddb.log }}</pre>
         <el-dialog title="工资名册 (tc90)" v-model="tddb.dlg" width="720px">
@@ -436,7 +441,7 @@
         <el-table :data="tdix.rows" size="small" border :height="tH(340)">
           <el-table-column v-for="c in ['aac003','aac002','dbegin','dend','pjgz','gzze','gzys']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
         </el-table>
-        <wb-pager :page="tdix.page" :total="tdix.total" @change="p => tdixLoad(p)"/>
+        <wb-pager :page="tdix.page" :total="tdix.total" @change="(p, s) => tdixLoad(p, s)"/>
       </el-tab-pane>
 
       <el-tab-pane name="tddx" label="经济补偿金">
@@ -468,7 +473,7 @@
         <el-table :data="tddx.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="tddxPick">
           <el-table-column v-for="c in TD04COLS" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
         </el-table>
-        <wb-pager :page="tddx.page" :total="tddx.total" @change="p => tddxLoad(p)"/>
+        <wb-pager :page="tddx.page" :total="tddx.total" @change="(p, s) => tddxLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
           <el-form-item v-for="c in TD04COLS" :key="c" :label="c"><el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="保存"

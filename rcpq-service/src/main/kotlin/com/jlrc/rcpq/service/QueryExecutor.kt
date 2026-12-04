@@ -14,6 +14,7 @@ import org.springframework.stereotype.Component
  *   { "<列名>": 值 }                      → 等值
  *   { "<列名>__like": "xx" }              → 前缀模糊(LIKE 'xx%')
  *   { "page": 1 }                         → 页码(1起, 默认1)
+ *   { "pageSize": 20 }                    → 每页行数(1..200, 默认10)
  * 列名以元数据白名单校验（防注入）；排序 = 主键升序（与旧系统一致）。
  */
 @Component
@@ -26,11 +27,12 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
         val where = mutableListOf<String>()
         val args = mutableListOf<Any>()
         var page = 1
-        val pageSize = DEFAULT_PAGE_SIZE
+        var pageSize = DEFAULT_PAGE_SIZE
 
         for ((key, value) in params) {
             when {
                 key == "page" -> page = value.toIntOrNull()?.coerceAtLeast(1) ?: 1
+                key == "pageSize" -> pageSize = value.toIntOrNull()?.coerceIn(1, MAX_PAGE_SIZE) ?: DEFAULT_PAGE_SIZE
                 key.endsWith("__like") -> {
                     val col = key.removeSuffix("__like")
                     if (validCols.containsKey(col) && isStringType(validCols[col]!!.jdbcType) && value.isNotEmpty()) {
@@ -58,6 +60,9 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
     companion object {
         /** 旧系统 datastore pagesize 常见为 10；xa 元数据里 pagesize 属性待逐 store 接入 */
         const val DEFAULT_PAGE_SIZE = 10
+
+        /** 前端 wb-pager 每页行数选择上限(10/20/50/100, 封顶 200 防全表拖拽) */
+        const val MAX_PAGE_SIZE = 200
 
         private fun isStringType(jdbcType: Int): Boolean =
             jdbcType == java.sql.Types.VARCHAR || jdbcType == java.sql.Types.CHAR

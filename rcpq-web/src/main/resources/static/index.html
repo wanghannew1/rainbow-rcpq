@@ -8,6 +8,7 @@
 <link rel="stylesheet" href="/vendor/element-plus.css">
 <script src="/vendor/vue.global.prod.js"></script>
 <script src="/vendor/element-plus.full.min.js"></script>
+<script src="/vendor/element-plus-zh-cn.min.js"></script> <!-- zh-cn locale: 分页/弹窗按钮中文 -->
 <script src="/js/api.js"></script>
 <script src="/js/components.js"></script>
 <script src="/js/field-zh.js"></script>
@@ -120,7 +121,7 @@
       return { tab, current, menu: MENU, store };
     },
   });
-  app.use(ElementPlus);
+  app.use(ElementPlus, { locale: ElementPlusLocaleZhCn }); // 中文文案(分页 总共/条/页/前往, 弹窗 确定/取消)
   app.component("wb-contract-pick", WB.ui.contractPick);
   app.component("wb-dsf-tip", WB.ui.dsfTip);
   app.component("wb-pager", WB.ui.pager);

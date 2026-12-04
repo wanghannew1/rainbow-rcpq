@@ -34,17 +34,18 @@
   ];
 
   const st = reactive({ tab: "a", aaa030: null, aae002: "", heads: [],
-    tc90: [], tc90sel: null, busy: false, tc90page: 1, tc90total: 0,
+    tc90: [], tc90sel: null, busy: false, tc90page: 1, tc90total: 0, tc90size: 10,
     grids: {}, c90sel: [], log: "" });
-  KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false, page: 1, total: 0 }; });
+  KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false, page: 1, total: 0, pageSize: 10 }; });
 
   function iquery(code, params) { return api.iquery(code, params); }
 
-  async function loadTc90(page) {
+  async function loadTc90(page, size) {
     st.busy = true; st.tc90page = page || 1;
+    st.tc90size = size || st.tc90size || 10;
     try {
       const r = await iquery("REQ-tdca_cont-tc90Store-Q",
-        { store: "tc90Store", page: String(st.tc90page) });
+        { store: "tc90Store", page: String(st.tc90page), pageSize: String(st.tc90size) });
       st.tc90 = r.rows || []; st.tc90total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.busy = false;
@@ -64,11 +65,13 @@
     } catch (e) { st.log = "生成失败: " + e.message; }
     st.grids[k].busy = false;
   }
-  async function loadGrid(k, page) {
+  async function loadGrid(k, page, size) {
     st.grids[k].busy = true; st.grids[k].page = page || 1;
+    st.grids[k].pageSize = size || st.grids[k].pageSize || 10;
     try {
       const r = await iquery("REQ-tdca_cont-tc9wStore-Q",
-        { store: "tc9wStore_grid", aaa030: st.aaa030 || "", page: String(st.grids[k].page) });
+        { store: "tc9wStore_grid", aaa030: st.aaa030 || "", page: String(st.grids[k].page),
+          pageSize: String(st.grids[k].pageSize) });
       st.grids[k].rows = r.rows || []; st.grids[k].total = r.totalCount || 0;
     } catch (e) { st.grids[k].rows = []; }
     st.grids[k].busy = false;
@@ -89,12 +92,13 @@
   }
 
   // ── 参保异议查询 (tdcan) ──
-  const yy = reactive({ rows: [], busy: false, page: 1, total: 0 });
-  async function yyLoad(page) {
+  const yy = reactive({ rows: [], busy: false, page: 1, total: 0, pageSize: 10 });
+  async function yyLoad(page, size) {
     yy.busy = true; yy.page = page || 1;
+    yy.pageSize = size || yy.pageSize || 10;
     try {
       const r = await iquery("REQ-tdcan_cont-tc9wStore-Q",
-        { store: "tc9wStore_grid", page: String(yy.page) });
+        { store: "tc9wStore_grid", page: String(yy.page), pageSize: String(yy.pageSize) });
       yy.rows = r.rows || []; yy.total = r.totalCount || 0;
     } catch (e) { yy.rows = []; }
     yy.busy = false;
@@ -155,12 +159,12 @@
                     @current-change="r=>st.tc90sel=r">
             <el-table-column v-for="c in ['atc900','aac003','aac002','atc90a','atb930','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
-          <wb-pager :page="st.tc90page" :total="st.tc90total" @change="p => loadTc90(p)" hint="主键升序同旧系统, 新提交行在尾页"/>
+          <wb-pager :page="st.tc90page" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
           <el-table :data="st.grids[K.key].rows" size="small" border :height="tH(400)">
             <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9wp','atc9wq']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
-          <wb-pager :page="st.grids[K.key].page" :total="st.grids[K.key].total" @change="p => loadGrid(K.key, p)"/>
+          <wb-pager :page="st.grids[K.key].page" :total="st.grids[K.key].total" @change="(p, s) => loadGrid(K.key, p, s)"/>
           <pre class="log" v-if="st.log">{{ st.log }}</pre>
         </el-tab-pane>
 
@@ -174,7 +178,7 @@
           <el-table :data="yy.rows" size="small" border :height="tH(340)">
             <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9wp','atc9wq','aaa050']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
-          <wb-pager :page="yy.page" :total="yy.total" @change="p => yyLoad(p)"/>
+          <wb-pager :page="yy.page" :total="yy.total" @change="(p, s) => yyLoad(p, s)"/>
           <div class="kv">异议处理=PRC_异议处理/医保异议同步(在册)——处理键随 hz.js 成果确认面, 此处只读</div>
         </el-tab-pane>
       </el-tabs>

@@ -76,6 +76,10 @@
   /** 查询分页器(标准件): :page/:total/:page-size, @change(新页码)。
       配套 QueryExecutor 10 行/页(主键升序) — 所有 GET /interaction 列表面共用,
       页内过滤条件不变只翻页; 找新提交行优先用页内过滤条件。 */
+  /* 标准翻页器(2026-12-04 用户口径"页码要能直接跳"): el-pagination 内核 —
+     页码按钮组 + 每页行数(10/20/50/100, 后端 QueryExecutor 1..200) + 跳至第 N 页 +
+     共 N 条; zh-cn locale 已配(弹窗按钮同治)。事件 change(page, pageSize):
+     页码/跳页带当前 pageSize, 改行数回第 1 页; 父端 load(page, size) 两参直收。 */
   WB.ui.pager = {
     name: "WbPager",
     props: {
@@ -85,12 +89,14 @@
       hint: { type: String, default: "主键升序同旧系统, 新提交行在尾页 — 用过滤条件定位最快" },
     },
     emits: ["change"],
-    computed: { pages() { return Math.max(1, Math.ceil((this.total || 0) / this.pageSize)); } },
+    data() { return { sizes: [10, 20, 50, 100] }; },
     template: `
-    <div v-if="total > 0" style="display:flex;align-items:center;gap:10px;margin:6px 0;color:#909399;font-size:12px">
-      <el-button size="small" :disabled="page <= 1" @click="$emit('change', page - 1)">上一页</el-button>
-      <span>第 {{ page }} 页 / 共 {{ pages }} 页, 共 {{ total }} 行 ({{ hint }})</span>
-      <el-button size="small" :disabled="page >= pages" @click="$emit('change', page + 1)">下一页</el-button>
+    <div v-if="total > 0" style="margin:6px 0;display:flex;align-items:center;gap:12px">
+      <el-pagination small background layout="total, sizes, prev, pager, next, jumper"
+        :total="total" :page-size="pageSize" :current-page="page" :page-sizes="sizes"
+        @current-change="p => $emit('change', p, pageSize)"
+        @size-change="s => $emit('change', 1, s)"/>
+      <span class="wb-pager-hint" style="color:#909399;font-size:12px">{{ hint }}</span>
     </div>`,
   };
 })();

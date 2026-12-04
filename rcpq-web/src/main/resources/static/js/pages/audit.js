@@ -59,11 +59,11 @@
   const st = reactive({
     tab: "tdbd",
     f: { atb911: "", atb912: "2", aab00e: "", atb931: "", aac002: "", aac003: "", aae00a: "", aaa031: "" },
-    rows: [], sel: [], busy: false, page: 1, total: 0,
+    rows: [], sel: [], busy: false, page: 1, total: 0, pageSize: 10,
     f2: { atb911: "", atb912: "2", aae019: "", aab004: "" },
-    rows2: [], sel2: [], busy2: false, page2: 1, total2: 0,
+    rows2: [], sel2: [], busy2: false, page2: 1, total2: 0, size2: 10,
     f3: { atb911: "", atb912: "3", aae019: "", aab004: "" },
-    rows3: [], sel3: [], busy3: false, page3: 1, total3: 0,
+    rows3: [], sel3: [], busy3: false, page3: 1, total3: 0, size3: 10,
     rows3: [], sel3: [], busy3: false,
     dlg: null, dlgRows: {}, dlgForm: { atb913: "", aae013: "" }, dlgBusy: false,
   });
@@ -85,11 +85,11 @@
 
   // ── tdbd 员工信息审核 ──
   // page 参数接 QueryExecutor 原生分页(排序=主键升序同旧系统, 新行在尾页; 找新提交行用 身份证/姓名/类别 过滤)
-  async function load(page) {
-    st.page = page || 1; st.busy = true; st.sel = [];
+  async function load(page, size) {
+    st.page = page || 1; if (size || !st.pageSize) st.pageSize = size || 10; st.busy = true; st.sel = [];
     try {
       const r = await iquery("REQ-tdbd_cont-tb91Store-Q",
-        Object.assign({ store: "v_tc90_tb91Store_L", page: String(st.page) }, st.f));
+        Object.assign({ store: "v_tc90_tb91Store_L", page: String(st.page), pageSize: String(st.pageSize) }, st.f));
       st.rows = r.rows || [];
       st.total = r.totalCount || 0;
       if (st.page > 1 && !st.rows.length) { st.page = 1; load(); }
@@ -179,11 +179,11 @@
   }
 
   // ── tdad 协议信息审核 ──
-  async function load2(page) {
-    st.page2 = page || 1; st.busy2 = true; st.sel2 = [];
+  async function load2(page, size) {
+    st.page2 = page || 1; if (size || !st.size2) st.size2 = size || 10; st.busy2 = true; st.sel2 = [];
     try {
       const r = await iquery("REQ-tdad_cont-tb91Store-Q",
-        Object.assign({ store: "tb91Store_grid", page: String(st.page2) }, st.f2));
+        Object.assign({ store: "tb91Store_grid", page: String(st.page2), pageSize: String(st.size2) }, st.f2));
       st.rows2 = r.rows || [];
       st.total2 = r.totalCount || 0;
       if (st.page2 > 1 && !st.rows2.length) { st.page2 = 1; load2(); }
@@ -246,11 +246,11 @@
   }
 
   // ── tdae 审核信息处理 ──
-  async function load3(page) {
-    st.page3 = page || 1; st.busy3 = true; st.sel3 = [];
+  async function load3(page, size) {
+    st.page3 = page || 1; if (size || !st.size3) st.size3 = size || 10; st.busy3 = true; st.sel3 = [];
     try {
       const r = await iquery("REQ-tdae_cont-tb91Store-Q",
-        Object.assign({ store: "tb91Store_grid", page: String(st.page3) }, st.f3));
+        Object.assign({ store: "tb91Store_grid", page: String(st.page3), pageSize: String(st.size3) }, st.f3));
       st.rows3 = r.rows || [];
       st.total3 = r.totalCount || 0;
       if (st.page3 > 1 && !st.rows3.length) { st.page3 = 1; load3(); }
