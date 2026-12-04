@@ -1,4 +1,4 @@
--- idx_perf.sql — 结算/工资域性能索引(桥单146 T2, 回执148)
+-- idx_perf.sql — 结算/工资域性能索引(桥单146 T2, 回执149)
 -- 背景: feeSettle 大单元(37312) 4m54s 定谳=无索引全表扫(tc93 121万行/tc30 62万行/tc05 1.7万行),
 -- pg_stat_activity 采样+EXPLAIN ANALYZE 双证。落地 3 索引后探针单元单员工 9.9s→2.21s(-78%)。
 -- 同步引擎(OracleSyncJob)=upsert+定点 DELETE, 不落表/索引 → 索引持久;
