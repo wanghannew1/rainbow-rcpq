@@ -17,6 +17,7 @@ import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.time.temporal.ChronoUnit
 
 /**
  * td/b/d 合同状态机（旧 tdbdService 689L 规格重写，8 方法 → 7 用例 + 反射复制器）。
@@ -26,7 +27,9 @@ import java.time.format.DateTimeFormatter
  * - doNew: atb90r="3"(审核通过)→TC90_LIST 归档+AC01 回写+AC05(类型1)；否则删 TC90_BG 变更行
  * - doJbbg: 身份证/姓名变更 → 9 表广播(AC01/TC90/TC90_LIST/TC9W/TC9U/TC9E/TC9T/TC9V/TC93)
  * - doRenewAll: atb912="3" → 旧协议按新行身份证匹配翻转(在执行→终止5 / 反向复活)
- * - doTerminateCancle: 清 17 个终止字段+复活(3/1)；atb911="27" 加删 TC93_TF；最后删 TB91 行
+ * - doTerminateCancle(桥单 20261204-121 重裁): 过程面=旧 PRC_撤销合同终止(两 -1 门+ATB90R='3'
+ *   +置空 17 字段, 不动 AAE100/无任何子表删除)；保存面=TB91 留置 atb912='4'+aae036(旧 doCancle
+ *   客户端 save 行为, TB91 不删)。旧 '27' 删 TC93_TF+TB91 物理删+aae100='1' 系新侧发明, 已废除
  * - doJsdy: atb912="3" → TC90_LIST 其他行终止+本行复活+TC90 换单位/批次；否则删 TC90_LIST
  * - doBg: TC90_LIST 在执行行 ~45 字段同步 + AC10_JS 社保/公积金基数新档
  * - doCbSh: atb912="3" → TC90 ~90 字段(含 aaa203 系条件组)+TC90_LIST 60 字段+TC8G/TC9E 回填
@@ -211,29 +214,44 @@ class TdbdStateMachineCases(
         return mapOf("flippedOld" to flipped, "savedNew" to saved)
     }
 
-    // ---------- doTerminateCancle 终止撤销 ----------
+    // ---------- doTerminateCancle 终止撤销(桥单 20261204-121 按旧源重裁) ----------
 
+    /** 旧 PRC_撤销合同终止 UPDATE 置空 17 字段(PACKAGE_BODY_PKG_RCPQ.sql:6494-6512 实文序):
+     *  121 波重裁=4 缺(aaa204/aaa504/aaa602/aaa604)补回 + 5 多(atc90j/atc90o/atc90au/atc90as/
+     *  aae003)剔除, 旧 17 字段逐一与旧源 UPDATE 列序对齐。 */
     private val TERMINATE_FIELDS = listOf(
-        "aaa202", "aaa502", "atc90i", "atc90k", "atc90j", "atc90l", "atc90av", "atc90o", "atc90n",
-        "atc90au", "atc90as", "bae011", "bae017", "bae019", "bae020", "bae022", "bae036", "aae003",
+        "aaa202", "aaa204", "aaa502", "aaa504", "aaa602", "aaa604", "atc90i", "atc90k",
+        "atc90l", "atc90n", "bae011", "bae017", "bae036", "bae019", "bae020", "bae022", "atc90av",
     )
 
+    /**
+     * 撤销合同终止——旧链分层忠实(铁律 1/10 回源):
+     * ①过程面=PKG_RCPQ.PRC_撤销合同终止(work/pkg_all/PACKAGE_BODY_PKG_RCPQ.sql:6474-6513):
+     *   查无合同门→-1「不符合办理条件，原因为没有查询到合同」(:6481-6487)；停保门
+     *   ATC90P/PA/W='1'→-1「不符合办理条件，原因为保险已经停保」(:6488-6493)；
+     *   UPDATE TC90 SET ATB90R='3'+置空 17 字段(:6494-6512)；不动 AAE100、无任何子表删除。
+     *   旧 appCode=-1 信封在本通道以 {error=旧文案, code=-1} 同文呈现。
+     * ②保存面=旧 tdbd_cont.js:408-448 doCancle 客户端行为: setItemValue(aae036=当前时间,
+     *   atb912='4')后经本 REQ 保存——TB91 行留置不删(旧物理删系发明, 已废除)。
+     */
     @Transactional
     fun doTerminateCancle(tb91Id: Long, atb911: String?): Map<String, Any?> {
         val tb91 = em.find(TB91::class.java, tb91Id)
             ?: throw IllegalArgumentException("TB91 不存在: $tb91Id")
         val atc900 = tb91.atb91z ?: throw IllegalArgumentException("TB91 缺少 atb91z")
         val tc90 = em.find(TC90::class.java, atc900)
-            ?: throw IllegalArgumentException("合同不存在: $atc900")
-        for (f in TERMINATE_FIELDS) setFieldNull(tc90, f)
-        tc90.atb90r = "3"
-        tc90.aae100 = "1"
-        em.merge(tc90)
-        if (atb911 == "27") {
-            jdbcTemplate.update("DELETE FROM tc93_tf WHERE atc900=?", atc900)
+            ?: return mapOf("error" to "不符合办理条件，原因为没有查询到合同", "code" to -1)
+        if (tc90.atc90p == "1" || tc90.atc90pa == "1" || tc90.atc90w == "1") {
+            return mapOf("error" to "不符合办理条件，原因为保险已经停保", "code" to -1)
         }
-        em.remove(tb91)
-        return mapOf("atc900" to atc900, "revived" to true)
+        for (f in TERMINATE_FIELDS) setFieldNull(tc90, f)
+        tc90.atb90r = "3" // 旧源不动 aae100, 无 tc93_tf/TB91 子表删除
+        em.merge(tc90)
+        // 保存面: TB91 留置(旧 doCancle tdbd_cont.js:432-433)
+        tb91.atb912 = "4"
+        tb91.aae036 = LocalDateTime.now().truncatedTo(ChronoUnit.SECONDS)
+        em.merge(tb91)
+        return mapOf("atc900" to atc900, "atb910" to tb91Id, "atb912" to tb91.atb912, "revived" to true)
     }
 
     private fun copyProp(src: Any, dst: Any, prop: String) {

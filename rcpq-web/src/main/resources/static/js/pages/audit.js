@@ -13,6 +13,15 @@
       doLeader '23' 拒绝块 :621-623 被注释): yyyyMM 版, 文案逐字「当月减少的合同不能当月进行审核!」。
    T6 三页查询域收敛旧域: tdbd atb911 in(20,21,23,25,26,27)(:493)+order by atc900;
       tdad 11-14(tdad_cont.js:67); tdae 11-14 且 atb912<>'1','2'(tdae_cont.js:45-47)。
+   桥单 20261204-121 撤销终止重裁+tdae 二连修复波:
+   T1 撤销合同终止按旧源重做(旧 PRC_撤销合同终止 pkg_all/PACKAGE_BODY_PKG_RCPQ.sql:6474-6513:
+      查无合同/停保两 -1 门+旧文案+置空 17 字段+ATB90R='3', 不动 AAE100/无子表删除; 保存面
+      TB91 留置 atb912='4'+aae036=旧 doCancle tdbd_cont.js:408-448 客户端 save 行为;
+      旧物理删 TB91/'27' 删 tc93_tf/aae100='1' 三处发明废除)。
+   T2 tdae 处理门槛: '3' 行拒绝「该信息已经审批通过，不能进行处理！」+仅 '4' 启用
+      (旧 tdae_cont.js:20-30 doChangeButton/:65-76 doConfirm)。
+   T3 tdae 再次提交回炉三件套 atb90r='2'+atb912='2'+aae013='于yyyy-MM-dd再次提交'
+      (旧 tdae_dialog_qxcl.js:322-340, saveWithOther 双 store; aae100='1' 发明废除)。
    审核动作走 B6-1 的 COMFIRM_SH 分派器(/proc/PKG_RCPQ.PRC_COMFIRM_SH): atb910 逗号批量,
    按 TB91.ATB911 17 支分派(11/12/13/14 协议族, 20/21/22/24/25/26 员工族, 31/32/35/41/42/51
    报增报减退费族), 尾链 TB91 盖章(atb912 恒'3'——PRM_ATB912 死参)。
@@ -199,16 +208,27 @@
     window.open("/wb/audit-baopan-export?" + u.toString());
   }
 
+  /** 撤销合同终止(桥单 121 T1 重裁; 旧 tdbd_cont.js:408-448 doCancle 忠实): 仅 23/27 可操作
+   *  (:402, 否则「请选择合同终止申请进行操作!」:447); confirm「取消终止将恢复原合同信息有效，
+   *  该操作不能回退，是否继续？」(:419)→ 过程面 PRC_撤销合同终止(两 -1 门+旧文案+TC90 置空
+   *  17 字段+ATB90R='3', 不动 AAE100/无子表删除; 新侧内联于 REQ-4b4e4848 通道
+   *  TdbdStateMachineCases.doTerminateCancle)→ 保存面 TB91 留置 atb912='4'+aae036=当前时间
+   *  (:432-433, 非删除)→「撤销合同终止成功!」(ASCII !, :436)+doQuery。 */
   async function terminateCancle(row) {
+    if (row.atb911 !== "23" && row.atb911 !== "27") {
+      return ElMessage.warning("请选择合同终止申请进行操作!");
+    }
     try {
-      await ElMessageBox.confirm(`撤销合同终止: 回退 TB91(${row.atb910}) 对应终止审核。确认?`, "撤销合同终止",
+      await ElMessageBox.confirm("取消终止将恢复原合同信息有效，该操作不能回退，是否继续？", "提示信息",
         { type: "warning" });
     } catch (e) { return; }
     try {
-      await api.interaction("REQ-4b4e484807574d7ca2c0a3ff534f1f77",
+      const r = await api.interaction("REQ-4b4e484807574d7ca2c0a3ff534f1f77",
         { tb91: { atb910: row.atb910, atb91z: row.atb91z, atb911: row.atb911 },
           atb910: row.atb910, atb911: row.atb911 });
-      ElMessage.success("已撤销合同终止");
+      const inner = r && r.doTerminateCancle;
+      if (inner && inner.error) return ElMessage.error(inner.error); // 旧 appCode=-1 信封同文
+      ElMessage.success("撤销合同终止成功!");
       load();
     } catch (e) { ElMessage.error("撤销失败: " + e.message); }
   }
@@ -374,6 +394,10 @@
       save: { code: "REQ-tdae_dialog_zzcl-tb90Store-Save", kind: "update", label: "再次提交(update)" } },
   };
   async function openDlg3(row) {
+    // 处理门槛(桥单 121 T2; 旧 tdae_cont.js:65-76 doConfirm): atb912='3'(已审批通过)行拒绝
+    // 「该信息已经审批通过，不能进行处理！」(:74 逐字, 全角！); 仅 '4'(审核不通过)行可再处理
+    // ——旧 doChangeButton(:20-30)实挂 onAfterSelect 仅 '4' 启用处理键, 网格面同款 disabled 绑定。
+    if (row.atb912 === "3") { ElMessage.error("该信息已经审批通过，不能进行处理！"); return; }
     const d = DLG3[row.atb911] || DLG3["11"];
     st.dlg = { key: row.atb911, d, row, tab: "tdae" };
     st.dlgRows = {}; st.dlgForm = { atb913: row.atb913 || "", aae013: "" };
@@ -386,14 +410,30 @@
       } catch (e) { st.dlgRows[store] = null; }
     }
   }
+  // 再次提交 confirm 文案(桥单 121 T3; 四弹窗各异, 旧 tdae_dialog_qxcl.js:329/xqcl:314/
+  // bgcl:153/zzcl:57 逐字)
+  const TCLR = { "11": "是否确认再次提交新签信息进行审核。", "12": "是否确认再次提交续签信息进行审核。",
+    "13": "是否确认再次提交变更信息进行审核。", "14": "是否确认再次提交终止信息进行审核。" };
+  /** 再次提交回炉(桥单 121 T3; 旧 tdae_dialog_qxcl.js:322-340 doConfirm 三件套忠实):
+   *  tb90.atb90r='2'(:323)+tb91.atb912='2'(:324)+aae013='于yyyy-MM-dd再次提交'(:325-326,
+   *  客户端当日日期)→ confirm → tb90Store-Save 主 store+saveWithOther(tb91Store)双 store 保存。
+   *  行回炉待审(atb912='2')后退出 tdae 队列(nin'1','2' 域), 入 tdad 待审桶。
+   *  旧 aae100='1' 不回炉实现系发明已废除(旧链不动 AAE100); 传输面=新两请求落同终态(旧单请求
+   *  双 store, 如实登记); 行数据只送主键+变更列(整行回传时查询线时间列 "+08:00" 形状会在
+   *  update 通道反序列化 500, 实测在案)。 */
   async function saveDlg3() {
     const { d, row } = st.dlg;
     st.dlgBusy = true;
     try {
-      const main = st.dlgRows[Object.keys(st.dlgRows)[0]] || {};
-      await api.interaction(d.save.code, { rows: [Object.assign({}, main,
-        { aae100: "1", bae036: api.nowLocal(), ...api.operBae() })] });
-      ElMessage.success("已再次提交");
+      try {
+        await ElMessageBox.confirm(TCLR[row.atb911] || TCLR["11"], "提示信息", { type: "warning" });
+      } catch (e) { st.dlgBusy = false; return; }
+      const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+      const tb90 = st.dlgRows["tb90Store"] || {};
+      await api.interaction(d.save.code, { rows: [{ atb900: tb90.atb900, atb90r: "2" }] }); // 主 store
+      await api.interaction(d.save.code, { store: "tb91Store", rows: [ // saveWithOther 面
+        { atb910: row.atb910, atb912: "2", aae013: "于" + today + "再次提交" }] });
+      ElMessage.success("处理完成！"); // 旧 onComplete tdae_cont.js:91 同文+doQuery
       st.dlg = null; load3();
     } catch (e) { ElMessage.error("提交失败: " + e.message); }
     st.dlgBusy = false;
@@ -484,7 +524,7 @@
                 <el-button size="small" type="primary" plain @click.stop="openDlg(row)">单笔审核</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询" btn="撤销合同终止"
-                note="REQ-4b4e4848→doTerminateCancle(atb910+atb911), 状态机 8 方法路由">
+                note="旧 doCancle(tdbd_cont.js:408-448): 仅 23/27 可操作; confirm「取消终止将恢复原合同信息有效，该操作不能回退，是否继续？」→ PRC_撤销合同终止(两 -1 门+TC90 置空 17 字段+ATB90R='3', 不动 AAE100/无子表删除)→ TB91 留置 atb912='4'+aae036(桥单 121 重裁, 旧物理删/tc93_tf 删除系发明已废除); 走 REQ-4b4e4848→doTerminateCancle">
                 <el-button size="small" type="warning" plain @click.stop="terminateCancle(row)">撤销终止</el-button>
               </wb-dsf-tip>
             </template>
@@ -592,8 +632,8 @@
           <el-table-column label="操作" width="90">
             <template #default="{row}">
               <wb-dsf-tip menu="人才派遣管理›单位协议管理›审核信息处理" page="td/a/e tdae_cont" area="已审核信息列表" btn="处理"
-                note="11→qxcl/12→xqcl/13→bgcl/14→zzcl; 再次提交=tb90Store-Save(update 通道); 取消X 键=tdbf 驳回族(doXinqCancle/doRenewCancle/doJsdyCancle)已在 tdbf 波接线, 不重复">
-                <el-button size="small" type="primary" plain @click.stop="openDlg3(row)">处理</el-button>
+                note="旧 doChangeButton(tdae_cont.js:20-30)实挂 onAfterSelect 仅 atb912='4' 启用处理键(同款 disabled), doConfirm(:65-76)对 '3' 行拒绝「该信息已经审批通过，不能进行处理！」; 11→qxcl/12→xqcl/13→bgcl/14→zzcl; 再次提交=回炉三件套(桥单 121 T3, atb90r='2'+atb912='2'+aae013 注记, tb90Store-Save 双 store); 取消X 键=tdbf 驳回族(doXinqCancle/doRenewCancle/doJsdyCancle)已在 tdbf 波接线, 不重复">
+                <el-button size="small" type="primary" plain :disabled="row.atb912 !== '4'" @click.stop="openDlg3(row)">处理</el-button>
               </wb-dsf-tip>
             </template>
           </el-table-column>
