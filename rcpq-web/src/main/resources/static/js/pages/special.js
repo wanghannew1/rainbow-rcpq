@@ -42,8 +42,21 @@
   TABS.forEach(t => { runs[t.key] = reactive({ file: null, ace: null, log: "", rows: [], table: "", busy: false }); });
   const cur = () => TABS.find(x => x.key === st.tab) || TABS[0];
 
-  function onFile(t, ev) { runs[t.key].file = ev.target.files[0] || null; }
-  function pickFile(t) { document.getElementById("sfile_" + t.key)?.click(); }
+  // 一键流(用户口径: 选 Excel→上传导入→校验 合一个): 选完文件即自动上传, 上传成功自动校验
+  function onFile(t, ev) {
+    runs[t.key].file = ev.target.files[0] || null;
+    ev.target.value = ""; // 允许重选同一文件再次触发 change
+    if (runs[t.key].file) upload(t);
+  }
+  function pickFile(t) {
+    if ((t.uploadYm || t.needYm) && !/^\d{6}$/.test(st.ym)) {
+      ElementPlus.ElMessage.warning("先填年月(6 位, 如 202611)"); return;
+    }
+    if ((t.needSettle || t.needMatch) && !st.atb930) {
+      ElementPlus.ElMessage.warning("先选结算单元(补偿金落行必填 / 个人补退按其匹配合同)"); return;
+    }
+    document.getElementById("sfile_" + t.key)?.click();
+  }
 
   function summary(rows) {
     const bad = rows.filter(r => r.ace10a === "2").length;
@@ -93,13 +106,13 @@
           ((j.errors || []).length ? `, 超长列 ${j.errors.length} 处(前 3: ${j.errors.slice(0, 3).join(" / ")})` : "") +
           "\n" + summary(r.rows.length ? r.rows : []);
         await loadBatch(t);
-        r.log = `导入成功: 批次 ${r.ace} — ${summary(r.rows)}; 先【校验】再【提交】`;
+        await check(t, true); // 一键流: 上传成功自动校验(保留导入日志, 结果追加在后)
       }
     } catch (e) { r.log = "导入异常: " + e.message; }
     r.busy = false;
   }
 
-  async function check(t) {
+  async function check(t, keep) {
     const r = runs[t.key];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传 Excel 生成批次"); return; }
     if (t.needYm && !/^\d{6}$/.test(st.ym)) { ElementPlus.ElMessage.warning("先填异动年月(6 位, 如 202611)"); return; }
@@ -109,7 +122,7 @@
       if (t.needYm) body.aae002 = st.ym;
       await api.proc(PKG + t.check, body);
       await loadBatch(t);
-      r.log = "校验完成: " + summary(r.rows) +
+      r.log = (keep && r.log ? r.log + "\n" : "") + "校验完成: " + summary(r.rows) +
         (r.rows.some(x => x.ace10a === "2") ? " — 有拒绝行(见表原因列)" : " — 可提交");
     } catch (e) { r.log = "校验失败: " + e.message; }
     r.busy = false;
@@ -164,13 +177,11 @@
               <el-button size="small" @click="downloadTemplate(t)">下载模板</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip :menu="'专项(按需)'" :page="t.page" area="导入弹窗" btn="上传导入"
-              note="东软: 弹窗[导入]键 → 通用导入引擎; 新系统 POST /import/sys/{模板号}, 批次行入 TC04/05/06/07_BP·TD04_BP">
+              note="东软: 弹窗[导入]键 → 通用导入引擎; 新系统 POST /import/sys/{模板号}, 批次行入 TC04/05/06/07_BP·TD04_BP; 选文件即自动上传+自动校验(一键)">
               <input type="file" accept=".xls,.xlsx" style="display:none"
                      :id="'sfile_' + t.key" @change="ev => onFile(t, ev)"/>
-              <el-button size="small" type="primary" plain @click="pickFile(t)">选择 Excel</el-button>
+              <el-button size="small" type="primary" plain @click="pickFile(t)">选择 Excel 上传并校验</el-button>
             </wb-dsf-tip>
-            <el-button size="small" plain :disabled="!runs[t.key].file || runs[t.key].busy"
-                       @click="upload(t)">上传导入</el-button>
             <wb-dsf-tip :menu="'专项(按需)'" :page="t.page" area="导入弹窗" btn="校验"
               :note="t.check + (t.needYm ? '(需异动年月 aae002)' : '') + ' — 逐行匹配/查重, 结果写回批次行 ace10a'">
               <el-button size="small" type="warning" plain :disabled="!runs[t.key].ace || runs[t.key].busy"

@@ -89,9 +89,19 @@
     } catch (e) { st.baseErr = "基础数据加载失败: " + e.message; }
   }
 
-  function onFile(t, ev) { runs[t.key].file = ev.target.files[0] || null; }
+  // 一键流(用户口径: 选 Excel→上传导入→校验 合一个): 选完文件即自动上传, 上传成功自动校验
+  function onFile(t, ev) {
+    runs[t.key].file = ev.target.files[0] || null;
+    ev.target.value = ""; // 允许重选同一文件再次触发 change
+    if (runs[t.key].file) upload(t);
+  }
 
-  function pickFile(t) { document.getElementById("file_" + t.key)?.click(); }
+  function pickFile(t) {
+    if (!st.aab001 || !st.atb900 || !st.atb930) {
+      ElementPlus.ElMessage.warning("单位 / 派遣协议 / 结算单元都要先选(东软弹窗公共参数, 透传批次行)"); return;
+    }
+    document.getElementById("file_" + t.key)?.click();
+  }
 
   function summary(t) {
     const rows = runs[t.key].rows || [];
@@ -143,21 +153,22 @@
         r.log = `导入成功: 批次 ${r.ace}, 流水号 ${r.baz002}`;
         if (r.overlong.length) r.log += `, 超长列 ${r.overlong.length} 处(仍已入库, 前 5: ${r.overlong.slice(0, 5).join(" / ")})`;
         await loadBatch(t);
-        r.log += "\n" + summary(t) + " — 先点【校验】, 全过再【提交】";
+        await check(t, true); // 一键流: 上传成功自动校验(保留导入日志, 结果追加在后)
       }
     } catch (e) { r.log = "导入异常: " + e.message; }
     r.busy = false;
   }
 
   // 东软弹窗[校验]键 → /proc 校验过程(逐行规则检查, 结果写回批次行 ace10a/ace10b)
-  async function check(t) {
+  // keep=true(一键流自动调): 追加在导入日志后; 手动点校验则覆盖
+  async function check(t, keep) {
     const r = runs[t.key];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传 Excel 生成批次"); return; }
     r.busy = true;
     try {
       await api.proc(PKG + t.check, { ace100: String(r.ace), aae011: api.store.oper.aae011 });
       await loadBatch(t);
-      r.log = "校验完成: " + summary(t) + (runs[t.key].rows.some(x => x.ace10a === "2")
+      r.log = (keep && r.log ? r.log + "\n" : "") + "校验完成: " + summary(t) + (runs[t.key].rows.some(x => x.ace10a === "2")
         ? " — 有拒绝行(见表原因列), 修正后重新导入" : " — 全部通过, 可提交");
     } catch (e) { r.log = "校验失败: " + e.message; }
     r.busy = false;
@@ -233,13 +244,11 @@
               <el-button size="small" @click="downloadTemplate(t)">下载模板</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip :menu="'派遣员工管理'" :page="t.page" area="导入弹窗" btn="上传导入"
-              note="东软: 弹窗[导入]键 → 通用导入引擎(ria_pojo doImport); 新系统 POST /import/sys/{模板号}, 批次号 CE10.ACE100, 批次行入 BP 表">
+              note="东软: 弹窗[导入]键 → 通用导入引擎(ria_pojo doImport); 新系统 POST /import/sys/{模板号}, 批次号 CE10.ACE100, 批次行入 BP 表; 选文件即自动上传+自动校验(一键)">
               <input type="file" accept=".xls,.xlsx" style="display:none"
                      :id="'file_' + t.key" @change="ev => onFile(t, ev)"/>
-              <el-button size="small" type="primary" plain @click="pickFile(t)">选择 Excel</el-button>
+              <el-button size="small" type="primary" plain @click="pickFile(t)">选择 Excel 上传并校验</el-button>
             </wb-dsf-tip>
-            <el-button size="small" plain :disabled="!runs[t.key].file || runs[t.key].busy"
-                       @click="upload(t)">上传导入</el-button>
             <wb-dsf-tip :menu="'派遣员工管理'" :page="t.page" area="导入弹窗" btn="校验"
               :note="t.check + ' — 逐行身份证解析/代码项比对/有效合同冲突等, 结果写回批次行 ace10a(3 过/2 拒+ace10b 原因)'">
               <el-button size="small" type="warning" plain :disabled="!runs[t.key].ace || runs[t.key].busy"

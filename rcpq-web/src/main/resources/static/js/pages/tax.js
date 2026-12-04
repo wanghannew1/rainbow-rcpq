@@ -57,7 +57,12 @@
   const curBp = () => BAOPAN.find(x => x.key === st.tab);
   const heads = ref([]);
 
-  function onFile(k, ev) { runs[k].file = ev.target.files[0] || null; }
+  // 一键流(用户口径: 选 Excel→上传导入→校验 合一个): 选完文件即自动上传, 上传成功自动校验
+  function onFile(k, ev) {
+    runs[k].file = ev.target.files[0] || null;
+    ev.target.value = ""; // 允许重选同一文件再次触发 change
+    if (runs[k].file) upload(k);
+  }
   function pickFile(k) { document.getElementById("tfile_" + k)?.click(); }
   function summary(rows) {
     const bad = rows.filter(r => r.ace10a === "2").length;
@@ -89,13 +94,13 @@
       } else {
         r.ace = (j.ce10 || [])[0];
         await loadBatch(k);
-        r.log = `导入成功: 批次 ${r.ace} — ${summary(r.rows)}; 先【校验】再【提交】`;
+        await check(k, true); // 一键流: 上传成功自动校验(保留导入日志, 结果追加在后)
       }
     } catch (e) { r.log = "导入异常: " + e.message; }
     r.busy = false;
   }
 
-  async function check(k) {
+  async function check(k, keep) {
     const t = curImp(); const r = runs[k];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传 Excel 生成批次"); return; }
     r.busy = true; r.agg = "";
@@ -105,7 +110,7 @@
       await loadBatch(k);
       // 聚合消息逐字展示(数据包口径: 校验/提交完成…【N】条…); 无聚合的报盘对显示行级汇总
       r.agg = res.msg || "";
-      r.log = (res.msg ? res.msg + "\n" : "") + "校验完成: " + summary(r.rows) +
+      r.log = (keep && r.log ? r.log + "\n" : "") + (res.msg ? res.msg + "\n" : "") + "校验完成: " + summary(r.rows) +
         (r.rows.some(x => x.ace10a === "2") ? " — 有拒绝行(见表原因列, 行级 ACE10B)" : " — 可提交");
     } catch (e) { r.log = "校验失败: " + e.message; }
     r.busy = false;
@@ -267,13 +272,11 @@
               <el-button size="small" @click="downloadTemplate(t.key)">下载模板</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip :menu="'税务组'" :page="t.page" area="导入弹窗" btn="导入"
-              :note="'东软: [导入]键→通用导入引擎; 新系统 POST /import/sys/' + t.id + ' 落批次'">
+              :note="'东软: [导入]键→通用导入引擎; 新系统 POST /import/sys/' + t.id + ' 落批次; 选文件即自动上传+自动校验(一键)'">
               <input type="file" accept=".xls,.xlsx" style="display:none"
                      :id="'tfile_' + t.key" @change="ev => onFile(t.key, ev)"/>
-              <el-button size="small" type="primary" plain @click="pickFile(t.key)">选择 Excel</el-button>
+              <el-button size="small" type="primary" plain @click="pickFile(t.key)">选择 Excel 上传并校验</el-button>
             </wb-dsf-tip>
-            <el-button size="small" plain :disabled="!runs[t.key].file || runs[t.key].busy"
-                       @click="upload(t.key)">上传导入</el-button>
             <wb-dsf-tip :menu="'税务组'" :page="t.page" area="弹窗" btn="校验"
               :note="t.pkg + t.check + ' — 行级原因写 ACE10B, 聚合消息逐字展示; 失败消息不上浮(appCode=1 口径)'">
               <el-button size="small" type="warning" plain :disabled="!runs[t.key].ace || runs[t.key].busy"
