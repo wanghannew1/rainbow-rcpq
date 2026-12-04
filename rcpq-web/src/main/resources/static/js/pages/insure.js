@@ -72,7 +72,7 @@
         </el-form-item>
         <el-form-item><el-button @click="search">搜索合同</el-button></el-form-item>
       </el-form>
-      <el-table :data="rp.contracts" size="small" border max-height="220" highlight-current-row @current-change="pick">
+      <el-table :data="rp.contracts" size="small" border :height="tH(340)" highlight-current-row @current-change="pick">
         <el-table-column prop="atc900" label="合同号" width="110"/>
         <el-table-column prop="aac003" label="姓名" width="90"/>
         <el-table-column prop="aac002" label="身份证号" width="170"/>

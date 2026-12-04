@@ -189,7 +189,7 @@
       <div v-if="rp.log" class="kv">{{ rp.log }}</div>
 
       <h4>{{ cur().label }}月台账汇总</h4>
-      <el-table :data="rows" size="small" border max-height="300" @row-click="loadDetail" highlight-current-row>
+      <el-table :data="rows" size="small" border :height="tH(360)" @row-click="loadDetail" highlight-current-row>
         <el-table-column prop="atb931" label="结算单元" min-width="140" show-overflow-tooltip/>
         <el-table-column prop="aab004" label="单位" min-width="150" show-overflow-tooltip/>
         <el-table-column label="人数" width="70"><template #default="{row}">{{ row.atj0a2 ?? row.atj0b2 ?? row.atj0c2 ?? row.atj0d2 ?? row.atj0e2 ?? row.atj0f2 }}</template></el-table-column>
@@ -206,7 +206,7 @@
       <h4>明细
         <el-checkbox v-model="rp.bqOnly" size="small" style="margin-left:12px">只看补缴(ATJ000='2')</el-checkbox>
       </h4>
-      <el-table v-if="detailRows.length" :data="bqRows()" size="small" border max-height="300">
+      <el-table v-if="detailRows.length" :data="bqRows()" size="small" border :height="tH(380)">
         <el-table-column prop="aac003" label="姓名" width="90"/>
         <el-table-column prop="aac002" label="身份证号码" width="170"/>
         <el-table-column prop="aaa001" label="个人编号" width="100"/>
@@ -229,7 +229,7 @@
         <el-button size="small" @click="dfLoad">查询垫付台账</el-button>
       </div>
       <div v-if="rp.dfLog" class="kv">{{ rp.dfLog }}</div>
-      <el-table v-if="rp.dfRows.length" :data="rp.dfRows" size="small" border max-height="300">
+      <el-table v-if="rp.dfRows.length" :data="rp.dfRows" size="small" border :height="tH(360)">
         <el-table-column label="险种" width="90"><template #default="{row}">{{ ttypeLabel(row.ttype) }}</template></el-table-column>
         <el-table-column prop="atb931" label="结算单元" min-width="130" show-overflow-tooltip/>
         <el-table-column prop="aab004" label="单位" min-width="150" show-overflow-tooltip/>

@@ -198,7 +198,7 @@
       <pre class="log" v-if="hire.log">{{ hire.log }}</pre>
       <template v-if="batchRows.length">
         <h4>批次明细 ({{ batchTable }})</h4>
-        <el-table :data="batchRows" size="small" border max-height="300">
+        <el-table :data="batchRows" size="small" border :height="tH(360)">
           <el-table-column prop="aac003" label="姓名" width="90"/>
           <el-table-column prop="aac002" label="身份证" width="170"/>
           <el-table-column prop="atc90a" label="合同类别" width="110"/>

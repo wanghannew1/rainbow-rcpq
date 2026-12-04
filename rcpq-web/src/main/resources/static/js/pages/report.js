@@ -34,18 +34,18 @@
   ];
 
   const st = reactive({ tab: "a", aaa030: null, aae002: "", heads: [],
-    tc90: [], tc90sel: null, busy: false,
+    tc90: [], tc90sel: null, busy: false, tc90page: 1, tc90total: 0,
     grids: {}, c90sel: [], log: "" });
-  KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false }; });
+  KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false, page: 1, total: 0 }; });
 
   function iquery(code, params) { return api.iquery(code, params); }
 
-  async function loadTc90() {
-    st.busy = true;
+  async function loadTc90(page) {
+    st.busy = true; st.tc90page = page || 1;
     try {
-      const r = await iquery("REQ-tdca_cont-tc90Store-Q", { store: "tc90Store" });
-      st.tc90 = r.rows || [];
-      if ((r.totalCount || 0) > 10) ElMessage.info(`命中 ${r.totalCount} 行(每页 10), 请按身份证等用 /wb 查询面细化`);
+      const r = await iquery("REQ-tdca_cont-tc90Store-Q",
+        { store: "tc90Store", page: String(st.tc90page) });
+      st.tc90 = r.rows || []; st.tc90total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.busy = false;
   }
@@ -60,16 +60,16 @@
           aae011: api.store.oper.aae011, aaa020: api.store.oper.aae022.slice(0, 8) });
       st.log = `${K.label} 生成名单完成: ` + JSON.stringify(r).slice(0, 120);
       ElMessage.success("生成名单完成");
-      loadGrid(k);
+      loadGrid(k, st.grids[k].page);
     } catch (e) { st.log = "生成失败: " + e.message; }
     st.grids[k].busy = false;
   }
-  async function loadGrid(k) {
-    st.grids[k].busy = true;
+  async function loadGrid(k, page) {
+    st.grids[k].busy = true; st.grids[k].page = page || 1;
     try {
       const r = await iquery("REQ-tdca_cont-tc9wStore-Q",
-        { store: "tc9wStore_grid", aaa030: st.aaa030 || "" });
-      st.grids[k].rows = r.rows || [];
+        { store: "tc9wStore_grid", aaa030: st.aaa030 || "", page: String(st.grids[k].page) });
+      st.grids[k].rows = r.rows || []; st.grids[k].total = r.totalCount || 0;
     } catch (e) { st.grids[k].rows = []; }
     st.grids[k].busy = false;
   }
@@ -84,17 +84,18 @@
           aaa020: api.store.oper.aae022.slice(0, 8), aae011: api.store.oper.aae011 });
       ElMessage.success("报增员工完成");
       st.log = `${K.label} 报增员工 atc900=${row.atc900}: ` + JSON.stringify(r).slice(0, 100);
-      loadGrid(k);
+      loadGrid(k, st.grids[k].page);
     } catch (e) { ElMessage.error("报增员工失败: " + e.message); }
   }
 
   // ── 参保异议查询 (tdcan) ──
-  const yy = reactive({ rows: [], busy: false });
-  async function yyLoad() {
-    yy.busy = true;
+  const yy = reactive({ rows: [], busy: false, page: 1, total: 0 });
+  async function yyLoad(page) {
+    yy.busy = true; yy.page = page || 1;
     try {
-      const r = await iquery("REQ-tdcan_cont-tc9wStore-Q", { store: "tc9wStore_grid" });
-      yy.rows = r.rows || [];
+      const r = await iquery("REQ-tdcan_cont-tc9wStore-Q",
+        { store: "tc9wStore_grid", page: String(yy.page) });
+      yy.rows = r.rows || []; yy.total = r.totalCount || 0;
     } catch (e) { yy.rows = []; }
     yy.busy = false;
   }
@@ -150,14 +151,16 @@
             </wb-dsf-tip>
           </el-form>
           <h4>合同(TC90)</h4>
-          <el-table :data="st.tc90" size="small" border max-height="200" highlight-current-row
+          <el-table :data="st.tc90" size="small" border max-height="280" highlight-current-row
                     @current-change="r=>st.tc90sel=r">
-            <el-table-column v-for="c in ['atc900','aac003','aac002','atc90a','atb930','aae100']" :key="c" :prop="c" :label="c" min-width="90"/>
+            <el-table-column v-for="c in ['atc900','aac003','aac002','atc90a','atb930','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
+          <wb-pager :page="st.tc90page" :total="st.tc90total" @change="p => loadTc90(p)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
-          <el-table :data="st.grids[K.key].rows" size="small" border max-height="220">
-            <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9wp','atc9wq']" :key="c" :prop="c" :label="c" min-width="90"/>
+          <el-table :data="st.grids[K.key].rows" size="small" border :height="tH(400)">
+            <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9wp','atc9wq']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
+          <wb-pager :page="st.grids[K.key].page" :total="st.grids[K.key].total" @change="p => loadGrid(K.key, p)"/>
           <pre class="log" v-if="st.log">{{ st.log }}</pre>
         </el-tab-pane>
 
@@ -168,16 +171,17 @@
               <el-button type="primary" :loading="yy.busy" @click="yyLoad">查询</el-button>
             </wb-dsf-tip>
           </el-form>
-          <el-table :data="yy.rows" size="small" border max-height="320">
-            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9wp','atc9wq','aaa050']" :key="c" :prop="c" :label="c" min-width="90"/>
+          <el-table :data="yy.rows" size="small" border :height="tH(340)">
+            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9wp','atc9wq','aaa050']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
+          <wb-pager :page="yy.page" :total="yy.total" @change="p => yyLoad(p)"/>
           <div class="kv">异议处理=PRC_异议处理/医保异议同步(在册)——处理键随 hz.js 成果确认面, 此处只读</div>
         </el-tab-pane>
       </el-tabs>
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, loadAaa030, api };
+      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, loadAaa030, api, zh: WB.zh };
     },
   };
 })();

@@ -100,7 +100,7 @@
       </el-form>
       <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
 
-      <el-table :data="rp.rows" size="small" border max-height="300" highlight-current-row @current-change="show">
+      <el-table :data="rp.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="show">
         <el-table-column prop="tc90yyid" label="异议号" width="110"/>
         <el-table-column label="险种" width="80">
           <template #default="{ row }">{{ SAFE[row.safesign] || row.safesign }}</template>

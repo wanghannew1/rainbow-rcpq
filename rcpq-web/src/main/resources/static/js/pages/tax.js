@@ -293,7 +293,7 @@
           <pre class="log" v-if="runs[t.key].log">{{ runs[t.key].log }}</pre>
           <template v-if="runs[t.key].rows.length">
             <h4>批次明细 ({{ runs[t.key].table }} · ace100={{ runs[t.key].ace }})</h4>
-            <el-table :data="runs[t.key].rows" size="small" border max-height="300">
+            <el-table :data="runs[t.key].rows" size="small" border :height="tH(360)">
               <el-table-column prop="aac003" label="姓名" width="90"/>
               <el-table-column prop="aac002" label="身份证" width="170"/>
               <el-table-column label="校验" width="80">
@@ -331,7 +331,7 @@
           </el-form>
           <div class="kv">{{ t.note }}</div>
           <pre class="log" v-if="st.genLog">{{ st.genLog }}</pre>
-          <el-table v-if="runs[t.key].rows.length" :data="runs[t.key].rows" size="small" border max-height="320">
+          <el-table v-if="runs[t.key].rows.length" :data="runs[t.key].rows" size="small" border :height="tH(380)">
             <el-table-column prop="aac003" label="姓名" width="100"/>
             <el-table-column prop="aac002" label="身份证" width="170"/>
             <el-table-column v-for="c in Object.keys(runs[t.key].rows[0] || {}).filter(x =>
@@ -358,7 +358,7 @@
           </el-form>
           <div class="kv">确认=逐行 aae214='1'+经办章并同步 TC93_SS; 不予补退=ISBT 置'0'; 审计列走 DC 框架身份源。</div>
           <pre class="log" v-if="st.cmpLog">{{ st.cmpLog }}</pre>
-          <el-table v-if="st.dbRows.length" :data="st.dbRows" size="small" border max-height="360">
+          <el-table v-if="st.dbRows.length" :data="st.dbRows" size="small" border :height="tH(360)">
             <el-table-column prop="aac003" label="姓名" width="100"/>
             <el-table-column prop="aac002" label="身份证" width="170"/>
             <el-table-column prop="aae002" label="年度" width="70"/>
@@ -388,7 +388,7 @@
             </wb-dsf-tip>
             <el-button size="small" plain @click="csv(st.dbRows, '补退费查询')">导出 CSV</el-button>
           </el-form>
-          <el-table v-if="st.dbRows.length" :data="st.dbRows" size="small" border max-height="380">
+          <el-table v-if="st.dbRows.length" :data="st.dbRows" size="small" border :height="tH(380)">
             <el-table-column prop="aac003" label="姓名" width="100"/>
             <el-table-column prop="aac002" label="身份证" width="170"/>
             <el-table-column prop="aae002" label="年度" width="70"/>

@@ -59,10 +59,11 @@
   const st = reactive({
     tab: "tdbd",
     f: { atb911: "", atb912: "2", aab00e: "", atb931: "", aac002: "", aac003: "", aae00a: "", aaa031: "" },
-    rows: [], sel: [], busy: false,
+    rows: [], sel: [], busy: false, page: 1, total: 0,
     f2: { atb911: "", atb912: "2", aae019: "", aab004: "" },
-    rows2: [], sel2: [], busy2: false,
+    rows2: [], sel2: [], busy2: false, page2: 1, total2: 0,
     f3: { atb911: "", atb912: "3", aae019: "", aab004: "" },
+    rows3: [], sel3: [], busy3: false, page3: 1, total3: 0,
     rows3: [], sel3: [], busy3: false,
     dlg: null, dlgRows: {}, dlgForm: { atb913: "", aae013: "" }, dlgBusy: false,
   });
@@ -83,17 +84,19 @@
   }, extra || {});
 
   // ── tdbd 员工信息审核 ──
-  async function load() {
-    st.busy = true; st.sel = [];
+  // page 参数接 QueryExecutor 原生分页(排序=主键升序同旧系统, 新行在尾页; 找新提交行用 身份证/姓名/类别 过滤)
+  async function load(page) {
+    st.page = page || 1; st.busy = true; st.sel = [];
     try {
       const r = await iquery("REQ-tdbd_cont-tb91Store-Q",
-        Object.assign({ store: "v_tc90_tb91Store_L" }, st.f));
+        Object.assign({ store: "v_tc90_tb91Store_L", page: String(st.page) }, st.f));
       st.rows = r.rows || [];
-      if ((r.totalCount || 0) > 10) ElMessage.info(`命中 ${r.totalCount} 行, 等值通道每页 10 行, 请细化条件`);
+      st.total = r.totalCount || 0;
+      if (st.page > 1 && !st.rows.length) { st.page = 1; load(); }
     } catch (e) { ElMessage.error("查询失败: " + e.message); }
     st.busy = false;
   }
-  function clearF() { Object.keys(st.f).forEach(k => { st.f[k] = ""; }); st.f.atb912 = "2"; }
+  function clearF() { Object.keys(st.f).forEach(k => { st.f[k] = ""; }); st.f.atb912 = "2"; st.page = 1; }
 
   async function batchPass() {
     const keys = st.sel.map(r => r.atb910);
@@ -176,15 +179,18 @@
   }
 
   // ── tdad 协议信息审核 ──
-  async function load2() {
-    st.busy2 = true; st.sel2 = [];
+  async function load2(page) {
+    st.page2 = page || 1; st.busy2 = true; st.sel2 = [];
     try {
-      const r = await iquery("REQ-tdad_cont-tb91Store-Q", Object.assign({ store: "tb91Store_grid" }, st.f2));
+      const r = await iquery("REQ-tdad_cont-tb91Store-Q",
+        Object.assign({ store: "tb91Store_grid", page: String(st.page2) }, st.f2));
       st.rows2 = r.rows || [];
+      st.total2 = r.totalCount || 0;
+      if (st.page2 > 1 && !st.rows2.length) { st.page2 = 1; load2(); }
     } catch (e) { ElMessage.error("查询失败: " + e.message); }
     st.busy2 = false;
   }
-  function clearF2() { Object.keys(st.f2).forEach(k => { st.f2[k] = ""; }); st.f2.atb912 = "2"; }
+  function clearF2() { Object.keys(st.f2).forEach(k => { st.f2[k] = ""; }); st.f2.atb912 = "2"; st.page2 = 1; }
   async function batchPass2() {
     const keys = st.sel2.map(r => r.atb910);
     if (!keys.length) return ElMessage.warning("先勾选待审行");
@@ -240,15 +246,18 @@
   }
 
   // ── tdae 审核信息处理 ──
-  async function load3() {
-    st.busy3 = true; st.sel3 = [];
+  async function load3(page) {
+    st.page3 = page || 1; st.busy3 = true; st.sel3 = [];
     try {
-      const r = await iquery("REQ-tdae_cont-tb91Store-Q", Object.assign({ store: "tb91Store_grid" }, st.f3));
+      const r = await iquery("REQ-tdae_cont-tb91Store-Q",
+        Object.assign({ store: "tb91Store_grid", page: String(st.page3) }, st.f3));
       st.rows3 = r.rows || [];
+      st.total3 = r.totalCount || 0;
+      if (st.page3 > 1 && !st.rows3.length) { st.page3 = 1; load3(); }
     } catch (e) { ElMessage.error("查询失败: " + e.message); }
     st.busy3 = false;
   }
-  function clearF3() { Object.keys(st.f3).forEach(k => { st.f3[k] = ""; }); st.f3.atb912 = "3"; }
+  function clearF3() { Object.keys(st.f3).forEach(k => { st.f3[k] = ""; }); st.f3.atb912 = "3"; st.page3 = 1; }
   const DLG3 = {
     "11": { t: "新签处理 (qxcl)", page: "td/a/e tdae_dialog_qxcl",
       q: [["REQ-tdae_dialog_qxcl-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
@@ -323,7 +332,7 @@
         <el-form inline size="small">
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询条件" btn="查询"
             note="GET REQ-tdbd_cont-tb91Store-Q→QueryExecutor 等值+前缀(V_TC90_TB91); 提交经办日期起止为区间参数, 等值通道暂不生效">
-            <el-button type="primary" :loading="st.busy" @click="load">查询</el-button>
+            <el-button type="primary" :loading="st.busy" @click="load()">查询</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询条件" btn="清空条件" note="新系统辅助键">
             <el-button @click="clearF">清空条件</el-button>
@@ -341,7 +350,7 @@
             <el-button disabled>错误数据删除</el-button>
           </wb-dsf-tip>
         </el-form>
-        <el-table :data="st.rows" size="small" border max-height="380" @selection-change="r=>st.sel=r"
+        <el-table :data="st.rows" size="small" border :height="tH(330)" @selection-change="r=>st.sel=r"
                   @row-dblclick="r=>openDlg(r)">
           <el-table-column type="selection" width="36"/>
           <el-table-column prop="atb910" label="流水号" width="90"/>
@@ -372,6 +381,7 @@
             </template>
           </el-table-column>
         </el-table>
+        <wb-pager :page="st.page" :total="st.total" @change="load"/>
         <div class="kv">行双击=单笔审核; 批量通过走真 COMFIRM_SH 门(非直注); 日期区间参数等值通道暂不生效</div>
       </el-tab-pane>
 
@@ -392,7 +402,7 @@
           <el-form-item label="单位名称"><el-input v-model="st.f2.aab004" style="width:150px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询条件" btn="查询"
             note="GET REQ-tdad_cont-tb91Store-Q→tb91Store_grid(TB91 24 列)">
-            <el-button type="primary" :loading="st.busy2" @click="load2" style="margin-left:8px">查询</el-button>
+            <el-button type="primary" :loading="st.busy2" @click="load2()" style="margin-left:8px">查询</el-button>
           </wb-dsf-tip>
           <el-button @click="clearF2">清空条件</el-button>
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询" btn="批量通过"
@@ -400,7 +410,7 @@
             <el-button type="success" @click="batchPass2">批量通过</el-button>
           </wb-dsf-tip>
         </el-form>
-        <el-table :data="st.rows2" size="small" border max-height="380" @selection-change="r=>st.sel2=r"
+        <el-table :data="st.rows2" size="small" border :height="tH(330)" @selection-change="r=>st.sel2=r"
                   @row-dblclick="openDlg2">
           <el-table-column type="selection" width="36"/>
           <el-table-column prop="atb910" label="流水号" width="90"/>
@@ -426,6 +436,7 @@
             </template>
           </el-table-column>
         </el-table>
+        <wb-pager :page="st.page2" :total="st.total2" @change="load2"/>
       </el-tab-pane>
 
       <!-- ============ tdae 审核信息处理 ============ -->
@@ -445,11 +456,11 @@
           <el-form-item label="单位名称"><el-input v-model="st.f3.aab004" style="width:150px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›审核信息处理" page="td/a/e tdae_cont" area="审核信息查询条件" btn="查询"
             note="GET REQ-tdae_cont-tb91Store-Q(已审队列, 默认标志'3')">
-            <el-button type="primary" :loading="st.busy3" @click="load3" style="margin-left:8px">查询</el-button>
+            <el-button type="primary" :loading="st.busy3" @click="load3()" style="margin-left:8px">查询</el-button>
           </wb-dsf-tip>
           <el-button @click="clearF3">清空条件</el-button>
         </el-form>
-        <el-table :data="st.rows3" size="small" border max-height="380" @row-dblclick="openDlg3">
+        <el-table :data="st.rows3" size="small" border :height="tH(330)" @row-dblclick="openDlg3">
           <el-table-column prop="atb910" label="流水号" width="90"/>
           <el-table-column prop="atb91z" label="关联外键" width="100"/>
           <el-table-column label="审核类型" width="120">
@@ -473,6 +484,7 @@
             </template>
           </el-table-column>
         </el-table>
+        <wb-pager :page="st.page3" :total="st.total3" @change="load3"/>
       </el-tab-pane>
       </el-tabs>
 

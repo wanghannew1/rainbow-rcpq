@@ -191,7 +191,7 @@
             </el-form-item>
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
-          <el-table :data="rows" size="small" border max-height="420">
+          <el-table :data="rows" size="small" border :height="tH(340)">
             <el-table-column prop="aac003" label="姓名" width="90"/>
             <el-table-column prop="aac002" label="身份证号" width="170"/>
             <el-table-column label="核对状态" width="120">
@@ -228,7 +228,7 @@
             </el-form-item>
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
-          <el-table :data="imp.rows" size="small" border max-height="420">
+          <el-table :data="imp.rows" size="small" border :height="tH(340)">
             <el-table-column prop="id" label="行号" width="70"/>
             <el-table-column prop="aac003" label="姓名" width="90"/>
             <el-table-column prop="aac002" label="身份证号" width="170"/>
@@ -267,7 +267,7 @@
             </el-form-item>
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
-          <el-table :data="sx.rows" size="small" border max-height="260">
+          <el-table :data="sx.rows" size="small" border :height="tH(340)">
             <el-table-column prop="id" label="行号" width="70"/>
             <el-table-column prop="aac003" label="姓名" width="90"/>
             <el-table-column prop="aaa303_1" label="原基数" width="90"/>
@@ -304,7 +304,7 @@
               </wb-dsf-tip>
             </el-form-item>
           </el-form>
-          <el-table :data="sx.audits" size="small" border max-height="300"
+          <el-table :data="sx.audits" size="small" border :height="tH(360)"
                     @selection-change="s => sx.sel = s" ref="auditTable">
             <el-table-column type="selection" width="40"/>
             <el-table-column prop="atc0a0" label="主键" width="110"/>
@@ -338,7 +338,7 @@
               </wb-dsf-tip>
             </el-form-item>
           </el-form>
-          <el-table :data="wsb.rows" size="small" border max-height="300" highlight-current-row
+          <el-table :data="wsb.rows" size="small" border :height="tH(340)" highlight-current-row
                     @current-change="wsbDetail">
             <el-table-column prop="atb930" label="结算单元" width="100"/>
             <el-table-column prop="atb931" label="单元名称" min-width="180"/>

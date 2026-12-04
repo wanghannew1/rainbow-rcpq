@@ -72,4 +72,25 @@
       <span style="display:inline-block"><slot/></span>
     </el-tooltip>`,
   };
+
+  /** 查询分页器(标准件): :page/:total/:page-size, @change(新页码)。
+      配套 QueryExecutor 10 行/页(主键升序) — 所有 GET /interaction 列表面共用,
+      页内过滤条件不变只翻页; 找新提交行优先用页内过滤条件。 */
+  WB.ui.pager = {
+    name: "WbPager",
+    props: {
+      page: { type: Number, default: 1 },
+      total: { type: Number, default: 0 },
+      pageSize: { type: Number, default: 10 },
+      hint: { type: String, default: "主键升序同旧系统, 新提交行在尾页 — 用过滤条件定位最快" },
+    },
+    emits: ["change"],
+    computed: { pages() { return Math.max(1, Math.ceil((this.total || 0) / this.pageSize)); } },
+    template: `
+    <div v-if="total > 0" style="display:flex;align-items:center;gap:10px;margin:6px 0;color:#909399;font-size:12px">
+      <el-button size="small" :disabled="page <= 1" @click="$emit('change', page - 1)">上一页</el-button>
+      <span>第 {{ page }} 页 / 共 {{ pages }} 页, 共 {{ total }} 行 ({{ hint }})</span>
+      <el-button size="small" :disabled="page >= pages" @click="$emit('change', page + 1)">下一页</el-button>
+    </div>`,
+  };
 })();

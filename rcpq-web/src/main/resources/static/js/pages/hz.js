@@ -369,7 +369,7 @@
         </wb-dsf-tip>
         <span class="kv">报增失败=局方反馈未通过, 登记异议后随回盘提交; 延续至下月=社保参保年月+1(与旧系统同: TC90 延续生效, TC9W 更新按旧报错)。</span>
       </div>
-      <el-table :data="rows" size="small" border max-height="380"
+      <el-table :data="rows" size="small" border :height="tH(330)"
                 @selection-change="s => selRows = s">
         <el-table-column type="selection" width="36"/>
         <el-table-column prop="aac003" label="姓名" width="90"/>
@@ -487,7 +487,7 @@
           : "对应东软 tdck 成果确认: 校验/提交为已移植过程 PRC_社保异动回盘校验/提交。" }}</span>
       </div>
       <div v-if="bpLog" class="kv">{{ bpLog }}</div>
-      <el-table v-if="bpRows.length && isSm() && rp.bucket === 'bj'" :data="bpRows" size="small" border max-height="260">
+      <el-table v-if="bpRows.length && isSm() && rp.bucket === 'bj'" :data="bpRows" size="small" border :height="tH(380)">
         <el-table-column prop="id" label="行ID" width="90"/>
         <el-table-column prop="ace100" label="批次" width="90"/>
         <el-table-column prop="aaa005" label="医保个人编号" width="150"/>
@@ -502,7 +502,7 @@
         <el-table-column prop="ace10a" label="状态" width="80"/>
         <el-table-column prop="ace10b" label="说明" min-width="120"/>
       </el-table>
-      <el-table v-if="bpRows.length && isSm() && rp.bucket === 'gz'" :data="bpRows" size="small" border max-height="260">
+      <el-table v-if="bpRows.length && isSm() && rp.bucket === 'gz'" :data="bpRows" size="small" border :height="tH(380)">
         <el-table-column prop="id" label="行ID" width="90"/>
         <el-table-column prop="aac003" label="姓名" width="90"/>
         <el-table-column prop="abp001" label="基本工资" width="100"/>
@@ -511,7 +511,7 @@
         <el-table-column prop="abp007" label="扣款合计" width="100"/>
         <el-table-column prop="abp008" label="实发工资" width="100"/>
       </el-table>
-      <el-table v-if="bpRows.length && isHf()" :data="bpRows" size="small" border max-height="260">
+      <el-table v-if="bpRows.length && isHf()" :data="bpRows" size="small" border :height="tH(380)">
         <el-table-column prop="id" label="行ID" width="90"/>
         <el-table-column prop="abp002" label="缴存状态/内容" width="120"/>
         <el-table-column prop="aac003" label="姓名" width="90"/>
@@ -522,7 +522,7 @@
         <el-table-column prop="ace10a" label="校验/提交态" width="100"/>
         <el-table-column prop="ace10b" label="说明" min-width="120"/>
       </el-table>
-      <el-table v-if="bpRows.length && !isHf()" :data="bpRows" size="small" border max-height="260">
+      <el-table v-if="bpRows.length && !isHf()" :data="bpRows" size="small" border :height="tH(380)">
         <el-table-column label="结果" width="80"><template #default="{row}">
           <el-tag size="small" :type="row.aaa90w === '1' ? 'success' : row.aaa90w === '2' ? 'danger' : 'info'">{{ row.aaa90w === '1' ? '参保成功' : row.aaa90w === '2' ? '异议' : '—' }}</el-tag>
         </template></el-table-column>
@@ -551,7 +551,7 @@
         <span class="kv">对应东软 tdck 补缴明细(PRC_社保补缴明细, 险金引擎逐年分组计算)。</span>
       </div>
       <div v-if="bjLog && !isHf()" class="kv">{{ bjLog }}</div>
-      <el-table v-if="bjRows.length && !isHf()" :data="bjRows" size="small" border max-height="260">
+      <el-table v-if="bjRows.length && !isHf()" :data="bjRows" size="small" border :height="tH(380)">
         <el-table-column prop="aac003" label="姓名" width="90"/>
         <el-table-column prop="aac002" label="身份证号码" width="170"/>
         <el-table-column prop="abp001" label="户口" width="70"/>

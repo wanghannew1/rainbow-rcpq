@@ -234,7 +234,7 @@
       </el-table>
 
       <h4>最近到账 (TB97 前 50)</h4>
-      <el-table :data="arrivals" size="small" border max-height="260">
+      <el-table :data="arrivals" size="small" border :height="tH(430)">
         <el-table-column prop="atb970" label="到账号" width="90"/>
         <el-table-column label="日期" width="100">
           <template #default="{ row }">{{ api.fmtD(row.atb974) }}</template>
@@ -246,7 +246,7 @@
         <el-table-column prop="atb973" label="合计" width="90"/>
       </el-table>
       <h4>最近发票 (TB99 前 50)</h4>
-      <el-table :data="invoices" size="small" border max-height="260">
+      <el-table :data="invoices" size="small" border :height="tH(430)">
         <el-table-column prop="atb990" label="发票号" width="90"/>
         <el-table-column prop="atb99y" label="抬头" min-width="200" show-overflow-tooltip/>
         <el-table-column prop="atb994" label="金额" width="100"/>

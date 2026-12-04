@@ -265,7 +265,7 @@
           <pre class="log" v-if="runs[t.key].log">{{ runs[t.key].log }}</pre>
           <template v-if="runs[t.key].rows.length">
             <h4>批次明细 ({{ runs[t.key].table }} · ace100={{ runs[t.key].ace }})</h4>
-            <el-table :data="runs[t.key].rows" size="small" border max-height="300">
+            <el-table :data="runs[t.key].rows" size="small" border :height="tH(360)">
               <el-table-column prop="aac003" label="姓名" width="90"/>
               <el-table-column prop="aac002" label="身份证" width="170"/>
               <el-table-column v-if="t.key === 'bp'" prop="atc90a" label="合同类别" width="110"/>

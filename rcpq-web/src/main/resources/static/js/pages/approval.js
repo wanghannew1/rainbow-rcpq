@@ -71,14 +71,16 @@
     tdac: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "13", atb912: "2", atb913: "" },
             qq: { open: false, rows: [], q: { aab004: "" }, busy: false } },
   });
-  Object.keys(GRIDS).forEach(k => { st.grids[k] = { rows: [], busy: false, sel: null, form: {}, isNew: false }; });
+  Object.keys(GRIDS).forEach(k => { st.grids[k] = { rows: [], busy: false, sel: null, form: {}, isNew: false, page: 1, total: 0 }; });
 
   function iquery(code, params) { return api.iquery(code, params); }
 
   // ── 参数族通用: 查询/选中/新增/保存 ──
-  async function loadG(k) {
+  async function loadG(k, page) {
     const cfg = st.grids[k]; const g = GRIDS[k].g || GRIDS[k].dual[0]; cfg.busy = true;
-    try { const r = await iquery(g.q, Object.assign({ store: g.store }, g.fixed || {})); cfg.rows = r.rows || []; }
+    cfg.page = page || 1;
+    try { const r = await iquery(g.q, Object.assign({ store: g.store, page: String(cfg.page) }, g.fixed || {}));
+      cfg.rows = r.rows || []; cfg.total = r.totalCount || 0; }
     catch (e) { ElMessage.error(e.message); }
     cfg.busy = false;
   }
@@ -110,11 +112,12 @@
 
   // ── 单位族 ──
   const AZCOLS = ["aab004", "aab00a", "aab019", "aab013", "aab014", "aae005", "aae006", "aab998", "aab301"];
-  async function loadAz() {
-    st.az.busy = true;
+  async function loadAz(page) {
+    st.az.busy = true; st.az.page = page || 1;
     try {
-      const r = await iquery("REQ-azaa_cont-ab01Store-query", Object.assign({ store: "ab01Store" }, st.az.q));
-      st.az.rows = r.rows || [];
+      const r = await iquery("REQ-azaa_cont-ab01Store-query",
+        Object.assign({ store: "ab01Store", page: String(st.az.page) }, st.az.q));
+      st.az.rows = r.rows || []; st.az.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.az.busy = false;
   }
@@ -148,11 +151,12 @@
       loadContacts();
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
-  async function loadAzab() {
-    st.azab.busy = true;
+  async function loadAzab(page) {
+    st.azab.busy = true; st.azab.page = page || 1;
     try {
-      const r = await iquery("REQ-azab_cont-ab01Store-query", Object.assign({ store: "ab01Store" }, st.azab.q));
-      st.azab.rows = r.rows || [];
+      const r = await iquery("REQ-azab_cont-ab01Store-query",
+        Object.assign({ store: "ab01Store", page: String(st.azab.page) }, st.azab.q));
+      st.azab.rows = r.rows || []; st.azab.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.azab.busy = false;
   }
@@ -168,23 +172,23 @@
       loadAzab();
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
-  async function loadAzad() {
-    st.azad.busy = true;
+  async function loadAzad(page) {
+    st.azad.busy = true; st.azad.page = page || 1;
     try {
       const r = await iquery("REQ-azad_cont-ab01Store-Query",
-        Object.assign({ store: "ab01Store_QueryList" }, st.azad.q));
-      st.azad.rows = r.rows || [];
+        Object.assign({ store: "ab01Store_QueryList", page: String(st.azad.page) }, st.azad.q));
+      st.azad.rows = r.rows || []; st.azad.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.azad.busy = false;
   }
 
   // ── 协议族 tdaa ──
   const TB90COLS = ["atb903", "atb904", "atb905", "atb906", "atb907", "atb90a", "atb90r", "atb909", "atb90y"];
-  async function loadTdaa() {
-    st.tdaa.busy = true;
+  async function loadTdaa(page) {
+    st.tdaa.busy = true; st.tdaa.page = page || 1;
     try {
-      const r = await iquery("REQ-tdaa_cont-tb90Store-Q", { store: "tb90Store" });
-      st.tdaa.rows = r.rows || [];
+      const r = await iquery("REQ-tdaa_cont-tb90Store-Q", { store: "tb90Store", page: String(st.tdaa.page) });
+      st.tdaa.rows = r.rows || []; st.tdaa.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.tdaa.busy = false;
   }
@@ -238,11 +242,11 @@
   }
 
   // ── 协议族 tdab ──
-  async function loadTdab() {
-    st.tdab.busy = true;
+  async function loadTdab(page) {
+    st.tdab.busy = true; st.tdab.page = page || 1;
     try {
-      const r = await iquery("REQ-tdab_cont-tb90Store-Q", { store: "v_ab01_tb90Store_1" });
-      st.tdab.rows = r.rows || [];
+      const r = await iquery("REQ-tdab_cont-tb90Store-Q", { store: "v_ab01_tb90Store_1", page: String(st.tdab.page) });
+      st.tdab.rows = r.rows || []; st.tdab.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.tdab.busy = false;
   }
@@ -285,11 +289,11 @@
   }
 
   // ── 协议族 tdac ──
-  async function loadTdac() {
-    st.tdac.busy = true;
+  async function loadTdac(page) {
+    st.tdac.busy = true; st.tdac.page = page || 1;
     try {
-      const r = await iquery("REQ-tdac_cont-tb90Store-Q", { store: "tb90Store" });
-      st.tdac.rows = r.rows || [];
+      const r = await iquery("REQ-tdac_cont-tb90Store-Q", { store: "tb90Store", page: String(st.tdac.page) });
+      st.tdac.rows = r.rows || []; st.tdac.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.tdac.busy = false;
   }
@@ -342,10 +346,11 @@
           <div class="kv">{{ cfg.note }}</div>
           <div v-for="p in gridPane(k)" :key="p.idx" style="margin-bottom:14px">
             <h4>{{ p.g.t }}</h4>
-            <el-table :data="st.grids[k].rows" size="small" border max-height="300" highlight-current-row
+            <el-table :data="st.grids[k].rows" size="small" border :height="tH(340)" highlight-current-row
                       @current-change="r=>pickG(k, r, p.gi)">
               <el-table-column v-for="c in p.g.cols" :key="c" :prop="c" :label="c" min-width="90"/>
             </el-table>
+            <wb-pager :page="st.grids[k].page" :total="st.grids[k].total" @change="p2 => loadG(k, p2)"/>
             <el-form inline size="small" v-if="!cfg.readOnly" style="margin-top:6px">
               <el-form-item v-for="c in p.g.cols" :key="c" :label="c">
                 <el-input v-model="st.grids[k].form[c]" style="width:110px"/>
@@ -392,9 +397,10 @@
               <el-button type="primary" :loading="st.az.busy" @click="loadAz">查询</el-button>
             </wb-dsf-tip>
           </el-form>
-          <el-table :data="st.az.rows" size="small" border max-height="260" highlight-current-row @current-change="pickAz">
+          <el-table :data="st.az.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickAz">
             <el-table-column v-for="c in ['aab001','aab004','aab00a','aab019','aae005','aab998']" :key="c" :prop="c" :label="c" min-width="100"/>
           </el-table>
+            <wb-pager :page="st.az.page" :total="st.az.total" @change="p => loadAz(p)"/>
           <el-form inline size="small" style="margin-top:6px">
             <el-form-item v-for="c in AZCOLS" :key="c" :label="c"><el-input v-model="st.az.form[c]" style="width:110px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="保存"
@@ -431,9 +437,10 @@
               <el-button type="primary" :loading="st.azab.busy" @click="loadAzab">查询</el-button>
             </wb-dsf-tip>
           </el-form>
-          <el-table :data="st.azab.rows" size="small" border max-height="260" highlight-current-row @current-change="pickAzab">
+          <el-table :data="st.azab.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickAzab">
             <el-table-column v-for="c in ['aab001','aab004','aab00a','aab998','aae005']" :key="c" :prop="c" :label="c" min-width="100"/>
           </el-table>
+            <wb-pager :page="st.azab.page" :total="st.azab.total" @change="p => loadAzab(p)"/>
           <el-form inline size="small" style="margin-top:6px">
             <el-form-item v-for="c in AZCOLS" :key="c" :label="c"><el-input v-model="st.azab.form[c]" style="width:110px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息变更" page="az/a/b azab_cont" area="单位基本信息变更" btn="保存"
@@ -459,15 +466,17 @@
               <el-button disabled>附件管理</el-button>
             </wb-dsf-tip>
           </el-form>
-          <el-table :data="st.azad.rows" size="small" border max-height="340">
+          <el-table :data="st.azad.rows" size="small" border :height="tH(340)">
             <el-table-column v-for="c in ['aab001','aab004','aab019','aab013','aae004','aae005','aae006','aab301']" :key="c" :prop="c" :label="c" min-width="100"/>
           </el-table>
+            <wb-pager :page="st.azad.page" :total="st.azad.total" @change="p => loadAzad(p)"/>
         </el-tab-pane>
 
         <el-tab-pane name="tdaa" label="新签协议申请">
-          <el-table :data="st.tdaa.rows" size="small" border max-height="240" highlight-current-row @current-change="pickTdaa">
+          <el-table :data="st.tdaa.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickTdaa">
             <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90a','atb90r','aae100']" :key="c" :prop="c" :label="c" min-width="90"/>
           </el-table>
+            <wb-pager :page="st.tdaa.page" :total="st.tdaa.total" @change="p => loadTdaa(p)"/>
           <el-form inline size="small" style="margin-top:6px">
             <el-form-item v-for="c in TB90COLS" :key="c" :label="c"><el-input v-model="st.tdaa.form[c]" style="width:100px"/></el-form-item>
           </el-form>
@@ -506,7 +515,7 @@
         </el-tab-pane>
 
         <el-tab-pane name="tdab" label="协议续签/中止">
-          <el-table :data="st.tdab.rows" size="small" border max-height="300" highlight-current-row>
+          <el-table :data="st.tdab.rows" size="small" border :height="tH(340)" highlight-current-row>
             <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" :label="c" min-width="90">
               <template #default="{row}">
                 <span @click="openDet(row)" style="cursor:pointer">{{ row[c] }}</span>
@@ -525,6 +534,7 @@
               </template>
             </el-table-column>
           </el-table>
+            <wb-pager :page="st.tdab.page" :total="st.tdab.total" @change="p => loadTdab(p)"/>
           <el-dialog title="续签申请 (xq)" v-model="st.tdab.xq.open" width="640px">
             <el-form inline size="small">
               <el-form-item v-for="c in ['atb903','atb904','atb905','atb906','atb907','atb90a','atb90w']" :key="c" :label="c">
@@ -551,9 +561,10 @@
         </el-tab-pane>
 
         <el-tab-pane name="tdac" label="协议变更申请">
-          <el-table :data="st.tdac.rows" size="small" border max-height="240" highlight-current-row @current-change="r=>st.tdac.sel=r">
+          <el-table :data="st.tdac.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>st.tdac.sel=r">
             <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r']" :key="c" :prop="c" :label="c" min-width="90"/>
           </el-table>
+            <wb-pager :page="st.tdac.page" :total="st.tdac.total" @change="p => loadTdac(p)"/>
           <el-form inline size="small" style="margin-top:6px">
             <el-form-item label="单位名称(变更后)"><el-input v-model="st.tdac.form.aab004_" style="width:140px"/></el-form-item>
             <el-form-item label="协议签订日期(变更后)"><el-input v-model="st.tdac.form.atb905_" style="width:120px"/></el-form-item>

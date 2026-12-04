@@ -78,7 +78,7 @@
         </el-form-item>
       </el-form>
       <div v-if="rp.log" class="kv">{{ rp.log }}</div>
-      <el-table v-if="cols.length" :data="rows" size="small" border max-height="520">
+      <el-table v-if="cols.length" :data="rows" size="small" border :height="tH(320)">
         <el-table-column v-for="c in cols" :key="c.key" :prop="c.key"
                          :label="c.label" min-width="90" show-overflow-tooltip/>
       </el-table>

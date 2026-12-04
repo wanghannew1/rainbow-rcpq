@@ -123,6 +123,11 @@
   app.use(ElementPlus);
   app.component("wb-contract-pick", WB.ui.contractPick);
   app.component("wb-dsf-tip", WB.ui.dsfTip);
+  app.component("wb-pager", WB.ui.pager);
+  // 全局表格高度: 主工作表充满视口(t=视口高-页头筛选开销 pad), 随窗口缩放; 模板直接 tH(330)
+  const vh = ref(window.innerHeight);
+  window.addEventListener("resize", () => { vh.value = window.innerHeight; });
+  app.config.globalProperties.tH = (pad) => Math.max(280, (vh.value || window.innerHeight) - (pad || 330));
   app.mount("#app");
 })();
 </script>
