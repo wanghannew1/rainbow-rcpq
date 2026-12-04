@@ -116,7 +116,7 @@
             <el-button type="primary" size="small" :loading="st.grids[t.key].busy" @click="load(t.key)">查询</el-button>
           </wb-dsf-tip>
           <el-table :data="st.grids[t.key].rows" size="small" border max-height="360" style="margin-top:8px">
-            <el-table-column v-for="c in st.grids[t.key].cols" :key="c" :prop="c" :label="c" min-width="100" show-overflow-tooltip/>
+            <el-table-column v-for="c in st.grids[t.key].cols" :key="c" :prop="c" :label="zh(c)" min-width="100" show-overflow-tooltip/>
           </el-table>
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>
         </el-tab-pane>
@@ -152,7 +152,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, onSave, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, onSave, api, zh: WB.zh };
     },
   };
 })();

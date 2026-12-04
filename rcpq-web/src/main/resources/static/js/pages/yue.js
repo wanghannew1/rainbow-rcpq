@@ -216,7 +216,7 @@
         </template></el-table-column>
         <el-table-column prop="atj0aa" label="当月新增" width="80"/>
         <template v-for="k in Object.keys(detailRows[0]).filter(k => !['aae002','atc900','atj000','atb930','atb931','aab001','aaa030','aaa031','aaa020','aaa021','aac003','aac002','aaa001','atj0aa','aae011','aae017','aae036','aae019','aae020','aae022'].includes(k))" :key="k">
-          <el-table-column :prop="k" :label="k" width="105"/>
+          <el-table-column :prop="k" :label="zh(k)" width="105"/>
         </template>
       </el-table>
 
@@ -253,7 +253,7 @@
       return { rp, LINES, units, heads, districts, rows, detailRows, cur,
         loadHeads, rebuild, load, loadDetail, confirm, stTag,
         bqNum, bqSum, bqRows, dfCreate, dfLoad,
-        ttypeLabel: (t) => TTYPE_LABEL[t] || (t || "-") };
+        ttypeLabel: (t) => TTYPE_LABEL[t] || (t || "-") , zh: WB.zh };
     },
   };
 })();

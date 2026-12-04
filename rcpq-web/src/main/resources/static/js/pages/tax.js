@@ -332,7 +332,7 @@
             <el-table-column prop="aac003" label="姓名" width="100"/>
             <el-table-column prop="aac002" label="身份证" width="170"/>
             <el-table-column v-for="c in Object.keys(runs[t.key].rows[0] || {}).filter(x =>
-              !['id','aac003','aac002'].includes(x))" :key="c" :prop="c" :label="c"
+              !['id','aac003','aac002'].includes(x))" :key="c" :prop="c" :label="zh(c)"
               min-width="90" show-overflow-tooltip/>
           </el-table>
         </el-tab-pane>
@@ -403,7 +403,7 @@
       onMounted(loadBase);
       return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads,
         onFile, pickFile, upload, check, commit, downloadTemplate,
-        genBaopan, loadBpGrid, compare, loadDb, confirmRow, nobtRow, allConfirm, csv, api };
+        genBaopan, loadBpGrid, compare, loadDb, confirmRow, nobtRow, allConfirm, csv, api , zh: WB.zh };
     },
   };
 })();
