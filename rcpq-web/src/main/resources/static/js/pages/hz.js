@@ -168,7 +168,25 @@
       bpLog.value = `成功校验: 通过 ${r.pass ?? "-"} / 拒绝 ${r.reject ?? "-"}`;
     } catch (e) { bpLog.value = "校验失败: " + e.message; }
   }
+  // 旧弹窗 checkIsHave 提交门(市医保 tdcay_dialog_import.js:33/40/59 · 省医保 tdcah:32/51 ·
+  // 省工伤 tdcbp:32/51 doCommit): 点提交先实查批次行——市医保先拦 '2' 拒绝行("存在导入失败
+  // 数据，请修改后重新导入!"), 三险种 0 个 '3' 符合行→"无可提交数据!"且不调过程。
+  // 社保 tdck:32 与公积金 tdcae:387 旧门已注释=死门, 忠实不加; 市工伤无旧导入弹窗。
+  // 门计数范围旧=按年全户头(tdcay 带 aaa030/tdcah/tdcbp 仅 aae002), 新=当前户头+属地,
+  // 与新提交过程作用域一致(有意差异, 收紧)。
   async function commit() {
+    if (isMed() || isSm() || isGs()) {
+      await loadBp(); // 旧门=getCountByHql 点击时实查(异动桶, bucket 仅公积金区分)
+      const rows = bpRows.value || [];
+      if (isMed() && rows.some(x => String(x.ace10a) === "2")) {
+        ElementPlus.ElMessage.warning("存在导入失败数据，请修改后重新导入!");
+        return;
+      }
+      if (!rows.some(x => String(x.ace10a) === "3")) {
+        ElementPlus.ElMessage.warning("无可提交数据!");
+        return;
+      }
+    }
     try {
       await ElMessageBox.confirm("回盘提交将按回盘桶成果更新合同状态(参保成功/异议/停保), 确认?", "回盘提交");
       const r = await api.proc(procName("提交"),
