@@ -157,8 +157,10 @@ class TdSettleCalc(
                 nCntBj = BigDecimal(s.monthsBetween(atc931, start))
                 nCntBj = (nCntBj - BigDecimal(nDel)).max(BigDecimal.ZERO)
                 if (start.substring(0, 4) != atc931.substring(0, 4) && nCntBj > BigDecimal.ZERO) {
-                    nAaa922 = if (atc931.substring(0, 4) < s.str(rec0["aae002"])!!.substring(0, 4)) {
-                        BigDecimal(s.monthsBetween(s.str(rec0["aae002"])!!,
+                    nAaa922 = if ((s.str(rec0["aae002"])?.take(4))?.let { y -> atc931.substring(0, 4) < y } == true) {
+                        // 桥单146 T1: AAE002 NULL 行旧 PL/SQL IF 条件 NULL→走 ELSE; 此处旧源 monthsBetween(NULL,..)
+                        // 亦 NULL 传播→下同 ?? 0 兜底(月份增量归零, 与 NULL 进算术得 NULL 后 NVL 等效)
+                        BigDecimal(s.monthsBetween(s.str(rec0["aae002"]) ?: atc931,
                             atc931.substring(0, 4) + "01") + 1)
                     } else {
                         BigDecimal(s.monthsBetween(atc931, atc931.substring(0, 4) + "01") + 1 - nMinus)
@@ -412,7 +414,7 @@ class TdSettleCalc(
                      AND t.atc930 <> ? AND t.aac001=?""",
                 atc931.toBigDecimal(), tc90["atc900"], r["aae002"],
                 atc931.toBigDecimal(), r["atc930"], r["atb930"], r["aae002"],
-                rAb01["aaa030"], (s.str(r["aae002"])!!.substring(0, 4) + "01").toBigDecimal(),
+                rAb01["aaa030"], (s.str(r["aae002"])?.take(4) ?: "").plus("01").toBigDecimal(),
                 r["aae002"], r["atc930"], tc90["aac001"]).firstOrNull() ?: mapOf()
             vTaxAtc93ab = nz(agg["a"]); vTaxAtc93ad = nz(agg["b"])
             vTaxAtc93r = nz(agg["c"]); vTaxAtc93ar = nz(agg["d"])
@@ -476,7 +478,8 @@ class TdSettleCalc(
                     nz(r["atc301"]) - nz(r["atc302"]) - nz(r["atc303"]) - nz(r["atc304"]) -
                     nz(r["atc305"]) - nz(r["atc306"]) - nz(r["atc30h"]) - nz(r["atc30i"])
                 else nz(r["atc9p3"])
-                if (s.long(r["aae002"])!! > 202012L) {
+                // 桥单146 T1: AAE002 NULL 旧源 NULL>202012=UNKNOWN→IF 不进走 ELSE; Long.MIN 兜底等效
+                if ((s.long(r["aae002"]) ?: Long.MIN_VALUE) > 202012L) {
                     if (vTaxSalary <= BigDecimal.ZERO) {
                         r["atc93ad"] = BigDecimal.ZERO
                         r["atc93d"] = nz(r["atc93ad"])

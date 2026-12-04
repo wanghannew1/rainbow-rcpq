@@ -3,7 +3,7 @@
 
 链路(同人递进): tc90_bp 新签(生成 AC01/TC90 待审) → 审核通过 → tc90_bp2 更新(改电话落账)
 → tc90_bp3 续签(写 TC90_QDLS + atc90f='2') → tc90_bp4 新增保险(校验面)。
-基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 103(140 波+17, 141 波+1, 144 波 §9 探针化+1); 运行: python3 scripts/e2e_import_sys.py
+基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 105(140 波+17, 141 波+1, 144 波 §9 探针化+1, 146 波 §9 清欠门+2); 运行: python3 scripts/e2e_import_sys.py
 前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人; 单位 151/协议 58332/结算单元 37312。
 用法: python3 scripts/e2e_import_sys.py
 说明: Excel 由下载的模板反向填充(按列头中文定位), 同时测到模板生成端点; 断言一律按本 run
@@ -374,9 +374,13 @@ for bid, brow in BANK_ROWS.items():
 print("\n=== 9. 费用结算确认/取消(td/d/d 8b, 桥单144 活跃键) ===")
 # 探针单元(桥单144 改接课): 37312 大真单元 296 合同逐员工循环 calc 结构性慢(实测 4m54s>e2e
 # 120s timeout, 与旧 Oracle 同构无单一慢 SQL)——§9 改用 bc09 式隔离探针单元(e2e_bc09_settle.py
-# 手法: tb93 明列+tb90/ab01/tc90/tc93 整行抄改键), 隔离月 209905。大域性能+NPE 缺口另报
-# (回执145 §四候裁)。清场圈 UNIT9 域不触真数据。
+# 手法: tb93 明列+tb90/ab01/tc90/tc93 整行抄改键), 隔离月 209905。大域 NPE 已修(桥单146 T1,
+# v1 §9 无 aae002 列清单残留行 10000444 踩 !! 已清)+大域性能单独立项(146 T3 采样)。清场圈
+# UNIT9 域不触真数据。
 UNIT9, YM9 = 20991444, "209905"
+# 37312 域 1e7 段卫生清扫(146): 本套件历史夹具落 37312 域只许 1e7 段新键; v1 探针(无 aae002
+# 列清单)残留已手清, 此行防复发——再遇 v1 型残留行(真键<1e7 同步真行)一律不删, 只清本套件段。
+sql(f"DELETE FROM tc93 WHERE atb930=37312 AND atc930>=10000000")
 for q in (f"DELETE FROM tc93 WHERE atb930={UNIT9}::numeric",
           f"DELETE FROM tb93 WHERE atb930={UNIT9}::numeric",
           f"DELETE FROM tb90 WHERE atb900=20991443 AND aab001={UNIT9}::numeric",
@@ -420,12 +424,31 @@ check("§9 撤销=已确认门拦截(旧 doDel 守卫文案)", r.get("appCode") 
       and "月费用清单已确认，无法删除，请先撤销结算" in str(r.get("errMsg", "")),
       str(r.get("errMsg"))[:80])
 sql(f"UPDATE tc93 SET aae214='0' WHERE atc930={t930}")
+# T4 清欠门(桥单146): cancelSettle n2 守卫=TdSettleLegs.kt :88-93 tb9a EXISTS(dstatus='1'
+# AND atb9a2='2' AND ukey=tc93.atc930); 文案 verbatim「存在个人清欠记录…」。夹具行 atb9a0
+# 走 seq_tb9a_atb9a0(seq_offset 已抬 1e7 段, 同步真行 MAX=41033 不撞); atb970 NOT NULL 置 0
+# (守卫只认 dstatus/atb9a2/ukey 三键)。
+sql(f"DELETE FROM tb9a WHERE ukey={t930}::numeric")
+sql(f"""INSERT INTO tb9a (atb9a0, atb970, ukey, atb9a1, atb9a2, dstatus, aae011, aae036)
+  VALUES (nextval('seq_tb9a_atb9a0'), 0, {t930}::numeric, 100, '2', '1', 'jiaq', now())""")
+check("§9 tb9a 清欠夹具就位(dstatus='1' AND atb9a2='2')", sql(
+    f"SELECT COUNT(*) FROM tb9a WHERE ukey={t930}::numeric AND dstatus='1' AND atb9a2='2'") == "1")
 r = proc("PKG_费用结算.PRC_撤销结算",
          {"atb930": str(UNIT9), "atc931": YM9, "atc932": YM9, "atc937": "1"})
-check("§9 撤销结算 appCode=1(过两守卫)", r.get("appCode") == 1, str(r.get("errMsg"))[:80])
+check("§9 撤销=清欠门拦截(文案 verbatim)", r.get("appCode") == -1
+      and "存在个人清欠记录，无法删除，请联系前台业务员取消清欠记录" in str(r.get("errMsg", "")),
+      str(r.get("errMsg"))[:80])
+check("§9 清欠门下目标行仍在(拦截即不删)", sql(
+    f"SELECT COUNT(*) FROM tc93 WHERE atc930={t930}") == "1", "清欠门未拦住")
+sql(f"DELETE FROM tb9a WHERE ukey={t930}::numeric")
+r = proc("PKG_费用结算.PRC_撤销结算",
+         {"atb930": str(UNIT9), "atc931": YM9, "atc932": YM9, "atc937": "1"})
+check("§9 撤销结算 appCode=1(过三守卫)", r.get("appCode") == 1, str(r.get("errMsg"))[:80])
 check("§9 撤销后目标月行物理删(忠实行为)", sql(
     f"SELECT COUNT(*) FROM tc93 WHERE atc930={t930}") == "0", "未删净")
-# §9 收尾: 探针单元全域清场(费用结算联动侧写 tb96 等一并圈入)
+# §9 收尾: 探针单元全域清场(费用结算联动侧写 tb96 等一并圈入); tb9a 只清 ukey 指向 1e7
+# 探针域的夹具行(同步真行 ukey<1e7 不触)
+sql(f"DELETE FROM tb9a WHERE ukey IN (SELECT atc930 FROM tc93 WHERE atb930=37312 AND atc930>=10000000)")
 for q in (f"DELETE FROM tc93 WHERE atb930={UNIT9}::numeric",
           f"DELETE FROM tb96 WHERE atb930={UNIT9}::numeric",
           f"DELETE FROM tb93 WHERE atb930={UNIT9}::numeric",
