@@ -27,7 +27,7 @@
 ## 0. 一页总览
 
 ```
-Excel 新签导入(tc90_impnew 批次)
+Excel 新签导入(模板 tc90_impnew, 批次表 tc90_bp)
    │ ①校验(PRC_员工导入校验: 逐行 ace10a 3/2) → ②提交(PRC_员工导入提交)
    ▼
 AC01(人员档案, 新人INSERT) + TC90(合同, atb90r='2') + TC90_LIST + TB91(atb911='20', atb912='2')
@@ -84,13 +84,14 @@ TC90 回填 aaa203=参保年月 · aaa001=局方个人编号 · atc90p='0'(正�
 **端点**: `POST /import/sys/tc90_impnew`(引擎) → 校验 `PKG_派遣批量导入.PRC_员工导入校验` → 提交 `PRC_员工导入提交`。
 批次行状态机: NULL/0→校验→3 通过|2 拒绝(ace10b 原因, 如"该人员已经存在有效的合同")→提交→1 完成。
 
-**表变更**(提交): `tc90_impnew` 批次行 ace10a→'1'; **INSERT ac01**(新人); **INSERT tc90(atb90r='2')**; INSERT tc90_list; **INSERT tb91(atb911='20', atb912='2')**。不写 AC10(险金台账是月度链的事)。
+**表变更**(提交): 批次表 `tc90_bp` 行 ace10a→'1'(提交过程只处理 ace10a IN ('3','4') 的行,
+提交后再点提交=空转不重复落行); **INSERT ac01**(新人); **INSERT tc90(atb90r='2')**; INSERT tc90_list; **INSERT tb91(atb911='20', atb912='2')**。不写 AC10(险金台账是月度链的事)。
 
 **验证**:
 ```sql
 SELECT atb910,atb911,atb912,atb91z FROM tb91  WHERE atb91z=<合同号> AND atb911='20';   -- '2' 待审
 SELECT atc900,atb90r,aac003,atc90c FROM tc90 WHERE atc900=<合同号>;                    -- atb90r='2'
-SELECT ace10a,count(*) FROM tc90_impnew WHERE ace100=<批次号> GROUP BY 1;              -- '1' 完成
+SELECT ace10a,count(*) FROM tc90_bp WHERE ace100=<批次号> GROUP BY 1;                  -- '1' 完成
 ```
 
 **页面验证**: 同页(imports)批次明细网格看逐行 通过/拒绝 与"原因"列(ace10b); 校验全过后
