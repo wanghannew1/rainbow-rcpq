@@ -1,5 +1,5 @@
 /* 查询与事项工作台(桥单 20261201-079 B7-5 td/h+td/i 差集接线): 九只读/半只读标签配置驱动,
-   动态列(首行键前 12 列)。通道=GET REQ-Q→QueryExecutor(回填清单自动解析 store, 零新增后端)。
+   动态列可配置(字段勾选面板, localStorage 持久, 默认前 12 列)。通道=GET REQ-Q→QueryExecutor(回填清单自动解析 store, 零新增后端)。
    甄别归档: tdix=salary 已接(075); td/h/ab 保险统计=☠BROKEN 不接(卷45); tdil/tdim/tdiq/
    tdis=无注册码 tip; tdhq/tdic/tdiu=TC10 族用途待考名单; tddx 已接(072)。
    真缺后端 9 proc(增减确认/过月族)=死候选四刀证据随回执(user_objects/user_source 零命中)。 */
@@ -60,8 +60,8 @@
   ];
 
   const st = reactive({ tab: "hb", grids: {} });
-  TABS.forEach(t => { st.grids[t.key] = { rows: [], cols: [], busy: false, page: 1, total: 0, pageSize: 10,
-    f: { col: "", val: "", mode: "eq" } }; });  // f=查询条件(列从首行键选, 等值/前缀)
+  TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10,
+    f: { col: "", val: "", mode: "eq" } }; });  // f=查询条件(列从全字段池选, 等值/前缀); allCols=全字段池, show=勾选显示集
 
   // page 参数接 QueryExecutor 原生分页(10 行/页, 主键升序); wb-pager 标准件翻页
   function load(k, page, size) {
@@ -73,11 +73,20 @@
     api.iquery(t.q, q).then(r => {
       g.rows = r.rows || [];
       g.total = r.totalCount || 0;
-      g.cols = g.rows.length ? Object.keys(g.rows[0]).slice(0, 12) : [];
+      // 字段可配置(用户口径'员工信息查询缺太多字段'): 行数据本就全字段(SELECT *), 只裁显示面
+      if (g.rows.length) g.allCols = Object.keys(g.rows[0]);
+      let saved = [];
+      try { saved = JSON.parse(localStorage.getItem("wb.qcols." + k) || "null") || []; } catch (e) { saved = []; }
+      g.show = Array.isArray(saved) && saved.length ? saved.filter(c => g.allCols.includes(c)) : g.allCols.slice(0, 12);
+      if (!g.show.length && g.allCols.length) g.show = g.allCols.slice(0, 12);
       g.busy = false;
     }).catch(e => { ElMessage.error(e.message); g.busy = false; });
   }
   function clearF(k) { const g = st.grids[k]; g.f = { col: "", val: "", mode: "eq" }; load(k); }
+  // 字段配置: 勾选即存 localStorage(wb.qcols.<页签>), 下次进入保持
+  function saveCols(k) { localStorage.setItem("wb.qcols." + k, JSON.stringify(st.grids[k].show)); }
+  function pickAll(k) { const g = st.grids[k]; g.show = [...g.allCols]; saveCols(k); }
+  function pickDef(k) { const g = st.grids[k]; g.show = g.allCols.slice(0, 12); saveCols(k); }
 
   function onSave(k, row) {
     const t = TABS.find(x => x.key === k);
@@ -109,8 +118,9 @@
   }
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
-    if (q.get("sub")) st.tab = q.get("sub"); // ?tab=query&sub=hm 深链接
-    load("hb");
+    const sub = q.get("sub");
+    if (sub && st.grids[sub]) st.tab = sub; // ?tab=query&sub=hm 深链接
+    load(sub && st.grids[sub] ? sub : "hb"); // 深链接加载链接页签自身(否则空网格: 无 tab-change 事件)
   }
 
   WB.pages.query = {
@@ -122,7 +132,7 @@
           <el-form inline size="small" style="margin:4px 0">
             <el-form-item label="条件列">
               <el-select v-model="st.grids[t.key].f.col" clearable placeholder="选字段" style="width:150px">
-                <el-option v-for="c in st.grids[t.key].cols" :key="c" :value="c"
+                <el-option v-for="c in st.grids[t.key].allCols" :key="c" :value="c"
                            :label="zh(c) + '(' + c + ')'"/>
               </el-select>
             </el-form-item>
@@ -141,9 +151,25 @@
               <el-button type="primary" size="small" :loading="st.grids[t.key].busy" @click="load(t.key)">查询</el-button>
             </wb-dsf-tip>
             <el-button size="small" @click="clearF(t.key)">清条件</el-button>
+            <el-popover placement="bottom-end" width="360" trigger="click">
+              <template #reference>
+                <el-button size="small">字段({{ st.grids[t.key].show.length }}/{{ st.grids[t.key].allCols.length || "?" }})</el-button>
+              </template>
+              <div style="margin-bottom:6px;display:flex;align-items:center;gap:8px">
+                <el-button size="small" type="primary" @click="pickAll(t.key)">全选</el-button>
+                <el-button size="small" @click="pickDef(t.key)">默认前12列</el-button>
+                <span style="color:#909399;font-size:12px">勾选即存, 下次进入保持</span>
+              </div>
+              <el-checkbox-group v-model="st.grids[t.key].show" @change="saveCols(t.key)"
+                style="max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:2px">
+                <el-checkbox v-for="c in st.grids[t.key].allCols" :key="c" :value="c" :label="c">
+                  {{ zh(c) }} <span style="color:#909399;font-size:11px">{{ c }}</span>
+                </el-checkbox>
+              </el-checkbox-group>
+            </el-popover>
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px">
-            <el-table-column v-for="c in st.grids[t.key].cols" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -187,7 +213,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, onSave, api, zh: WB.zh };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, onSave, api, zh: WB.zh };
     },
   };
 })();
