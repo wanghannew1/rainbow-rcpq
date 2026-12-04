@@ -101,6 +101,48 @@
   function advDel(k, i) { st.grids[k].adv.rows.splice(i, 1); }
   function advClear(k) { st.grids[k].adv.rows = []; }
   function advCount(k) { return st.grids[k].adv.rows.filter(r => r.c && r.v !== "").length; }
+  // 条件导出/导入(用户口径'条件支持导出保存, 将来可导入'): JSON 文件落地, 导入校验后套用并查询
+  function condExport(k) {
+    const g = st.grids[k], t = TABS.find(x => x.key === k);
+    const data = { app: "rainbow-rcpq", kind: "query-conditions", version: 1,
+      tab: k, label: t.label, exportedAt: new Date().toISOString(),
+      quick: { col: g.f.col || "", mode: g.f.mode || "eq", val: g.f.val || "" },
+      join: g.adv.join, rows: g.adv.rows.filter(r => r.c && r.v !== "") };
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "查询条件_" + t.label + "_" + new Date().toISOString().slice(0, 10) + ".json";
+    a.click(); URL.revokeObjectURL(a.href);
+    ElMessage.success("条件已导出 JSON 文件(含高级组合与快捷条件)");
+  }
+  function condPick(k) { document.getElementById("advFile" + k).click(); } // 动态 ref 不可用, getElementById(imports.js 同款)
+  function condImportFile(k, ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) return;
+    ev.target.value = ""; // 清掉允许重选同一文件
+    const rd = new FileReader();
+    rd.onload = () => {
+      try {
+        const d = JSON.parse(rd.result);
+        if (!d || d.kind !== "query-conditions" || !Array.isArray(d.rows)) throw new Error("不是本系统导出的条件文件");
+        const g = st.grids[k];
+        if (d.tab && d.tab !== k)
+          ElMessage.warning("条件文件来自页签「" + (d.label || d.tab) + "」, 字段与当前页签不符的行将被忽略");
+        const keys = Object.keys(OPS);
+        const rows = d.rows.slice(0, 10)
+          .filter(r => r && typeof r.c === "string" && typeof r.v === "string")
+          .map(r => ({ c: r.c, o: keys.includes(r.o) ? r.o : "eq", v: r.v }));
+        g.adv.rows = rows;
+        g.adv.join = d.join === "or" ? "or" : "and";
+        if (d.quick && typeof d.quick.col === "string") {
+          g.f.col = d.quick.col; g.f.mode = d.quick.mode === "like" ? "like" : "eq"; g.f.val = String(d.quick.val || "");
+        }
+        load(k);
+        ElMessage.success("已导入 " + rows.length + " 行组合条件并按其查询");
+      } catch (e) { ElMessage.error("导入失败: " + e.message); }
+    };
+    rd.readAsText(file);
+  }
 
   function onSave(k, row) {
     const t = TABS.find(x => x.key === k);
@@ -196,6 +238,10 @@
                 <el-button size="small" @click="advAdd(t.key)">加一行</el-button>
                 <el-button size="small" @click="advClear(t.key)">清空</el-button>
                 <el-button size="small" type="primary" @click="load(t.key)">按组合查询</el-button>
+                <el-button size="small" @click="condExport(t.key)">导出条件</el-button>
+                <el-button size="small" @click="condPick(t.key)">导入条件</el-button>
+                <input type="file" accept=".json,application/json" :id="'advFile' + t.key"
+                  style="display:none" @change="condImportFile(t.key, $event)"/>
               </div>
               <div v-for="(r, i) in st.grids[t.key].adv.rows" :key="i" style="display:flex;gap:6px;margin-bottom:6px">
                 <el-select v-model="r.c" placeholder="选字段" style="width:210px" size="small" filterable :teleported="false">
@@ -259,7 +305,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, OPS, onSave, api, zh: WB.zh };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, OPS, onSave, api, zh: WB.zh };
     },
   };
 })();
