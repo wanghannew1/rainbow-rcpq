@@ -38,7 +38,9 @@
   const { ElMessage, ElMessageBox } = ElementPlus;
   const SH = "PKG_RCPQ.PRC_COMFIRM_SH";
 
-  // ATB911/ATB912 码表不在 AA10(空), 本地常量=数据实证值域+审批.md 语义
+  // ATB911(25 码)/ATB912(4 码)在 AA10 有同步实文(PG aa10 实测 2026-12-04), /wb/codes 白名单
+  // 未含两族故前端取不到——本地常量仍是显示载体; 但 35/52 两码本地文案与 AA10 不符
+  // (35=个人大病退费审核/52=社保公积金补缴审核, 非工伤报增/医保报减), 修正待后端波(03 册义务 1)。
   const T911 = { "11": "新签协议审核", "12": "续签协议审核", "13": "变更协议审核", "14": "终/中止协议审核",
     "20": "新增员工审核", "21": "员工变更审核", "22": "员工续签审核", "23": "员工终止审核",
     "24": "调转二级单位审核", "25": "基本信息变更审核", "26": "调转结算单元审核",
@@ -63,7 +65,7 @@
     "22": { t: "员工续签审核 (renewall)", page: "td/b/d tdbd_dialog_renewall",
       q: [["REQ-tdbd_dialog_renewall-query", "tb91Store", { atb910: "atb910" }]],
       save: { code: "REQ-tdbd_dialog_renewall-save", kind: "doRenewAll", label: "保存(doRenewAll)" } },
-    "23": { t: "员工终止审核 (zhongzhi_sh)", page: "td/b/d tdbd_dialog_zhongzhi_sh",
+    "23": { t: "员工终止审核 (zzsh)", page: "td/b/d tdbd_dialog_zzsh",
       q: [["REQ-a2095f1b762c465a88d08355f0a49614", "tc90Store", { atc900: "atb91z" }]],
       save: { kind: "proc", label: "保存(员工终止审核)" } },
     // '27' 员工清单后减少审核: 旧 doLeader :694-716 实挂 zhongzhi_sh 子页+当月门(同 '23' 门)
@@ -522,7 +524,7 @@
           <el-table-column label="操作" width="150">
             <template #default="{row}">
               <wb-dsf-tip :menu="'人才派遣管理›员工管理›员工信息审核'" :page="st.dlg ? st.dlg.d.page : 'td/b/d tdbd_cont'"
-                area="审核信息查询" btn="单笔审核" note="按 ATB911 路由子页弹窗: 20→xinqsh(doNew)/21→cbsh(doCbSh)/22→renewall/23→zhongzhi_sh(终止审核批量单键)/24→ygdzsh/25→jbbgsh/26→dzjsdy">
+                area="审核信息查询" btn="单笔审核" note="按 ATB911 路由子页弹窗: 20→xinqsh(doNew)/21→cbsh(doCbSh)/22→renewall/23→zzsh(终止审核批量单键)/24→ygdzsh/25→jbbgsh/26→dzjsdy">
                 <el-button size="small" type="primary" plain @click.stop="openDlg(row)">单笔审核</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询" btn="撤销合同终止"
