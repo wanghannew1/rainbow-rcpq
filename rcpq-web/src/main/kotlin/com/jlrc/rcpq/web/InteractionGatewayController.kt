@@ -74,6 +74,8 @@ class InteractionGatewayController(
                     "routedTo" to "${spec.bean}.${spec.method}",
                     "store" to hit,
                     "table" to meta.table,
+                    // 可过滤列白名单(store 元数据可能与视图物理列有差, 前端过滤下拉以此为准防静默空转)
+                    "cols" to meta.columns.map { it.name },
                     "rows" to r.rows,
                     "totalCount" to r.totalCount,
                     "page" to r.page,

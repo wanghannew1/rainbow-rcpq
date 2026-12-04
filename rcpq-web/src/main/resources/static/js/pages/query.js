@@ -9,59 +9,61 @@
   const { ElMessage } = ElementPlus;
 
   const TABS = [
-    { key: "hb", label: "公积金基数上下限", page: "公积金上下限 tdhb_cont", note: "TC0A 基数上下限调整记录",
+    { key: "hb", label: "公积金基数上下限", page: "公积金上下限 tdhb_cont", note: "TC0A 基数上下限调整记录", sort: "aae036",
       q: "REQ-1c36fc32ec824b039886c2e3063a1ca5" },
-    { key: "hc", label: "工资查询", page: "派遣工资 tdhc_cont", note: "TC93 工资行查询(SERVICE)",
+    { key: "hc", label: "工资查询", page: "派遣工资 tdhc_cont", note: "TC93 工资行查询(SERVICE)", sort: "aae036",
       q: "REQ-271a67cf883f44e9977fdb56562f1b25" },
-    { key: "hcc", label: "费用垫付查询", page: "财务管理 tdhcc_cont", note: "V_TB98 垫付视图(SERVICE)",
+    { key: "hcc", label: "费用垫付查询", page: "财务管理 tdhcc_cont", note: "V_TB98 垫付视图(SERVICE)", sort: "aae002",
       q: "REQ-273ac97ffe6c4f8c9f734dac951954a9" },
-    { key: "hdd", label: "发票信息查询", page: "发票管理 tdhdd_cont", note: "V_TB99 发票视图; money.js 已有导入面, 此为查询面",
+    { key: "hdd", label: "发票信息查询", page: "发票管理 tdhdd_cont", note: "V_TB99 发票视图; money.js 已有导入面, 此为查询面", sort: "aae036",
       q: "REQ-85546e723be7485b84358807e9b5b820" },
-    { key: "hff", label: "提交审核信息查询", page: "审批 tdhff_cont", note: "V_TC90_TB91 提交面; audit.js 审核族配套",
+    { key: "hff", label: "提交审核信息查询", page: "审批 tdhff_cont", note: "V_TC90_TB91 提交面; audit.js 审核族配套", sort: "aae036",
       q: "REQ-6f9ea6c45f0c4375ae983c5dfe3afa6a" },
-    { key: "hm", label: "员工信息查询", page: "员工信息查询 tdhm_cont", note: "V_AC10_TC90 员工宽视图(SERVICE)",
+    { key: "hm", label: "员工信息查询", page: "员工信息查询 tdhm_cont", note: "V_AC10_TC90 员工宽视图(SERVICE)", sort: "aae036",
       q: "REQ-15df15bc66c5411a832461da2ae5776a" },
-    { key: "ip", label: "生育津贴拨付确认", page: "生育津贴拨付确认 tdip_cont", note: "TC04 津贴行; update 通道在册(REQ-09cae331)",
+    { key: "ip", label: "生育津贴拨付确认", page: "生育津贴拨付确认 tdip_cont", note: "TC04 津贴行; update 通道在册(REQ-09cae331)", sort: "aae036",
       q: "REQ-cf26c434ea45471c8eac93b3028ca922",
       save: "REQ-09cae331c8154ee49d34302fde2f5528" },
-    { key: "iw", label: "省医保退休补缴", page: "派遣医保 tdiw_cont", note: "TC40 退休补缴行(SERVICE)",
+    { key: "iw", label: "省医保退休补缴", page: "派遣医保 tdiw_cont", note: "TC40 退休补缴行(SERVICE)", sort: "aae036",
       q: "REQ-b1e29c1de5714354b5dbc9e157872a36" },
     { key: "hq", label: "协议单元查询", page: "待考 tdhq_cont", note: "V_AB01_TB90_TB93(用途待考名单)",
       q: "REQ-f819b14cd4534131ac554cc8fe9e9bcb" },
     // ── B7-6 收官波五段 (081) ──
-    { key: "lv", label: "发票管理", page: "财务管理 tdlv_cont", note: "TB99 发票管理面(SERVICE; money.js 导入配套)",
+    { key: "lv", label: "发票管理", page: "财务管理 tdlv_cont", note: "TB99 发票管理面(SERVICE; money.js 导入配套)", sort: "aae036",
       q: "REQ-9c6f77fe53364b35b8048cedb13bd54a" },
-    { key: "lx", label: "发票申请(个人)", page: "财务管理 tdlx_cont", note: "TB99 个人发票申请(SERVICE)",
+    { key: "lx", label: "发票申请(个人)", page: "财务管理 tdlx_cont", note: "TB99 个人发票申请(SERVICE)", sort: "aae036",
       q: "REQ-daf9edafd2b341239366d2873b945c79" },
-    { key: "bl", label: "变更结算单元调转", page: "员工信息查询 tdbl_cont", note: "TB93 调转; 归档路由 tdblService.archiveForTransfer 在网关(动作键待表单域核)",
+    { key: "bl", label: "变更结算单元调转", page: "员工信息查询 tdbl_cont", note: "TB93 调转; 归档路由 tdblService.archiveForTransfer 在网关(动作键待表单域核)", sort: "aae036",
       q: "REQ-3d16cfb28ee6419a821b1b43f255eb0a" },
-    { key: "bo", label: "劳动合同终止查询", page: "员工信息查询 tdbo_cont", note: "V_TC90 终止员工(SERVICE)",
+    { key: "bo", label: "劳动合同终止查询", page: "员工信息查询 tdbo_cont", note: "V_TC90 终止员工(SERVICE)", sort: "aae036",
       q: "REQ-e5dfd051a90e4de8ac84804906cc3d59" },
-    { key: "da", label: "工资项目细项设置", page: "派遣工资 tdda_cont", note: "TB90 选单位→AA90 细项(updateAa90 路由在网关族)",
+    { key: "da", label: "工资项目细项设置", page: "派遣工资 tdda_cont", note: "TB90 选单位→AA90 细项(updateAa90 路由在网关族)", sort: "aae036",
       q: "REQ-tdda_cont-tb90Store-Q" },
-    { key: "dab", label: "工资账号维护", page: "派遣工资 tddab_cont", note: "TC90 工资账号(SERVICE)",
+    { key: "dab", label: "工资账号维护", page: "派遣工资 tddab_cont", note: "TC90 工资账号(SERVICE)", sort: "aae036",
       q: "REQ-470083e72d86488fb7a69019c3361af1" },
-    { key: "df", label: "工资细项模板维护", page: "派遣工资 tddf_cont", note: "AA80 模板(SERVICE; doSaveAa80/81 路由在册)",
+    { key: "df", label: "工资细项模板维护", page: "派遣工资 tddf_cont", note: "AA80 模板(SERVICE; doSaveAa80/81 路由在册)", sort: "aae036",
       q: "REQ-tddf_cont-Q" },
-    { key: "dc", label: "导入工资信息维护", page: "派遣工资 tddc_cont", note: "MIXED; /import/tddc 等价表单路线在册",
+    { key: "dc", label: "导入工资信息维护", page: "派遣工资 tddc_cont", note: "MIXED; /import/tddc 等价表单路线在册", sort: "aae036",
       q: "REQ-tddc_cont-tb90Store-Q" },
-    { key: "bt", label: "应发工资花名册核对", page: "派遣工资 tdbt_cont", note: "TC93_CHECK 核对视图(ALIVE); PRC_工资花名册前台在册",
+    { key: "bt", label: "应发工资花名册核对", page: "派遣工资 tdbt_cont", note: "TC93_CHECK 核对视图(ALIVE); PRC_工资花名册前台在册", sort: "aae036",
       q: "REQ-1a2f06e2d2ee47e1a17556dac89dc466" },
-    { key: "bc", label: "员工信息变更申请", page: "员工信息查询 tdbc_cont", note: "ALIVE; saveUpdate/changeJbxx 路由在网关",
+    { key: "bc", label: "员工信息变更申请", page: "员工信息查询 tdbc_cont", note: "ALIVE; saveUpdate/changeJbxx 路由在网关", sort: "aae036",
       q: "REQ-tdbc_cont-tc90Store-Q" },
-    { key: "bb", label: "新增员工信息申请", page: "员工信息查询 tdbb_cont", note: "ALIVE; doNewHt/doTerminate 路由在册",
+    { key: "bb", label: "新增员工信息申请", page: "员工信息查询 tdbb_cont", note: "ALIVE; doNewHt/doTerminate 路由在册", sort: "aae036",
       q: "REQ-tdbb_cont-tc90Store-Q" },
-    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』实为 tdna 已判死不接; 查询腿只读",
+    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』实为 tdna 已判死不接; 查询腿只读", sort: "aae002",
       q: "REQ-353af68215864109a067b80c718d8225" },
     { key: "dag", label: "到账批次查询", page: "未入册 tddag_cont", note: "TC01 到账行(未入册页, 查询腿活)",
       q: "REQ-1ad4d531c0d245dbb60866f367945c03" },
-    { key: "tdhaa", label: "工资发放查询(tdhaa)", page: "月费用 tddaa/tdhaa", note: "旧 td/h/aa 工资发放台账(月费用/发放流水宽视图)读面; 桥单 104 补面(096 待补清)",
+    { key: "tdhaa", label: "工资发放查询(tdhaa)", page: "月费用 tddaa/tdhaa", note: "旧 td/h/aa 工资发放台账(月费用/发放流水宽视图)读面; 桥单 104 补面(096 待补清)", sort: "aae036",
       q: "REQ-b27b59136ce24590bd6181da1d5d4df1" },
   ];
 
   const st = reactive({ tab: "hb", grids: {} });
   TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10,
-    f: { col: "", val: "", mode: "eq" } }; });  // f=查询条件(列从全字段池选, 等值/前缀); allCols=全字段池, show=勾选显示集
+    f: { col: "", val: "", mode: "eq" },
+    adv: { join: "and", rows: [] }, filterable: [] }; });  // f=快捷条件; adv=高级组合条件(join=and/or); allCols=物理全池(显示/字段勾选), filterable=store 元数据白名单(过滤下拉, 防元数据缺列静默空转)
+  const OPS = { eq: "等于", ne: "不等于", like: "前缀", gt: "大于", ge: "大于等于", lt: "小于", le: "小于等于" };
 
   // page 参数接 QueryExecutor 原生分页(10 行/页, 主键升序); wb-pager 标准件翻页
   function load(k, page, size) {
@@ -70,11 +72,18 @@
     if (size || !g.pageSize) g.pageSize = size || 10; g.busy = true;
     const q = { page: String(g.page), pageSize: String(g.pageSize) };
     if (g.f.col && g.f.val) q[g.f.mode === "like" ? g.f.col + "__like" : g.f.col] = g.f.val;
+    // 时间倒序默认(用户口径'查询按时间倒序最新在前'); 无时间列页签(hq/dag)保持主键升序
+    if (t.sort && (!g.allCols.length || g.allCols.includes(t.sort))) { q.sort = t.sort; q.order = "desc"; }
+    // 高级组合条件 __f{i}c/o/v + __join(后端括号成组, 与快捷条件 AND 外层结合)
+    const adv = g.adv.rows.filter(r => r.c && r.v !== "");
+    adv.forEach((r, i) => { q["__f" + i + "c"] = r.c; q["__f" + i + "o"] = r.o; q["__f" + i + "v"] = r.v; });
+    if (adv.length) q.__join = g.adv.join;
     api.iquery(t.q, q).then(r => {
       g.rows = r.rows || [];
       g.total = r.totalCount || 0;
       // 字段可配置(用户口径'员工信息查询缺太多字段'): 行数据本就全字段(SELECT *), 只裁显示面
       if (g.rows.length) g.allCols = Object.keys(g.rows[0]);
+      g.filterable = (r.cols && r.cols.length ? r.cols : g.allCols); // 元数据白名单(响应 cols)
       let saved = [];
       try { saved = JSON.parse(localStorage.getItem("wb.qcols." + k) || "null") || []; } catch (e) { saved = []; }
       g.show = Array.isArray(saved) && saved.length ? saved.filter(c => g.allCols.includes(c)) : g.allCols.slice(0, 12);
@@ -87,6 +96,11 @@
   function saveCols(k) { localStorage.setItem("wb.qcols." + k, JSON.stringify(st.grids[k].show)); }
   function pickAll(k) { const g = st.grids[k]; g.show = [...g.allCols]; saveCols(k); }
   function pickDef(k) { const g = st.grids[k]; g.show = g.allCols.slice(0, 12); saveCols(k); }
+  // 高级组合条件: 行间 且/或, 与快捷条件同时生效(且关系外层)
+  function advAdd(k) { st.grids[k].adv.rows.push({ c: "", o: "eq", v: "" }); }
+  function advDel(k, i) { st.grids[k].adv.rows.splice(i, 1); }
+  function advClear(k) { st.grids[k].adv.rows = []; }
+  function advCount(k) { return st.grids[k].adv.rows.filter(r => r.c && r.v !== "").length; }
 
   function onSave(k, row) {
     const t = TABS.find(x => x.key === k);
@@ -132,7 +146,7 @@
           <el-form inline size="small" style="margin:4px 0">
             <el-form-item label="条件列">
               <el-select v-model="st.grids[t.key].f.col" clearable placeholder="选字段" style="width:150px">
-                <el-option v-for="c in st.grids[t.key].allCols" :key="c" :value="c"
+                <el-option v-for="c in st.grids[t.key].filterable" :key="c" :value="c"
                            :label="zh(c) + '(' + c + ')'"/>
               </el-select>
             </el-form-item>
@@ -167,18 +181,50 @@
                 </el-checkbox>
               </el-checkbox-group>
             </el-popover>
+            <el-popover placement="bottom-end" width="660" trigger="click">
+              <template #reference>
+                <el-badge :value="advCount(t.key)" :hidden="!advCount(t.key)" type="primary">
+                  <el-button size="small">高级条件</el-button>
+                </el-badge>
+              </template>
+              <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;flex-wrap:wrap">
+                <span style="font-size:12px;color:#606266">条件间关系</span>
+                <el-radio-group v-model="st.grids[t.key].adv.join" size="small">
+                  <el-radio-button label="and">同时满足(且)</el-radio-button>
+                  <el-radio-button label="or">任一满足(或)</el-radio-button>
+                </el-radio-group>
+                <el-button size="small" @click="advAdd(t.key)">加一行</el-button>
+                <el-button size="small" @click="advClear(t.key)">清空</el-button>
+                <el-button size="small" type="primary" @click="load(t.key)">按组合查询</el-button>
+              </div>
+              <div v-for="(r, i) in st.grids[t.key].adv.rows" :key="i" style="display:flex;gap:6px;margin-bottom:6px">
+                <el-select v-model="r.c" placeholder="选字段" style="width:210px" size="small" filterable :teleported="false">
+                  <el-option v-for="c in st.grids[t.key].filterable" :key="c" :value="c" :label="zh(c) + '(' + c + ')'"/>
+                </el-select>
+                <el-select v-model="r.o" style="width:110px" size="small" :teleported="false">
+                  <el-option v-for="(lbl, ov) in OPS" :key="ov" :value="ov" :label="lbl"/>
+                </el-select>
+                <el-input v-model="r.v" placeholder="值" size="small" style="width:160px" @keyup.enter="load(t.key)"/>
+                <el-button size="small" text type="danger" @click="advDel(t.key, i)">删</el-button>
+              </div>
+              <div v-if="!st.grids[t.key].adv.rows.length" style="color:#909399;font-size:12px">
+                暂无条件行 — 加一行后按组合查询; 组合与上方快捷条件同时生效(且关系外层)。比较类(大于/小于)对日期数字列生效。
+              </div>
+            </el-popover>
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px">
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
-                  <div>{{ zh(c) }}</div>
+                  <div>{{ zh(c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
                   <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
                 </div>
               </template>
             </el-table-column>
           </el-table>
-          <wb-pager :page="st.grids[t.key].page" :page-size="st.grids[t.key].pageSize" :total="st.grids[t.key].total" @change="(p, s) => load(t.key, p, s)"/>
+          <wb-pager :page="st.grids[t.key].page" :page-size="st.grids[t.key].pageSize" :total="st.grids[t.key].total"
+            :hint="t.sort ? '按' + zh(t.sort) + '倒序, 最新在前 — 用条件定位最快' : '主键升序同旧系统, 新提交行在尾页 — 用条件定位最快'"
+            @change="(p, s) => load(t.key, p, s)"/>
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>
         </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
@@ -213,7 +259,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, onSave, api, zh: WB.zh };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, OPS, onSave, api, zh: WB.zh };
     },
   };
 })();

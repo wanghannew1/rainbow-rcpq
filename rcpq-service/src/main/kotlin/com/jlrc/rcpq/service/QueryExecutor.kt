@@ -15,7 +15,15 @@ import org.springframework.stereotype.Component
  *   { "<列名>__like": "xx" }              → 前缀模糊(LIKE 'xx%')
  *   { "page": 1 }                         → 页码(1起, 默认1)
  *   { "pageSize": 20 }                    → 每页行数(1..200, 默认10)
- * 列名以元数据白名单校验（防注入）；排序 = 主键升序（与旧系统一致）。
+ *   { "sort": "aae036", "order": "desc" } → 排序列(白名单校验)+方向(缺省 desc, 用户口径
+ *                                          '查询按时间倒序最新在前'); 主键升序作次序垫底
+ *                                          (同刻度行跨页不重不漏)
+ *   { "__f{i}c/__f{i}o/__f{i}v": ... }    → 组合条件第 i 行(列/操作/值), i 从 0;
+ *   { "__join": "and"|"or" }              → 组合条件行间关系(缺省 and), 整组括号后与
+ *                                          快捷条件按 AND 外层结合
+ *                                          操作集 eq/ne/like(仅字符串列)/gt/ge/lt/le,
+ *                                          值按列 jdbcType 分型绑定, 上限 10 行
+ * 列名以元数据白名单校验（防注入）；排序缺省 = 主键升序（与旧系统一致）。
  */
 @Component
 class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
@@ -28,11 +36,22 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
         val args = mutableListOf<Any>()
         var page = 1
         var pageSize = DEFAULT_PAGE_SIZE
+        var sortCol: String? = null
+        var orderDesc = true
+        var joinOr = false
+        val advParts = mutableMapOf<Int, MutableMap<String, String>>()
 
         for ((key, value) in params) {
             when {
                 key == "page" -> page = value.toIntOrNull()?.coerceAtLeast(1) ?: 1
                 key == "pageSize" -> pageSize = value.toIntOrNull()?.coerceIn(1, MAX_PAGE_SIZE) ?: DEFAULT_PAGE_SIZE
+                key == "sort" -> sortCol = value.takeIf { validCols.containsKey(it) }
+                key == "order" -> orderDesc = !value.equals("asc", ignoreCase = true)
+                key == "__join" -> joinOr = value.equals("or", ignoreCase = true)
+                ADV_RE.matchEntire(key) != null -> {
+                    val m = ADV_RE.matchEntire(key)!!
+                    advParts.getOrPut(m.groupValues[1].toInt()) { mutableMapOf() }[m.groupValues[2]] = value
+                }
                 key.endsWith("__like") -> {
                     val col = key.removeSuffix("__like")
                     if (validCols.containsKey(col) && isStringType(validCols[col]!!.jdbcType) && value.isNotEmpty()) {
@@ -47,8 +66,29 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
             }
         }
 
+        // 组合条件(高级筛选): 行间 and/or, 整组括号成一个 where 条目与快捷条件 AND 结合
+        val advConds = mutableListOf<Pair<String, Any>>()
+        val OPS = mapOf("eq" to "=", "ne" to "<>", "gt" to ">", "ge" to ">=", "lt" to "<", "le" to "<=")
+        advParts.toSortedMap().values.take(MAX_ADV_ROWS).forEach { p ->
+            val meta = p["c"]?.let { validCols[it] }
+            val op = p["o"]; val v = p["v"]
+            if (meta != null && !v.isNullOrEmpty()) {
+                if (op == "like" && isStringType(meta.jdbcType)) advConds += "${p["c"]} LIKE ?" to "$v%"
+                else OPS[op]?.let { advConds += "${p["c"]} $it ?" to typedValue(meta, v) }
+            }
+        }
+        if (advConds.isNotEmpty()) {
+            where += "(" + advConds.joinToString(if (joinOr) " OR " else " AND ") { it.first } + ")"
+            advConds.forEach { args += it.second }
+        }
+
         val whereSql = if (where.isEmpty()) "" else " WHERE " + where.joinToString(" AND ")
-        val orderSql = if (pks.isEmpty()) "" else " ORDER BY " + pks.joinToString(", ")
+        val orderSql = when {
+            sortCol != null -> " ORDER BY $sortCol ${if (orderDesc) "DESC NULLS LAST" else "ASC"}" +
+                (if (pks.isNotEmpty()) ", " + pks.joinToString(", ") else "")
+            pks.isNotEmpty() -> " ORDER BY " + pks.joinToString(", ")
+            else -> ""
+        }
         val total = jdbcTemplate.queryForObject("SELECT count(*) FROM $table$whereSql", Long::class.java, *args.toTypedArray())
         val rows = jdbcTemplate.queryForList(
             "SELECT * FROM $table$whereSql$orderSql LIMIT $pageSize OFFSET ${(page - 1) * pageSize}",
@@ -63,6 +103,12 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
 
         /** 前端 wb-pager 每页行数选择上限(10/20/50/100, 封顶 200 防全表拖拽) */
         const val MAX_PAGE_SIZE = 200
+
+        /** 组合条件行键形如 __f0c/__f0o/__f0v */
+        val ADV_RE = Regex("""^__f(\d+)([cov])$""")
+
+        /** 组合条件行数上限(防滥用) */
+        const val MAX_ADV_ROWS = 10
 
         private fun isStringType(jdbcType: Int): Boolean =
             jdbcType == java.sql.Types.VARCHAR || jdbcType == java.sql.Types.CHAR
