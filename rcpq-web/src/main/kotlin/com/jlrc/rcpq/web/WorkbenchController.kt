@@ -511,4 +511,93 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             "attachment; filename*=UTF-8''" + java.net.URLEncoder.encode(filename, "UTF-8"))
         response.outputStream.use { it.write(bytes) }
     }
+
+    // ---------- 审核台批量面补端点(桥单 120: T4 报盘导出双键 / T5 '23' 单笔当月门) ----------
+
+    /** '23'/'27' 单笔终止审核当月门(桥单 120 T5; 旧 tdbd_cont.js:126-133 openPage '23' 活代码,
+     *  doLeader '27' 分支 :697-703 同款活代码; doLeader '23' 分支 :619-623 已被旧端注释弃用不移植)。
+     *  旧端 getValueByHql("select case when (to_number(to_char(atc90i,'yyyyMM')) >=
+     *  to_number(to_char(sysdate,'yyyyMM'))) then '0' else '1' end from TC90 where atc900="+atb91z),
+     *  命中 '0' → 前端拒绝, 文案逐字「当月减少的合同不能当月进行审核!」(ASCII '!')。
+     *  yyyyMM 定长零填充串字符串序==数值序; atc90i NULL → 比较 UNKNOWN → CASE 走 ELSE='1' 放行;
+     *  合同查无行 → 旧 getValueByHql 返回空(非'0')亦放行——两处 null 面忠实保留。 */
+    @GetMapping("/terminate-month-gate/{atc900}")
+    fun terminateMonthGate(@PathVariable atc900: Long): Map<String, Any?> {
+        val rows = jdbcTemplate.queryForList(
+            """SELECT CASE WHEN to_char(atc90i,'YYYYMM') >= to_char(now(),'YYYYMM')
+               THEN '0' ELSE '1' END AS gate FROM tc90 WHERE atc900=?""", atc900)
+        return mapOf("gate" to (rows.firstOrNull()?.get("gate")?.toString() ?: "1"))
+    }
+
+    /** 审核台报盘导出双键(桥单 120 T4; 旧 tdbd_cont.js:53-76 doExpbz/doExpbz2):
+     *  - 标题 = 「企业社会保险报盘批量参保(江南)」/「(江南-1)」+ DB 时间 yyyy/MM/dd(旧
+     *    unieap.dateFormat(lemis.util.getCurrentDBTime(),'yyyy/MM/dd'), 时间取 DB 面);
+     *  - 15 列照录(hqlTitle 逗号串逐字含「通迅地址」旧拼写; decode(atc909) → CASE 等值改写);
+     *  - 条件 = 硬条件 atb911='20' and atc90g='1' and aaa030='1'(江南)/'2'(江南-1) +
+     *    可选 form_1 查询值并入(旧 createCondition("form_1",硬条件) 同层 AND, _like 字段含匹配);
+     *  - 单元格全文本 String.valueOf(null→'')(IOUtil.object3Excel 泛用支
+     *    rainbowpq IOUtil.java:891-920), 文件名 = 标题.xls(FileDownLoadServlet2 filetype 拼接)。
+     *  旧页面 page_init :23-24 挂接被注释且 tdbd_cont.jsp 无 exp_bz 按钮(旧 UI 该键未激活)——
+     *  新端按桥单 120 指令接线, 旧挂接状态=未激活, 判定=有意差异已登记。 */
+    @GetMapping("/audit-baopan-export")
+    fun auditBaopanExport(@RequestParam kind: String,
+                          @RequestParam(required = false) aac002: String?,
+                          @RequestParam(required = false) aac003: String?,
+                          @RequestParam(required = false) atb931: String?,
+                          @RequestParam(required = false) atb912: String?,
+                          @RequestParam(required = false) aab00e: String?,
+                          @RequestParam(required = false) aae00a: String?,
+                          @RequestParam(required = false) aae036From: String?,
+                          @RequestParam(required = false) aae036To: String?,
+                          @RequestParam(required = false) aae011: String?,
+                          response: jakarta.servlet.http.HttpServletResponse) {
+        val (titleBase, aaa030) = if (kind == "jn1")
+            "企业社会保险报盘批量参保(江南-1)" to "2"
+        else "企业社会保险报盘批量参保(江南)" to "1"
+        val stamp = jdbcTemplate.queryForObject("SELECT to_char(now(),'yyyy/MM/dd')", String::class.java)!!
+        val title = titleBase + stamp
+        // 旧 hqlTitle byte 级照录(tdbd_cont.js:55/:66)
+        val headers = ("身份证号码,姓名,性别,参加工作日期(yyyymm),月工资收入,新增原因,用工形式," +
+            "户口性质,通迅地址,邮编,手机号码,电子邮箱,合同开始时间,合同结束时间,岗位").split(",")
+        val where = mutableListOf("atb911='20'", "atc90g='1'", "aaa030=?::numeric")
+        val args = mutableListOf<Any>(aaa030)
+        // form_1 可选并入: like 字段含匹配(sqlopera:'like'), 其余等值/区间
+        // (PG 类型漂移铁律: 视图 aaa030/aae036 为 numeric/timestamp, 串绑定显式 ::cast)
+        if (!aac002.isNullOrEmpty()) { where += "aac002 LIKE ?"; args += "%$aac002%" }
+        if (!aac003.isNullOrEmpty()) { where += "aac003 LIKE ?"; args += "%$aac003%" }
+        if (!atb931.isNullOrEmpty()) { where += "atb931 LIKE ?"; args += "%$atb931%" }
+        if (!atb912.isNullOrEmpty()) { where += "atb912=?"; args += atb912 }
+        if (!aab00e.isNullOrEmpty()) { where += "aab00e=?"; args += aab00e }
+        if (!aae00a.isNullOrEmpty()) { where += "aae00a=?"; args += aae00a }
+        if (!aae036From.isNullOrEmpty()) { where += "aae036>=?::timestamp"; args += aae036From }
+        if (!aae036To.isNullOrEmpty()) { where += "aae036<=?::timestamp"; args += aae036To }
+        // 15 列照录(旧 hql 实文 tdbd_cont.js:59/:68; 无 ORDER BY——新侧加 atc900 定序保证复算确定性)
+        val colKeys = listOf("aac002", "aac003", "aac004", "atc904", "atc9w2", "atc9wc", "ygxs",
+            "aac009", "atc902", "aae008", "aae005", "aae00d", "atc90c", "atc90d", "atc908")
+        val rows = jdbcTemplate.queryForList(
+            """SELECT aac002, aac003, aac004, atc904, atc9w2, atc9wc,
+               CASE WHEN atc909='01' THEN '01' WHEN atc909='07' THEN '07' ELSE '01' END AS ygxs,
+               aac009, atc902, aae008, aae005, aae00d,
+               to_char(atc90c,'yyyymmdd') AS atc90c, to_char(atc90d,'yyyymmdd') AS atc90d, atc908
+               FROM v_tc90_tb91 WHERE ${where.joinToString(" AND ")} ORDER BY atc900""", *args.toTypedArray())
+        audit.log(aae011, "export:audit-baopan", "kind=$kind",
+            mapOf("kind" to kind, "count" to rows.size, "title" to title))
+        // HSSF 泛用支: row0=表头, 数据行全 String.valueOf(null→'') 文本单元格(IOUtil.java:891-920)
+        val wb = org.apache.poi.hssf.usermodel.HSSFWorkbook()
+        val sheet = wb.createSheet("sheet1")
+        val hr = sheet.createRow(0)
+        headers.forEachIndexed { i, h -> hr.createCell(i).setCellValue(h) }
+        rows.forEachIndexed { r, row ->
+            val dr = sheet.createRow(r + 1)
+            colKeys.forEachIndexed { j, k ->
+                val v = row[k]
+                dr.createCell(j).setCellValue(if (v == null) "" else v.toString())
+            }
+        }
+        val baos = java.io.ByteArrayOutputStream()
+        wb.write(baos)
+        wb.close()
+        sendFile(response, "$title.xls",
+            "application/vnd.ms-excel", baos.toByteArray())
+    }
 }

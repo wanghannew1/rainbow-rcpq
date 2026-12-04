@@ -1,16 +1,28 @@
 /* 审核台(审批角色·审核链三页工作台化, 桥单 20261201-071): 员工信息审核(tdbd_cont)/
    协议信息审核(tdad_cont)/审核信息处理(tdae_cont)——docs/legacy/角色界面清单/审批.md 逐键接线。
+   桥单 20261204-120 批量面忠实化修复波(六项):
+   T1 批量通过 23/27 分桶(旧 tdbd_cont.js:211-283): '23'/'27'→PRC_员工终止审核_批量,
+      其余→PRC_COMFIRM_SH(操作员五参含 aae022, 旧 :234-242 实文), 含终止行 confirm 文案忠实。
+   T2 批量审核不通过接线(旧 :325-363 单桶含 23/27): PRC_员工批量审核不通过(prm_atb910/
+      prm_aae011/prm_msg←aac003_1 审核不通过原因, 落 TB91.AAE013), 成功「审核不通过保存成功！」。
+   T3 错误数据删除接线(旧 :375-409): PRC_删除员工(atc900 六表清理); 旧 length=1 赋值病(:376
+      恒真, 多选删哪行未定义)→新端仅单选可用+tip 注明。
+   T4 报盘导出双键(旧 :53-76): 江南/江南-1 15 列照录+yyyy/MM/dd 时间戳文件名,
+      /wb/audit-baopan-export(旧页面挂接被注释+JSP 无按钮, 接线=有意差异已登记)。
+   T5 '23'/'27' 单笔当月门(旧 openPage :126-133 活 + doLeader '27' :697-703 活;
+      doLeader '23' 拒绝块 :621-623 被注释): yyyyMM 版, 文案逐字「当月减少的合同不能当月进行审核!」。
+   T6 三页查询域收敛旧域: tdbd atb911 in(20,21,23,25,26,27)(:493)+order by atc900;
+      tdad 11-14(tdad_cont.js:67); tdae 11-14 且 atb912<>'1','2'(tdae_cont.js:45-47)。
    审核动作走 B6-1 的 COMFIRM_SH 分派器(/proc/PKG_RCPQ.PRC_COMFIRM_SH): atb910 逗号批量,
    按 TB91.ATB911 17 支分派(11/12/13/14 协议族, 20/21/22/24/25/26 员工族, 31/32/35/41/42/51
-   报增报减退费族), 尾链 TB91 盖章(atb912 恒'3'——PRM_ATB912 死参, 故"批量审核不通过"无
-   分派器通路, 渲染+tip 未接线)。
+   报增报减退费族), 尾链 TB91 盖章(atb912 恒'3'——PRM_ATB912 死参)。
    行级单笔审核按 ATB911 路由子页弹窗(数据实证: PG tb91 存量 11/13/14/20/21/23/25/26;
    23=员工终止走 PRC_员工终止审核_批量(单键=旧单件 PRC_员工终止审核 等价), 不在分派器)。
    查询腿 = GET /interaction/{REQ...-Q} → QueryExecutor 等值+前缀 LIKE(page 10 行/页);
    日期区间参数旧端为 aae036 起止对, 等值通道不生效——tip 注明。
    子页弹窗保存逐键对齐审批.md: doNew/doCbSh/doJbbg/doRenewAll/doJsdy(状态机 8 方法路由)+
    tc90Store-Save(update 通道)+PRC_员工终止审核_批量(+12 单笔走分派器=PRC_协议续签审核等价)。
-   批量审核不通过/错误数据删除/打印生活补助表: 后端无在册通路, 键渲染+tip 未接线(零新增后端)。 */
+   打印生活补助表: 后端无在册通路, 仍渲染+tip 未接线(零新增后端)。 */
 (() => {
   const { ref, reactive, onMounted } = Vue;
   const { api } = WB;
@@ -24,6 +36,12 @@
     "31": "社保报增审核", "32": "社保报减审核", "35": "工伤报增审核", "41": "公积金报增审核",
     "42": "公积金报减审核", "51": "退费审核", "52": "医保报减审核" };
   const T912 = { "1": "未提交", "2": "待审核", "3": "审核通过", "4": "审核不通过" };
+  // 查询域收敛旧域(桥单 120 T6): tdbd 下拉 6 值(tdbd_cont.js:473 doList in 20,21,23,25,26,27);
+  // tdad/tdae 下拉 11-14(tdad_cont.js:59, tdae_cont.js:33); tdae 审核标志仅 '3'/'4'(tdae_cont.js:38)
+  const T911D6 = { "20": T911["20"], "21": T911["21"], "23": T911["23"],
+    "25": T911["25"], "26": T911["26"], "27": T911["27"] };
+  const T911D4 = { "11": T911["11"], "12": T911["12"], "13": T911["13"], "14": T911["14"] };
+  const T912D2 = { "3": T912["3"], "4": T912["4"] };
 
   // 子页弹窗路由(逐键对齐审批.md 子页按键→接口; q=[REQ码, store, 行键→查询参数名])
   const DLGS = {
@@ -39,6 +57,10 @@
     "23": { t: "员工终止审核 (zhongzhi_sh)", page: "td/b/d tdbd_dialog_zhongzhi_sh",
       q: [["REQ-a2095f1b762c465a88d08355f0a49614", "tc90Store", { atc900: "atb91z" }]],
       save: { kind: "proc", label: "保存(员工终止审核)" } },
+    // '27' 员工清单后减少审核: 旧 doLeader :694-716 实挂 zhongzhi_sh 子页+当月门(同 '23' 门)
+    "27": { t: "员工清单后减少审核 (zhongzhi_sh)", page: "td/b/d tdbd_dialog_zhongzhi_sh",
+      q: [["REQ-a2095f1b762c465a88d08355f0a49614", "tc90Store", { atc900: "atb91z" }]],
+      save: { kind: "proc", label: "保存(员工清单后减少审核)" } },
     "24": { t: "调转二级单位审核 (ygdzsh)", page: "td/b/d tdbd_dialog_ygdzsh",
       q: [["REQ-tdbd_dialog_ygdzsh-tc90Store-Q", "tc90Store", { atc900: "atb91z" }]],
       save: { code: "REQ-tdbd_dialog_ygdzsh-tc90Store-Save", kind: "update", label: "保存(update)" } },
@@ -59,6 +81,7 @@
   const st = reactive({
     tab: "tdbd",
     f: { atb911: "", atb912: "2", aab00e: "", atb931: "", aac002: "", aac003: "", aae00a: "", aaa031: "" },
+    npReason: "", // 审核不通过原因(旧 form_2 jsid_aac003_1, tdbd_cont.jsp:183 desc="审核不通过原因")
     rows: [], sel: [], busy: false, page: 1, total: 0, pageSize: 10,
     f2: { atb911: "", atb912: "2", aae019: "", aab004: "" },
     rows2: [], sel2: [], busy2: false, page2: 1, total2: 0, size2: 10,
@@ -84,12 +107,14 @@
   }, extra || {});
 
   // ── tdbd 员工信息审核 ──
-  // page 参数接 QueryExecutor 原生分页(排序=主键升序同旧系统, 新行在尾页; 找新提交行用 身份证/姓名/类别 过滤)
+  // page 参数接 QueryExecutor 原生分页; 排序=atc900 升序(旧 doQuery 硬条件尾 "order by atc900",
+  // tdbd_cont.js:493); 查询域收敛旧域 atb911 in(20,21,23,25,26,27)(同 :493, __in 同语义通道)
   async function load(page, size) {
     st.page = page || 1; if (size || !st.pageSize) st.pageSize = size || 10; st.busy = true; st.sel = [];
     try {
       const r = await iquery("REQ-tdbd_cont-tb91Store-Q",
-        Object.assign({ store: "v_tc90_tb91Store_L", page: String(st.page), pageSize: String(st.pageSize) }, st.f));
+        Object.assign({ store: "v_tc90_tb91Store_L", page: String(st.page), pageSize: String(st.pageSize),
+          atb911__in: "20,21,23,25,26,27", sort: "atc900", order: "asc" }, st.f));
       st.rows = r.rows || [];
       st.total = r.totalCount || 0;
       if (st.page > 1 && !st.rows.length) { st.page = 1; load(); }
@@ -98,18 +123,80 @@
   }
   function clearF() { Object.keys(st.f).forEach(k => { st.f[k] = ""; }); st.f.atb912 = "2"; st.page = 1; }
 
+  /** 批量审核通过(桥单 120 T1; 旧 tdbd_cont.js:211-283 doPass 分桶忠实):
+   *  '23'/'27' 入终止桶, 其余入普通桶(:216-226); 含终止行 confirm「所选信息包含终止审核，
+   *  是否继续？」(:231), 否则「确认全部审核通过？」(:272); 普通桶→PRC_COMFIRM_SH(atb910,'3',
+   *  操作员五参 aae011/017/019/020/022, :234-242), 终止桶→PRC_员工终止审核_批量(atb910_1,
+   *  aae011, :246-262, 信封 {code,msg} 异形 021 波裸 post); 各桶成功「审核保存成功！」。 */
   async function batchPass() {
-    const keys = st.sel.map(r => r.atb910);
-    if (!keys.length) return ElMessage.warning("先勾选待审行");
+    if (!st.sel.length) return ElMessage.warning("请至少选择一条数据!");
+    const normal = [], term = [];
+    for (const r of st.sel) (r.atb911 === "23" || r.atb911 === "27" ? term : normal).push(r.atb910);
+    const nKeys = normal.join(","), tKeys = term.join(",");
     try {
-      await ElMessageBox.confirm(`批量审核通过 ${keys.length} 行(分派器按 ATB911 分支处理+TB91 盖章)。确认?`,
-        "批量审核通过", { type: "warning" });
+      if (term.length) await ElMessageBox.confirm("所选信息包含终止审核，是否继续？", "提示信息", { type: "warning" });
+      else await ElMessageBox.confirm("确认全部审核通过？", "提示信息", { type: "warning" });
     } catch (e) { return; }
     try {
-      const r = await api.proc(SH, Object.assign({ atb910: keys.join(","), atb912: "3" }, api.operAae()));
-      ElMessage.success(`批量审核完成: appCode=${r.appCode}`);
+      if (nKeys) { // 普通桶: COMFIRM_SH 分派器(17 支按 ATB911)+尾链盖章
+        await api.proc(SH, Object.assign({ atb910: nKeys, atb912: "3" }, api.operAae()));
+        ElMessage.success("审核保存成功！");
+      }
+      if (tKeys) { // 终止桶: 终止审核批量过程(信封={code,msg} 异形), 业务落账=TC90 翻'5'+TC90_LIST 回填
+        const r = await api.post("/proc/" + encodeURIComponent("PKG_人才派遣.PRC_员工终止审核_批量"),
+          { atb910: tKeys, aae011: api.store.oper.aae011 });
+        if (r.code !== 1) throw new Error(r.msg || ("code=" + r.code));
+        ElMessage.success("审核保存成功！");
+      }
       load();
-    } catch (e) { ElMessage.error("批量审核失败: " + e.message); }
+    } catch (e) { ElMessage.error("审核保存失败: " + e.message); }
+  }
+
+  /** 批量审核不通过(桥单 120 T2; 旧 tdbd_cont.js:325-363 doNoPass 单桶忠实——23/27 分流在此键
+   *  被注释禁用 :332-335, 忠实=含 23/27 也全走本过程): PRC_员工批量审核不通过(prm_atb910,
+   *  prm_aae011, prm_msg←aac003_1 审核不通过原因), 成功「审核不通过保存成功！」;
+   *  过程体落 TB91.ATB912='4'+AAE013=原因+经办五件(包体 L41-50)。 */
+  async function batchNoPass() {
+    if (!st.sel.length) return ElMessage.warning("请至少选择一条数据!");
+    try { await ElMessageBox.confirm("确认全部审核不通过？", "提示信息", { type: "warning" }); }
+    catch (e) { return; }
+    try {
+      await api.proc("PKG_人才派遣.PRC_员工批量审核不通过", {
+        prm_atb910: st.sel.map(r => r.atb910).join(","),
+        prm_aae011: api.store.oper.aae011,
+        prm_msg: st.npReason || "",
+      });
+      ElMessage.success("审核不通过保存成功！");
+      load();
+    } catch (e) { ElMessage.error("审核不通过失败: " + e.message); }
+  }
+
+  /** 错误数据删除(桥单 120 T3; 旧 tdbd_cont.js:375-409 doDel): confirm「确认删除错误数据？」→
+   *  PRC_删除员工(atc900, 六表清理 TC90_LIST/TC90/TC93/TC08/AA97/tc90_yy)→「错误数据删除成功！」。
+   *  旧病 :376 `getSelectedRowIndexs().length =1` 赋值恒真(多选实际删哪行未定义)——
+   *  新端按 120 单「仅单选可用」实现, 旧病与新处置如 tip 注明。 */
+  async function delError() {
+    if (st.sel.length !== 1) return ElMessage.warning("仅单选可用(旧端 length=1 赋值病已按单选收口)!");
+    const row = st.sel[0];
+    try { await ElMessageBox.confirm("确认删除错误数据？", "提示信息", { type: "warning" }); }
+    catch (e) { return; }
+    try {
+      await api.proc("PKG_人才派遣.PRC_删除员工", { prm_atc900: String(row.atc900) });
+      ElMessage.success("错误数据删除成功！");
+      load();
+    } catch (e) { ElMessage.error("错误数据删除失败: " + e.message); }
+  }
+
+  /** 报盘导出双键(桥单 120 T4; 旧 tdbd_cont.js:53-76 doExpbz/doExpbz2): 15 列照录+
+   *  硬条件 atb911='20' and atc90g='1' and aaa030='1'(江南)/'2'(江南-1)+form 查询值并入,
+   *  文件名=标题+yyyy/MM/dd+.xls; 旧页面挂接被注释(:23-24)+JSP 无按钮——接线=有意差异已登记。 */
+  function expbz(kind) {
+    const u = new URLSearchParams({ kind });
+    for (const k of ["aac002", "aac003", "atb931", "atb912", "aab00e", "aae00a"]) {
+      if (st.f[k]) u.set(k, st.f[k]);
+    }
+    if (api.store.oper.aae011) u.set("aae011", api.store.oper.aae011);
+    window.open("/wb/audit-baopan-export?" + u.toString());
   }
 
   async function terminateCancle(row) {
@@ -128,6 +215,16 @@
 
   // ── 弹窗(单笔审核/行双击) ──
   async function openDlg(row, key) {
+    // '23'/'27' 单笔当月门(桥单 120 T5): 旧活代码 openPage '23' tdbd_cont.js:126-133 +
+    // doLeader '27' :697-703 —— select case when to_char(atc90i,'yyyyMM')>=to_char(sysdate,'yyyyMM')
+    // then '0' else '1', 命中'0'拒绝, 文案逐字「当月减少的合同不能当月进行审核!」(ASCII '!')。
+    // (doLeader '23' 分支 :621-623 拒绝块被注释——新旧双源态如实登记, 新统一单笔入口按开门面实现。)
+    if (row.atb911 === "23" || row.atb911 === "27") {
+      try {
+        const g = await api.get("/wb/terminate-month-gate/" + (row.atc900 || row.atb91z));
+        if (g.gate === "0") { ElMessage.error("当月减少的合同不能当月进行审核!"); return; }
+      } catch (e) { ElMessage.error("当月门校验失败: " + e.message); return; }
+    }
     const d = DLGS[key] || DLGS[row.atb911] || DLGS["23"];
     st.dlg = { key: DLGS[key] ? key : row.atb911, d, row, tab: "tdbd" };
     st.dlgRows = {}; st.dlgForm = { atb913: row.atb913 || "", aae013: "" };
@@ -183,7 +280,8 @@
     st.page2 = page || 1; if (size || !st.size2) st.size2 = size || 10; st.busy2 = true; st.sel2 = [];
     try {
       const r = await iquery("REQ-tdad_cont-tb91Store-Q",
-        Object.assign({ store: "tb91Store_grid", page: String(st.page2), pageSize: String(st.size2) }, st.f2));
+        Object.assign({ store: "tb91Store_grid", page: String(st.page2), pageSize: String(st.size2),
+          atb911__in: "11,12,13,14" }, st.f2)); // 旧域收敛(tdad_cont.js:67, 硬条件无 order by)
       st.rows2 = r.rows || [];
       st.total2 = r.totalCount || 0;
       if (st.page2 > 1 && !st.rows2.length) { st.page2 = 1; load2(); }
@@ -250,7 +348,10 @@
     st.page3 = page || 1; if (size || !st.size3) st.size3 = size || 10; st.busy3 = true; st.sel3 = [];
     try {
       const r = await iquery("REQ-tdae_cont-tb91Store-Q",
-        Object.assign({ store: "tb91Store_grid", page: String(st.page3), pageSize: String(st.size3) }, st.f3));
+        Object.assign({ store: "tb91Store_grid", page: String(st.page3), pageSize: String(st.size3),
+          atb911__in: "11,12,13,14", atb912__nin: "1,2" }, st.f3));
+      // 旧域收敛(tdae_cont.js:45-47): atb911 in(11,12,13,14) and atb912<>'1' and atb912<>'2';
+      // atb912 排除是业务控制(未提交/待审行不得进处理台, 119 验收 §四.3 裁决理由)
       st.rows3 = r.rows || [];
       st.total3 = r.totalCount || 0;
       if (st.page3 > 1 && !st.rows3.length) { st.page3 = 1; load3(); }
@@ -314,7 +415,7 @@
         <el-form inline size="small">
           <el-form-item label="审核类型">
             <el-select v-model="st.f.atb911" clearable filterable style="width:160px">
-              <el-option v-for="(v,k) in T911" :key="k" :value="k" :label="k+' '+v"/>
+              <el-option v-for="(v,k) in T911D6" :key="k" :value="k" :label="k+' '+v"/>
             </el-select>
           </el-form-item>
           <el-form-item label="审核标志">
@@ -331,23 +432,31 @@
         </el-form>
         <el-form inline size="small">
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询条件" btn="查询"
-            note="GET REQ-tdbd_cont-tb91Store-Q→QueryExecutor 等值+前缀(V_TC90_TB91); 提交经办日期起止为区间参数, 等值通道暂不生效">
+            note="GET REQ-tdbd_cont-tb91Store-Q→QueryExecutor 等值+前缀(V_TC90_TB91); 查询域收敛旧域 atb911 in(20,21,23,25,26,27) order by atc900(旧 tdbd_cont.js:493); 提交经办日期起止为区间参数, 等值通道暂不生效">
             <el-button type="primary" :loading="st.busy" @click="load()">查询</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询条件" btn="清空条件" note="新系统辅助键">
             <el-button @click="clearF">清空条件</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询" btn="批量审核通过"
-            note="COMFIRM_SH 分派器: 勾选行 atb910 逗号批量, 按 ATB911 分支处理+TB91 盖章('2'待审 512 新签/48 变更/39 终止在库)">
+            note="旧 doPass tdbd_cont.js:211-283 分桶忠实: '23'/'27'→PRC_员工终止审核_批量(终止业务落账 TC90 翻'5'+TC90_LIST 回填), 其余→PRC_COMFIRM_SH 分派器(操作员五参含 aae022); 含终止行 confirm「所选信息包含终止审核，是否继续？」">
             <el-button type="success" @click="batchPass">批量审核通过</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询" btn="批量审核不通过"
-            note="未接线: 分派器 PRM_ATB912 为死参恒盖'3'(回执059 忠实点), 旧端亦无批量不通过独立接口; 驳回族=单笔弹窗内处理">
-            <el-button disabled>批量审核不通过</el-button>
+            note="旧 doNoPass tdbd_cont.js:325-363 单桶(23/27 分流在其内被注释禁用=含终止行也走本过程): PRC_员工批量审核不通过(prm_atb910, prm_aae011, prm_msg←下方'审核不通过原因'输入), 落 TB91.ATB912='4'+AAE013=原因+经办五件; 勘正: 071 波 tip『旧端亦无批量不通过独立接口』系审批.md 缺登记之误, 旧接口在册(tdbd_cont.js:347 proc 名实文), 桥单 120 T2 已接线">
+            <el-button type="danger" plain @click="batchNoPass">批量审核不通过</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询" btn="错误数据删除"
-            note="未接线: 审批.md 未给该键接口信号, 后端无在册通路(零新增后端约束)">
-            <el-button disabled>错误数据删除</el-button>
+            note="旧 doDel tdbd_cont.js:375-409: PRC_删除员工(atc900, 六表清理 TC90_LIST/TC90/TC93/TC08/AA97/tc90_yy); 旧病 :376 length=1 赋值恒真(多选实际删哪行未定义)→新端仅单选可用(有意差异登记)">
+            <el-button type="danger" plain @click="delError">错误数据删除</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询" btn="报盘导出(江南)"
+            note="旧 doExpbz tdbd_cont.js:53-64: 企业社会保险报盘批量参保(江南)+yyyy/MM/dd, 15 列(hqlTitle 含『通迅地址』旧拼写), 条件 atb911='20' and atc90g='1' and aaa030='1'+form 查询值; 旧页面挂接被注释(:23-24)+JSP 无按钮=旧 UI 未激活, 新端按桥单 120 T4 接线(有意差异登记)">
+            <el-button type="warning" plain @click="expbz('jn')">报盘导出(江南)</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询" btn="报盘导出(江南-1)"
+            note="旧 doExpbz2 tdbd_cont.js:65-76: 同上 15 列, 条件 aaa030='2'(江南-1 户头); 旧 UI 未激活态同左, 桥单 120 T4 接线">
+            <el-button type="warning" plain @click="expbz('jn1')">报盘导出(江南-1)</el-button>
           </wb-dsf-tip>
         </el-form>
         <el-table :data="st.rows" size="small" border :height="tH(330)" @selection-change="r=>st.sel=r"
@@ -382,7 +491,12 @@
           </el-table-column>
         </el-table>
         <wb-pager :page="st.page" :page-size="st.pageSize" :total="st.total" @change="load"/>
-        <div class="kv">行双击=单笔审核; 批量通过走真 COMFIRM_SH 门(非直注); 日期区间参数等值通道暂不生效</div>
+        <el-form inline size="small" style="margin-top:4px">
+          <el-form-item label="审核不通过原因">
+            <el-input v-model="st.npReason" style="width:420px" placeholder="批量审核不通过时随 prm_msg 落 TB91.AAE013(旧 form_2 jsid_aac003_1, tdbd_cont.jsp:183)"/>
+          </el-form-item>
+        </el-form>
+        <div class="kv">行双击=单笔审核('23'/'27' 带当月门); 批量通过 23/27 分桶(终止行走终止审核批量过程); 批量不通过/错误数据删除/报盘导出×2 已接线(桥单 120); 查询域收敛旧域 in(20,21,23,25,26,27) order by atc900; 日期区间参数等值通道暂不生效</div>
       </el-tab-pane>
 
       <!-- ============ tdad 协议信息审核 ============ -->
@@ -390,7 +504,7 @@
         <el-form inline size="small">
           <el-form-item label="审核类型">
             <el-select v-model="st.f2.atb911" clearable style="width:160px">
-              <el-option v-for="(v,k) in T911" :key="k" :value="k" :label="k+' '+v"/>
+              <el-option v-for="(v,k) in T911D4" :key="k" :value="k" :label="k+' '+v"/>
             </el-select>
           </el-form-item>
           <el-form-item label="审核标志">
@@ -401,7 +515,7 @@
           <el-form-item label="提交经办人"><el-input v-model="st.f2.aae019" style="width:100px"/></el-form-item>
           <el-form-item label="单位名称"><el-input v-model="st.f2.aab004" style="width:150px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询条件" btn="查询"
-            note="GET REQ-tdad_cont-tb91Store-Q→tb91Store_grid(TB91 24 列)">
+            note="GET REQ-tdad_cont-tb91Store-Q→tb91Store_grid(TB91 24 列); 查询域收敛旧域 atb911 in(11,12,13,14)(旧 tdad_cont.js:67)">
             <el-button type="primary" :loading="st.busy2" @click="load2()" style="margin-left:8px">查询</el-button>
           </wb-dsf-tip>
           <el-button @click="clearF2">清空条件</el-button>
@@ -444,18 +558,18 @@
         <el-form inline size="small">
           <el-form-item label="审核标志">
             <el-select v-model="st.f3.atb912" clearable style="width:120px">
-              <el-option v-for="(v,k) in T912" :key="k" :value="k" :label="k+' '+v"/>
+              <el-option v-for="(v,k) in T912D2" :key="k" :value="k" :label="k+' '+v"/>
             </el-select>
           </el-form-item>
           <el-form-item label="审核类型">
             <el-select v-model="st.f3.atb911" clearable style="width:160px">
-              <el-option v-for="(v,k) in T911" :key="k" :value="k" :label="k+' '+v"/>
+              <el-option v-for="(v,k) in T911D4" :key="k" :value="k" :label="k+' '+v"/>
             </el-select>
           </el-form-item>
           <el-form-item label="提交经办人"><el-input v-model="st.f3.aae019" style="width:100px"/></el-form-item>
           <el-form-item label="单位名称"><el-input v-model="st.f3.aab004" style="width:150px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›审核信息处理" page="td/a/e tdae_cont" area="审核信息查询条件" btn="查询"
-            note="GET REQ-tdae_cont-tb91Store-Q(已审队列, 默认标志'3')">
+            note="GET REQ-tdae_cont-tb91Store-Q; 查询域收敛旧域 atb911 in(11,12,13,14) and atb912<>'1','2'(旧 tdae_cont.js:45-47, atb912 排除=业务控制); 审核标志下拉仅'3'/'4'(旧 :38); 默认'3'与旧表单默认'4'不同=有意差异(071 波在册, 120 单未改)——查不通过行请选'4'">
             <el-button type="primary" :loading="st.busy3" @click="load3()" style="margin-left:8px">查询</el-button>
           </wb-dsf-tip>
           <el-button @click="clearF3">清空条件</el-button>
@@ -515,7 +629,8 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, T911, T912, load, clearF, batchPass, terminateCancle, openDlg, saveDlg,
+      return { st, T911, T912, T911D6, T911D4, T912D2,
+        load, clearF, batchPass, batchNoPass, delError, expbz, terminateCancle, openDlg, saveDlg,
         load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api };
     },
   };

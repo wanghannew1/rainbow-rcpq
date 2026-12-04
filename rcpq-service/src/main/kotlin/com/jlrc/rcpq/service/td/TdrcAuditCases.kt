@@ -60,11 +60,13 @@ class TdrcAuditCases(private val jdbcTemplate: JdbcTemplate) {
                         tc90["bae011"], tc90["bae017"], tc90["bae036"], tc90["bae019"],
                         tc90["bae020"], tc90["bae022"], atb91z)
                     // ④ TB91 补记审核五要素+ATB912='3'+AAE013 清空（源 L131-140）
+                    // 桥单 120 T1 落账面核验勘误: 源 L153-158 映射序 bae019←AAE019/bae020←AAE020/
+                    // bae022←AAE022, 旧移植写 user[3],user[4],user[2] 三列错位(bae019←aae020 等), 已纠正
                     jdbcTemplate.update(
                         """UPDATE tb91 SET atb912='3', aae013=NULL,
                            bae011=?, bae017=?, bae036=now(), bae019=?, bae020=?, bae022=?
                            WHERE atb910=?""",
-                        user[0], user[1], user[3], user[4], user[2], atb910)
+                        user[0], user[1], user[2], user[3], user[4], atb910)
                 } catch (e: Exception) {
                     // 源行内 WHEN E_EXCEPTION THEN P_APCODE := 1 —— 单行异常静默继续（忠实）
                 }

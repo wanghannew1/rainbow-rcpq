@@ -13,6 +13,11 @@ import org.springframework.stereotype.Component
  * 过滤参数（在交互码解析出的 store 上）：
  *   { "<列名>": 值 }                      → 等值
  *   { "<列名>__like": "xx" }              → 前缀模糊(LIKE 'xx%')
+ *   { "<列名>__in": "a,b,c" }             → 值域 IN(逗号分值, 按列类型绑定, 上限 50;
+ *                                            桥单 120 T6: tdbd/tdad/tdae 三页查询域
+ *                                            收敛旧域用——旧 doQuery 硬条件 atb911 in(...) 的
+ *                                            同语义通道, 前端随查询腿下发)
+ *   { "<列名>__nin": "a,b" }              → NOT IN(同上; tdae atb912<>'1','2')
  *   { "page": 1 }                         → 页码(1起, 默认1)
  *   { "pageSize": 20 }                    → 每页行数(1..200, 默认10)
  *   { "sort": "aae036", "order": "desc" } → 排序列(白名单校验)+方向(缺省 desc, 用户口径
@@ -51,6 +56,18 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                 ADV_RE.matchEntire(key) != null -> {
                     val m = ADV_RE.matchEntire(key)!!
                     advParts.getOrPut(m.groupValues[1].toInt()) { mutableMapOf() }[m.groupValues[2]] = value
+                }
+                key.endsWith("__nin") || key.endsWith("__in") -> {
+                    // 值域 IN/NOT IN(桥单 120 T6): 逗号分值按列类型绑定; 上限 50 防滥用
+                    val neg = key.endsWith("__nin")
+                    val col = key.removeSuffix(if (neg) "__nin" else "__in")
+                    val meta = validCols[col]
+                    val vals = value.split(",").map { it.trim() }.filter { it.isNotEmpty() }.take(MAX_IN_VALUES)
+                    if (meta != null && vals.isNotEmpty()) {
+                        where += (if (neg) "$col NOT IN (" else "$col IN (") +
+                            vals.joinToString(",") { "?" } + ")"
+                        vals.forEach { args += typedValue(meta, it) }
+                    }
                 }
                 key.endsWith("__like") -> {
                     val col = key.removeSuffix("__like")
@@ -109,6 +126,9 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
 
         /** 组合条件行数上限(防滥用) */
         const val MAX_ADV_ROWS = 10
+
+        /** __in/__nin 值域上限(防滥用) */
+        const val MAX_IN_VALUES = 50
 
         private fun isStringType(jdbcType: Int): Boolean =
             jdbcType == java.sql.Types.VARCHAR || jdbcType == java.sql.Types.CHAR
