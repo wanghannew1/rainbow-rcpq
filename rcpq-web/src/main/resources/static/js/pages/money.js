@@ -77,7 +77,7 @@
       ElementPlus.ElMessage.warning(b.gmsg);
       return;
     }
-    try { await ElementPlus.ElMessageBox.confirm(`提交批次 ${bk.ace} 到 TB97(${b.label})? 提交后可在"最近到账"中核销。`, "到账提交"); }
+    try { await ElementPlus.ElMessageBox.confirm(`提交批次 ${bk.ace} 到 TB97(${b.label})? 提交后在下方"到账认领"选员工确认。`, "到账提交"); }
     catch (e) { return; }
     bk.busy = true;
     try {
@@ -85,7 +85,7 @@
         { ace100: String(bk.ace), aae011: api.store.oper.aae011 });
       const bb = await api.wb("/batch/" + bk.ace);
       bk.rows = bb.rows || [];
-      bk.log = (bk.log || "") + "\n提交完成 → TB97(atc900=-1 待核销哨兵), 请在到账核销流程认领";
+      bk.log = (bk.log || "") + "\n提交完成 → TB97(atc900=-1 待核销哨兵), 请在下方\"到账认领\"选员工确认";
       ElementPlus.ElMessage.success("提交完成");
       loadLists();
     } catch (e) { bk.log = (bk.log || "") + "\n提交失败: " + e.message; }
@@ -108,10 +108,87 @@
 
   async function loadLists() {
     try {
-      arrivals.value = (await api.wb("/arrivals")) || [];
+      // 桥单136 T4: /arrivals 收敛旧端 aae011=会话经办人(旧锚 tdly_cont.js:23 硬过滤; 缺=不见数)
+      arrivals.value = (await api.wb("/arrivals?aae011=" + encodeURIComponent(api.store.oper.aae011 || ""))) || [];
       invoices.value = (await api.wb("/invoices")) || [];
     } catch (e) { /* 列表失败不阻断导入 */ }
   }
+
+  // ===== 到账认领(桥单136: 旧 td/l/d 到账(个人转账确认) 工作台化) =====
+  const cl = reactive({ kw: "", emp: null, log: "", busy: false });
+  const claimPool = ref([]); const claimed = ref([]);
+  const poolSel = ref([]); const claimedSel = ref([]); const arrivalsSel = ref([]);
+
+  async function loadClaim() {
+    claimPool.value = (await api.wb("/claim-list")) || [];
+    claimed.value = (await api.wb("/claimed-list")) || [];
+  }
+
+  // 旧 qs_aac002 QuickSearch→V_TC90_TB90_TB93 行0 为八列来源(tdld_cont.js:100-108)
+  async function searchEmp() {
+    const k = cl.kw.trim();
+    if (!k) { ElementPlus.ElMessage.warning("输入身份证号或姓名查询"); return; }
+    try {
+      const rows = (await api.wb("/claim-emp?kw=" + encodeURIComponent(k))) || [];
+      if (!rows.length) { cl.emp = null; cl.log = "查无员工契约(V_TC90_TB90_TB93): " + k; return; }
+      cl.emp = rows[0]; // 旧 getRow(...,0) 行0 语义
+      cl.log = "选中: " + cl.emp.aac003 + " · 契约 " + cl.emp.atc900 + " · " + (cl.emp.atb931 || "");
+    } catch (e) { cl.log = "查询失败: " + e.message; }
+  }
+
+  // 旧 doCon(tdld_cont.js:100-151): 守卫已核销不可确认→八列回填+ATB976 '1'→'2'
+  async function claimConfirm() {
+    if (!cl.emp) { ElementPlus.ElMessage.warning("请先查询员工!"); return; }
+    if (!poolSel.value.length) { ElementPlus.ElMessage.warning("请至少选择一条数据!"); return; }
+    try { await ElementPlus.ElMessageBox.confirm("请确认是否确认选中到账信息?", "到账认领"); }
+    catch (e) { return; }
+    cl.busy = true;
+    try {
+      await api.wb("/claim-confirm", { aae011: api.store.oper.aae011, atc900: cl.emp.atc900,
+        atb970s: poolSel.value.map(r => r.atb970) });
+      cl.log = "认领完成: " + poolSel.value.length + " 行 → " + cl.emp.aac003 + "(契约 " + cl.emp.atc900 + ")";
+      ElementPlus.ElMessage.success("保存成功!");
+      await Promise.all([loadClaim(), loadLists()]); // 旧成功后 doQuery1() 刷新
+    } catch (e) { cl.log = "认领失败: " + e.message; }
+    cl.busy = false;
+  }
+
+  // 旧 doDel(tdld_cont.js:153-190): 守卫已核销不可取消→atc900 回 -1+八列清空+ATB976 '2'→'1';
+  // 弹窗文案「删除」系旧怪癖忠实保留(tdld_cont.js:160)
+  async function claimUnconfirm() {
+    if (!claimedSel.value.length) { ElementPlus.ElMessage.warning("请至少选择一条数据!"); return; }
+    try { await ElementPlus.ElMessageBox.confirm("请确认是否删除此到账信息?", "取消确认"); }
+    catch (e) { return; }
+    cl.busy = true;
+    try {
+      await api.wb("/claim-unconfirm", { aae011: api.store.oper.aae011,
+        atb970s: claimedSel.value.map(r => r.atb970) });
+      cl.log = "取消认领完成: " + claimedSel.value.length + " 行(八列清空, 回待认池)";
+      ElementPlus.ElMessage.success("保存成功!");
+      await Promise.all([loadClaim(), loadLists()]); // 旧成功后 doQuery() 刷新
+    } catch (e) { cl.log = "取消认领失败: " + e.message; }
+    cl.busy = false;
+  }
+
+  // 旧 tdly doDel(tdly_cont.js:94-110): 守卫 atb972>0(无 dstatus 限定)→DSTATUS='-1' 逻辑删
+  async function arrivalDelete() {
+    if (!arrivalsSel.value.length) { ElementPlus.ElMessage.warning("请至少选择一条数据!"); return; }
+    try { await ElementPlus.ElMessageBox.confirm("请确认是否删除此到账信息?", "到账删除"); }
+    catch (e) { return; }
+    cl.busy = true;
+    try {
+      await api.wb("/arrival-delete", { aae011: api.store.oper.aae011,
+        atb970s: arrivalsSel.value.map(r => r.atb970) });
+      cl.log = "删除完成(逻辑删 dstatus=-1): " + arrivalsSel.value.length + " 行";
+      ElementPlus.ElMessage.success("保存成功!");
+      await Promise.all([loadClaim(), loadLists()]);
+    } catch (e) { cl.log = "删除失败: " + e.message; }
+    cl.busy = false;
+  }
+
+  function onPoolSel(s) { poolSel.value = s; }
+  function onClaimedSel(s) { claimedSel.value = s; }
+  function onArrivalSel(s) { arrivalsSel.value = s; }
 
   async function arriveRun() {
     arr.busy = true; arr.log = ""; arrRows.value = [];
@@ -202,7 +279,7 @@
             <el-button size="small" type="warning" plain :disabled="!bk.ace || bk.busy" @click="checkBank">校验</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="到账批次" btn="提交"
-            :note="curBank().commit + ' — 批次行落 TB97(atc900=-1 待核销哨兵), 之后到账核销认领'">
+            :note="curBank().commit + ' — 批次行落 TB97(atc900=-1 待核销哨兵), 之后在下方到账认领选员工确认'">
             <el-button size="small" type="danger" plain :disabled="!bk.ace || bk.busy" @click="commitBank">提交</el-button>
           </wb-dsf-tip>
           <span style="margin-left:8px" v-if="bk.file">{{ bk.file.name }}</span>
@@ -244,8 +321,66 @@
         <el-table-column prop="ace10b" label="原因" min-width="180" show-overflow-tooltip/>
       </el-table>
 
-      <h4>最近到账 (TB97 前 50)</h4>
-      <el-table :data="arrivals" size="small" border :height="tH(430)">
+      <h4>到账认领 (旧 td/l/d 到账(个人转账确认) 工作台化)</h4>
+      <el-form inline>
+        <el-form-item label="员工">
+          <el-input v-model="cl.kw" placeholder="身份证号或姓名" style="width:180px" @keyup.enter="searchEmp"/>
+        </el-form-item>
+        <el-form-item>
+          <wb-dsf-tip menu="收款(到账核销)" page="td/l/d 到账（个人转账确认）" area="员工查询表单" btn="查询"
+            note="旧 QuickSearch qs_aac002→V_TC90_TB90_TB93 行0(确认/取消八列来源)">
+            <el-button @click="searchEmp">查询员工</el-button>
+          </wb-dsf-tip>
+          <span v-if="cl.emp" style="margin-left:8px">{{ cl.emp.aac003 }} · 契约 {{ cl.emp.atc900 }} · {{ cl.emp.atb931 || '' }}</span>
+        </el-form-item>
+        <el-form-item>
+          <wb-dsf-tip menu="收款(到账核销)" page="td/l/d 到账（个人转账确认）" area="网格1" btn="确认"
+            note="旧 doCon: 守卫(已核销不可确认)→八列回填+ATB976 1→2; 已核销报『存在已经核销的，进行确认操作!』">
+            <el-button type="primary" :loading="cl.busy" @click="claimConfirm">确认认领</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="收款(到账核销)" page="td/l/d 到账（个人转账确认）" area="网格1" btn="取消确认"
+            note="旧 doDel: atc900 回 -1+八列清空+ATB976 2→1; 弹窗文案『删除』系旧怪癖忠实; 已核销报『无法批量取消!』">
+            <el-button type="danger" plain :loading="cl.busy" @click="claimUnconfirm">取消确认</el-button>
+          </wb-dsf-tip>
+        </el-form-item>
+      </el-form>
+      <div class="kv">待认领池 (atb976='1' 且 atb973>0 且 dstatus='1', 按 aae036 desc)</div>
+      <el-table :data="claimPool" size="small" border :height="tH(200)" @selection-change="onPoolSel">
+        <el-table-column type="selection" width="42"/>
+        <el-table-column prop="atb970" label="到账号" width="90"/>
+        <el-table-column label="日期" width="100">
+          <template #default="{ row }">{{ api.fmtD(row.atb974) }}</template>
+        </el-table-column>
+        <el-table-column prop="aab004" label="单位" min-width="160" show-overflow-tooltip/>
+        <el-table-column prop="atb971" label="单位缴" width="90"/>
+        <el-table-column prop="atb973" label="合计" width="90"/>
+        <el-table-column prop="aae011" label="经办人" width="100"/>
+        <el-table-column prop="aae036" label="导入批次" width="100"/>
+      </el-table>
+      <div class="kv">已认领 (atb976='2'; 取消后八列清空回池)</div>
+      <el-table :data="claimed" size="small" border :height="tH(200)" @selection-change="onClaimedSel">
+        <el-table-column type="selection" width="42"/>
+        <el-table-column prop="atb970" label="到账号" width="90"/>
+        <el-table-column prop="atc900" label="契约" width="90"/>
+        <el-table-column prop="aac003" label="姓名" width="90"/>
+        <el-table-column prop="atb931" label="结算单元" min-width="140" show-overflow-tooltip/>
+        <el-table-column prop="atb971" label="单位缴" width="90"/>
+        <el-table-column prop="atb973" label="合计" width="90"/>
+        <el-table-column prop="aae011" label="经办人" width="100"/>
+      </el-table>
+      <pre class="log" v-if="cl.log">{{ cl.log }}</pre>
+
+      <h4>最近到账 (TB97 前 50, 本经办人)</h4>
+      <el-form inline>
+        <el-form-item>
+          <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="网格1" btn="删除"
+            note="旧 doDel: 守卫 atb972>0 已核销不可删(无 dstatus 限定)→DSTATUS='-1' 逻辑删; 报『有的已核销欠费，无法批量删除!』">
+            <el-button size="small" type="danger" plain :disabled="cl.busy" @click="arrivalDelete">删除选中</el-button>
+          </wb-dsf-tip>
+        </el-form-item>
+      </el-form>
+      <el-table :data="arrivals" size="small" border :height="tH(300)" @selection-change="onArrivalSel">
+        <el-table-column type="selection" width="42"/>
         <el-table-column prop="atb970" label="到账号" width="90"/>
         <el-table-column label="日期" width="100">
           <template #default="{ row }">{{ api.fmtD(row.atb974) }}</template>
@@ -266,10 +401,12 @@
       </el-table>
     </div>`,
     setup() {
-      onMounted(loadLists);
+      onMounted(() => { loadLists(); loadClaim(); });
       return { arr, inv, arrRows, invRows, arrivals, invoices, arriveRun, invoiceRun,
         bk, banks: BANKS, curBank, onBankFile, pickBankFile,
-        uploadBank, checkBank, commitBank, downloadBankTemplate, api };
+        uploadBank, checkBank, commitBank, downloadBankTemplate, api,
+        cl, claimPool, claimed, searchEmp, claimConfirm, claimUnconfirm, arrivalDelete,
+        onPoolSel, onClaimedSel, onArrivalSel };
     },
   };
 })();

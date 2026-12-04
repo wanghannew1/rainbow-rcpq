@@ -1,7 +1,20 @@
 package com.jlrc.rcpq.web
 
+import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.transaction.annotation.Transactional
 import org.springframework.web.bind.annotation.*
+
+/** 工作台业务拒绝(守卫失败等): 400 + {"error": 文案} 透出(api.js post 取 error 字段), 不没入 Boot 默认 500 无消息体。 */
+class WbReject(msg: String) : RuntimeException(msg)
+
+/** WbReject 专属错误面——只接管本异常类型, 其余路径行为不变(桥单 127 三类面不扩)。 */
+@RestControllerAdvice
+class WbRejectAdvice {
+    @ExceptionHandler(WbReject::class)
+    @ResponseStatus(HttpStatus.BAD_REQUEST)
+    fun reject(e: WbReject): Map<String, Any?> = mapOf("error" to (e.message ?: "业务拒绝"), "code" to -30004)
+}
 
 /**
  * 业务员工作台辅助端点(窄口径白名单, 供 static/index.html 使用; 无自由 SQL 面)。
@@ -336,16 +349,114 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
            FROM tc93_db WHERE aae002=? ORDER BY id""", year.toLong())
 
     /** 最近到账(TB97) */
+    /** 最近到账(TB97)——桥单136 T4 收敛旧端: aae011=会话经办人过滤(旧锚 tdly_cont.js:23 硬过滤; 125 T3 查询域收敛条款)。
+     *  缺经办人=不见数(旧语义: 过滤即空); 排序方向与 LIMIT 50=工作台自裁量(备案)。 */
     @GetMapping("/arrivals")
-    fun arrivals(): List<Map<String, Any?>> = jdbcTemplate.queryForList(
-        """SELECT atb970, atb974, aab004, atb931, atb971, atb972, atb973 FROM tb97
-           ORDER BY atb970 DESC LIMIT 50""")
+    fun arrivals(@RequestParam(required = false) aae011: String?): List<Map<String, Any?>> {
+        if (aae011.isNullOrBlank()) return emptyList()
+        return jdbcTemplate.queryForList(
+            """SELECT atb970, atb974, aab004, atb931, atb971, atb972, atb973 FROM tb97
+               WHERE aae011 = ? ORDER BY atb970 DESC LIMIT 50""", aae011)
+    }
 
     /** 最近发票(TB99) */
     @GetMapping("/invoices")
     fun invoices(): List<Map<String, Any?>> = jdbcTemplate.queryForList(
         """SELECT atb990, atb99y, atb994, aab004, atb993 FROM tb99
            ORDER BY atb990 DESC LIMIT 50""")
+
+    // ===== 到账认领(桥单136 T1/T2: 旧 tdld「到账(个人转账确认)」补移植; 核销弹窗族仍挂 07 册费用结算卷语境) =====
+
+    /** 待认领池(旧 tdld doQuery1 tdld_cont.js:82-88 条件忠实: atb976='1' and atb973>0 and dstatus='1' order by aae036 desc;
+     *  注: 旧同名函数双定义后者覆盖(03-资金管理.md:238), 本条件=生效定义; LIMIT 50=工作台自裁量备案) */
+    @GetMapping("/claim-list")
+    fun claimList(): List<Map<String, Any?>> = jdbcTemplate.queryForList(
+        """SELECT atb970, atb974, aab004, atb971, atb973, atb976, aae011, aae036 FROM tb97
+           WHERE atb976='1' AND atb973>0 AND dstatus='1' ORDER BY aae036 DESC LIMIT 50""")
+
+    /** 已认领列表(旧 tdld doQuery :64-79 同源条件, atb976='2') */
+    @GetMapping("/claimed-list")
+    fun claimedList(): List<Map<String, Any?>> = jdbcTemplate.queryForList(
+        """SELECT atb970, atb974, aab004, atb971, atb973, atb976, atc900, aac003, aae011, aae036 FROM tb97
+           WHERE atb976='2' AND atb973>0 AND dstatus='1' ORDER BY aae036 DESC LIMIT 50""")
+
+    /** 认领员工契约选择(旧 tdld qs_aac002→V_TC90_TB90_TB93 行0 八列来源; 旧 quicksearch 非 leader zzz011 过滤
+     *  未复刻=备案, 与 06 册发现 5 同族候后续收敛) */
+    @GetMapping("/claim-emp")
+    fun claimEmp(@RequestParam kw: String): List<Map<String, Any?>> {
+        val k = kw.trim()
+        if (k.isEmpty()) return emptyList()
+        return jdbcTemplate.queryForList(
+            """SELECT atc900, aac001, aac003, aac002, atb930, atb931, aaa030, aaa031 FROM v_tc90_tb90_tb93
+               WHERE aac002 = ? OR aac003 LIKE ? ORDER BY atc900 DESC LIMIT 20""", k, "%$k%")
+    }
+
+    /** 认领/取消/删除共用请求体 */
+    data class ClaimReq(val aae011: String?, val atc900: Long?, val atb970s: List<Long>)
+
+    private fun reqIds(r: ClaimReq): List<Long> = r.atb970s.filter { it > 0 }.distinct()
+    private fun idsIn(ids: List<Long>) = ids.joinToString(",")
+
+    /** 到账认领确认(旧 tdld doCon tdld_cont.js:100-151 忠实: 逐行守卫 dstatus='1' and atb972>0 →「被选中的到账信息中
+     *  存在已经核销的，进行确认操作!」; 通过=八列回填(atc900/atb930/atb931/aac001/aac003/aac002/aaa030/aaa031 取自
+     *  V_TC90_TB90_TB93 该契约行, 供结算到账门 atb930/aac001 对位)+ATB976 '1'→'2'。旧=客户端 setItemValue+
+     *  REQ-dd268741 整行 update; 新=服务端守卫前置+显式事务(语义一致, 通路形状=有意差异备案)) */
+    @PostMapping("/claim-confirm")
+    @Transactional(rollbackFor = [Exception::class])
+    fun claimConfirm(@RequestBody r: ClaimReq): Map<String, Any?> {
+        audit.log(null, "wb:claim-confirm", null, r)
+        val ids = reqIds(r); val atc = r.atc900
+        if (ids.isEmpty()) throw WbReject("请至少选择一条数据!")
+        if (atc == null || atc <= 0) throw WbReject("请先查询员工!")
+        val hit = jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM tb97 WHERE dstatus='1' AND atb972>0 AND atb970 IN (${idsIn(ids)})",
+            Long::class.java) ?: 0L
+        if (hit > 0) throw WbReject("被选中的到账信息中存在已经核销的，进行确认操作!")
+        val emp = jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM v_tc90_tb90_tb93 WHERE atc900=?", Long::class.java, atc) ?: 0L
+        if (emp == 0L) throw WbReject("请先查询员工!")
+        val upd = jdbcTemplate.update(
+            """UPDATE tb97 t SET atc900=v.atc900, atb930=v.atb930, atb931=v.atb931, aac001=v.aac001,
+               aac003=v.aac003, aac002=v.aac002, aaa030=v.aaa030, aaa031=v.aaa031, atb976='2'
+               FROM v_tc90_tb90_tb93 v WHERE v.atc900=? AND t.atb970 IN (${idsIn(ids)})""", atc)
+        return mapOf("updated" to upd)
+    }
+
+    /** 取消确认(旧 tdld doDel tdld_cont.js:153-190 忠实: 同款守卫→「被选中的到账信息中存在已经核销的，无法批量取消!」;
+     *  atc900 回 -1 哨兵+八列清空(旧 setItemValue('')=Oracle 空串即 NULL)+ATB976 '2'→'1';
+     *  旧确认弹窗文案「请确认是否删除此到账信息?」=旧怪癖忠实保留在前端) */
+    @PostMapping("/claim-unconfirm")
+    @Transactional(rollbackFor = [Exception::class])
+    fun claimUnconfirm(@RequestBody r: ClaimReq): Map<String, Any?> {
+        audit.log(null, "wb:claim-unconfirm", null, r)
+        val ids = reqIds(r)
+        if (ids.isEmpty()) throw WbReject("请至少选择一条数据!")
+        val hit = jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM tb97 WHERE dstatus='1' AND atb972>0 AND atb970 IN (${idsIn(ids)})",
+            Long::class.java) ?: 0L
+        if (hit > 0) throw WbReject("被选中的到账信息中存在已经核销的，无法批量取消!")
+        val upd = jdbcTemplate.update(
+            """UPDATE tb97 SET atc900=-1, atb930=NULL, atb931=NULL, aac001=NULL, aac003=NULL, aac002=NULL,
+               aaa030=NULL, aaa031=NULL, atb976='1' WHERE atb970 IN (${idsIn(ids)})""")
+        return mapOf("updated" to upd)
+    }
+
+    /** 到账删除(桥单136 T3: 旧 tdly doDel tdly_cont.js:94-110 忠实移植——守卫 atb972>0(无 dstatus 限定, 与 tdld
+     *  守卫不同源)→「被选中的到账信息有的已核销欠费，无法批量删除!」; 通过=DSTATUS='-1' 逻辑删(铁律 8)。
+     *  旧=客户端守卫+REQ-bf843c70 整行 update; 新=服务端守卫+显式事务(备案)) */
+    @PostMapping("/arrival-delete")
+    @Transactional(rollbackFor = [Exception::class])
+    fun arrivalDelete(@RequestBody r: ClaimReq): Map<String, Any?> {
+        audit.log(null, "wb:arrival-delete", null, r)
+        val ids = reqIds(r)
+        if (ids.isEmpty()) throw WbReject("请至少选择一条数据!")
+        val hit = jdbcTemplate.queryForObject(
+            "SELECT count(*) FROM tb97 WHERE atb972>0 AND atb970 IN (${idsIn(ids)})",
+            Long::class.java) ?: 0L
+        if (hit > 0) throw WbReject("被选中的到账信息有的已核销欠费，无法批量删除!")
+        val upd = jdbcTemplate.update("UPDATE tb97 SET dstatus='-1' WHERE atb970 IN (${idsIn(ids)})")
+        return mapOf("updated" to upd)
+    }
 
     /** 终止批次行(tc90_bp1), 单位要素从合同带出 */
     data class TerminateRow(
