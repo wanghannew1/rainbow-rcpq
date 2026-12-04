@@ -24,6 +24,7 @@
     { key: "bk", id: "tc32_bp", label: "已申报人员回盘(不可用)", sheet: "税务员工导入",
       pkg: PKG_TAX, check: "PRC_税务员工导入校验", commit: "PRC_税务员工导入提交",
       page: "td/c/bk 已申报人员(07 §6)", twoParam: true,
+      gate: ["3"], gmsg: "无可提交数据!",
       note: "⚠通道暂不可用(106 回执验收/107 单标注): 新生成模板 8 列中第 5 列为无映射空列——对真实 48 列税务回盘文件自第 5 列起错位一格, 当前不可用, 待模板面二阶段。Excel→TC32_BP; 提交过程内造新人(AC01 配号 baz001/002)+TC32(RYZT=ABP005); 重名/多行拒绝写行上" },
     { key: "br", id: "tc31_bp", label: "实际纳税回盘", sheet: "实际纳税回盘",
       pkg: PKG_TAX, check: "PRC_实际纳税回盘校验", commit: "PRC_实际纳税回盘提交",
@@ -116,9 +117,18 @@
     r.busy = false;
   }
 
+  // 旧弹窗 checkIsHave 门仅 tdcbk:29(已申报人员回盘)有: 点击先服务端实数符合行(ace10a='3'),
+  // 0 行 → "无可提交数据!" 且不调过程; ap/br/i 旧弹窗无此门, 不加(逐弹窗对旧)。
   async function commit(k) {
     const t = curImp(); const r = runs[k];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传并校验"); return; }
+    if (t.gate) {
+      await loadBatch(k); // 旧门=getCountByHql 点击时实查, 非页面缓存
+      if (!(r.rows || []).some(x => t.gate.includes(String(x.ace10a)))) {
+        ElementPlus.ElMessage.warning(t.gmsg);
+        return;
+      }
+    }
     try {
       await ElementPlus.ElMessageBox.confirm(
         `提交批次 ${r.ace}(${summary(r.rows)})?\n提交后直接落账(${t.label})。`, "税务提交");

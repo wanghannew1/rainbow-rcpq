@@ -14,12 +14,15 @@
   // 三银行 Excel 批量(东软 td/l/y 弹窗): 校验/提交过程各银行独立
   const BANKS = [
     { key: "gs", id: "tb97_bp", label: "工商银行", sheet: "到账回盘（工商）",
-      check: "PRC_工行到账导入校验", commit: "PRC_工行到账导入提交" },
+      check: "PRC_工行到账导入校验", commit: "PRC_工行到账导入提交",
+      gate: ["3"], gmsg: "无可提交数据!" },
     { key: "jh", id: "tb97_bp01", label: "建设银行", sheet: "到账回盘（建行）",
       check: "PRC_建行到账导入校验", commit: "PRC_建行到账导入提交",
+      gate: ["3"], gmsg: "无可提交数据!",
       note: "建行回单 5 列: 到账日期(填 8 位 20261101)/金额/对方户名/对方账号/摘要" },
     { key: "jlyh", id: "tb97_bp02", label: "吉林银行", sheet: "到账回盘（吉林银行）",
       check: "PRC_吉林银行到账导入校验", commit: "PRC_吉林银行到账导入提交",
+      gate: ["3"], gmsg: "无可提交数据!",
       note: "吉林银行回单 4 列: 到账日期(填 8 位 20261101)/金额/对方户名/对方账号" },
   ];
   const bk = reactive({ key: "gs", file: null, ace: null, log: "", rows: [], table: "", busy: false });
@@ -63,9 +66,17 @@
     bk.busy = false;
   }
 
+  // 旧弹窗 checkIsHave 门(tdly_impgh:26/impjh:26/impjlyh:26 doCommit): 点击先服务端实数
+  // 符合行(ace10a='3'), 0 行 → "无可提交数据!" 且不调过程; 过程侧空选集静默空转, 门=忠实补齐。
   async function commitBank() {
     const b = curBank();
     if (!bk.ace) { ElementPlus.ElMessage.warning("先上传并校验"); return; }
+    const bb0 = await api.wb("/batch/" + bk.ace); // 旧门=getCountByHql 点击时实查, 非页面缓存
+    bk.rows = bb0.rows || [];
+    if (!bk.rows.some(x => b.gate.includes(String(x.ace10a)))) {
+      ElementPlus.ElMessage.warning(b.gmsg);
+      return;
+    }
     try { await ElementPlus.ElMessageBox.confirm(`提交批次 ${bk.ace} 到 TB97(${b.label})? 提交后可在"最近到账"中核销。`, "到账提交"); }
     catch (e) { return; }
     bk.busy = true;

@@ -50,6 +50,10 @@
       termRows.value = b.rows || [];
       if (termRows.value.some(r => r.ace10a === "2")) {
         term.log = "校验存在拒绝行, 见下表, 不提交。\n";
+      } else if (!termRows.value.some(r => r.ace10a === "3")) {
+        // 旧弹窗 checkIsHave 门(tdbp_dialog_import1.js:47 doCommit, TC90_BP1): 服务端实数
+        // 符合行(ace10a='3')为 0 → "没有符合条件的数据!" 且不调过程; 过程侧空选集静默空转, 门=忠实补齐。
+        term.log = "没有符合条件的数据!(旧弹窗 checkIsHave 门) 不提交。\n";
       } else {
         await api.proc("PKG_派遣批量导入.PRC_员工终止导入提交",
           { ace100: String(ace), aae011: api.store.oper.aae011 });

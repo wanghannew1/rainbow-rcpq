@@ -13,24 +13,29 @@
   const TABS = [
     { key: "tc04", id: "tc04_bp", label: "生育补贴", sheet: "生育津贴回盘",
       cols: 7, head: 5, check: "PRC_生育补贴校验", commit: "PRC_生育补贴提交",
+      gate: ["3"], gmsg: "无可提交数据!",
       page: "td/c/bf 生育补贴(22)",
       note: "按医保个人编号匹配合同+费款所属期查重; 列头在第 5 行" },
     { key: "tc05", id: "tc05_bp", label: "意外险", sheet: "意外险",
       cols: 9, head: 1, check: "PRC_意外险导入校验", commit: "PRC_意外险导入提交",
+      gate: ["3"], gmsg: "无可提交数据!",
       page: "td/c/bi 意外险(23)",
       note: "按结算单元名称+保单号(TB9B)匹配, 已结算月份拒绝; 列头在第 1 行" },
     { key: "tc06", id: "tc06_bp", label: "特殊情况", sheet: "特殊情况说明报盘",
       cols: 22, head: 1, check: "PRC_特殊情况导入校验", commit: "PRC_特殊情况导入提交",
+      gate: ["3"], gmsg: "没有符合条件的数据!",
       page: "td/c/aw 特殊情况(21)",
       note: "六险种异动情况登记(异动原因/截止年月/调整后基数); 当月社保/医保/公积金已回盘确认则冻结",
       needYm: true, uploadYm: true },
     { key: "tc07", id: "tc07_bp", label: "个人补退", sheet: "个人补退",
       cols: 4, head: 1, check: "PRC_保险补贴导入校验", commit: "PRC_保险补贴导入提交",
+      gate: ["3"], gmsg: "无可提交数据!",
       page: "td/d/af 个人补退(28)",
       note: "单位/个人险金合计两列; 同人已有手补行则整行覆盖(补充数据源 datasource='10'); 校验按 结算单元+姓名+身份证 匹配合同, 结算单元必选",
       uploadYm: true, needMatch: true },
     { key: "td04", id: "td04_bp", label: "补偿金", sheet: "经济补偿金回盘",
       cols: 10, head: 1, check: "PRC_补偿金导入校验", commit: "PRC_补偿金导入提交",
+      gate: ["3"], gmsg: "无可提交数据!",
       page: "td/d/x 经济补偿金(27)",
       note: "近12个月收入×补偿月数, 合计自动生成中文大写; 含待通知金; 结算单元必选(落行必填)",
       needSettle: true },
@@ -128,9 +133,17 @@
     r.busy = false;
   }
 
+  // 旧弹窗 checkIsHave 门(tdcbf:25/tdcbi:26/tdcaw:33/tddaf:32/tddx_imp:26 doCommit):
+  // 点击先服务端实数符合行(ace10a='3'), 0 行 → 各弹窗提示语(gmsg, 8 支"无可提交数据!",
+  // tc06"没有符合条件的数据!")且不调过程; 过程侧空选集本就静默空转, 门在前端=忠实补齐。
   async function commit(t) {
     const r = runs[t.key];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传并校验"); return; }
+    await loadBatch(t); // 旧门=getCountByHql 点击时实查, 非页面缓存
+    if (!(r.rows || []).some(x => t.gate.includes(String(x.ace10a)))) {
+      ElementPlus.ElMessage.warning(t.gmsg);
+      return;
+    }
     try {
       await ElementPlus.ElMessageBox.confirm(
         `提交批次 ${r.ace}(${summary(r.rows)})?\n提交后直接落账(${t.label}), 可在对应查询面核对。`, "专项提交");

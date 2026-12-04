@@ -102,6 +102,10 @@
       rejected = batchRows.value.some(r => r.ace10a === "2");
       if (rejected) {
         hire.log += "存在拒绝行(见下表原因), 不提交。修正后重新导入。\n";
+      } else if (!batchRows.value.some(r => r.ace10a === "3")) {
+        // 旧弹窗 checkIsHave 门(tdba_dialog_import.js:57 doCommit, TC90_BP): 服务端实数
+        // 符合行(ace10a='3')为 0 → "无可提交数据!" 且不调过程; 过程侧空选集静默空转, 门=忠实补齐。
+        hire.log += "无可提交数据!(旧弹窗 checkIsHave 门) 不提交。\n";
       } else {
         await api.proc("PKG_派遣批量导入.PRC_员工导入提交",
           { ace100: String(ace), aae011: api.store.oper.aae011 });
