@@ -94,7 +94,9 @@
     rows: [], sel: [], busy: false, page: 1, total: 0, pageSize: 10,
     f2: { atb911: "", atb912: "2", aae019: "", aab004: "" },
     rows2: [], sel2: [], busy2: false, page2: 1, total2: 0, size2: 10,
-    f3: { atb911: "", atb912: "3", aae019: "", aab004: "" },
+    // f3.atb912 默认 '4'=不通过待处理行(旧 tdae_cont.js:13 页初始化/:58 doReset 双锚 setValue('4');
+    // 123 验收 §四.4 裁决改'4'并入桥单 121 范围——默认'3'开屏见已审行=工作流颠倒)
+    f3: { atb911: "", atb912: "4", aae019: "", aab004: "" },
     rows3: [], sel3: [], busy3: false, page3: 1, total3: 0, size3: 10,
     rows3: [], sel3: [], busy3: false,
     dlg: null, dlgRows: {}, dlgForm: { atb913: "", aae013: "" }, dlgBusy: false,
@@ -378,7 +380,7 @@
     } catch (e) { ElMessage.error("查询失败: " + e.message); }
     st.busy3 = false;
   }
-  function clearF3() { Object.keys(st.f3).forEach(k => { st.f3[k] = ""; }); st.f3.atb912 = "3"; st.page3 = 1; }
+  function clearF3() { Object.keys(st.f3).forEach(k => { st.f3[k] = ""; }); st.f3.atb912 = "4"; st.page3 = 1; }
   const DLG3 = {
     "11": { t: "新签处理 (qxcl)", page: "td/a/e tdae_dialog_qxcl",
       q: [["REQ-tdae_dialog_qxcl-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
