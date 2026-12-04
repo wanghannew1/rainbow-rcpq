@@ -93,6 +93,14 @@ class SysImportController(private val jdbcTemplate: JdbcTemplate, private val au
             cfg[0] as String)
 
         val baz002 = next("seq_sys_baz002")
+        // 桥单148 T1: 经办盖章四字段(旧 ImportUtil.java:249 BeanUtils.copyProperties(bean, userInfo)
+        // 逐行盖 session 经办面; 08册发现1/回执147验收§六.1 立项): parameters 含 aae011 时查
+        // sys_org_user_unit 一行(上传级一次), 逐行对目标表含列者落 aae017/019/020/022;
+        // 查无该操作员或无 aae011 参→不落、不阻断上传(旧 session 必有用户, 新侧参数化允许缺省,
+        // 与旧行为宽松面一致)。aae036 逻辑不动。
+        val stampUser: Map<String, Any?>? = extra["aae011"]?.toString()?.takeIf { it.isNotBlank() }?.let {
+            jdbcTemplate.queryForList("SELECT * FROM sys_org_user_unit WHERE aae011=?", it).firstOrNull()
+        }
         val batchIds = mutableListOf<Long>()
         val errors = mutableListOf<String>()
         val skipped = mutableListOf<String>()  // 映射指向表里不存在的列(仅 tc90_bp 27 列, 同 Oracle 表结构漂移)
@@ -173,6 +181,15 @@ class SysImportController(private val jdbcTemplate: JdbcTemplate, private val au
                     val ts = java.sql.Timestamp(System.currentTimeMillis())
                     colNames.add("aae036")
                     args.add(if (cols["aae036"]?.first?.startsWith("timestamp") == true) ts else ts.toString())
+                }
+                if (stampUser != null) {
+                    // 桥单148 T1: 盖章四字段逐行落(colNames 去重守卫——透传列已在则不覆盖, 防 INSERT 重复列)
+                    for (c in listOf("aae017", "aae019", "aae020", "aae022")) {
+                        val v = stampUser[c]?.toString()
+                        if (cols.containsKey(c) && c !in colNames && v != null) {
+                            colNames.add(c); args.add(typed(v, cols[c]?.first))
+                        }
+                    }
                 }
                 try {
                     jdbcTemplate.update(

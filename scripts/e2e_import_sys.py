@@ -3,7 +3,7 @@
 
 链路(同人递进): tc90_bp 新签(生成 AC01/TC90 待审) → 审核通过 → tc90_bp2 更新(改电话落账)
 → tc90_bp3 续签(写 TC90_QDLS + atc90f='2') → tc90_bp4 新增保险(校验面)。
-基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 105(140 波+17, 141 波+1, 144 波 §9 探针化+1, 146 波 §9 清欠门+2); 运行: python3 scripts/e2e_import_sys.py
+基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 107(140 波+17, 141 波+1, 144 波 §9 探针化+1, 146 波 §9 清欠门+3, 148 波 盖章四字段+1); 运行: python3 scripts/e2e_import_sys.py
 前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人; 单位 151/协议 58332/结算单元 37312。
 用法: python3 scripts/e2e_import_sys.py
 说明: Excel 由下载的模板反向填充(按列头中文定位), 同时测到模板生成端点; 断言一律按本 run
@@ -187,6 +187,12 @@ check("CE10 批次记录生成", sql(f"SELECT COUNT(*) FROM ce10 WHERE ace100={a
 check("透传列落行(aac009/aae005/atb930)", sql(
     f"SELECT aac009||'/'||aae005||'/'||atb930 FROM tc90_bp WHERE ace100={ace}") ==
     f"10-城镇失业/13000000000/{SETTLE}", sql(f"SELECT aac009||'/'||aae005||'/'||atb930 FROM tc90_bp WHERE ace100={ace}"))
+check("盖章四字段落行(桥单148 T1: 与 sys_org_user_unit 同源非空)", sql(
+    f"SELECT COALESCE(aae017,'-')||'/'||COALESCE(aae019,'-')||'/'||COALESCE(aae020,'-')||'/'||COALESCE(aae022,'-') "
+    f"FROM tc90_bp WHERE ace100={ace}") ==
+    sql("SELECT COALESCE(aae017,'-')||'/'||COALESCE(aae019,'-')||'/'||COALESCE(aae020,'-')||'/'||COALESCE(aae022,'-') "
+        "FROM sys_org_user_unit WHERE aae011='jiaq'"),
+    sql(f"SELECT aae017||'/'||aae019||'/'||aae020||'/'||aae022 FROM tc90_bp WHERE ace100={ace}"))
 
 proc("PKG_派遣批量导入.PRC_员工导入校验", {"ace100": str(ace), "aae011": "jiaq"})
 st = batch_state(ace)
