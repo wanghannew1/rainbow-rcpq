@@ -22,6 +22,8 @@
 | docs/parity-ui.md | 界面对照 — 东软页面 ↔ 新系统工作台（逐页并排） |
 | docs/parity-xaaz.md | xa/az 域对照 — 东软 字典·单位·人员·问题平台 ↔ 新系统泛型通道 |
 | docs/runbook-import-audit-baozeng.md | 新签合同→审核→报增 全流程跑通手册（逐步表变更+验证 SQL+张三111 实操卡，2026-12-04） |
+| docs/flow-spec/README.md | **流程对照规格系列总账** — 执行方业务链文档(按键→端点→后端→表字段+新旧对照表), 回执送指导方逐册核对(协议 §六, 12 册排期) |
+| docs/flow-spec/01-新签报增链.md | 流程对照规格 01 — 导入→审核→名册→报盘→回盘→可查(双侧 file:line+对照表 14 行, 回执 113) |
 | docs/sync-table-inventory.md | 同步表清单 — 表名 / 内容 / 所在业务 / 判定依据（182 张，2026-11-21） |
 | docs/sync-table-survey.md | 同步表族调查与每晚同步体系（2026-11-21 定稿） |
 | docs/ui-reference.md | 用户界面参考（自动生成 · 渲染态实测） |
