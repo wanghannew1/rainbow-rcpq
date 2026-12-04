@@ -14,18 +14,22 @@
   const TABS = [
     { key: "bp", id: "tc90_impnew", label: "新签导入", sheet: "合同批量导入模板",
       cols: 60, head: 4, check: "PRC_员工导入校验", commit: "PRC_员工导入提交",
+      gate: ["3", "4"],
       page: "td/b/p 派遣员工管理·新签导入弹窗",
       note: "Excel 60 列(人员/合同/五险一金参保全列, 东软同款 tc90_impnew 版式, 旧弹窗静态模板一致); 模板前 4 行为表头(列头第 4 行, 数据自第 5 行); 民族/联系电话/证件有效期/费用开始年月等在模板列内填(AA95: 费用开始年月须≥下月); 弹窗仅透传 单位/协议/结算单元 4 参(东软弹窗同款); 提交后生成 AC01/TC90/TC90_LIST/TB91(20·2 待审), 转新签审核台" },
     { key: "bp2", id: "tc90_bp2", label: "更新导入", sheet: "人才派遣员工合同更新表",
       cols: 15, head: 4, check: "PRC_员工更新校验", commit: "PRC_员工更新提交",
+      gate: ["3"],
       page: "td/b/p 派遣员工管理·更新导入弹窗",
       note: "按【身份证+姓名+结算单元】匹配生效合同, 只更新填了的列(联系电话/员工号/部门/岗位/职业病/服务费/工会/银行账号等); 提交直接落账 TC90+TC90_LIST" },
     { key: "bp3", id: "tc90_bp3", label: "续签导入", sheet: "人才派遣员工合同续签表",
       cols: 9, head: 4, check: "PRC_员工续签校验", commit: "PRC_员工续签提交",
+      gate: ["3"],
       page: "td/b/p 派遣员工管理·续签导入弹窗",
       note: "按【身份证+姓名】匹配生效合同(atb90r='3'); 提交写签订历史 TC90_QDLS 并置 atc90f='2'(已续签)" },
     { key: "bp4", id: "tc90_bp4", label: "新增保险导入", sheet: "人才派遣员工新增保险表",
       cols: 13, head: 4, check: "PRC_新增保险校验", commit: "PRC_新增保险提交",
+      gate: ["3"],
       page: "td/b/p 派遣员工管理·新增保险导入弹窗",
       note: "给在保合同新增险种: 填各险种参保属地/参保年月/缴费基数; 匹配【身份证+姓名】有效合同" },
   ];
@@ -175,9 +179,17 @@
   }
 
   // 东软弹窗[提交]键 → /proc 提交过程(有拒绝行时提交会跳过拒绝行/全跳, 先校验再提交)
+  // 旧弹窗 checkIsHave 门(tdbp_dialog_import*.js doCommit): 点击先服务端实数符合行,
+  // 0 行 → "没有符合条件的数据!" 且不调过程(新签门 ace10a ('3','4'), 更新/续签/新增保险门 '3';
+  // 校验键旧版无门, 不加)。过程侧空选集本就静默空转, 门在前端=忠实补齐。
   async function commit(t) {
     const r = runs[t.key];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传并校验"); return; }
+    await loadBatch(t); // 旧门=getCountByHql 点击时实查, 非页面缓存
+    if (!(r.rows || []).some(x => t.gate.includes(String(x.ace10a)))) {
+      ElementPlus.ElMessage.warning("没有符合条件的数据!");
+      return;
+    }
     try {
       await ElementPlus.ElMessageBox.confirm(
         `提交批次 ${r.ace}(${summary(t)})?\n提交后: ${t.key === "bp" ? "生成 AC01/TC90 待审行, 转新签审核台" : "直接落账合同表"}`,

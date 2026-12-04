@@ -31,12 +31,12 @@
     // ── B7-6 收官波五段 (081) ──
     { key: "lv", label: "发票管理", page: "财务管理 tdlv_cont", note: "TB99 发票管理面(SERVICE; money.js 导入配套)", sort: "aae036",
       q: "REQ-9c6f77fe53364b35b8048cedb13bd54a" },
-    { key: "lx", label: "发票申请(个人)", page: "财务管理 tdlx_cont", note: "TB99 个人发票申请(SERVICE)", sort: "aae036",
-      q: "REQ-daf9edafd2b341239366d2873b945c79" },
-    { key: "bl", label: "变更结算单元调转", page: "员工信息查询 tdbl_cont", note: "TB93 调转; 归档路由 tdblService.archiveForTransfer 在网关(动作键待表单域核)", sort: "aae036",
-      q: "REQ-3d16cfb28ee6419a821b1b43f255eb0a" },
-    { key: "bo", label: "劳动合同终止查询", page: "员工信息查询 tdbo_cont", note: "V_TC90 终止员工(SERVICE)", sort: "aae036",
-      q: "REQ-e5dfd051a90e4de8ac84804906cc3d59" },
+    { key: "lx", label: "发票申请(个人)", page: "财务管理 tdlx_cont", note: "V_TB97_GR 个人发票申请(旧 tdlx 主网格同款 store; 原 TB99 路由系候选序错位已修)", sort: "aae036",
+      q: "REQ-daf9edafd2b341239366d2873b945c79", store: "v_tb97_grStore_1" },
+    { key: "bl", label: "变更结算单元调转", page: "员工信息查询 tdbl_cont", note: "TC90 合同行选人调转(旧 tdbl 主网格 tc90Store_old 同款; 原 TB93 路由系候选序错位已修); 归档路由 tdblService.archiveForTransfer 在网关", sort: "aae036",
+      q: "REQ-3d16cfb28ee6419a821b1b43f255eb0a", store: "tc90Store_old" },
+    { key: "bo", label: "劳动合同终止查询", page: "员工信息查询 tdbo_cont", note: "V_TC90_ZZ 终止合同宽视图(旧 tdbo 主网格同款; 原 V_TC90 路由=全量合同含待审, 候选序错位已修)", sort: "aae036",
+      q: "REQ-e5dfd051a90e4de8ac84804906cc3d59", store: "v_tc90_zzStore" },
     { key: "da", label: "工资项目细项设置", page: "派遣工资 tdda_cont", note: "TB90 选单位→AA90 细项(updateAa90 路由在网关族)", sort: "aae036",
       q: "REQ-tdda_cont-tb90Store-Q" },
     { key: "dab", label: "工资账号维护", page: "派遣工资 tddab_cont", note: "TC90 工资账号(SERVICE)", sort: "aae036",
@@ -55,8 +55,8 @@
       q: "REQ-353af68215864109a067b80c718d8225" },
     { key: "dag", label: "到账批次查询", page: "未入册 tddag_cont", note: "TC01 到账行(未入册页, 查询腿活)",
       q: "REQ-1ad4d531c0d245dbb60866f367945c03" },
-    { key: "tdhaa", label: "工资发放查询(tdhaa)", page: "月费用 tddaa/tdhaa", note: "旧 td/h/aa 工资发放台账(月费用/发放流水宽视图)读面; 桥单 104 补面(096 待补清)", sort: "aae036",
-      q: "REQ-b27b59136ce24590bd6181da1d5d4df1" },
+    { key: "tdhaa", label: "工资发放查询(tdhaa)", page: "月费用 tddaa/tdhaa", note: "V_TB96 月费用宽视图(旧 tdhaa 主网格同款; 原 TB96 基表路由系候选序错位已修); 桥单 104 补面(096 待补清)", sort: "aae036",
+      q: "REQ-b27b59136ce24590bd6181da1d5d4df1", store: "v_tb96Store" },
   ];
 
   const st = reactive({ tab: "hb", grids: {} });
@@ -78,6 +78,9 @@
     const adv = g.adv.rows.filter(r => r.c && r.v !== "");
     adv.forEach((r, i) => { q["__f" + i + "c"] = r.c; q["__f" + i + "o"] = r.o; q["__f" + i + "v"] = r.v; });
     if (adv.length) q.__join = g.adv.join;
+    // 旧页主网格 store 直通: interactions.json 候选序=JSP ds.js include 序, 多 store 页会
+    // 命中未用 store(bo/bl/lx/tdhaa 四页甄别实证 2026-12-04), 页签显式 pin 旧网格实体
+    if (t.store) q.store = t.store;
     api.iquery(t.q, q).then(r => {
       g.rows = r.rows || [];
       g.total = r.totalCount || 0;
