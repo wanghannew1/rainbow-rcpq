@@ -394,7 +394,7 @@
             <el-form-item label="单位名称"><el-input v-model="st.az.q.aab004__like" style="width:140px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="查询"
               note="GET REQ-azaa_cont-ab01Store-query (AB01)">
-              <el-button type="primary" :loading="st.az.busy" @click="loadAz">查询</el-button>
+              <el-button type="primary" :loading="st.az.busy" @click="loadAz()">查询</el-button>
             </wb-dsf-tip>
           </el-form>
           <el-table :data="st.az.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickAz">
@@ -434,7 +434,7 @@
             <el-form-item label="单位名称"><el-input v-model="st.azab.q.aab004__like" style="width:140px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息变更" page="az/a/b azab_cont" area="单位基本信息变更" btn="查询"
               note="GET REQ-azab_cont-ab01Store-query">
-              <el-button type="primary" :loading="st.azab.busy" @click="loadAzab">查询</el-button>
+              <el-button type="primary" :loading="st.azab.busy" @click="loadAzab()">查询</el-button>
             </wb-dsf-tip>
           </el-form>
           <el-table :data="st.azab.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickAzab">
@@ -455,7 +455,7 @@
             <el-form-item label="单位名称"><el-input v-model="st.azad.q.aab004__like" style="width:140px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="查询"
               note="只读: GET REQ-azad_cont-ab01Store-Query (ab01Store_QueryList)">
-              <el-button type="primary" :loading="st.azad.busy" @click="loadAzad">查询</el-button>
+              <el-button type="primary" :loading="st.azad.busy" @click="loadAzad()">查询</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="信封打印"
               note="未接线: 打印域无后端">
@@ -574,7 +574,7 @@
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息变更申请" page="td/a/c tdac_cont" area="协议基本信息" btn="查询"
               note="GET REQ-tdac_cont-tb90Store-Q; 高级查询弹窗 REQ-tdac_dialog_query">
-              <el-button :loading="st.tdac.busy" @click="loadTdac">查询</el-button>
+              <el-button :loading="st.tdac.busy" @click="loadTdac()">查询</el-button>
             </wb-dsf-tip>
             <el-button @click="tdacQueryDlg">高级查询</el-button>
           </el-form>

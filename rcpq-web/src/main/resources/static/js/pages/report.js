@@ -131,7 +131,7 @@
           <el-form inline size="small">
             <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="查询" btn="查询合同"
               note="GET REQ-tdca_cont-tc90Store-Q (tc90Store 共表, 每页 10 行)">
-              <el-button :loading="st.busy" @click="loadTc90">查询合同</el-button>
+              <el-button :loading="st.busy" @click="loadTc90()">查询合同</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="生成名单"
               :note="'PROC '+ZR+K.gen+'(aaa030+aae002+flag='+K.flag+'+aae011+aaa020)'">
@@ -168,7 +168,7 @@
           <el-form inline size="small">
             <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›参保异议查询" page="五险一金 tdcan_cont" area="查询" btn="查询"
               note="GET REQ-tdcan_cont-tc9wStore-Q (tc9wStore_grid) 只读">
-              <el-button type="primary" :loading="yy.busy" @click="yyLoad">查询</el-button>
+              <el-button type="primary" :loading="yy.busy" @click="yyLoad()">查询</el-button>
             </wb-dsf-tip>
           </el-form>
           <el-table :data="yy.rows" size="small" border :height="tH(340)">
