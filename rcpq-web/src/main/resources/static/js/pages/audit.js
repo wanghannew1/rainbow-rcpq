@@ -90,8 +90,11 @@
     "21": { t: "员工变更审核 (bgsh)", page: "td/b/d tdbd_dialog_bgsh",
       q: [["REQ-4cc016388145489591ba495440abb522", "tc92Store", { atc920: "atb91z" }]],
       save: { code: "REQ-1d7d5f25ee0e42488fb1d37de84f3b98", kind: "doCbSh", label: "保存(doCbSh)" } },
+    // '22'(180 批): renew 行按 atb910 加载(旧 renewall.js initPage :69 setCondition),
+    // 服务端 doRenewAll 消费客户端行 aae100(旧 tdbdService.java :303 同构)
     "22": { t: "员工续签审核 (renewall)", page: "td/b/d tdbd_dialog_renewall",
-      q: [["REQ-tdbd_dialog_renewall-query", "tb91Store", { atb910: "atb910" }]],
+      q: [["REQ-tdbd_dialog_renewall-query", "tb91Store", { atb910: "atb910" }],
+          ["REQ-tdbd_dialog_renewall-query", "tc90Store_renew", { atb910: "atb910" }]],
       save: { code: "REQ-tdbd_dialog_renewall-save", kind: "doRenewAll", label: "保存(doRenewAll)" } },
     "23": { t: "员工终止审核 (zzsh)", page: "td/b/d tdbd_dialog_zzsh",
       q: [["REQ-a2095f1b762c465a88d08355f0a49614", "tc90Store", { atc900: "atb91z" }]],
@@ -100,11 +103,18 @@
     "27": { t: "员工清单后减少审核 (zhongzhi_sh)", page: "td/b/d tdbd_dialog_zhongzhi_sh",
       q: [["REQ-a2095f1b762c465a88d08355f0a49614", "tc90Store", { atc900: "atb91z" }]],
       save: { kind: "proc", label: "保存(员工清单后减少审核)" } },
+    // '24'(180 批): ab01 查询腿=旧 ygdzsh.js initPage :61-65(aab001=tb91 行 atb900);
+    // save 改 doYgdzsh 特征节(旧 :85 saveWithOther(tb91Store) 双 store 同 DC, 通用 update
+    // 单 store 丢 tb91 节——xuqsh :430 同款判据)
     "24": { t: "调转二级单位审核 (ygdzsh)", page: "td/b/d tdbd_dialog_ygdzsh",
-      q: [["REQ-tdbd_dialog_ygdzsh-tc90Store-Q", "tc90Store", { atc900: "atb91z" }]],
-      save: { code: "REQ-tdbd_dialog_ygdzsh-tc90Store-Save", kind: "update", label: "保存(update)" } },
+      q: [["REQ-tdbd_dialog_ygdzsh-tc90Store-Q", "tc90Store", { atc900: "atb91z" }],
+          ["REQ-tdbd_dialog_ygdzsh-tb90Store-Q", "ab01Store", { aab001: "atb900" }]],
+      save: { code: "REQ-tdbd_dialog_ygdzsh-tc90Store-Save", kind: "doYgdzsh", label: "保存(doYgdzsh)" } },
+    // '25'(180 批): tc92 查询腿=旧 jbbgsh.js initPage :51-53(atc920=atb91z)——缺此腿 '3' 支
+    // tc92 载荷为空→doJbbg 缺 aac001 必抛
     "25": { t: "基本信息变更审核 (jbbgsh)", page: "td/b/d tdbd_dialog_jbbgsh",
-      q: [["REQ-tdbd_dialog_jbbgsh-query", "tb91Store", { atb910: "atb910" }]],
+      q: [["REQ-tdbd_dialog_jbbgsh-query", "tb91Store", { atb910: "atb910" }],
+          ["REQ-tdbd_dialog_jbbgsh-query", "tc92Store", { atc920: "atb91z" }]],
       save: { code: "REQ-f6dcdbe7e8d14efab9ff23267cf8316d", kind: "doJbbg", label: "保存(doJbbg)" } },
     "26": { t: "调转结算单元审核 (dzjsdy)", page: "td/b/d tdbd_dialog_dzjsdy",
       q: [["REQ-3a8e273a00af485eb8a70895bcd4fb2c", "tb91Store", { atb910: "atb910" }]],
@@ -136,7 +146,7 @@
     f3: { atb911: "", atb912: "4", aae019: "", aab004: "" },
     rows3: [], sel3: [], busy3: false, page3: 1, total3: 0, size3: 10,
     rows3: [], sel3: [], busy3: false,
-    dlg: null, dlgRows: {}, dlgForm: { atb913: "", aae013: "" }, dlgBusy: false,
+    dlg: null, dlgRows: {}, dlgRowsAll: {}, dlgForm: { atb913: "", aae013: "" }, dlgBusy: false,
   });
 
   function qs(o) {
@@ -291,7 +301,7 @@
     if (rk === "22" && !(row.atb91z == null)) rk = "X";
     const d = DLGS[rk] || DLGS["23"];
     st.dlg = { key: rk, d, row, tab: "tdbd" };
-    st.dlgRows = {}; st.dlgForm = { atb912: "", aae013: "", atb913: row.atb913 || "" };
+    st.dlgRows = {}; st.dlgRowsAll = {}; st.dlgForm = { atb912: "", aae013: "", atb913: row.atb913 || "" };
     for (const [code, store, pkmap] of d.q) {
       const p = { store };
       // pkmap 书写方向={查询参数名: 行字段}(如 {atc920:"atb91z"}=tc92.atc920 ← 行.atb91z, 旧
@@ -302,14 +312,17 @@
       try {
         const r = await iquery(code, p);
         st.dlgRows[store] = (r.rows || [])[0] || null;
-      } catch (e) { st.dlgRows[store] = null; }
+        st.dlgRowsAll[store] = r.rows || []; // '22' renew 多行消费(180 批); 其余窗仍用 row0
+      } catch (e) { st.dlgRows[store] = null; st.dlgRowsAll[store] = []; }
     }
   }
   async function saveDlg() {
     const { d, row } = st.dlg;
     const s = d.save;
     // 决策必录门(179; 旧 bgsh.js doChange :25-35 form_2 必录语义: atb912 未选不可保存,
-    // '4'→aae013 必录; 本波 '21'/'X' 两 kind 先行, 其余 kind 族缺陷见 179 申报)
+    // '4'→aae013 必录)。180 批考据定谳: 五窗 20/22/24/25/26 旧侧**无活必录联动**(xinqsh :7/
+    // ygdzsh :7/renewall :7 三处 connect 全被注释=dzjsdy 无 connect/jbbgsh 无 doChange 函数;
+    // 五窗 JSP form_atb912/aae013 均无静态 required)——不挂门=忠实, 空 atb912 走各窗分支旧语义
     if (st.dlg.key === "21" || st.dlg.key === "X") {
       if (!st.dlgForm.atb912) return ElMessage.warning("请选择审核标志");
       if (st.dlgForm.atb912 === "4" && !st.dlgForm.aae013)
@@ -322,9 +335,30 @@
           { atb910: String(row.atb910), aae011: api.store.oper.aae011 });
         if (r.code !== 1) throw new Error(r.msg || ("code=" + r.code));
       } else if (s.kind === "doNew") {
+        // '20'=xinqsh(180 批; 旧 xinqsh.js doSave :99-148): '3'→跨年守卫 :111-116(aaa203/503/603
+        // 年段.substring(0,4)!=当前年 aae001(:1=DB time 'yyyy')且对应 atc90p/pa/w 空时,
+        // atc90r!=1(宽松)拦「该员工存在跨年补缴...」)+tc90.atb90r='3'(:121); '4'→'4'(:125);
+        // 空→两支皆不落(旧 :102/:124 双 else 不写); tb91 决策字段随真值(空=null 同旧 :71 置空)
+        const tc90 = Object.assign({}, st.dlgRows["tc90Store"] || { atc900: row.atb91z });
+        const b912 = st.dlgForm.atb912;
+        if (b912 === "3") {
+          const seg4 = v => (v == null ? "" : String(v)).substring(0, 4);
+          const cur = String(new Date().getFullYear());
+          const blocked =
+            (seg4(tc90.aaa203) !== cur && (tc90.atc90p == null || tc90.atc90p === "")) ||
+            (seg4(tc90.aaa503) !== cur && (tc90.atc90w === "" || tc90.atc90w == null)) ||
+            (seg4(tc90.aaa603) !== cur && (tc90.atc90pa === "" || tc90.atc90pa == null));
+          if (blocked && tc90.atc90r != 1) { // 旧 :112 宽松 != 1 原样("1"!=1→false 放行)
+            st.dlgBusy = false;
+            return ElMessage.error("该员工存在跨年补缴，需要业务员先办理跨年缴费基数确认!");
+          }
+          tc90.atb90r = "3";
+        } else if (b912 === "4") {
+          tc90.atb90r = "4";
+        }
         await api.interaction(s.code, {
-          tc90: st.dlgRows["tc90Store"] || { atc900: row.atb91z },
-          tb91: stamp91(row, { atb913: st.dlgForm.atb913, aae013: st.dlgForm.aae013 || null }),
+          tc90,
+          tb91: stamp91(row, { atb912: b912 || null, aae013: st.dlgForm.aae013 || null }),
         });
       } else if (s.kind === "doCbSh") {
         // '21'=bgsh(179): 旧 bgsh.js doSave form_2=atb912+aae013 两字段(bgsh.jsp:889/:895 desc
@@ -343,17 +377,67 @@
           tb91: stamp91(row, { atb912: st.dlgForm.atb912, aae013: st.dlgForm.aae013 || null }),
         });
       } else if (s.kind === "doJbbg") {
-        await api.interaction(s.code, {
-          tc92: st.dlgRows["tc92Store"] || {}, tb91: stamp91(row, { atb913: st.dlgForm.atb913 }),
-        });
+        // '25'=jbbgsh(180 批; 旧 jbbgsh.js doSave :14-45): 无必录联动(无 doChange 函数);
+        // '3'→confirm「审核通过将同步基本信息、派遣员工信息，是否确定审核该变更申请。」
+        // (:19 verbatim 含全角句号)→REQ-f6cdbe7 doJbbg(:22-23); 否则('4'/空)→旧 else 支双
+        // deleteAllRows(:34-35)→REQ-tdbd_dialog_jbbgsh-save update 通道物理删(:36-37)——
+        // 撤回=物理删系旧服务端既定语义(tdbdService.java doNew else :240-241 TC90_BG 同族),
+        // 网关 doJbbgBack 特征节(通用 update 单 store 丢 tb91 节)
+        const b912 = st.dlgForm.atb912;
+        const tb91Row = stamp91(row, { atb912: b912 || null, aae013: st.dlgForm.aae013 || null });
+        if (b912 === "3") {
+          try { await ElMessageBox.confirm("审核通过将同步基本信息、派遣员工信息，是否确定审核该变更申请。", "提示信息"); }
+          catch (e) { st.dlgBusy = false; return; }
+          await api.interaction(s.code, { tc92: st.dlgRows["tc92Store"] || {}, tb91: tb91Row });
+        } else {
+          await api.interaction("REQ-tdbd_dialog_jbbgsh-save",
+            { tc92: st.dlgRows["tc92Store"] || {}, tb91: tb91Row });
+        }
       } else if (s.kind === "doRenewAll") {
-        await api.interaction(s.code, { new: [], tb91: stamp91(row, { atb913: st.dlgForm.atb913 }) });
+        // '22'=renewall(180 批; 旧 renewall.js doSave :24-52): renew 行按 atb910 加载(initPage
+        // :69); '3'→loop parseInt(aae002,10)≤当前月→aae100='1' else '0'+atb90r='3'(:29-38,
+        // 注释"续签合同还没有开始计费,则原合同仍然有效"); '4'→loop atb90r='4'(:40-43); 空→
+        // 两支皆不落; 服务端 doRenewAll 消费客户端 aae100(旧 tdbdService.java :303 同构)
+        const b912 = st.dlgForm.atb912;
+        const src = st.dlgRowsAll["tc90Store_renew"] || [];
+        const d0 = new Date();
+        const curr = String(d0.getFullYear()) + String(d0.getMonth() + 1).padStart(2, "0");
+        const shaped = src.map(r0 => {
+          const o = Object.assign({}, r0);
+          if (b912 === "3") {
+            const n = parseInt(o.aae002, 10); // 旧 :32 parseInt 原样(空/非数→NaN→'0')
+            o.aae100 = (!isNaN(n) && n <= Number(curr)) ? "1" : "0";
+            o.atb90r = "3";
+          } else if (b912 === "4") o.atb90r = "4";
+          return o;
+        });
+        await api.interaction(s.code,
+          { new: shaped, tb91: stamp91(row, { atb912: b912 || null, aae013: st.dlgForm.aae013 || null }) });
       } else if (s.kind === "doJsdy") {
-        await api.interaction(s.code, { tb91: stamp91(row), atb930: row.atb900 });
-      } else if (s.kind === "update") {
-        const main = st.dlgRows[Object.keys(st.dlgRows)[0]] || {};
-        await api.interaction(s.code, { rows: [Object.assign({}, main,
-          { atb90r: "3", aae100: "1", atb912: "3", bae036: api.nowLocal(), ...api.operBae() })] });
+        // '26'=dzjsdy(180 批; 旧 dzjsdy.js doSave :15-25): tb91Store 整行 setInteraction
+        // REQ-0ccf.save()——决策 atb912/aae013 随 form_2 绑定入行; 服务端 doJsdy 按 atb912
+        // 分支('3'→TC90_LIST 调转, 否则→DELETE tc90_list 物理删, tdbdService.java :394);
+        // 空值→else 支=旧行为忠实(五窗无活门)
+        await api.interaction(s.code, {
+          tb91: stamp91(row, { atb912: st.dlgForm.atb912 || null, aae013: st.dlgForm.aae013 || null }),
+          atb930: row.atb900,
+        });
+      } else if (s.kind === "doYgdzsh") {
+        // '24'=ygdzsh(180 批; 旧 ygdzsh.js doSave :73-91): '3'→tc90 atb90r='3'+ab01Store 三
+        // 字段 aab001_1/id_1/aab004_1(:77-80); '4'→atb90r='4'(:82); 双 store 同 DC 保存
+        // (saveWithOther(tb91Store) :85, 非数组形态)→特征节 doYgdzsh
+        const tc90 = Object.assign({}, st.dlgRows["tc90Store"] || {});
+        const b912 = st.dlgForm.atb912;
+        const ab01 = st.dlgRows["ab01Store"] || {};
+        if (b912 === "3") {
+          tc90.atb90r = "3";
+          tc90.aab001_1 = ab01.aab001; tc90.id_1 = ab01.id; tc90.aab004_1 = ab01.aab004;
+        } else if (b912 === "4") {
+          tc90.atb90r = "4";
+        }
+        await api.interaction(s.code, {
+          tc90, tb91: stamp91(row, { atb912: b912 || null, aae013: st.dlgForm.aae013 || null }),
+        });
       }
       ElMessage.success("已保存");
       st.dlg = null; load();

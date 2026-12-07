@@ -92,6 +92,23 @@ class TdbdStateMachineCases(
 
     private fun String.toBigDecimalOrNull(): BigDecimal? = runCatching { BigDecimal(this) }.getOrNull()
 
+    /** tb91 盖章行落库(180 批统一收口): 有 atb910 且行在 → em.find+applyRow(部分载荷只动
+     *  载荷列, 179 doXuqsh 先例泛化——toEntity+em.merge 整体覆写会把未提供列 null 冲掉);
+     *  无 atb910/查无行 → 整行 persist(旧 DC 新增行同款)。 */
+    private fun applyTb91(tb91Row: Map<String, Any?>): TB91 {
+        val id = (tb91Row["atb910"] as? Number)?.toLong()
+            ?: tb91Row["atb910"]?.toString()?.toLongOrNull()
+        val current = id?.let { em.find(TB91::class.java, it) }
+        if (current == null) {
+            val fresh = toEntity<TB91>(tb91Row)
+            em.persist(fresh)
+            return fresh
+        }
+        applyRow(current, tb91Row)
+        em.merge(current)
+        return current
+    }
+
     /** 测试用户 */
     private fun applyTestUser(target: Any) {
         val kv = mapOf(
@@ -106,9 +123,8 @@ class TdbdStateMachineCases(
     @Transactional
     fun doNew(tc90Row: Map<String, Any?>, tb91Row: Map<String, Any?>): Map<String, Any?> {
         val tc90 = toEntity<TC90>(tc90Row)
-        val tb91 = toEntity<TB91>(tb91Row)
         if (tc90.atc900 == null) em.persist(tc90) else em.merge(tc90)
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        applyTb91(tb91Row) // 180 批: 部分载荷 find+applyRow, 防未提供列 null 覆写
         var archived = false
         if (tc90.atb90r == "3") {
             val hist = copyTc90ToList(tc90)
@@ -149,7 +165,6 @@ class TdbdStateMachineCases(
     @Transactional
     fun doJbbg(tc92Row: Map<String, Any?>, tb91Row: Map<String, Any?>): Map<String, Any?> {
         val tc92 = toEntity<TC92>(tc92Row)
-        val tb91 = toEntity<TB91>(tb91Row)
         val aac001 = tc92.aac001 ?: throw IllegalArgumentException("缺少 aac001")
         var updated = 0
         // 身份证变更(原语义: aac002 变 → 广播 aac002/aac004/aac006)
@@ -177,7 +192,7 @@ class TdbdStateMachineCases(
                 updated += jdbcTemplate.update("UPDATE $tb SET aac003=? WHERE aac001=?", tc92.aac003, aac001)
             }
         }
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        applyTb91(tb91Row) // 180 批: tb91 决策盖章 find+applyRow(部分载荷)
         return mapOf("aac001" to aac001, "updatedRows" to updated)
     }
 
@@ -210,7 +225,7 @@ class TdbdStateMachineCases(
             if (tc90.atc900 == null) em.persist(tc90) else em.merge(tc90)
             saved++
         }
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        applyTb91(tb91Row) // 180 批: tb91 决策盖章 find+applyRow(部分载荷)
         return mapOf("flippedOld" to flipped, "savedNew" to saved)
     }
 
@@ -317,7 +332,7 @@ class TdbdStateMachineCases(
         } else {
             affected = jdbcTemplate.update("DELETE FROM tc90_list WHERE atb910=?", tb91.atb910)
         }
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        applyTb91(tb91Row) // 180 批: tb91 决策盖章 find+applyRow(部分载荷)
         return mapOf("affected" to affected, "tb930" to tb930)
     }
 
@@ -336,7 +351,6 @@ class TdbdStateMachineCases(
     @Transactional
     fun doBg(tc90Row: Map<String, Any?>, tb91Row: Map<String, Any?>): Map<String, Any?> {
         val tc90 = toEntity<TC90>(tc90Row)
-        val tb91 = toEntity<TB91>(tb91Row)
         val atc900 = tc90.atc900 ?: throw IllegalArgumentException("缺少 atc900")
         // TC90_LIST 在执行行同步 45 字段
         val actives = em.createQuery(
@@ -375,7 +389,7 @@ class TdbdStateMachineCases(
             em.persist(js)
         }
         if (tc90.atc900 != null && tc90.atc900 == atc900) em.merge(tc90)
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        applyTb91(tb91Row) // 180 批: tb91 决策盖章 find+applyRow(部分载荷)
         return mapOf("atc900" to atc900, "syncedListRows" to actives.size)
     }
 
@@ -449,7 +463,7 @@ class TdbdStateMachineCases(
                 jdbcTemplate.update("UPDATE tc9e SET atc9v1=? WHERE atc900=?", aaa004N, atc900)
             }
         }
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        applyTb91(tb91Row) // 180 批: tb91 决策盖章 find+applyRow(部分载荷)
         return mapOf("atc900" to atc900, "applied" to (tb91.atb912 == "3"))
     }
 
@@ -507,5 +521,51 @@ class TdbdStateMachineCases(
         return mapOf("renewAtc900" to renew.atc900, "renewAtb90r" to renew.atb90r,
             "renewAae100" to renew.aae100, "tempAtc900" to temp.atc900,
             "tempAtb90r" to temp.atb90r, "tempAae100" to temp.aae100)
+    }
+
+    // ---------- doYgdzsh 调转二级单位审核(180 批) ----------
+
+    /**
+     * '24' ygdzsh 保存(旧 ygdzsh.js doSave :73-91 客户端写值后整行保存): '3'→tc90.atb90r='3'
+     * +ab01 三字段 aab001_1/id_1/aab004_1(:77-80); '4'→atb90r='4'(:82); 空→两支皆不落(五窗
+     * 无活必录联动, ygdzsh.js :7 connect 注释死)。旧保存=tc90Store_detail 主 store+
+     * saveWithOther(tb91Store) 同 DC(:84-89)双 store 原子——通用 update 通路单 store 会丢
+     * tb91 节, 按特征节路由(xuqsh 同款判据); 分支值随客户端载荷, 服务端 em.find+applyRow
+     * 只动载荷列(部分载荷不 null 覆写)。
+     */
+    @Transactional
+    fun doYgdzsh(tc90Row: Map<String, Any?>, tb91Row: Map<String, Any?>): Map<String, Any?> {
+        val atc900 = (tc90Row["atc900"] as? Number)?.toLong()
+            ?: tc90Row["atc900"]?.toString()?.toLongOrNull()
+            ?: throw IllegalArgumentException("缺少 tc90.atc900")
+        val tc90 = em.find(TC90::class.java, atc900)
+            ?: throw IllegalArgumentException("合同不存在: $atc900")
+        applyRow(tc90, tc90Row)
+        em.merge(tc90)
+        val tb91 = applyTb91(tb91Row)
+        return mapOf("atc900" to atc900, "atb910" to tb91.atb910, "atb90r" to tc90.atb90r)
+    }
+
+    // ---------- doJbbgBack 基本信息变更审核不通过撤回(180 批) ----------
+
+    /**
+     * '25' jbbgsh else 支(旧 jbbgsh.js :33-41): atb912!='3'(含'4'/空)→tc92Store_jiben+
+     * tb91Store 双 deleteAllRows→REQ-tdbd_dialog_jbbgsh-save update 通道同删(:34-37)——
+     * 撤回=物理删系旧服务端既定语义(tdbdService.java doNew else 支 :240-241 bulkUpdate
+     * delete TC90_BG 同族先例; 本侧 UpdateExecutor "deleted"→em.remove 同通路), 按旧语义
+     * 物理删+备案(铁律 8 撤回类例外, 指导方 180 批裁定参考)。双 store 原子走特征节
+     * (通用 update 单 store 会丢 tb91 节)。
+     */
+    @Transactional
+    fun doJbbgBack(tc92Row: Map<String, Any?>, tb91Row: Map<String, Any?>): Map<String, Any?> {
+        var del92 = 0
+        var del91 = 0
+        val atc920 = (tc92Row["atc920"] as? Number)?.toLong()
+            ?: tc92Row["atc920"]?.toString()?.toLongOrNull()
+        if (atc920 != null) em.find(TC92::class.java, atc920)?.let { em.remove(it); del92 = 1 }
+        val atb910 = (tb91Row["atb910"] as? Number)?.toLong()
+            ?: tb91Row["atb910"]?.toString()?.toLongOrNull()
+        if (atb910 != null) em.find(TB91::class.java, atb910)?.let { em.remove(it); del91 = 1 }
+        return mapOf("deletedTc92" to del92, "deletedTb91" to del91)
     }
 }

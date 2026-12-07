@@ -437,6 +437,27 @@ class InteractionGatewayController(
             return mapOf("interaction" to code, "doXuqsh" to tdbdCases.doXuqsh(renew, xtb91, temp))
         }
 
+        // td/b/d ygdzsh/jbbgsh 双 store 特征节路由(180 批): 两 REQ 注册面 bean=
+        // LemisBusinessMgrPoJo method=update, 通用 rows 通道单 store 会丢 tb91 节(旧
+        // saveWithOther 同 DC 双 store, ygdzsh.js :85/jbbgsh.js :37)——带特征节 body 才入此,
+        // 通用 update 形状不受影响(xuqsh 同款判据)。
+        if (code == "REQ-tdbd_dialog_ygdzsh-tc90Store-Save" && body["tb91"] is Map<*, *>) {
+            @Suppress("UNCHECKED_CAST")
+            val tc90r = body["tc90"] as? Map<String, Any?>
+                ?: return mapOf("error" to "缺少 tc90", "code" to -30001)
+            val b91 = body["tb91"] as? Map<String, Any?>
+                ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
+            return mapOf("interaction" to code, "doYgdzsh" to tdbdCases.doYgdzsh(tc90r, b91))
+        }
+        if (code == "REQ-tdbd_dialog_jbbgsh-save" && body["tc92"] is Map<*, *> && body["tb91"] is Map<*, *>) {
+            @Suppress("UNCHECKED_CAST")
+            val tc92r = body["tc92"] as? Map<String, Any?>
+                ?: return mapOf("error" to "缺少 tc92", "code" to -30001)
+            val b91 = body["tb91"] as? Map<String, Any?>
+                ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
+            return mapOf("interaction" to code, "doJbbgBack" to tdbdCases.doJbbgBack(tc92r, b91))
+        }
+
         // td/b/c 合同变更用例路由
         if (spec.bean?.endsWith("TdbcService") == true && spec.method == "saveUpdate") {
             val tc92 = (body["tc92"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tc92", "code" to -30001)
