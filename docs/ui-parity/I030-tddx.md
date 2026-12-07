@@ -172,6 +172,7 @@ wb-dsf-tip 4 处全挂（menu=人才派遣管理›派遣费用管理›经济�
 ## 八、运行时一证（8091 只读探针）
 
 - 产物：`work/tddx_live_probe.json`＋`work/tddx_fix_probe.json`＋三截图（tddx_live.png/tddx_imp_dlg.png/tddx_qry_dlg.png）；脚本 `work/probe_tddx_live.py`＋`work/probe_tddx_fix.py`（JSESSIONID 会话 A59978CD）。
+- **【190 批产物归属勘正，189 验收裁定】**：上列 imp 4/4＋verdict=true＋ReferenceError 硬证的**实际载体是 probe_tddx_fix.py**（初版 live 脚本 :89 实点段残留 `el.click()` 死写法——div 原生点击不触发 dijit connect 链，致 imp 枚举缺 `id_down` 前缀＋jsbcj 捕获系统性 null；189 回执 §六归属记载不确）。fix 逻辑已并回 live 脚本（dijit 直呼＋selector 补 `[id^="id_"]`）并**修复版复跑全绿 verdict=true**（`work/tddx_live_probe.json` 现为真证，189 验收方复跑覆盖件已被修复版取代）。
 - 主面 tab1 4 键全活文案吻合（已录入补偿金查询/新增/保存/重新计算补偿金）＋表单 22 字段标签全数实读吻合＋jsid_aac002 QS 在案；tab2 8 键枚举齐＋**jsid_jsbcj1 visible=false（JS :34 隐藏实拍）**＋qs_atb931 在案。
 - **挂而即死硬证**：`dijit.byId('jsid_jsbcj').onClick()` 直呼→同步抛 **`ReferenceError: row is not defined`**（调 proc 前抛出，零网络副作用，纯只读）。技法课：`el.click()` 原生点击 div 不触发 dijit connect 链，须 dijit 实例直呼（bgMask el.click() 课的 dijit 反例）。
 - imp 弹窗 4 键全活（导入/提交/关闭/模板下载 id_down）＋双页签（导入数据/失败数据）在案；query 弹窗 6 键全活（查询/重置/删除/关闭/打印确认单/打印协议书）。
