@@ -21,8 +21,8 @@
 | ②ds.js rowSetName | tb97Store.ds.js/tb97Store_1.ds.js＝TB97；tb97_bpStore.ds.js/tb97_bpStore_1.ds.js＝TB97_BP；tb97_bp01Store 族＝TB97_BP01；tb97_bp02Store 族＝TB97_BP02（8 件均在 pages/td/l/y/ 本目录）——与 com.neusoft.lemis.apps.entities.baseDB.T.* 四实体一一对应 |
 | ③cont.js 实挂 | tdly_cont.js:3-9 六 connect（query/reset/三导入/del 全活）＋doQuery :26 REQ-376802645ecf424583ec804a52ef92f6＋doDel :110 REQ-bf843c70630d454f8beb487f4e03cb59；三弹窗 js 各 4 connect（:4-7，import/commit/close/down 全活） |
 
-双副本复验：`src/main/webapp/pages/td/l/y` vs `work/rcpq_backup_20261126_pre_fresh/lemis/pages/td/l/y`
-diff -rq **exit=0 IDENTICAL**（本批复验）。
+双副本复验：`src/main/webapp/pages/td/l/y` vs `src/main/webapp/lemis/pages/td/l/y`
+diff -rq **exit=0 IDENTICAL**（186 批精化改引可复现仓内路径；原引 work/rcpq_backup_20261126_pre_fresh 外部备份已不存在，实体经指导方复验与本批复验均 IDENTICAL）。
 
 ### ②.1 主面（tdly_cont.jsp 105L＋tdly_cont.js 126L）
 
@@ -80,46 +80,46 @@ diff -rq **exit=0 IDENTICAL**（本批复验）。
 
 | 新面 | 端点/proc | 锚 |
 |---|---|---|
-| BANKS 三银行块 | /import/sys/{tb97_bp,bp01,bp02} 引擎上传＋PRC_…校验/提交 proc 对 | money.js:15-27（BANKS 配置含 note 列说明）/:34-67（上传）/:70-93（commitBank，checkIsHave 门**服务端实数**，:70 注释引旧 impgh:26 三处） |
-| 模板下载 | /import/sys/{id}/template（sys_import_mapping 元数据反向生成） | money.js:95-107 |
-| 批次回显 | /wb/batch/{ace100} 单网格＋标签 | money.js:61-63/:122-123；WorkbenchController.kt:174-176 白名单列 |
-| 最近到账 | /wb/arrivals?aae011=会话经办人 | money.js:109-114；WorkbenchController.kt:352-360（**桥单136 T4 收敛** aae011 过滤=旧 tdly_cont.js:23 语义恢复；缺经办人=不见数；atb970 DESC LIMIT 50＝工作台自裁量备案） |
-| 到账删除 | /wb/arrival-delete | money.js:190-208；WorkbenchController.kt:473-487（**桥单136 T3 忠实移植**：守卫 atb972>0 无 dstatus 限定＋「被选中的到账信息有的已核销欠费，无法批量删除!」verbatim＋DSTATUS='-1'＋空选「请至少选择一条数据!」；旧=客户端守卫+REQ 整行 update，新=服务端守卫+显式事务＝备案） |
-| 工行单笔表单 | /wb/arrival-batch | money.js:116-134/:160-171；WorkbenchController.kt:123-125（审计 wb:arrival-batch）——⑤新有旧无（册05 发现2 备案） |
+| BANKS 三银行块 | /import/sys/{tb97_bp,bp01,bp02} 引擎上传＋PRC_…校验/提交 proc 对 | money.js:16-28（BANKS 配置含 note 列说明；gs=:17-19/jh=:20-24/jlyh=:25-28）/:35-54（uploadBank）/:74-94（commitBank，checkIsHave 门**服务端实数**，:72-73 注释引旧 impgh:26 三处）【186 批行锚复核】 |
+| 模板下载 | /import/sys/{id}/template（sys_import_mapping 元数据反向生成） | money.js:96-108【186 批行锚复核】 |
+| 批次回显 | /wb/batch/{ace100} 单网格＋标签 | money.js:62-63（checkBank 内）；WorkbenchController.kt:174-176 白名单列【186 批行锚复核：原引 :122-123 系认领 sel 声明行，失效摘除】 |
+| 最近到账 | /wb/arrivals?aae011=会话经办人 | money.js:110-118（loadLists）；WorkbenchController.kt:352-360（**桥单136 T4 收敛** aae011 过滤=旧 tdly_cont.js:23 语义恢复；缺经办人=不见数；atb970 DESC LIMIT 50＝工作台自裁量备案）【186 批行锚复核】 |
+| 到账删除 | /wb/arrival-delete | money.js:191-208（arrivalDelete）；WorkbenchController.kt:473-487（**桥单136 T3 忠实移植**：守卫 atb972>0 无 dstatus 限定＋「被选中的到账信息有的已核销欠费，无法批量删除!」verbatim＋DSTATUS='-1'＋空选「请至少选择一条数据!」；旧=客户端守卫+REQ 整行 update，新=服务端守卫+显式事务＝备案）【186 批行锚复核】 |
+| 工行单笔表单 | /wb/arrival-batch | money.js:210-228（arriveRun，:213 /arrival-batch）；WorkbenchController.kt:123-125（审计 wb:arrival-batch）——⑤新有旧无（册05 发现2 备案）【186 批行锚复核：原引 :116-134/:160-171 系桥单136 认领块插入后的行漂移，该两段现为认领域 loadClaim/searchEmp/claimConfirm/claimUnconfirm】 |
 | proc 对六过程 | 工行校验/提交＝TdbpImportCases.kt:1822-1864/:2847；建行＝:1928-1931/:2866-2875；吉林＝:1887-1897/:1934-1937/:2885-2894 | 05 册 §2-5 同锚 |
 | e2e 运行时证据 | e2e_import_sys.py §8 三银行引擎路在册绿（59 断言套件段）；e2e_business.py 步 8 单笔链（造批→校验→提交→TB97 ≥1 行） | 仓 scripts/ |
 
-边界：认领块/取消确认（money.js:128-167，桥单136）＝**I150 tdld 域**，本页 ③.9 不认领；
+边界：认领块/取消确认（money.js:124-176＝loadClaim :124-128/searchEmp :130-141/claimConfirm :142-156/claimUnconfirm :160-176，桥单136）＝**I150 tdld 域**，本页 ③.9 不认领；【186 批行锚复核】
 发票块＝I148（06 册）。
 
 ### ③.9 按键对应关系表（177 任务1；六类封闭枚举＋修订一三分判据）
 
 | # | 功能 | 旧键［旧·代码锚］ | 新键［新·代码锚］ | 类型 | 判定 |
 |---|---|---|---|---|---|
-| P1 | 主面查询 | jsid_query［cont.js:3/:20-33，REQ-3768026…，aae011 硬过滤＋aae036 区间，atb970 asc］ | 最近到账 /wb/arrivals?aae011=［money.js:109-114；WBC.kt:352-360 桥单136 T4 收敛］ | ②通路替换 | aae011 过滤语义已收敛恢复；atb970 DESC＋LIMIT 50＝自裁量备案；aab004/aae036 条件面缺＝随 P20 ④申报＝(b)备案+缺口申报 |
+| P1 | 主面查询 | jsid_query［cont.js:3/:20-33，REQ-3768026…，aae011 硬过滤＋aae036 区间，atb970 asc］ | 最近到账 /wb/arrivals?aae011=［money.js:110-118；WBC.kt:352-360 桥单136 T4 收敛］ | ②通路替换 | aae011 过滤语义已收敛恢复；atb970 DESC＋LIMIT 50＝自裁量备案；aab004/aae036 条件面缺＝随 P20 ④申报＝(b)备案+缺口申报 |
 | P2 | 清空 | btn_reset［cont.js:4/:13-19］ | 无对象（条件面缺） | ④旧有新无 | 随查询面批次 A45 口径（同 I028 P1 网格收窄判例）；(b)备案 |
-| P3 | 删除（逻辑删） | btn_del［cont.js:9/:94-126，atb972>0 守卫＋dstatus='-1'＋REQ-bf843c70］ | arrivalDelete→/wb/arrival-delete［money.js:190-208；WBC.kt:473-487 桥单136 T3，守卫+文案 verbatim］ | ①直映 | 一致（形状差异备案：旧客户端守卫+REQ 整行/新服务端守卫+显式事务）＝(a) |
-| P4 | 到账导入（工行）开窗 | jsid_import_gh［cont.js:5/:37-55 弹窗门］ | BANKS·工商银行块（弹窗工作台化归并）［money.js:15-27］ | ③合并 | 弹窗四键→块内分键承接（P7-P10）＝(b)备案 |
+| P3 | 删除（逻辑删） | btn_del［cont.js:9/:94-126，atb972>0 守卫＋dstatus='-1'＋REQ-bf843c70］ | arrivalDelete→/wb/arrival-delete［money.js:191-208；WBC.kt:473-487 桥单136 T3，守卫+文案 verbatim］ | ①直映 | 一致（形状差异备案：旧客户端守卫+REQ 整行/新服务端守卫+显式事务）＝(a) |
+| P4 | 到账导入（工行）开窗 | jsid_import_gh［cont.js:5/:37-55 弹窗门］ | BANKS·工商银行块（弹窗工作台化归并）［money.js:16-28（gs=:17-19）］ | ③合并 | 弹窗四键→块内分键承接（P7-P10）＝(b)备案 |
 | P5 | 到账导入（建行）开窗 | jsid_import_jh［cont.js:6/:56-74］ | BANKS·建设银行块 | ③合并 | 同上 |
 | P6 | 到账导入（吉林银行）开窗 | jsid_import_jlyh［cont.js:7/:75-93］ | BANKS·吉林银行块 | ③合并 | 同上 |
-| P7 | 弹窗·导入（工行） | jsid_import［impgh.js:4/:50-81，Import("tb97_bp") 上传即校验] | uploadBank→/import/sys/tb97_bp［money.js:34-67］ | ②通路替换 | 引擎路批次机同源；上传即校验 vs 分键＝通道形状差异备案（R095）＝(b) |
-| P8 | 弹窗·提交（工行） | jsid_commit［impgh.js:5/:18-49，checkIsHave 门＋PRC_工行到账导入提交 2 参］ | commitBank 同门同名 proc［money.js:70-93；TdbpImportCases.kt:2847］ | ①直映 | 一致（门点形状差异已备案 R079/R094 族）＝(a) |
+| P7 | 弹窗·导入（工行） | jsid_import［impgh.js:4/:50-81，Import("tb97_bp") 上传即校验] | uploadBank→/import/sys/tb97_bp［money.js:35-54］ | ②通路替换 | 引擎路批次机同源；上传即校验 vs 分键＝通道形状差异备案（R095）＝(b) |
+| P8 | 弹窗·提交（工行） | jsid_commit［impgh.js:5/:18-49，checkIsHave 门＋PRC_工行到账导入提交 2 参］ | commitBank 同门同名 proc［money.js:74-94；TdbpImportCases.kt:2847］ | ①直映 | 一致（门点形状差异已备案 R079/R094 族）＝(a) |
 | P9 | 弹窗·关闭（工行） | jsid_close［impgh.js:6/:11-15］ | 无对象（工作台无弹窗） | ④旧有新无 | 工作台化结构性吸收，非缺陷＝(b)备案 |
-| P10 | 弹窗·模板下载（工行） | id_down［impgh.js:7/:113-119 specialExport1］ | /import/sys/tb97_bp/template［money.js:95-107］ | ①直映 | 一致（台账口径：列头文案差异无害，R082/R096）＝(a) |
+| P10 | 弹窗·模板下载（工行） | id_down［impgh.js:7/:113-119 specialExport1］ | /import/sys/tb97_bp/template［money.js:96-108］ | ①直映 | 一致（台账口径：列头文案差异无害，R082/R096）＝(a) |
 | P11 | 弹窗·导入（建行） | jsid_import［impjh.js:4/:50-81 tb97_bp01］ | /import/sys/tb97_bp01 | ②通路替换 | 同 P7 |
-| P12 | 弹窗·提交（建行） | jsid_commit［impjh.js:5/:18-49 列位移 ABP002 金额/ABP003 户名］ | commitBank→同名 proc［money.js:19-22；TdbpImportCases.kt:2866-2875］ | ①直映 | 一致（R080/R089）＝(a) |
+| P12 | 弹窗·提交（建行） | jsid_commit［impjh.js:5/:18-49 列位移 ABP002 金额/ABP003 户名］ | commitBank→同名 proc［money.js:20-24；TdbpImportCases.kt:2866-2875］ | ①直映 | 一致（R080/R089）＝(a) |
 | P13 | 弹窗·关闭（建行） | jsid_close［impjh.js:6］ | 无对象 | ④旧有新无 | 同 P9 |
 | P14 | 弹窗·模板下载（建行） | id_down［impjh.js:7/:113-119］ | /import/sys/tb97_bp01/template | ①直映 | 同 P10 |
 | P15 | 弹窗·导入（吉林） | jsid_import［impjlyh.js:4/:50-81 tb97_bp02］ | /import/sys/tb97_bp02 | ②通路替换 | 同 P7 |
-| P16 | 弹窗·提交（吉林） | jsid_commit［impjlyh.js:5/:18-49 ATB97Y/Z 特有］ | commitBank→同名 proc［money.js:23-26；TdbpImportCases.kt:2885-2894］ | ①直映 | 一致（R081/R090）＝(a) |
+| P16 | 弹窗·提交（吉林） | jsid_commit［impjlyh.js:5/:18-49 ATB97Y/Z 特有］ | commitBank→同名 proc［money.js:25-28；TdbpImportCases.kt:2885-2894］ | ①直映 | 一致（R081/R090）＝(a) |
 | P17 | 弹窗·关闭（吉林） | jsid_close［impjlyh.js:6］ | 无对象 | ④旧有新无 | 同 P9 |
 | P18 | 弹窗·模板下载（吉林） | id_down［impjlyh.js:7/:113-119 4 列模板］ | /import/sys/tb97_bp02/template | ①直映 | 同 P10 |
 | P19 | 主网格 9 列浏览 | grid_1［JSP:74-88：aab004＋atb974/atb971/aae013/atb973/atb972/aae114/aae019/aae036/aae020］ | 最近到账 7 列［WBC.kt:358 SELECT atb970/atb974/aab004/atb931/atb971/atb972/atb973］ | ②通路替换 | 列集差异备案：旧 aae013/aae114/aae019/aae036/aae020 收窄未承接；新含 atb931 结算单元（旧网格无）＝(b)备案+缺口随 A45 |
 | P20 | 查询条件件 | form_1 aae036_b/e＋aab004 rlike［JSP:42/:48/:54］ | 无条件面 | ④旧有新无 | aab004/aae036 条件缺口申报候二阶段（A45 查询面批次同族）＝(b)＋缺口申报 |
-| P21 | 弹窗 tab1 导入数据网格 | jsid_grid_1［impgh.jsp:27-40，7 列 ace10a 分格 doQuery check/commit］ | /wb/batch/{ace100} 单网格＋标签［money.js:61-63/:122-123］ | ②通路替换 | 一致（展示形状差异：双网格→单网格+标签，R083/R097）＝(b) |
+| P21 | 弹窗 tab1 导入数据网格 | jsid_grid_1［impgh.jsp:27-40，7 列 ace10a 分格 doQuery check/commit］ | /wb/batch/{ace100} 单网格＋标签［money.js:62-63］ | ②通路替换 | 一致（展示形状差异：双网格→单网格+标签，R083/R097）＝(b) |
 | P22 | 弹窗 tab2 失败数据网格 | jsid_grid_2［impgh.jsp:48-62］ | 同上（标签分格） | ②通路替换 | 同 P21 |
 | P23 | tab2 export=1 导出工具栏 | impgh.jsp:61（toolbar export="1" 仅 tab2 有） | 无批次导出面 | ④旧有新无 | 小件缺口申报候二阶段（随 A45/导出面批次）＝(b)＋缺口申报 |
-| P24 | 工行单笔表单 | 无对应面（旧只有弹窗 Excel 入口） | arriveRun→/wb/arrival-batch［money.js:116-134/:160-171］ | ⑤新有旧无 | 有意差异备案（册05 发现2：与 04 册发现 4 salary-setup 造批同型）＝(b) |
+| P24 | 工行单笔表单 | 无对应面（旧只有弹窗 Excel 入口） | arriveRun→/wb/arrival-batch［money.js:210-228］ | ⑤新有旧无 | 有意差异备案（册05 发现2：与 04 册发现 4 salary-setup 造批同型）＝(b) |
 
 **类型合计**：①直映 7（P3/P8/P10/P12/P14/P16/P18）｜②通路替换 7（P1/P7/P11/P15/P19/P21/P22）｜
 ③合并 3（P4/P5/P6）｜④旧有新无 6（P2/P9/P13/P17/P20/P23，其中缺口申报 3＝P20/P23＋P19 列收窄）｜
@@ -199,7 +199,7 @@ tab2 导出工具栏）逐件恰好一次；新侧 tdly 域面（BANKS 三块 12
    05:120 同）——I150（tdld）真集仅 R084＋认领行候补，随 I150 批次勘正（本批不动 I150 行）。
 3. **册05 六处表述过时于桥单136 现状**：:30 行8/:31 行9/:121 对照12/:122 对照13/发现4「新侧 TB97
    行不可删」/发现5「认领链无对应面」——现状=arrivals 已收敛 aae011（WBC.kt:352）＋删除面已落
-   （:473-487）＋认领链三写键已落（money.js:128-167）。册文随动精化候裁（flow-spec 已签收文书
+   （:473-487）＋认领链三写键已落（money.js:124-176，186 批行锚复核精化）。册文随动精化候裁（flow-spec 已签收文书
    不静默改）。
 
 ## ⑧ 运行时一证＋完备判据自查
