@@ -64,7 +64,8 @@ def main():
             r"|Inapplicable candidate"
             r"|is ambiguous"
             r"|actual type is 'java\.lang\.Exception'"
-            r"|Too many arguments for")
+            r"|Too many arguments for"
+            r"|Redeclaration")  # headless 源+stub 双重解析伪告警(同类自重复声明), compileKotlin 绿门为准
         diags = ls.request_text_document_diagnostics(REL)
         errs = [d for d in diags if (d.get("severity") or 1) <= 2]  # Error=1 Warning=2
         noise = [d for d in errs if NOISE.search(d.get("message") or "")]
