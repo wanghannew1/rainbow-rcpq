@@ -43,7 +43,7 @@
 | proc（dump:行） | 签名/要点（亲读） | 新侧 |
 |---|---|---|
 | PRC_修改工资细项模板 :193-276 | 7 参（ATB930/ATC931/ATC932/ATC937/**PRM_FLAG OUT**/2 OUT）。TC93 ATC93W='0' 五键计数 N_CNT=0→FLAG='0'；否则两差集（TC94 细项 MINUS AA90 模板→TAB_MIN1〔取行 MIN(ATC930)〕＋AA90 MINUS TC94→TAB_MIN2〔取行 ROWNUM=1，两支取行机制不同〕）；**怪癖实锤：`IF TAB_MIN2.COUNT=0 AND TAB_MIN1.COUNT=0 THEN PRM_FLAG:='0' ELSE PRM_FLAG:='0'`——两分支同赋'0'恒值**（检测永不触发）；EXCEPTION 文案「获取缴费月数失败…」＝复制残留 | TdWageCases.kt xiugaiMuban :384（头注 :30「**A 档怪癖: PRM_FLAG 恒 '0'**(两差集死码, 保留执行面=错误面) 照抄」＝怪癖忠实在册）；procName :518 |
-| PRC_工资名册导出保存 :796-1171 | 9 参（ATB930/FLAG 是否包含离职员工/ATC931/ATC932〔注释「工资发放年月」〕/ATC937/ISALL/AAE011/2 OUT）。INSERT TC93 :942 VALUES 亲读：**ATC93P='0' 恒值**（VALUES 逐位 :1043）、ATC93N='1' 恒、ATC93G='0'、备注 **'导出名册生成'** :1062、ATC932 列落 P_ATC932、DECODE(R_DW.ATB90AC,'01','2',NULL)、N_MONTH | **未移植**（212 清单 grep 0 命中，本批亲测） |
+| PRC_工资名册导出保存 :796-1171 | 9 参（ATB930/FLAG 是否包含离职员工/ATC931/ATC932〔注释「工资发放年月」〕/ATC937/ISALL/AAE011/2 OUT）。INSERT TC93 :942 VALUES 亲读：**ATC93P='0' 恒值**（VALUES 逐位 :1043）、ATC93N='1' 恒、ATC93G='0'、备注 **'导出名册生成'** :1062、ATC932 列落 P_ATC932、DECODE(R_DW.ATB90AC,'01','2',NULL)、N_MONTH | **未移植**（212 清单 grep 0 命中，本批亲测）〔197 勘误追记〔行漂族第七例·196 验收备案⑴〕：两 dump 锚漂系本册引注粗，实锚＝VALUES 审核标记 '0' **:1048**、备注'导出名册生成' **:1072**（本批 grep 复验命中，原文语义均准不动）〕 |
 | PRC_生成工资名头 :93-190 | 5 参（ATB900/ATB930/HEADER OUT/2 OUT）。8 组 AA90 分组循环**整段注释死块**；活体＝单循环 AA90（ATB930+ACB208='0' ORDER BY AAA901,AAA900）拼 AAA902；固定前缀 8 列「主键,姓名,身份证号,职工号,工资所属年月,所属用人单位,是否包含上月工资,基本工资」 | **未移植**（212 ✗） |
 | PRC_工资名册勾选保存 :277-795 | 10 参（…+ISALL+AAE011+**P_ATC900 勾选串**/2 OUT）。双 INSERT TC93 块 :388（ATC93N='1'/ATC93P='0' 恒/备注'导出名册生成'）与 :592（**ATC93P=DECODE(R_DW.ATB90Y,'0','0','1') :646——代发单元免审其余需审**＋备注'导出名册生成' :651）＋TC94 细项循环 :658 起 | **未移植**（212 ✗） |
 
@@ -103,6 +103,7 @@
 1. 8091 只读探针复跑：`python3 work/probe195_live.py`（tddb 主面 3 键+条件 label+弹窗 6 键可见性+双隐藏键实拍+typeof 四函数+foot 提示）。
 2. 8080 Q 通道错位对照：`curl -s 'localhost:8080/interaction/REQ-tddb_dialog_export-tc90Store-Q?store=tc90Store&atb930=41501'`（3 行）vs `atb930=61434`（0 行）；主面 REQ `store=tb90Store` 回 `"table":"TB90"`（裸表直证）。
 3. corpus 复核：dump 四 proc 行锚（:193/:796/:93/:277）＋怪癖双分支同赋'0'（:258-262 区间）＋DECODE :646。
+   〔197 勘误追记〔行漂族第七例·196 验收备案⑴〕：怪癖区间实锚＝PRM_FLAG 双分支同赋 '0' **:266-270**（IF TAB_MIN2.COUNT=0…PRM_FLAG:='0' ELSE PRM_FLAG:='0' END IF，本批 grep 复验命中）；:258-262 系引注粗漂 8 行，原文语义不动。〕
 
 ## 七 R 核销与归属裁决
 
