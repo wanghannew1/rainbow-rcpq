@@ -53,7 +53,7 @@
       q: "REQ-tdbc_cont-tc90Store-Q", store: "v_tc90_tc90listStore" },
     { key: "bb", label: "合同终止或解除申请", page: "员工信息查询 tdbb_cont", note: "V_TC90 全量合同宽视图(旧 tdbb 主网格 v_tc90Store 同款, 152 pin); 页名恢复旧登记(09册裁决①, 原「新增员工信息申请」系同族页名错挂); 网关无 tdbbService 定制路由", sort: "aae036",
       q: "REQ-tdbb_cont-tc90Store-Q", store: "v_tc90Store" },
-    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』实为 tdna 已判死不接; 查询腿只读", sort: "aae002",
+    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』tdna 经 12册考据+回执 159 裁判系旧侧活功能(判死翻案), 新前端暂未接、列二阶段统计面候选; 本页签查询腿只读", sort: "aae002",
       q: "REQ-353af68215864109a067b80c718d8225" },
     { key: "dag", label: "险金计算器查询", page: "险金计算器 tddag_cont", note: "TC01 险金计算结果行(页名按旧登记「险金计算器」更正, 09册裁决②; 原「到账批次查询」系页名错挂); 查询腿活",
       q: "REQ-1ad4d531c0d245dbb60866f367945c03" },
@@ -321,7 +321,7 @@
           <div v-else class="kv">先检索并载入员工行</div>
         </el-tab-pane>
       </el-tabs>
-      <div class="kv">未接线名单(079+081, 152 更新): td/h/ab 保险统计☠ + 财务域 8 页☠(tdla 工资发放/tdlc 可发确认/tdld·tdls 到账/tdlt 垫付申请/tdlu 发票申请单位/tdlw 欠费核销/tdlz 垫付审核——卷45 BROKEN)+tdba 新增申请☠+tdna 提醒管理☠(查询腿已在 nb 标签)+td/f 全段无 cont.jsp; tdhq 用途待考维持; 需后端 9 proc(增减确认/过月族)=死候选证据随 079 回执; tdil/tdim/tdiq/tdis/tdic/tdiu/tdhz 七页签原「无码/待考」甄别经 09册回源定谳在册可路由, 152 波已接线(上方七页签)</div>
+      <div class="kv">未接线名单(079+081, 152 更新): td/h/ab 保险统计☠ + 财务域 8 页☠(tdla 工资发放/tdlc 可发确认/tdld·tdls 到账/tdlt 垫付申请/tdlu 发票申请单位/tdlw 欠费核销/tdlz 垫付审核——卷45 BROKEN)+tdba 新增申请☠+tdna 提醒管理⚠待接非死件(查询腿路由在册 REQ-02c91bcc 可即挂, 实弹 22 行; 判死翻案见回执 159)+td/f 全段无 cont.jsp; tdhq 用途待考维持; 需后端 9 proc(增减确认/过月族)=死候选证据随 079 回执; tdil/tdim/tdiq/tdis/tdic/tdiu/tdhz 七页签原「无码/待考」甄别经 09册回源定谳在册可路由, 152 波已接线(上方七页签)</div>
     </div>`,
     setup() {
       onMounted(onMountedAll);
