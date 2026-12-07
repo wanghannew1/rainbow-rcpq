@@ -90,8 +90,9 @@ def main():
     s1, body = get("/")
     rec("工作台首页 200 + 审核台菜单", s1 == 200 and "审核台" in body)
     s2, b2 = get("/js/pages/audit.js")
+    # 179 改接: '21' 挂 bgsh(174 验收二.5 裁, REQ 实文勘正 1d7d5f25=保存/4cc01638=查询), cbsh 退役
     rec("audit.js 新版在役 (三标签+COMFIRM_SH 逐键)", s2 == 200 and "COMFIRM_SH" in b2
-        and "tdbd_dialog_cbsh" in b2 and "tdae" in b2, f"{len(b2)}B")
+        and "tdbd_dialog_bgsh" in b2 and "tdae" in b2, f"{len(b2)}B")
     s3, b3 = get("/js/api.js")
     rec("api.js iquery 查询腿助手在役", s3 == 200 and "iquery" in b3)
 
@@ -185,8 +186,9 @@ def main():
     rec("dzjsdy 保存→doJsdy 路由 (真实 tb93 批次)", "doJsdy" in r, json.dumps(r, ensure_ascii=False)[:100])
     r = post("/interaction/" + quote("REQ-4b4e484807574d7ca2c0a3ff534f1f77"),
              {"tb91": tb, "atb910": str(B910 + 2), "atb911": "23"})
-    rec("撤销合同终止→doTerminateCancle 路由+真效 (tc90 复活+tb91 删)",
-        "doTerminateCancle" in r and sql(f"SELECT count(1) FROM tb91 WHERE atb910={B910 + 2}") == "0" and
+    # 121 重裁(119 验收裁决四): 旧源无 TB91 子表删除→留置(物理删废除, 铁律8); 复活面 atb90r='3' 保持
+    rec("撤销合同终止→doTerminateCancle 路由+真效 (tc90 复活+tb91 留置)",
+        "doTerminateCancle" in r and sql(f"SELECT count(1) FROM tb91 WHERE atb910={B910 + 2}") == "1" and
         sql(f"SELECT atb90r FROM tc90 WHERE atc900={TC90}") == "3",
         json.dumps(r, ensure_ascii=False)[:100])
     r = post("/interaction/" + quote("REQ-tdbd_dialog_ygdzsh-tc90Store-Save"),

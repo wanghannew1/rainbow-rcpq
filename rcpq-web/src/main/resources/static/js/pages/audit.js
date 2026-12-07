@@ -81,9 +81,15 @@
     "20": { t: "新签员工审核 (xinqsh)", page: "td/b/d tdbd_dialog_xinqsh",
       q: [["REQ-tdbd_dialog_xinqsh-tc90Store-Q", "tc90Store", { atc900: "atb91z" }]],
       save: { code: "REQ-tdbd_dialog_xinqsh-save", kind: "doNew", label: "保存(doNew)" } },
-    "21": { t: "员工变更审核 (cbsh)", page: "td/b/d tdbd_dialog_cbsh",
-      q: [["REQ-0f6deae5192145b1a2f6e8a72a1bf9bf", "tc92Store", { atc920: "atb91z" }]],
-      save: { code: "REQ-b51805f78fbe49c2a18f52a569d36fc7", kind: "doCbSh", label: "保存(doCbSh)" } },
+    // '21' 员工变更审核=旧实挂 bgsh(旧 tdbd_cont.js:554 实开 bgsh.jsp, cbsh.jsp :555 注释死;
+    // 174 验收二.5 裁改随旧行为, 179 实施): q=REQ-4cc01638(旧 bgsh.js:45/:219 resetForm 查询腿
+    // setInteraction 后随 .query(); tc92Store_cb 条件 atc920=atb91z)/save=REQ-1d7d5f25(旧 bgsh.js:21
+    // doSave 保存腿, 后随 saveWithOther(tc92Store_cb); 网关 bean=tdbdService+method=doCbSh→
+    // tdbdCases.doCbSh 同通路, atc900+tb91+tc92 三节同形)。勘正备案: 178 验收文与 M26 申报行
+    // 「1d7d5f25=查询腿/4cc01638=保存腿互换」与实文相反(实文见上; 179 回执纠错三步)。
+    "21": { t: "员工变更审核 (bgsh)", page: "td/b/d tdbd_dialog_bgsh",
+      q: [["REQ-4cc016388145489591ba495440abb522", "tc92Store", { atc920: "atb91z" }]],
+      save: { code: "REQ-1d7d5f25ee0e42488fb1d37de84f3b98", kind: "doCbSh", label: "保存(doCbSh)" } },
     "22": { t: "员工续签审核 (renewall)", page: "td/b/d tdbd_dialog_renewall",
       q: [["REQ-tdbd_dialog_renewall-query", "tb91Store", { atb910: "atb910" }]],
       save: { code: "REQ-tdbd_dialog_renewall-save", kind: "doRenewAll", label: "保存(doRenewAll)" } },
@@ -103,12 +109,17 @@
     "26": { t: "调转结算单元审核 (dzjsdy)", page: "td/b/d tdbd_dialog_dzjsdy",
       q: [["REQ-3a8e273a00af485eb8a70895bcd4fb2c", "tb91Store", { atb910: "atb910" }]],
       save: { code: "REQ-0ccf1c0a605441129e959bd90d155be7", kind: "doJsdy", label: "保存(doJsdy)" } },
+    // 'X' 单笔续签审核(179/M20 转正, 178 §三.2 裁准同 '21' 波): 旧 '22' atb91z 非空分支
+    // (tdbd_cont.js:590-614 实开 xuqsh.jsp, dialogData{atb91z,atb910})。旧 xuqsh.js resetForm
+    // :33-71 三查询: renew=tc90(atc900=atb91z, REQ-...-tc90Store-Q)+tb91(atb910, 行自带)+
+    // temp=tc90(atc900=tb91行.atb900 原合同); 保存=doSave :93-118 分支值+三 store 同存
+    // (saveWithOther)→网关 doXuqsh 特征节路由(tdbdCases.doXuqsh 原子等价面)。
     "X": { t: "员工续签审核 (xuqsh)", page: "td/b/d tdbd_dialog_xuqsh",
-      q: [["REQ-tdbd_dialog_xuqsh-tc90Store-Q", "tc90Store", { atc900: "atb91z" }]],
-      save: { code: "REQ-tdbd_dialog_xuqsh-tc90Store-Save", kind: "update", label: "保存(update)" } },
-    "B": { t: "员工变更审核 (bgsh)", page: "td/b/d tdbd_dialog_bgsh",
-      q: [["REQ-4cc016388145489591ba495440abb522", "tc92Store", { atc920: "atb91z" }]],
-      save: { code: "REQ-1d7d5f25ee0e42488fb1d37de84f3b98", kind: "doCbSh", label: "保存(doCbSh)" } },
+      q: [["REQ-tdbd_dialog_xuqsh-tc90Store-Q", "tc90Store", { atc900: "atb91z" }],
+          ["REQ-tdbd_dialog_xuqsh-tc90Store-Q", "tc90StoreTemp", { atc900: "atb900" }]],
+      save: { code: "REQ-tdbd_dialog_xuqsh-tc90Store-Save", kind: "doXuqsh", label: "保存(xuqsh doSave)" } },
+    // M26(178 §三.5 裁准摘除): 原 DLGS['B'] bgsh 模板项恒冗余不可达(键域=ATB911 无 'B'),
+    // bgsh 语义已随上行归 '21'——摘除即闭。
   };
 
   const st = reactive({
@@ -273,12 +284,21 @@
         if (g.gate === "0") { ElMessage.error("当月减少的合同不能当月进行审核!"); return; }
       } catch (e) { ElMessage.error("当月门校验失败: " + e.message); return; }
     }
-    const d = DLGS[key] || DLGS[row.atb911] || DLGS["23"];
-    st.dlg = { key: DLGS[key] ? key : row.atb911, d, row, tab: "tdbd" };
-    st.dlgRows = {}; st.dlgForm = { atb913: row.atb913 || "", aae013: "" };
+    // 旧 doLeader '22' 双分支(tdbd_cont.js:571-614, 179/M20): atb91z==null→批量续签 renewall
+    // (:572-589, dialogData{atb900,atb910}); 非空(宽松 !=null 含 undefined, 与旧 ==null 镜像;
+    // "" 走 xuqsh 同旧行为)→单笔 xuqsh(:590-614)。
+    let rk = key || row.atb911;
+    if (rk === "22" && !(row.atb91z == null)) rk = "X";
+    const d = DLGS[rk] || DLGS["23"];
+    st.dlg = { key: rk, d, row, tab: "tdbd" };
+    st.dlgRows = {}; st.dlgForm = { atb912: "", aae013: "", atb913: row.atb913 || "" };
     for (const [code, store, pkmap] of d.q) {
       const p = { store };
-      for (const [rk, qk] of Object.entries(pkmap)) p[qk] = row[rk];
+      // pkmap 书写方向={查询参数名: 行字段}(如 {atc920:"atb91z"}=tc92.atc920 ← 行.atb91z, 旧
+      // bgsh.js:45 setCondition("atc920="+atb91z) 同构)——179 勘正: 原 p[qk]=row[rk] 反向消费致
+      // 非恒等映射弹窗('20/21/23/24/27/X')查询参数全部落非列名键被 QueryExecutor 丢弃→无过滤
+      // 全表首行(显示脏行+'21' doCbSh 发脏 tc92), 179 回执申报。
+      for (const [rk2, qk2] of Object.entries(pkmap)) p[rk2] = row[qk2];
       try {
         const r = await iquery(code, p);
         st.dlgRows[store] = (r.rows || [])[0] || null;
@@ -288,6 +308,13 @@
   async function saveDlg() {
     const { d, row } = st.dlg;
     const s = d.save;
+    // 决策必录门(179; 旧 bgsh.js doChange :25-35 form_2 必录语义: atb912 未选不可保存,
+    // '4'→aae013 必录; 本波 '21'/'X' 两 kind 先行, 其余 kind 族缺陷见 179 申报)
+    if (st.dlg.key === "21" || st.dlg.key === "X") {
+      if (!st.dlgForm.atb912) return ElMessage.warning("请选择审核标志");
+      if (st.dlgForm.atb912 === "4" && !st.dlgForm.aae013)
+        return ElMessage.warning("审核不通过必须录入审核意见");
+    }
     st.dlgBusy = true;
     try {
       if (s.kind === "proc") { // 员工终止审核: 批量过程单键=旧单件等价; 信封={code,msg} 异形(021 波), 裸 post
@@ -300,9 +327,20 @@
           tb91: stamp91(row, { atb913: st.dlgForm.atb913, aae013: st.dlgForm.aae013 || null }),
         });
       } else if (s.kind === "doCbSh") {
+        // '21'=bgsh(179): 旧 bgsh.js doSave form_2=atb912+aae013 两字段(bgsh.jsp:889/:895 desc
+        // 审核标志/备注), 无 atb913——载荷随决策真值, 不回写审核内容; atb912='4' 时服务端
+        // doCbSh 仅落 tb91 不改 tc90 族(旧 doCbSh 分支语义)
         await api.interaction(s.code, {
-          atc900: row.atb91z, tb91: stamp91(row, { atb913: st.dlgForm.atb913 }),
+          atc900: row.atb91z, tb91: stamp91(row, { atb912: st.dlgForm.atb912, aae013: st.dlgForm.aae013 || null }),
           tc92: st.dlgRows["tc92Store"] || {},
+        });
+      } else if (s.kind === "doXuqsh") {
+        // 'X'=单笔续签审核(179/M20): 旧 xuqsh.js doSave :93-118 三 store 同存(saveWithOther)
+        // →renew/temp 分支值由服务端 doXuqsh 复刻(网关特征节路由), tb91 盖章行客户端备
+        await api.interaction(s.code, {
+          renew: st.dlgRows["tc90Store"] || {},
+          temp: st.dlgRows["tc90StoreTemp"] || {},
+          tb91: stamp91(row, { atb912: st.dlgForm.atb912, aae013: st.dlgForm.aae013 || null }),
         });
       } else if (s.kind === "doJbbg") {
         await api.interaction(s.code, {
@@ -370,7 +408,9 @@
     st.dlgRows = {}; st.dlgForm = { atb912: "3", aae013: "" }; // 审核标志默认'3'通过
     for (const [code, store, pkmap] of d.q) {
       const p = { store };
-      for (const [rk, qk] of Object.entries(pkmap)) p[qk] = row[rk];
+      // pkmap={查询参数名: 行字段}(179 勘正同 openDlg; 旧行为 p[qk]=row[rk] 反向→tb90 查询
+      // 无过滤全表首行, 显示脏行——tdad 行不进 payload 纯显示面)
+      for (const [rk, qk] of Object.entries(pkmap)) p[rk] = row[qk];
       try {
         const r = await iquery(code, p);
         st.dlgRows[store] = (r.rows || [])[0] || null;
@@ -437,7 +477,9 @@
     st.dlgRows = {}; st.dlgForm = { atb913: row.atb913 || "", aae013: "" };
     for (const [code, store, pkmap] of d.q) {
       const p = { store };
-      for (const [rk, qk] of Object.entries(pkmap)) p[qk] = row[rk];
+      // pkmap={查询参数名: 行字段}(179 勘正同 openDlg——原反向消费致 tb90 全表首行,
+      // saveDlg3 回炉 rows[0].atb900 打在随机 TB90 行上=功能缺陷, 非纯显示面)
+      for (const [rk, qk] of Object.entries(pkmap)) p[rk] = row[qk];
       try {
         const r = await iquery(code, p);
         st.dlgRows[store] = (r.rows || [])[0] || null;
@@ -554,7 +596,7 @@
           <el-table-column label="操作" width="150">
             <template #default="{row}">
               <wb-dsf-tip :menu="'人才派遣管理›员工管理›员工信息审核'" :page="st.dlg ? st.dlg.d.page : 'td/b/d tdbd_cont'"
-                area="审核信息查询" btn="单笔审核" note="按 ATB911 路由子页弹窗: 20→xinqsh(doNew)/21→cbsh(doCbSh)/22→renewall/23→zzsh(终止审核批量单键)/24→ygdzsh/25→jbbgsh/26→dzjsdy">
+                area="审核信息查询" btn="单笔审核" note="按 ATB911 路由子页弹窗: 20→xinqsh(doNew)/21→bgsh(doCbSh, 旧实挂 tdbd_cont.js:554, 179 改接 REQ-4cc01638/1d7d5f25)/22 双分支 atb91z 空→renewall·非空→xuqsh(179/M20)/23→zzsh(终止审核批量单键)/24→ygdzsh/25→jbbgsh/26→dzjsdy">
                 <el-button size="small" type="primary" plain @click.stop="openDlg(row)">单笔审核</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询" btn="撤销合同终止"
@@ -686,17 +728,20 @@
             </template>
           </el-descriptions>
           <el-form inline size="small">
-            <el-form-item v-if="st.dlg.tab==='tdad'" label="审核结果">
+            <el-form-item v-if="st.dlg.tab==='tdad' || (st.dlg.tab==='tdbd' && (st.dlg.key==='21' || st.dlg.key==='X'))"
+                          :label="st.dlg.tab==='tdad' ? '审核结果' : '审核标志'">
               <el-select v-model="st.dlgForm.atb912" style="width:160px">
-                <el-option value="3" label="3 审核通过"/><!-- 旧四 dialog doList:40 AA10 ATB912 in('3','4') -->
+                <el-option value="3" label="3 审核通过"/><!-- 旧 doList:40 AA10 ATB912 in('3','4'); tdbd 侧 label 审核标志=bgsh.jsp:889 desc -->
                 <el-option value="4" label="4 审核不通过"/>
               </el-select>
             </el-form-item>
-            <el-form-item :label="st.dlg.tab==='tdad' ? '审核意见' : '备注'">
+            <el-form-item :label="st.dlg.tab==='tdad' ? '审核意见' : '备注'"><!-- tdbd 备注=bgsh.jsp:895 desc 逐字 -->
               <el-input v-model="st.dlgForm.aae013" style="width:200px"
-                        :placeholder="st.dlg.tab==='tdad' && st.dlgForm.atb912==='4' ? '不通过必录' : ''"/>
+                        :placeholder="(st.dlg.tab==='tdad' || ((st.dlg.key==='21' || st.dlg.key==='X') && st.dlg.tab==='tdbd')) && st.dlgForm.atb912==='4' ? '不通过必录' : ''"/>
             </el-form-item>
-            <el-form-item label="审核内容"><el-input v-model="st.dlgForm.atb913" style="width:340px" :disabled="st.dlg.tab==='tdad'"/></el-form-item>
+            <!-- 审核内容 atb913: 旧系只读展示列(bgsh.jsp 无此 form 字段; dzjsdy.jsp:61 meta readonly)——
+                 tdbd 侧不再可编辑回写(179 勘正), tdae 维持现状(回炉三件套不消费) -->
+            <el-form-item label="审核内容"><el-input v-model="st.dlgForm.atb913" style="width:340px" :disabled="st.dlg.tab!=='tdae'"/></el-form-item>
           </el-form>
           <div style="text-align:right">
             <wb-dsf-tip v-if="st.dlg" :menu="'人才派遣管理(审批角色)'" :page="st.dlg.d.page" area="审核信息" :btn="st.dlg.d.save.label"

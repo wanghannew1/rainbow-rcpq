@@ -231,9 +231,12 @@ def main():
     save_code = quote("REQ-tdae_dialog_qxcl-tb90Store-Save", safe="")
     st_, r = post("/interaction/" + save_code, {"rows": [{"atb900": tb90row.get("atb900"), "atb90r": "2"}]})
     rec("主 store 保存 updated=1(tb90.atb90r='2')", st_ == 200 and r.get("updated") == 1, json.dumps(r)[:80])
+    # 套件过月夹具修正(179 回归勘误): 旧 qxcl.js 前端生成"于<当天>再次提交", payload 须动态当天
+    # (创建日 2026-12-04 硬编码只当日能绿, 单141 同族课)
+    today = sql("SELECT to_char(current_date,'yyyy-MM-dd')")
     st_, r = post("/interaction/" + save_code,
                   {"store": "tb91Store", "rows": [{"atb910": B + 7, "atb912": "2",
-                                                   "aae013": "于2026-12-04再次提交"}]})
+                                                   "aae013": "于" + today + "再次提交"}]})
     rec("saveWithOther 面 updated=1(显式 store=tb91Store)", st_ == 200 and r.get("updated") == 1,
         json.dumps(r)[:80])
     led = sql(f"SELECT (SELECT atb90r FROM tb90 WHERE atb900={TB90})||'|'||"

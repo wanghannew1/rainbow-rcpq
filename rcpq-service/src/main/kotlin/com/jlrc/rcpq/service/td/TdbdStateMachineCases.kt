@@ -452,4 +452,60 @@ class TdbdStateMachineCases(
         if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
         return mapOf("atc900" to atc900, "applied" to (tb91.atb912 == "3"))
     }
+
+    /**
+     * 单笔续签审核(179/M20; 旧 tdbd_dialog_xuqsh.js doSave :93-118 逐支复刻, 178 §三.2 裁准与
+     * '21' 同波)。旧保存=tc90Store_renew.setInteraction(REQ-...-tc90Store-Save)+
+     * saveWithOther([tb91Store, tc90Store_temp]) 三 store 原子 → 本用例 @Transactional 三行同事务。
+     * 分支(atb912): '3'→renew.atb90r='3'; aae002(新合同起年月)<=当月(DB time yyyyMM, 旧
+     * getCurrentDBTime 同源; parseInt 前导数字语义: 非数→NaN→比较恒 false 走 else)→
+     * renew.aae100='1'+temp(原合同).atb90r='5'/aae100='0'; 否则 renew.aae100='0'+
+     * temp.atb90r='3'/aae100='1'(续签合同未起费, 原合同仍有效计费)。'4'→renew.atb90r='4'。
+     * tb91 盖章行(atb912/aae013/bae*)客户端 stamp91 备齐, 服务端 find+apply 只动载荷列
+     * (旧 resetForm :45-56 盖章字段同源; 无行则整行 persist=doCbSh 同款门)。
+     */
+    @Transactional
+    fun doXuqsh(renewRow: Map<String, Any?>, tb91Row: Map<String, Any?>, tempRow: Map<String, Any?>): Map<String, Any?> {
+        // 179 课: 部分载荷禁 toEntity+em.merge 整体覆写(未提供列会被 null 冲掉)——三行均
+        // em.find+applyRow 只动载荷列(doXinqCommit :50 同款先例)
+        val renewId = (renewRow["atc900"] as? Number)?.toLong()
+            ?: renewRow["atc900"]?.toString()?.toLongOrNull()
+            ?: throw IllegalArgumentException("缺少 renew.atc900")
+        val renew = em.find(TC90::class.java, renewId)
+            ?: throw IllegalArgumentException("renew 合同不存在: $renewId")
+        val tempId = (tempRow["atc900"] as? Number)?.toLong()
+            ?: tempRow["atc900"]?.toString()?.toLongOrNull()
+            ?: throw IllegalArgumentException("缺少 temp.atc900")
+        val temp = em.find(TC90::class.java, tempId)
+            ?: throw IllegalArgumentException("temp 合同不存在: $tempId")
+        val b912 = (tb91Row["atb912"] ?: "").toString()
+        when (b912) {
+            "3" -> {
+                // 旧 parseInt(aae002,10): 前导数字解析(空/非数→NaN→比较恒 false 走 else 支);
+                // aae002 取 DB 行值(旧取对话框加载行, 审核弹窗无编辑面, 同值)
+                val aae002n = renew.aae002?.toString()?.trim()?.takeWhile { it.isDigit() }
+                    ?.takeIf { it.isNotEmpty() }?.toLong()
+                val curr = jdbcTemplate.queryForObject(
+                    "select to_char(now(),'yyyyMM')", String::class.java)?.toLong()
+                if (aae002n != null && curr != null && aae002n <= curr) {
+                    renew.aae100 = "1"
+                    temp.atb90r = "5"; temp.aae100 = "0"
+                } else {
+                    renew.aae100 = "0"
+                    temp.atb90r = "3"; temp.aae100 = "1"
+                }
+                renew.atb90r = "3"
+            }
+            "4" -> renew.atb90r = "4"
+        }
+        // tb91 盖章行(atb912/aae013/bae*): find+apply, 无行则整行 persist(doCbSh :444 同款门)
+        val tb91Id = (tb91Row["atb910"] as? Number)?.toLong()
+            ?: tb91Row["atb910"]?.toString()?.toLongOrNull()
+        val current91 = tb91Id?.let { em.find(TB91::class.java, it) }
+        if (current91 == null) em.persist(toEntity<TB91>(tb91Row))
+        else applyRow(current91, tb91Row)
+        return mapOf("renewAtc900" to renew.atc900, "renewAtb90r" to renew.atb90r,
+            "renewAae100" to renew.aae100, "tempAtc900" to temp.atc900,
+            "tempAtb90r" to temp.atb90r, "tempAae100" to temp.aae100)
+    }
 }

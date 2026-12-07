@@ -10,6 +10,7 @@
   const inv = reactive({ invTitle: "", abp004: null, log: "", busy: false });
   const arrRows = ref([]); const invRows = ref([]);
   const arrivals = ref([]); const invoices = ref([]);
+  const invoicesSel = ref([]); // 发票删除勾选(179/P3)
 
   // 三银行 Excel 批量(东软 td/l/y 弹窗): 校验/提交过程各银行独立
   const BANKS = [
@@ -170,6 +171,21 @@
     } catch (e) { cl.log = "取消认领失败: " + e.message; }
     cl.busy = false;
   }
+
+  // 发票删除(179/P3 修正波; 旧 tdlb_cont.js doDel :66-101 忠实): 空选拦(:99 逐字)→
+  // confirm「请确认是否删除此发票信息?」(:71 verbatim, 半角?)→服务端逐行守卫 dstatus='1'
+  // (任一命中整批拒: :79 verbatim 经 WbReject 400 面回)→dstatus='-1' 逻辑删→「保存成功!」(:94)
+  async function invoiceDelete() {
+    if (!invoicesSel.value.length) { ElementPlus.ElMessage.warning("请至少选择一条数据!"); return; }
+    try { await ElementPlus.ElMessageBox.confirm("请确认是否删除此发票信息?", "发票删除"); }
+    catch (e) { return; }
+    try {
+      const r = await api.wb("/invoices/delete", { atb990s: invoicesSel.value.map(x => x.atb990) });
+      ElementPlus.ElMessage.success(r.msg || "保存成功!");
+      await loadLists(); // 旧成功后 doQuery() 刷新
+    } catch (e) { ElementPlus.ElMessage.error(e.message || "删除失败"); }
+  }
+  function onInvoiceSel(s) { invoicesSel.value = s; }
 
   // 旧 tdly doDel(tdly_cont.js:94-110): 守卫 atb972>0(无 dstatus 限定)→DSTATUS='-1' 逻辑删
   async function arrivalDelete() {
@@ -392,8 +408,14 @@
         <el-table-column prop="atb972" label="个人缴" width="90"/>
         <el-table-column prop="atb973" label="合计" width="90"/>
       </el-table>
-      <h4>最近发票 (TB99 前 50)</h4>
-      <el-table :data="invoices" size="small" border :height="tH(430)">
+      <h4>最近发票 (TB99 前 50)
+        <wb-dsf-tip menu="收款(到账核销)" page="td/l/b 发票管理" area="已开发票列表" btn="删除"
+          note="旧 tdlb_cont.js doDel(:66-101): confirm「请确认是否删除此发票信息?」逐字→逐行 count dstatus='1' 已开票拦「被选中的发票信息有的已开具发票，无法批量删除!」(整批不落库)→dstatus='-1' 逻辑删→REQ-38a9f80e 保存「保存成功!」; 新=服务端守卫前置+IN 批量逻辑删(通路形状有意差异备案, 179/P3)">
+          <el-button size="small" type="danger" plain style="margin-left:8px" @click="invoiceDelete">删除</el-button>
+        </wb-dsf-tip>
+      </h4>
+      <el-table :data="invoices" size="small" border :height="tH(430)" @selection-change="onInvoiceSel">
+        <el-table-column type="selection" width="36"/>
         <el-table-column prop="atb990" label="发票号" width="90"/>
         <el-table-column prop="atb99y" label="抬头" min-width="200" show-overflow-tooltip/>
         <el-table-column prop="atb994" label="金额" width="100"/>
@@ -407,6 +429,7 @@
         bk, banks: BANKS, curBank, onBankFile, pickBankFile,
         uploadBank, checkBank, commitBank, downloadBankTemplate, api,
         cl, claimPool, claimed, searchEmp, claimConfirm, claimUnconfirm, arrivalDelete,
+        invoicesSel, invoiceDelete, onInvoiceSel,
         onPoolSel, onClaimedSel, onArrivalSel };
     },
   };

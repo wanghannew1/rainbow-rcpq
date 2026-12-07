@@ -423,6 +423,20 @@ class InteractionGatewayController(
             }
         }
 
+        // td/b/d 单笔续签审核 xuqsh 三 store 原子路由(179/M20): 旧 xuqsh.js doSave :93-118
+        // saveWithOther([tb91Store,tc90Store_temp]) 网关等价面。注册面 bean=LemisBusinessMgrPoJo
+        // method=update 若落通用 rows 通道只更新单 store, renew/temp 两行会丢——带特征节(renew 节)
+        // 的 body 才入此, 通用 update 形状不受影响(155 同款判据)。
+        if (code.startsWith("REQ-tdbd_dialog_xuqsh") && body["renew"] is Map<*, *>) {
+            @Suppress("UNCHECKED_CAST")
+            val renew = body["renew"] as Map<String, Any?>
+            val temp = (body["temp"] as? Map<String, Any?>)
+                ?: return mapOf("error" to "缺少 temp", "code" to -30001)
+            val xtb91 = (body["tb91"] as? Map<String, Any?>)
+                ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
+            return mapOf("interaction" to code, "doXuqsh" to tdbdCases.doXuqsh(renew, xtb91, temp))
+        }
+
         // td/b/c 合同变更用例路由
         if (spec.bean?.endsWith("TdbcService") == true && spec.method == "saveUpdate") {
             val tc92 = (body["tc92"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tc92", "code" to -30001)

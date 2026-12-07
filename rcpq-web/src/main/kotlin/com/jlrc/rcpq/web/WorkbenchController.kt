@@ -371,6 +371,29 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                WHERE dstatus IN ('0','1') AND aae011 = ? ORDER BY atb990 DESC LIMIT 50""", aae011)
     }
 
+    /** 发票删除(179/P3 修正波, 176 验收候裁①落地; 旧 tdlb_cont.js doDel :66-101 忠实):
+     *  confirm+空选拦在前端(文案逐字), 服务端逐行守卫 count dstatus='1' and atb990=?(旧
+     *  getCountByHql :77 同构)→任一命中拦「被选中的发票信息有的已开具发票，无法批量删除!」
+     *  (:79 verbatim; 抛 WbReject 在写前=整批不落库, 同旧客户端 return 前置语义)→通过=
+     *  dstatus='-1' 逻辑删(铁律8)+「保存成功!」。旧=客户端 setItemValue+REQ-38a9f80e 整行
+     *  update; 新=服务端守卫前置+IN 批量 update(通路形状=有意差异备案, 语义一致)。 */
+    data class InvoiceDelReq(val atb990s: List<Long>)
+    @PostMapping("/invoices/delete")
+    @Transactional(rollbackFor = [Exception::class])
+    fun invoiceDelete(@RequestBody r: InvoiceDelReq): Map<String, Any?> {
+        audit.log(null, "wb:invoices-delete", null, r)
+        val ids = r.atb990s.filter { it > 0 }.distinct()
+        if (ids.isEmpty()) throw WbReject("请至少选择一条数据!")
+        for (id in ids) {
+            val c = jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM tb99 WHERE dstatus='1' AND atb990=?", Long::class.java, id) ?: 0L
+            if (c > 0) throw WbReject("被选中的发票信息有的已开具发票，无法批量删除!")
+        }
+        val upd = jdbcTemplate.update(
+            "UPDATE tb99 SET dstatus='-1' WHERE atb990 IN (${idsIn(ids)})")
+        return mapOf("msg" to "保存成功!", "updated" to upd)
+    }
+
     // ===== 到账认领(桥单136 T1/T2: 旧 tdld「到账(个人转账确认)」补移植; 核销弹窗族仍挂 07 册费用结算卷语境) =====
 
     /** 待认领池(旧 tdld doQuery1 tdld_cont.js:82-88 条件忠实: atb976='1' and atb973>0 and dstatus='1' order by aae036 desc;
