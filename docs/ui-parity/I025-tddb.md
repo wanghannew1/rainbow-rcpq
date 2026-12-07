@@ -97,7 +97,7 @@
 1. **tddb 导出全链实弹**（写库：INSERT TC93/TC94＋ATC93P 按 ATB90Y/ATB90AC 语义）：真数据单元走 btn_excel_new 四步→specialExport2 产物 vs 旧 8091 产物双跑逐列 diff（豁免序列/时间戳）；验证 PRM_FLAG 恒'0' 下提示分支死、导出保存 ATC93P='0' 恒落表形态。
 2. **勾选保存腿**（P_ATC900 勾选串 8 参；两 INSERT 块分支语义+DECODE(ATB90Y) 免审）：候隔离月编译态实测（PKG_工资发放 INVALID 在册＝铁律1 双轨，旧源实文已 corpus 在册）。
 3. **全量导出腿**（flag='1' 含离职）：同上双跑口径。
-4. **差集二 `AND ROWNUM=1` Oracle-ism 候选缺陷（215 批新证·候裁勿径改·静态对拍未实弹）**：xiugaiMuban 差集二（TdWageCases.kt:404-410）`AND ROWNUM=1` 系旧源 Oracle-ism（body:261）照抄进 PG SQL——PG 无 ROWNUM，`cnt>0` 支若执行必 42703「column "rownum" does not exist」→ :414 catch → appCode=-1「获取缴费月数失败…」（文案与旧 :275 EXCEPTION 同形·成因不同）。e2e 双态（bc62:186-189）均断 appCode==1 实测绿→探针时点两态 cnt 必=0，**cnt>0 支未被 e2e 覆盖**；cnt>0 新侧可达（TdSettleSupport.kt:176 置 atc93w='0'）。候隔离月真单元实弹定谳；若裁准修复＝`LIMIT 1` 子查询（须与「怪癖忠实」口径并案裁决）。
+4. **差集二 `AND ROWNUM=1` Oracle-ism 候选缺陷（215 批新证·候裁勿径改·静态对拍未实弹）**：xiugaiMuban 差集二（TdWageCases.kt:404-410）`AND ROWNUM=1` 系旧源 Oracle-ism（body:261）照抄进 PG SQL——PG 无 ROWNUM，`cnt>0` 支若执行必 42703「column "rownum" does not exist」→ :414 catch → appCode=-1「获取缴费月数失败…」（文案与旧 :275 EXCEPTION 同形·成因不同）。e2e 双态（bc62:186-189）均断 appCode==1 实测绿→探针时点两态 cnt 必=0，**cnt>0 支未被 e2e 覆盖**；cnt>0 新侧可达（TdSettleSupport.kt:176 置 atc93w='0'）〔**216 验收⑻1 勘正＝可达性锚误挂（217 勘误批 n①·标注式原文不动）**：:176 系 TC93 行默认值 map·与 xiugaiMuban 零调用关系；**真调用方＝TdWageCases.kt:520**（`override fun handle(params) = c.xiugaiMuban(params)`·case handler·网关 REQ 分发）＋定义 :384·cat -n 亲读实锚（TdRosterCases.kt:66 atc93w='0' 默认值行佐证 :176 所在段系 map 非 caller）·隔离月实弹走网关 REQ 通道〕。候隔离月真单元实弹定谳；若裁准修复＝`LIMIT 1` 子查询（须与「怪癖忠实」口径并案裁决）。
 
 ## 六 复测指引
 
