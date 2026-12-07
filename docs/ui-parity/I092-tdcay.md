@@ -10,9 +10,9 @@
 |---|---|
 | I号 | I092 |
 | 菜单路径（旧） | 人才派遣管理→员工异动/补退费管理→市医保异动报盘回盘 |
-| 旧页面 | `pages/td/c/ay/tdcay_cont.jsp`（**四页签**：报增回盘／报减回盘／成功结果读面×2）＋`tdcay_cont.js`＋弹窗 2：`tdcay_dialog_import.jsp/.js`（回盘导入）、`tdcay_dialog_modify.jsp/.js`（成果确认） |
+| 旧页面 | `pages/td/c/ay/tdcay_cont.jsp`（**静态四页签；运行时实态＝二页签**——page_init :40 removeChild(tab2) 报减、:64 removeChild(tab4) 名册读面，173 活探针实证，见②.1a）＋`tdcay_cont.js`＋弹窗 2：`tdcay_dialog_import.jsp/.js`（回盘导入）、`tdcay_dialog_modify.jsp/.js`（成果确认） |
 | 新页面 | `static/js/pages/hz.js`「局方回盘」六险种 kind 架构之 **medical**（hz.js:26 拼名已修＝「市医保异动回盘」；M2 报增回盘链）＋`social.js:71`（报增联动读面） |
-| 状态 | 已接（hz.js 六险种 kind，11册 链 C；077 波甄别）——**但仅报增回盘链；旧报减腿/成功读面新侧无对应（②.3-⑥ 候甄别）** |
+| 状态 | 已接（hz.js 六险种 kind，11册 链 C；077 波甄别）——**但仅报增回盘链；旧侧运行时可见面＝报增+异议读面两页签 8 连接（②.1a）；报减腿/名册读面旧侧自身即触发面死（removeChild），新侧无对应是否算缺口＝②.3-⑥ 复核申报（随 171）** |
 | 风险层 | 结合部（直指 R 行 12） |
 | 文档 | 本文件 |
 
@@ -25,35 +25,62 @@
 | 页签 | 键 id＝label [旧·代码 JSP:行] | connect [旧·代码] | 活/死 | 处理器→通道实文 |
 |---|---|---|---|---|
 | 报增 | btn_imp＝提交个人编号(:90) | :27 注释 | ⛔ 死 | doImp（死码） |
-| 报增 | id_no＝上期社保审核不通过数据(:91) | :78 | ✅ | doQuerySB(:83)「查询导入失败的数据」→DialogUtil.showDialog(:84) |
+| 报增 | id_no＝上期社保审核不通过数据(:91) | :78 | ⚠ display:none 死 | doQuerySB(:83)「查询导入失败的数据」→DialogUtil.showDialog(:84)（**:77 隐藏——连接执行但不可达**） |
 | 报增 | jsid_query_bz＝查询(:93) | :7 | ✅ | doQueryBz(:422)→v_tc90_ab01_tb93Store_grid.setInteraction REQ-43d22715…(:452)→grid_bz(:454)；条件 aaa201<=当月(:606-620 atc9wi 分档) |
-| 报增 | jsid_modify＝成果确认(:115) | :36 | ✅ | doModify(:120)→DialogUtil.showDialog tdcay_dialog_modify.jsp(:133) 传 atc9w0（**②.3-⑤ 翻案候裁：02-市医保组.md:41-46 记「隐藏死键族」，实连为活**） |
+| 报增 | jsid_modify＝成果确认(:115) | :36 | ⚠ 连接活·触发面死 | doModify(:120)→DialogUtil.showDialog tdcay_dialog_modify.jsp(:133) 传 atc9w0（**:29 `jsid_modify.domNode.style.display="none"` 运行时隐藏——「死」非无代码而是不可达；②.3-⑤ 复核申报随 171**） |
 | 报增 | btn_all＝报增成功(:116) | :14 注释 | ⛔ 死 | doPass（死码；批量置 atc9wf='1' 逻辑在 :470-482 REQ-aeff707f… save 残留） |
 | 报增 | jsid_export_bz＝网报导出(:117) | :8 注释 | ⛔ 死 | doExportBz（死码） |
 | 报增 | jsid_export_bz_2＝手工导出(:118) | :10 注释 | ⛔ 死 | doExportBz2（死码） |
 | 报增 | jsid_imoprt_bz＝社保报增失败导入(:119) | :12 注释 | ⛔ 死 | doImportBz（死码） |
 | 报增 | jsid_next_bz＝延续至下月(:120) | :16 注释 | ⛔ 死 | doNextBz（死码；**新侧 hz.js:387-388 实现了「延续至下月(doNextBz)」——②.3-⑦ 候裁**） |
 | 报增 | jsid_import＝申报结果导入(:125) | :35 | ✅ | doImport(:96)→DialogUtil.showDialog tdcay_dialog_import.jsp(:120) |
-| 报增 | jsid_bz_success＝社保成功校验(:126) | :33 | ✅ | doImportSuccess(:871) |
-| 报增 | jsid_imoprt_bz_success＝提交个人编号(:127) | :32 | ✅ | doImportBzSuccess(:856)→弹 `td/c/k/tdck_dialog_import_bz_success.jsp`（**跨页复用 tdck 弹窗**） |
+| 报增 | jsid_bz_success＝社保成功校验(:126) | :33 | ⚠ display:none 死 | doImportSuccess(:871)（**:31 隐藏**） |
+| 报增 | jsid_imoprt_bz_success＝提交个人编号(:127) | :32 | ⚠ display:none 死 | doImportBzSuccess(:856)→弹 `td/c/k/tdck_dialog_import_bz_success.jsp`（**跨页复用 tdck 弹窗；:30 隐藏**） |
 | 报增 | jsid_exp＝导出【已导出】数据(:128) | :26 注释 | ⛔ 死 | doExpYdc（死码） |
-| 报减 | id_no_2＝上期社保审核不通过数据(:210) | :79 | ✅ | doQuerySB(:83 同上，共用) |
-| 报减 | jsid_query_bj＝查询(:212) | :42 | ✅ | doQueryBj(:647)→tc9wStore_bj_grid 条件 `atc9w8='3' and atc9w9='0' and atc9wb='2' and aaa202<=当月`(:653-657) |
-| 报减 | jsid_all_bj＝报减成功(:232) | :46 | ✅ | doPassBj(:368)→tc9wStore_bj_grid 取 atc9w0/atc900(:374-375) |
-| 报减 | jsid_export_bj＝网报模板导出(:233) | :43 | ✅ | doExportBj(:669)→window.open(url) |
-| 报减 | jsid_export_bj_2＝手工模板导出(:234) | :44 | ✅ | doExportBj2——**双定义 :717 注释版＋:754 活版（JS 后定义胜）** |
-| 报减 | jsid_import_bj＝社保报减回执导入(:235) | :45 | ✅ | doImportBj(:840)→弹 `td/c/k/tdck_dialog_import_bj.jsp`（跨页复用 tdck） |
-| 报减 | jsid_next_bj＝延续至下月(:236) | :47 | ✅ | doNextBj(:335)→tc9wStore_bj_grid 取 atc900 名单(:340) |
+| 报减 | id_no_2＝上期社保审核不通过数据(:210) | :79 | ⚠ 触发面死(tab2 移除) | doQuerySB(:83 同上，共用)（**:40 removeChild(tab2) 整页签运行时删除**） |
+| 报减 | jsid_query_bj＝查询(:212) | :42 | ⚠ 触发面死(tab2 移除) | doQueryBj(:647)→tc9wStore_bj_grid 条件 `atc9w8='3' and atc9w9='0' and atc9wb='2' and aaa202<=当月`(:653-657) |
+| 报减 | jsid_all_bj＝报减成功(:232) | :46 | ⚠ 触发面死(tab2 移除) | doPassBj(:368)→tc9wStore_bj_grid 取 atc9w0/atc900(:374-375) |
+| 报减 | jsid_export_bj＝网报模板导出(:233) | :43 | ⚠ 触发面死(tab2 移除) | doExportBj(:669)→window.open(url) |
+| 报减 | jsid_export_bj_2＝手工模板导出(:234) | :44 | ⚠ 触发面死(tab2 移除) | doExportBj2——**双定义 :717 注释版＋:754 活版（JS 后定义胜）** |
+| 报减 | jsid_import_bj＝社保报减回执导入(:235) | :45 | ⚠ 触发面死(tab2 移除) | doImportBj(:840)→弹 `td/c/k/tdck_dialog_import_bj.jsp`（跨页复用 tdck） |
+| 报减 | jsid_next_bj＝延续至下月(:236) | :47 | ⚠ 触发面死(tab2 移除) | doNextBj(:335)→tc9wStore_bj_grid 取 atc900 名单(:340) |
 | 读面1 | jsid_query＝查询(:296) | :55 | ✅ | doQuerySuccess(:198)→tc9w_bp04Store_1.reset(:189)＋jsid_grid_success 重绑(:190)＝**批次成功行读面** |
 | 读面1 | jsid_reset＝重置(:297) | :56 | ✅ | doReset(:187) |
-| 读面2 | jsid_query2＝查询(:384) | :65 | ✅ | doQuerySuccess2(:229)→tc9w1Store_L.reset(:195)＋jsid_grid_success2(:196)＝**名册读面** |
-| 读面2 | jsid_reset2＝重置(:385) | :66 | ✅ | doReset2(:193) |
+| 读面2 | jsid_query2＝查询(:384) | :65 | ⚠ 触发面死(tab4 移除) | doQuerySuccess2(:229)→tc9w1Store_L.reset(:195)＋jsid_grid_success2(:196)＝**名册读面** |
+| 读面2 | jsid_reset2＝重置(:385) | :66 | ⚠ 触发面死(tab4 移除) | doReset2(:193)（**:64 removeChild(tab4)；活探针证 jsid_query2 已不在 DOM**） |
 | QuickSearch | jsid_aaa030 onSelect/onClear | :23-24 | ✅ | doSelectAa03Bz/doClearAa03Bz（户头联动） |
 | QuickSearch | jsid_aaa031_bj onSelect/onClear | :49-50 注释 | ⛔ 死 | doSelectAa03Bj/doClearAa03Bj（报减腿户头联动死） |
 | QuickSearch | tab3_jsid_aaa031 onSelect/onClear | :57-58 | ✅ | doSelectAa03Tab3/doClearAa03Tab3 |
-| QuickSearch | tab4_jsid_aaa031 onSelect/onClear | :67-68 | ✅ | doSelectAa03Tab4/doClearAa03Tab4 |
+| QuickSearch | tab4_jsid_aaa031 onSelect/onClear | :67-68 | ⚠ 触发面死(tab4 移除) | doSelectAa03Tab4/doClearAa03Tab4 |
 
 活连 23 行／注释死 9 行（:8/:10/:12/:14/:16/:26/:27/:49/:50）；函数定义 31、其中 doExportBj2 双定义。
+**触发面可达（运行时可见且可点）＝仅 8 连接**（②.1a）——活连≠可达。
+
+### ②.1a 运行时触发面实态（173 活界面实测，2026-12-07）
+
+hide/removeChild 实文（`tdcay_cont.js` page_init 直线代码）：
+
+| 行 | 语句 | 效果 |
+|---|---|---|
+| :9/:11/:13/:15/:17 | setVisible(false) | 报增腿导出×2/失败导入/报增成功(btn_all)/延续至下月 隐藏 |
+| :25/:28 | setVisible(false) | jsid_exp 导出已导出／btn_imp 提交个人编号 隐藏 |
+| :29 | `jsid_modify.domNode.style.display="none"` | **成果确认隐藏** |
+| :30/:31 | display="none" | 提交个人编号(jsid_imoprt_bz_success)/社保成功校验(jsid_bz_success) 隐藏 |
+| :40 | `tabContainer.removeChild(tab2)` | **报减页签整片移除**（报减腿 7 键+id_no_2+QS 全不可达） |
+| :54 | `// tabContainer.removeChild(tab3)` 注释未删 | tab3 存活 |
+| :64 | `tabContainer.removeChild(tab4)` | **名册读面页签整片移除**（jsid_query2/jsid_reset2/QS 不可达） |
+| :77 | `id_no.domNode.style.display="none"` | 上期审核不通过数据 隐藏 |
+
+**运行时可达＝8 连接**：tab1 查询(jsid_query_bz :7)＋申报结果导入(jsid_import :35)＋户头 QuickSearch
+onSelect/onClear(:23-24)；tab3 查询(:55)＋重置(:56)＋户头 QuickSearch onSelect/onClear(:57-58)。
+
+**活探针证据**（jiaq@8091 chromium 无头，探针 `work/probe_tdcay_live.py` 只读不点写键）：
+`work/tdcay_live_probe.json`＋`work/tdcay_live.png`——初始化后 DOM 页签＝`['市医保异动回盘','异议结果查询']`；
+jsid_modify computed `display:none`；jsid_exp `visibility:hidden`；jsid_query2（tab4 内）**已不在 DOM**；
+截图见 tab 栏二页签、成果确认/申报结果导出均不渲染，查询+申报结果导入在。同法打 tdbp 页
+（`work/tdbp_live.png`）：单页签「合同新增导入」、「信息更新」整片不在、jsid_down_tab2 不在 DOM、
+id_down `visibility:hidden`。静态 removeChild 结论全部获运行时佐证。
+（工程课：本 playwright 版函数式 evaluate 返数组/对象＝None，一律 JSON.stringify 返字符串。）
 
 ### ②.2 弹窗族 2（嵌套第 1 层）
 
@@ -64,14 +91,19 @@
 
 ### ②.3 按键级发现（候裁决，不自裁）
 
-- **⑤（翻案候选·重）**：成果确认键——[旧·文档] 02-市医保组.md:41-46 记「旧隐藏死键族」（11册 C6/发现4
-  由此立「有意差异」）；**实文 tdcay_cont.jsp:115＋tdcay_cont.js:36 实连 doModify:120 活**，且新侧
-  hz.js:420-424 有「成果确认」列（报增成功单行等价）。若采实文，C6 应由「有意差异」改判「一致」。
-- **⑥（新侧缺口候选·重）**：旧**报减腿 7 键全活**（查询/报减成功/网报模板导出/手工模板导出/回执导入/
-  延续至下月/id_no_2）＋读面2 键，新侧 hz.js medical kind **无报减腿**（hz.js grep「报减」零命中，
-  2026-12-07 实查）——新侧是否需补、或判挂账，候裁。
-- **⑦（有意差异候选·轻）**：延续至下月——旧侧 Bz 腿该键注释死（:16）、仅 Bj 腿活（:47 doNextBj:335）；
-  新侧 hz.js:387-388 在报增行实现「延续至下月(doNextBz)」（tc90.aaa201+1）。旧 Bz 死键 vs 新侧活键。
+- **⑤（复核申报·翻案撤销，随 171 §五）**：成果确认——v3 初判「实连为活」**漏查 :29 display:none**
+  （执行方考据不足：三证缺运行时可见性一证）。实态＝连接活但 `display="none"` 不可达，02-市医保组.md
+  「隐藏死键族」记载**与运行时语义一致**。申报：C6「成果确认死键→手填辅助通道」有意差异**维持不翻案**，
+  仅死因表述精化（死＝display:none，弹窗通路代码在而不可达）；总账 85 条不动。
+- **⑥（复核申报·缺口撤销+腿位处置，随 171 §六）**：「旧报减腿 7 键全活」**错**——7 键所在 tab2 于
+  :40 removeChild 运行时整片删除（活探针佐证），旧用户从未可达。新侧 hz medical 无报减腿＝**旧死面
+  忠实候选（非缺口）**。指导单 171 立单在前（阶段核验二 ⑥ 准时依据「旧七键全活」），现证据翻新：
+  补链性质应为**升级性重建**（复活旧死面）而非忠实移植；腿位处置申报＝HzController /next(:677)
+  flag="bz" 系腿位错挂（报减语义应 bj，/bj:777 已被补缴 TC9W_BP05 占名），若补链需 bj 分支端点
+  ＋UI 页签。**范围候裁：①按 171 全量补链（明确记「升级」）②不补、按死面结案并精化记载**。
+- **⑦（复核申报·差异维持，随 171 §六）**：延续至下月——旧 Bz 键 ：17 setVisible(false) 隐藏＋Bj 键
+  所在 tab2 :40 删除＝**旧侧运行时整体不可达**；新侧 hz.js:387-388 报增行活键＝旧无运行时对应的
+  超集行为。候选：有意差异（新侧超集）。
 - 其余：报增腿导出×2/失败导入/报增成功批量/导出已导出/提交个人编号(btn_imp)＝旧侧 7 键注释死，
   新侧亦无——双向同为死，不算缺口。
 
@@ -85,17 +117,18 @@
 | 自动校验 | 挂 `PRC_市医保异动回盘校验`（发现1 拼名已修，probe 全名 appCode1） | 同名 proc 同键证件匹配，**无行序机制**（117 裁决 B） | 一致 |
 | 成功校验 | hz.js:170（通过/拒绝计数） | 对拍旧 jsid_bz_success→doImportSuccess | 一致（11册 R276 对） |
 | 回盘提交门 | hz.js:174-190（先拦「存在导入失败数据…」/空选集「无可提交数据！」） | 11册 行 25/26 | 一致；范围收紧=发现5 挂账 |
-| 成果确认 | hz.js:420-424（报增成功=申报结果导入的单行等价） | 对拍旧 doModify→modify 弹窗（通路替换：弹窗→列内按钮） | ②.3-⑤ 候裁后定「一致/有意差异」 |
-| 延续至下月 | hz.js:387-388（tc90.aaa201+1） | 旧 Bz 键死/Bj 键活（doNextBj） | ②.3-⑦ 候裁 |
-| **报减腿** | **无**（hz.js grep 报减 零命中） | — | **②.3-⑥ 候裁：缺口或挂账** |
+| 成果确认 | hz.js:420-424（报增成功=申报结果导入的单行等价） | 对拍旧 doModify→modify 弹窗（通路替换：弹窗→列内按钮）；**旧键 :29 隐藏＝运行时死** | **复核⑤（171）：候选改判「有意差异（新侧超集）」——非「一致」** |
+| 延续至下月 | hz.js:387-388（tc90.aaa201+1） | 旧 Bz 隐藏(:17)＋Bj 页签删除(:40)＝运行时整体不可达 | **复核⑦（171）：有意差异（新侧超集）候选** |
+| **报减腿** | **无**（hz.js grep 报减 零命中） | 旧 7 键在 tab2 内、:40 removeChild 运行时删除（触发面死，活探针佐证） | **复核⑥（171）：非缺口＝旧死面忠实候选；171 补链＝升级性重建，范围候裁** |
 
 ## ④ 判定（完整句）
 
-**名册/批次读面与文件导入三节点＝一致（通路替换：旧 tdcay 独页四页签↔新 hz medical kind，C1-C3）；**
-**自动校验＝一致（同名 proc 同键证件匹配；发现1 已修复+probe 实弹）；回盘匹配行序＝一致（117 裁决 B**
-**废除新侧发明后与旧「无行序机制」对齐）；提交门两拒（先拦/空选集）＝一致（范围收紧=发现5 挂账候裁）；**
-**成果确认＝候选翻案（②.3-⑤：实文活键 vs 按键文档死族记载，11册 C6 基底动摇，候裁后改判）；报减腿**
-**与延续至下月＝候选缺口/差异（②.3-⑥⑦，候裁）。**
+**名册/批次读面与文件导入三节点＝一致（通路替换：旧 tdcay 独页二页签（运行时实态）↔新 hz medical**
+**kind，C1-C3）；自动校验＝一致（同名 proc 同键证件匹配；发现1 已修复+probe 实弹）；回盘匹配行序＝**
+**一致（117 裁决 B 废除新侧发明后与旧「无行序机制」对齐）；提交门两拒＝一致（范围收紧=发现5 挂账**
+**候裁）；成果确认＝复核申报⑤（171）：旧键运行时死（:29），C6 维持有意差异、死因精化；报减腿/名册**
+**读面＝旧侧触发面死（:40/:64 removeChild），新侧无对应＝忠实候选非缺口（复核⑥），171 补链范围候裁；**
+**延续至下月＝有意差异（新侧超集）候选（复核⑦）。三项复核申报均随回执 172 候核，不自裁。**
 
 ## ⑤ 测试数据
 
@@ -112,14 +145,16 @@
 1. 员工异动/补退费管理→市医保异动报盘回盘：**默认报增页签**；主网格读面行数 vs `SELECT count(*) FROM tc9w1`。
 2. 申报结果导入弹窗→选 17 列 Excel→导入→自动校验提示；`SELECT aac002,匹配标志位 FROM tc9w_bp04 WHERE aae002='<月>'`。
 3. 勾含未命中行→提交：预期「存在导入失败数据…」；只勾匹配行→提交成功。
-4. **报减页签**：查询→报减行列表；网报模板导出应下载文件；勾行→报减成功/延续至下月（②.3-⑥ 基底证据）。
-5. 成果确认：勾行→jsid_modify 弹 modify 弹窗→保存（②.3-⑤ 基底证据：键活非死）。
+4. ~~报减页签~~ **作废（173 实走 2026-12-07）**：报减页签不存在（:40 removeChild）——本步改查
+   页签栏只有「市医保异动回盘/异议结果查询」两页签（活探针已证，截图 work/tdcay_live.png）。
+5. ~~成果确认~~ **作废（同上）**：键 :29 隐藏不渲染——改核 grid 工具栏无「成果确认」按钮。
 
 新（http://localhost:8080 → hz 局方回盘页 → medical 页签）：
 1. 名册/批次两读面行数与旧一致；SQL 同上（PG）。
 2. 导入同款 Excel：预期校验+落 TC9W_BP04；无主行=即拒（117 裁决 B 后无行序兜底）。
 3. 提交门两拒文案逐字复测；成功校验计数与旧一致。
-4. 成果确认列操作（对应旧弹窗通路）；**报减腿操作无入口**（②.3-⑥ 现状确认）。
+4. 成果确认列操作（对应旧弹窗通路——旧键运行时死，此处系新侧超集行为，复核⑤）；**报减腿操作无入口**
+   （复核⑥：旧死面忠实候选，非缺口）。
 
 ## ⑦ 覆盖映射（核销 R 号清单）
 
@@ -128,15 +163,21 @@
   C1 名册读面）、R253（11:61 C2 批次读面）、R254（11:62 C3 导入 17 列）、R271（11:398 读面行锚）、
   R272（11:399 批次 REQ）、R273（11:400 导入自动校验）、R276（11:403 提交门先拦）、R277（11:404
   空选集拒）。
-- C4/C5（11册 :63-64）系缺陷基底＝不在 291 盘点（b=N）；C6（:65）基底经 ②.3-⑤ 实文动摇，候裁后
-  若改判「一致」其行归属随裁决入本项；报减腿若有裁决补链，R 池扩容候裁（旧 Bj 键 7 枚目前在 291
-  盘点中无直指行）。
+- C4/C5（11册 :63-64）系缺陷基底＝不在 291 盘点（b=N）；C6（:65）**复核⑤：基底不动摇（旧键运行时
+  死），维持有意差异**；报减腿若裁决补链（171），R 池扩容候裁（旧 Bj 键 7 枚触发面死，291 盘点中无
+  直指行——与「死键不占行」口径自洽）。
 
-## ⑧ 验收记录（留白）＋完备判据自查
+## ⑧ 验收记录 ＋完备判据自查
 
-- 指导方抽检：（待填——建议抽验 ②.3-⑤ 实文 :36/:115＋R012 落地实态＋R188 双通道路锚）
-- 裁决挂账：②.3-⑤⑥⑦ 候裁；发现5（门范围收紧）候裁。
+- **173 活界面实测（2026-12-07，jiaq@8091，只读探针）**：见②.1a——DOM 二页签/jsid_modify display:none/
+  jsid_exp hidden/jsid_query2 不在 DOM；截图 `work/tdcay_live.png`＋JSON `work/tdcay_live_probe.json`，
+  脚本 `work/probe_tdcay_live.py`。
+- **v3→v3.1 勘正申报（随回执 172 §五）**：v3 ②.1 曾标报减腿 7 键+读面2 4 键+成果确认等 ✅活——漏查
+  ：40/:64 removeChild 与 ：9-:31/:77 hide 行（执行方考据不足，静态漏运行时可见性一证）；本版已按
+  实文+活探针勘正，⑤⑥⑦ 候裁改复核申报，不自裁。
+- 裁决挂账：复核⑤⑥⑦（随 171，候核）；发现5（门范围收紧）候裁。
 - **完备判据（指导单169：②键数=旧实文 grep 键数）**：JSP 键 grep=24（报增 13＋报减 7＋查询区 4）
   ↔ ②.1 表 24 行 ✓；QuickSearch 组件 4（8 事件）↔ 表 4 行 ✓；弹窗键 grep=6（import 4＋modify 2）
-  ↔ ②.2 表 6 键 ✓；connect 实文活 23/死 9 ↔ ②.1 活死列 ✓；死码函数（仅定义无活连）与双定义
-  （doExportBj2 :717/:754）已注 ✓。**零漏键闭合。**
+  ↔ ②.2 表 6 键 ✓；connect 实文活 23/死 9 ↔ ②.1 活死列 ✓；**触发面层：hide/removeChild 行 grep
+  闭合（:9-:31/:40/:54/:64/:77 全列②.1a），可达 8 连接逐行锚 ✓**；死码函数与双定义（doExportBj2
+  :717/:754）已注 ✓。**键级＋触发面级双闭合。**
