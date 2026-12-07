@@ -27,7 +27,7 @@ doCommit :27 **checkIsHave 活门**（`select count(*) from TC31_BP where ace10a
 
 ## ③ 新侧全链（tax.js br 键级）
 
-br 页签（:25-28）→upload 一键流 :82-102（`/import/sys/tc31_bp` 引擎模板上传＋自动校验 `PRC_实际纳税回盘校验` :110 body `{ace100, aae011}`）→commit :122-145（ElMessageBox 防呆＋`PRC_实际纳税回盘提交`）；批次面 :187〔222 验收微漂 (c) 裁定实锚 :186·我方 grep -n 复钉 :187=api.wb 行恰合·:185=门控 if·:186=try——申辩维持候复核〕 `api.wb(t.grid+"?aaa030=&aae002=")` **户头门控 lazy-load**（st.head=null :52→落页 rows=0＝形制如实记·probe212 实拍 rows=0）；**无 gate 字段**（对比 :26-27 bk `gate:["3"]`）＝②P3 缺口本体；批次明细 4 列（aac003/aac002/ace10a tag/ace10b 原因）。:120-121 注释「仅 tdcbk 有·ap/br/i 旧弹窗无此门」**与旧实文矛盾**（br :27 活门 verbatim 亲读）＝表述漂移发现。
+br 页签（:25-28）→upload 一键流 :82-102（`/import/sys/tc31_bp` 引擎模板上传＋自动校验 `PRC_实际纳税回盘校验` :110 body `{ace100, aae011}`）→commit :122-145（ElMessageBox 防呆＋`PRC_实际纳税回盘提交`）；批次面 :187〔222 验收微漂 (c) 裁定实锚 :186·我方 grep -n 复钉 :187=api.wb 行恰合·:185=门控 if·:186=try——**224 验收④申辩采认·指导方撤回自纠（:185 门控/:186 try/:187 api.wb 三行亲钉与我方一致·本锚 :187 维持）**〕 `api.wb(t.grid+"?aaa030=&aae002=")` **户头门控 lazy-load**（st.head=null :52→落页 rows=0＝形制如实记·probe212 实拍 rows=0）；**无 gate 字段**（对比 :26-27 bk `gate:["3"]`）＝②P3 缺口本体；批次明细 4 列（aac003/aac002/ace10a tag/ace10b 原因）。:120-121 注释「仅 tdcbk 有·ap/br/i 旧弹窗无此门」**与旧实文矛盾**（br :27 活门 verbatim 亲读）＝表述漂移发现。
 
 ## ④⑤ proc 腿亲读＋BC-08 判词内容锚亲读
 

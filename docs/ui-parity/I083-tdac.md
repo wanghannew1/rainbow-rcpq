@@ -32,12 +32,14 @@ loadTdac :327-335（REQ-tdac_cont-tb90Store-Q store=tb90Store·probe213d 请求�
 | ③.9 | 池 | 内容 | 锚 |
 |---|---|---|---|
 | ②P4 | 查询面池（弱） | **QS 预置过滤未随迁**（旧 :16 `atb90r<>'5' and atb90p<>'0' and aae100='1'`→新无 preset＝probe 实弹 pager 936 全量恰证·差=旧过滤面剔除行·hcc dstatus 预置〔I043 P3〕/tdaa 面同族先例） | cont.js :16 verbatim＋probe213d |
-| ④P4 | 界面件池（弱） | **atb913 审核文案缺登记**（旧提交腿 doChangeAtb913 :16-22 文案模板「…于…变更派遣协议，请审核」族 vs 新 st.tdac.au atb913:"" 空·I065 三件套缺写/I082 zz 腿同锚族·154 发现 7 之 3 同族先例） | approval.js :71＋cont.js :16-22 |
+| ④P4 | 界面件池（弱） | **atb913 审核文案缺登记**（旧提交腿 doChangeAtb913 :16-22 文案模板「…于…变更派遣协议，请审核」族 vs 新 st.tdac.au atb913:"" 空·I065 三件套缺写/I082 zz 腿同锚族·154 发现 7 之 3 同族先例）〔**勘误批 q①标注式勘正（225 验收裁准·原文口径留痕）：本行引文跨页错引勘正＝doChangeAtb913 :16-22 系 tdab_dialog_zz.js 函数（文案 :20「终/中止派遣协议，请审核」族＝I082 zz 腿专属·亲读 :16 函数头/:20 文案）；tdac atb913 文案真身＝tdac_cont.js :136（doConfirm 链选行回调嵌套段 verbatim `…aab004+"于"+…+"变更派遣协议,请审核。"`）；cont.js :16 实系 QS 预置过滤行（②P4 锚·一锚两用系本行错挂成因·②P4 行引 :16 维持正确）。缺口实体不动（approval.js :71 空＋:352 缺登记两锚维持·真缺口本行维持）**〕 | approval.js :71＋cont.js :136（勘正后真锚·原 :16-22 系跨页错引） |
 | ⑤1 | —（不立档） | 「协议选择→三组表单」流→全量网格工作台化＋行锚漂+5 归对账批＋行级按钮族→操作列形变如实记 | — |
 
 ## ⑧ ⑥死组申报（不占行）
 
 tdac_cont.js connect 块注释死 8 处（page_init 连挂区 ·probe 静态面 funcs 全 function 但连接注册注释死·行为面=相应入口死键·如实记不搬）；debugger 残迹域如实记。
+
+**勘误批 q③ 注记（225 单 §三.3·只注记勿改码）**：approval.js :292-294 注释「旧 :19-25 doChangeAtb913」系行号漂——tdab_dialog_zz.js 实文 doChangeAtb913 函数头＝**:16**（文案 :20·亲读 cat -n 实钉）；同注释「doQuery :43-49」锚复核＝**:43-49 恰合**（bae 五要素 setValue 族 verbatim·:41-42 atb90u/atb90r 在其前）＝注释两锚一对一漂·漂者仅 :19-25→:16-22 一处·**勿径改新仓代码**（225 单明示）·真锚以本册勘误批 q① :136 为准。
 
 ## ⑨ probe213 运行时一证（只读·写键全不点）
 
