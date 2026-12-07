@@ -7,7 +7,7 @@
 
 | 项 | 值 |
 |---|---|
-| I号 | I148（worklist 9 行：R101/R102/R116/R117/R118/R121/R161/R174/R188） |
+| I号 | I148（worklist 9 行：R101/R102/R116/R117/R118/R121/R162/R174/R188。185 勘正：R161=tb97_bp02 吉林银行 tdly 域摘除（盘点表 :172 锚 tdly_dialog_impjlyh.js:52，I148 无此腿），R162=tb99_bp 发票域入册（盘点表 :173 锚 tdlb_dialog_imp.js:68）——一出一进仍 9 行） |
 | 菜单路径（旧） | 人才派遣管理→资金管理→发票导入（派遣前台＋基础版v1.0 两角色菜单；〔派遣前台.md:1289-1312、基础版v1.0.md:4111〕） |
 | 旧页面 | `pages/td/l/b/tdlb_cont.jsp`（112L，单面无页签：查询条件＋查询结果）＋`tdlb_cont.js`（105L）＋弹窗 1：`tdlb_dialog_imp.jsp/.js`（122/142L，发票信息导入，tab1/tab2 双网格） |
 | 新页面 | `static/js/pages/money.js`（到账/发票页）发票块：表单导入流 invoiceRun(:214-231)＋TB99 最近读面(:396-407, /invoices)＋tb99_bp 引擎路（e2e_import_sys §12 保活） |
@@ -67,7 +67,7 @@ commit→grid1 `ace10a='1'`（成功）/grid2 `ace10a in ('0','2')`（失败）�
 | 节点 | 通道 [新·代码] | 服务→表.字段 | 与旧对拍 |
 |---|---|---|---|
 | 发票导入（表单路） | money.js invoiceRun(:214-231)：`POST /wb/invoice-batch` {invTitle,abp004} → `PRC_发票导入校验`(:219) → `GET /wb/batch/{ace}`(:220) → ace10a='2' 存在则**自动不提交**(:221-224) → `PRC_发票导入提交`(:225-227, {ace100,aae011}) | TB99_BP→TB99（proc 同名同参；TdbpImportCases.kt 注册） | **一致（通路替换：弹窗双网格手动两段→表单路一键链；校验拒自动门 vs checkIsHave 门=R116 门点形状差异）** |
-| 发票导入（引擎路） | /import/sys tb99_bp 13 列（mapping data_form 0..12） | 引擎层 tb99_bp→PRC 校验/提交 | **一致（R161 双通道；e2e §12 实弹 98/98，单138 发现9 idSeq 补 seq_tb99_id 后通）** |
+| 发票导入（引擎路） | /import/sys tb99_bp 13 列（mapping data_form 0..12） | 引擎层 tb99_bp→PRC 校验/提交 | **一致（R162 双通道；e2e §12 实弹 98/98，单138 发现9 idSeq 补 seq_tb99_id 后通。185 勘正：原引 R161 系错位一号——盘点表 :173 R162=tb99_bp（锚 tdlb_dialog_imp.js:68），R161=tb97_bp02 吉林银行 tdly 域（盘点表 :172，锚 tdly_dialog_impjlyh.js:52）归 I139）** |
 | 模板 | mapping 元数据反向生成（import-template-parity 台账） | — | 一致（R117：列头文案差异无害口径） |
 | TB99 读面 | `GET /wb/invoices?aae011=<会话经办人>`（money.js:114）→最近 50 | TB99 | 形状差异（R118 单网格＋标签 vs 旧双网格；主面 51 列查询条件 vs 最近 50 简读——**已备案通路替换 136/138**） |
 | 透传 | {aaa030,aaa031} 直传 | — | 一致（R174） |
@@ -81,7 +81,7 @@ commit→grid1 `ace10a='1'`（成功）/grid2 `ace10a in ('0','2')`（失败）�
 | P1 | 发票查询（含条件件域＋读面） | jsid_query＝查询 [cont.js:3→doQuery :47-…；REQ-ab43b6de…→atb990 asc]＋条件件 aae036_b/e（:7-:8）＋QS aaa030_bz（:8-:24）＋grid_1（tb99Store_1→TB99 51 列） | 最近发票读面 [money.js:395-396←GET /invoices :114（aae011=会话经办人）] | ②通路替换 | 51 列全条件查询→最近 50 简读＝已备案（136 T4/138 T1，R118）；**isLeader 全量腿＝④旧有新无→(b) 备案维持不扩围（176 验收候裁②）** |
 | P2 | 清空 | btn_reset [cont.js:4→resetForm :26] | 无（读面无条件域） | ④旧有新无→(b) | 随 P1 备案口径（136/138 通路替换覆盖查询条件域整体） |
 | P3 | 删除（作废） | btn_del [cont.js:6→doDel :87-105：confirm「请确认是否删除此发票信息?」逐字→逐行 count dstatus='1' 门→拦「被选中的发票信息有的已开具发票，无法批量删除!」→dstatus='-1'→REQ-38a9f80e save→doQuery] | 无 | ④旧有新无→**已裁 (a) 修正波** | **176 验收候裁①裁补**：随回执 178 实施（门/文案 verbatim＋逐行 count＋遇拦整批不落库＋REQ-38a9f80e 语义＋落点 money.js 发票读面＋e2e 隔离月＋真实在用号）；弹窗 JSP:26「结算单元信息」生成器残留勿带上（176 勘误注，②.2） |
-| P4 | 发票导入（弹窗两段→一键） | jsid_import＝发票导入 [cont.js:5→doImport :70 弹窗]＋jsid_import＝导入 [dialog_imp.js:8→Import+PRC_发票导入校验 :60-66]＋jsid_commit＝提交 [:9→checkIsHave+PRC_发票导入提交 :34-47] | 导入 TB99 一键 [money.js:310→invoiceRun :214-231] | ③合并(2:1) | 逐成员复核：校验 proc（:219↔旧 :60-66）✓；提交＝checkIsHave 门→ace10a='2' 存在自动不提交（:220-224）＋提交 proc（:225-227↔旧 :34-47）✓——R116 门点形状差异备案；jsid_close 关闭键随弹窗形态退役（②形状替换，随 P1 口径）；双网格回显面（doQuery(ace100,flag)）同随弹窗退役＝②（e2e §12 保活引擎路 R161） |
+| P4 | 发票导入（弹窗两段→一键） | jsid_import＝发票导入 [cont.js:5→doImport :70 弹窗]＋jsid_import＝导入 [dialog_imp.js:8→Import+PRC_发票导入校验 :60-66]＋jsid_commit＝提交 [:9→checkIsHave+PRC_发票导入提交 :34-47] | 导入 TB99 一键 [money.js:310→invoiceRun :214-231] | ③合并(2:1) | 逐成员复核：校验 proc（:219↔旧 :60-66）✓；提交＝checkIsHave 门→ace10a='2' 存在自动不提交（:220-224）＋提交 proc（:225-227↔旧 :34-47）✓——R116 门点形状差异备案；jsid_close 关闭键随弹窗形态退役（②形状替换，随 P1 口径）；双网格回显面（doQuery(ace100,flag)）同随弹窗退役＝②（e2e §12 保活引擎路 R162——185 勘正，原引 R161 错位一号） |
 | P5 | 模板下载 | id_down [dialog_imp.js:11→doExp :137 specialExport1 tb99_bp] | tb99_bp 模板（通用导入通道，mapping 元数据反向生成） [imports.js tb99_bp 路] | ①直映 | R117 台账口径（13 列↔反向生成，列头文案差异无害） |
 | P6 | 户头透传 | Import("tb99_bp",{aaa030,aaa031}) [dialog_imp.js:55-58]＋弹窗 QS×2 [dialog_imp.js:12-:13] | /invoice-batch {abp001,abp004} [money.js:217-218] | ②通路替换 | R174 透传语义（直传不补默认值）在新参形状下保持；弹窗 QS 条件件随弹窗退役并入本行成员 |
 
@@ -90,7 +90,7 @@ commit→grid1 `ace10a='1'`（成功）/grid2 `ace10a in ('0','2')`（失败）�
 ## ④ 判定（完整句）
 
 **发票导入链（校验/提交 proc 同名同参＋tb99_bp 映射）＝一致（通路替换：旧弹窗手动两段↔新表单路
-一键链＋引擎路双通道保活，R101/R102/R121/R161/R174）；模板＝一致（R117 台账口径）；批次回显＝
+一键链＋引擎路双通道保活，R101/R102/R121/R162/R174——185 勘正 R161→R162）；模板＝一致（R117 台账口径）；批次回显＝
 形状差异一致（R118）；TB99 读面＝已备案通路替换（136/138，aae011 收敛=恒非 leader 视角，isLeader
 全量腿维持已备案口径不扩围）；**删除腿＝已裁补（176 验收候裁①）：修正波挂账随回执 177 实施
 申报（规格见②.3-①）**；R188 双归属已与 I092 各列全。**
