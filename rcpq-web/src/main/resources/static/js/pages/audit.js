@@ -346,24 +346,28 @@
       load2();
     } catch (e) { ElMessage.error("批量通过失败: " + e.message); }
   }
+  // 桥单 155/T2: DLG2 四支按旧 dialog doSave 分派（save.kind="doAudit"→网关
+  // tdad_dialog_*-tb90Store-Save 码+audit 节→TdaProtocolCases.auditProtocol 事务内
+  // TB90 分支写+TB91 盖章=旧 saveWithOther(tb90Store, tb91Store_xqsh) 原子等价面）。
+  // 审核标志下拉仅 '3'/'4'（旧四 dialog doList :40 verbatim——AA10 ATB912 in('3','4')）。
   const DLG2 = {
     "11": { t: "新签协议审核 (xinqsh)", page: "td/a/d tdad_dialog_xinqsh",
       q: [["REQ-tdad_dialog_xinqsh-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
-      save: { code: "REQ-tdad_dialog_xinqsh-tb90Store-Save", kind: "update", label: "保存(update)" } },
+      save: { code: "REQ-tdad_dialog_xinqsh-tb90Store-Save", kind: "doAudit", label: "保存(xinqsh doSave)" } },
     "12": { t: "续签协议审核 (xuqsh)", page: "td/a/d tdad_dialog_xuqsh",
       q: [["REQ-tdad_dialog_xuqsh-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
-      save: { kind: "sh", label: "保存(协议续签审核)" } },
+      save: { code: "REQ-tdad_dialog_xuqsh-tb90Store-Save", kind: "doAudit", label: "保存(协议续签审核)" } },
     "13": { t: "变更协议审核 (bgsh)", page: "td/a/d tdad_dialog_bgsh",
       q: [["REQ-tdad_dialog_bgsh-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
-      save: { code: "REQ-tdad_dialog_bgsh-tb90Store-Save", kind: "update", label: "保存(update)" } },
+      save: { code: "REQ-tdad_dialog_bgsh-tb90Store-Save", kind: "doAudit", label: "保存(bgsh doSave)" } },
     "14": { t: "终/中止协议审核 (zzsh)", page: "td/a/d tdad_dialog_zzsh",
       q: [["REQ-tdad_dialog_zzsh-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
-      save: { code: "REQ-tdad_dialog_zzsh-tb90Store-Save", kind: "update", label: "保存(update)" } },
+      save: { code: "REQ-tdad_dialog_zzsh-tb90Store-Save", kind: "doAudit", label: "保存(zzsh doSave)" } },
   };
   async function openDlg2(row) {
     const d = DLG2[row.atb911] || DLG2["11"];
     st.dlg = { key: row.atb911, d, row, tab: "tdad" };
-    st.dlgRows = {}; st.dlgForm = { atb913: row.atb913 || "", aae013: "" };
+    st.dlgRows = {}; st.dlgForm = { atb912: "3", aae013: "" }; // 审核标志默认'3'通过
     for (const [code, store, pkmap] of d.q) {
       const p = { store };
       for (const [rk, qk] of Object.entries(pkmap)) p[qk] = row[rk];
@@ -374,17 +378,19 @@
     }
   }
   async function saveDlg2() {
+    // 桥单 155/T2（旧四 dialog doSave 逐支复刻, 服务端 auditProtocol 事务写）：
+    // 审核结果 atb912('3'/'4')+意见 aae013('4' 必录, 旧 doChange :56-65 必录门)→
+    // TB90 分支写+TB91 盖章。废除原 :384-386 一刀切 {atb90r:'3',aae100:'1',atb912:'3'}
+    // （'14' 值全错/'13' 缺十字段抄回/四支缺不通过路径）。
     const { d, row } = st.dlg;
     const s = d.save;
+    if (st.dlgForm.atb912 === "4" && !st.dlgForm.aae013)
+      return ElMessage.warning("审核不通过必须录入审核意见");
     st.dlgBusy = true;
     try {
-      if (s.kind === "sh") { // 旧端=PRC_协议续签审核; 非独立 /proc, 走分派器 12 支等价(过程体+盖章)
-        await api.proc(SH, Object.assign({ atb910: String(row.atb910), atb912: "3" }, api.operAae()));
-      } else {
-        const main = st.dlgRows[Object.keys(st.dlgRows)[0]] || {};
-        await api.interaction(s.code, { rows: [Object.assign({}, main,
-          { atb90r: "3", aae100: "1", atb912: "3", bae036: api.nowLocal(), ...api.operBae() })] });
-      }
+      await api.interaction(s.code, { audit: {
+        atb911: row.atb911, atb912: st.dlgForm.atb912, aae013: st.dlgForm.aae013 || null,
+        atb910: row.atb910, atb91z: row.atb91z, ...api.operBae() } });
       ElMessage.success("已保存");
       st.dlg = null; load2();
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
@@ -612,7 +618,7 @@
           <el-table-column label="操作" width="110">
             <template #default="{row}">
               <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询" btn="单笔审核"
-                note="11→xinqsh(update)/12→xuqsh(分派器12支=PRC_协议续签审核等价)/13→bgsh(update)/14→zzsh(update)">
+                note="弹窗按 atb911 分派(旧四 dialog doSave 复刻): 11→xinqsh('3':3+'1'/'4':4) 12→xuqsh=PRC_协议续签审核(过:新3'3'+'1'+旧'5'+'0'/否:新'4') 13→bgsh(过:TB92十字段抄回+3,无aae100/否:4) 14→zzsh('3':5+'0'/'4':4); 四支均TB91盖章; 不通过意见必录">
                 <el-button size="small" type="primary" plain @click.stop="openDlg2(row)">单笔审核</el-button>
               </wb-dsf-tip>
             </template>
@@ -680,12 +686,21 @@
             </template>
           </el-descriptions>
           <el-form inline size="small">
-            <el-form-item label="审核内容"><el-input v-model="st.dlgForm.atb913" style="width:420px"/></el-form-item>
-            <el-form-item label="备注"><el-input v-model="st.dlgForm.aae013" style="width:160px"/></el-form-item>
+            <el-form-item v-if="st.dlg.tab==='tdad'" label="审核结果">
+              <el-select v-model="st.dlgForm.atb912" style="width:160px">
+                <el-option value="3" label="3 审核通过"/><!-- 旧四 dialog doList:40 AA10 ATB912 in('3','4') -->
+                <el-option value="4" label="4 审核不通过"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item :label="st.dlg.tab==='tdad' ? '审核意见' : '备注'">
+              <el-input v-model="st.dlgForm.aae013" style="width:200px"
+                        :placeholder="st.dlg.tab==='tdad' && st.dlgForm.atb912==='4' ? '不通过必录' : ''"/>
+            </el-form-item>
+            <el-form-item label="审核内容"><el-input v-model="st.dlgForm.atb913" style="width:340px" :disabled="st.dlg.tab==='tdad'"/></el-form-item>
           </el-form>
           <div style="text-align:right">
             <wb-dsf-tip v-if="st.dlg" :menu="'人才派遣管理(审批角色)'" :page="st.dlg.d.page" area="审核信息" :btn="st.dlg.d.save.label"
-              :note="'审批.md 逐键: '+st.dlg.d.save.label+' → '+(st.dlg.d.save.kind==='proc' ? 'proc PRC_员工终止审核_批量(单键)' : (st.dlg.d.save.kind==='sh' ? 'COMFIRM_SH 12支(PRC_协议续签审核等价)' : st.dlg.d.save.code))">
+              :note="'审批.md 逐键: '+st.dlg.d.save.label+' → '+(st.dlg.d.save.kind==='proc' ? 'proc PRC_员工终止审核_批量(单键)' : (st.dlg.d.save.kind==='doAudit' ? 'audit 节→TdaProtocolCases.auditProtocol(TB90 分支写+TB91 盖章, 旧 dialog doSave 复刻)' : st.dlg.d.save.code))">
               <el-button type="primary" :loading="st.dlgBusy"
                  @click="st.dlg.tab==='tdad' ? saveDlg2() : (st.dlg.tab==='tdae' ? saveDlg3() : saveDlg())">
                 {{ st.dlg.d.save.label }}</el-button>

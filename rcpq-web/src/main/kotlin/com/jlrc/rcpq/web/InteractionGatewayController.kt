@@ -457,6 +457,38 @@ class InteractionGatewayController(
             return mapOf("interaction" to code, "continued" to r)
         }
 
+        // td/a 协议审计三链路由（桥单 155：T1 终止申请/T2 单笔审核/T3 变更提交——旧端
+        // saveWithOther 跨 store 原子语义的网关等价面；带特征节的 body 才入此，通用
+        // update 形状不受影响）
+        if (code.startsWith("REQ-tdab_dialog_zz-") && body["tb91"] is Map<*, *>) {
+            val tb90 = (body["tb90"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb90", "code" to -30001)
+            val tb91 = (body["tb91"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
+            val r = tdaCases.terminateApply(tb90, tb91)
+            return mapOf("interaction" to code, "terminated" to r)
+        }
+        if (code.startsWith("REQ-tdad_dialog_") && body["audit"] is Map<*, *>) {
+            @Suppress("UNCHECKED_CAST")
+            val au = body["audit"] as Map<String, Any?>
+            val r = tdaCases.auditProtocol(
+                au["atb911"]?.toString() ?: return mapOf("error" to "缺少 audit.atb911", "code" to -30001),
+                au["atb912"]?.toString() ?: return mapOf("error" to "缺少 audit.atb912", "code" to -30001),
+                au["aae013"]?.toString(),
+                (au["atb910"] as? Number)?.toLong() ?: au["atb910"]?.toString()?.toLongOrNull(),
+                (au["atb91z"] as? Number)?.toLong() ?: au["atb91z"]?.toString()?.toLongOrNull(),
+                au["bae011"]?.toString(), au["bae017"]?.toString(), au["bae019"]?.toString(),
+                au["bae020"]?.toString(), au["bae022"]?.toString())
+            if ((r["appCode"] as Int) < 1) return mapOf("interaction" to code, "error" to r["errMsg"], "code" to -1)
+            return mapOf("interaction" to code, "audited" to r)
+        }
+        if (code.startsWith("REQ-tdac_cont-") && body["tb92"] is Map<*, *>) {
+            @Suppress("UNCHECKED_CAST")
+            val tb92 = (body["tb92"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb92", "code" to -30001)
+            val tb91 = (body["tb91"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
+            val tb90 = (body["tb90"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb90", "code" to -30001)
+            val r = tdaCases.changeCommit(tb92, tb91, tb90)
+            return mapOf("interaction" to code, "changeCommitted" to r)
+        }
+
 
         @Suppress("UNCHECKED_CAST")
         val rows = (body["rows"] as? List<Map<String, Any?>>)
@@ -499,8 +531,16 @@ class InteractionGatewayController(
         }
         if (spec.method != "update") return mapOf("error" to "非保存交互: ${spec.method}", "code" to -30001)
         return try {
+            // 网关翻译层（桥单 155/T7）：前端 __isNew=true 翻译为执行器 __state:"new"——
+            // UpdateExecutor 读 __state 缺省 modified（:70），旧写侧 approval.js:106 发
+            // __isNew 仅 /validate 识别，新增保存此前落 modified→按主键 update 静默 0 行。
+            // 执行器不动，入口统一映射翻译。
+            val translated = rows.map { row ->
+                if (row["__isNew"] == true && row["__state"] == null)
+                    row + mapOf("__state" to "new") else row
+            }
             // 登录上下文传递: 新增行审计回填(DC save 框架语义移植, 桥单 dc-audit-backfill)
-            val r = updateExecutor.execute(store, rows,
+            val r = updateExecutor.execute(store, translated,
                 body["aae011"]?.toString() ?: body["bae011"]?.toString())
             mapOf("interaction" to code, "store" to store,
                 "inserted" to r.inserted, "updated" to r.updated, "deleted" to r.deleted)

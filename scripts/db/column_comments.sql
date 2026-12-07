@@ -194,3 +194,7 @@ COMMENT ON COLUMN tb99.atb991 IS '发票类型: 1=借发票 2=到账发票; Exce
 COMMENT ON COLUMN tb99.atb992 IS '发票票种: 1=普票 2=专票; Excel ABP003 经 PRC_代码项判断归一(默认1), 单笔工作台通道固定1';
 COMMENT ON COLUMN tb99.atb993 IS '发票项目位串(逗号分隔码, 对 AA10 字典: 1=人事代理服务费 2=劳务派遣员工工资 3=劳务派遣服务 4=人事代理管理费 5=劳务派遣管理费 6=考试费 7=外包服务费 8=劳务派遣员工工资(保险费); 字典义出处=rainbowpq docs/菜单按键分析二期/03-资金管理.md:137); 提交时 8 分项金额>0 自动归纳(dump:7990-8069, 新侧 TdbpImportCases.kt:2002-2010 同构)';
 COMMENT ON COLUMN tb99.atb995 IS '核销标识(死字段): 申请通道(tdlx/tdlu/tdlw/tdls 四 JS)建行置0, 发票导入通道不写(旧 dump R_TB99 赋值段无 ATB995→NULL); 全库无写1通道=06册发现10; PG 实查 0x5416/NULLx608 无1';
+
+-- ===== 协议族状态字段(2026-12-07 桥单155/T8, 出处=回执154验收定谳值域+旧源四dialog doSave verbatim 锚; 铁律8) =====
+COMMENT ON COLUMN tb90.atb90r IS '协议状态: 1=暂存(tdaa_cont.js:57 qsSelect判) 2=提交待审核(tdaa_cont.js:143/tdac_cont.js:342/tdab_dialog_zz.js:44载入即置) 3=审核通过生效(合并aae100=1; xinqsh.js:80/bgsh.js:226审核通过支) 4=审核不通过(非终态,可回炉重提; xinqsh.js:83/bgsh.js:228/zzsh.js:75不通过支,无aae100写) 5=终/中止审核通过终态(合并aae100=0; zzsh.js:72; 续签审核通过时原协议同置5+0=PRC_协议续签审核dump:947-948)';
+COMMENT ON COLUMN tb91.atb912 IS '审核标志: 1=暂存(TdaProtocolCases saveAgreement=旧tdaaService) 2=提交待审核(申请链四入口verbatim) 3=审核通过(批量SH分派器/单笔弹窗doList下拉仅载3,4=xinqsh.js:40) 4=审核不通过(tdae处理键仅对4行启用=tdae_cont.js:20-30)';

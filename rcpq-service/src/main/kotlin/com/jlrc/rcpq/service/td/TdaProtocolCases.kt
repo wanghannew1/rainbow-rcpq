@@ -2,9 +2,11 @@ package com.jlrc.rcpq.service.td
 
 import com.jlrc.rcpq.entity.TB90
 import com.jlrc.rcpq.entity.TB91
+import com.jlrc.rcpq.entity.TB92
 import com.jlrc.rcpq.entity.TB93
 import jakarta.persistence.EntityManager
 import jakarta.persistence.PersistenceContext
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.time.LocalDateTime
@@ -20,6 +22,7 @@ class TdaProtocolCases(
      *  查询腿 +08:00 时间形状整行回传可入实体); 原 new ObjectMapper() 无 jsr310 模块,
      *  任何非空日期串必 IllegalArgumentException(转 unchecked 虽可回滚但属假缺口)。 */
     private val objectMapper: com.fasterxml.jackson.databind.ObjectMapper,
+    private val jdbcTemplate: JdbcTemplate,
 ) {
     @PersistenceContext
     lateinit var em: EntityManager
@@ -49,7 +52,14 @@ class TdaProtocolCases(
         return mapOf("atb900" to tb90.atb900, "atb910" to tb90.atb910)
     }
 
-    /** 协议提交（tdaaService.doCommit）：更新协议/日志；无批次时创建 TB93 派遣批次（状态 02/1） */
+    /** 协议提交（tdaaService.doCommit）：更新协议/日志；无批次时创建 TB93 派遣批次（状态 02/1）。
+     *  桥单 155/T4 随迁：提交态三步收进服务端——①atb903 协议编号生成（旧 tdaa_cont.js:139
+     *  HQL verbatim: to_char(sysdate,'yyyyMM')||lpad(nvl(max(substr(atb903,7))+1,1),4,'0')，
+     *  行号以旧源实文为准；atb903 空时生成，已有值不覆盖=旧端整行保存语义）；
+     *  ②atb90r='2'/atb912='2' 强制（旧 :140-141 setItemValue，前端表单不再依赖）；
+     *  ③tb91.aab00e/aab004←AB01（旧 :142-143）+TB93.aab004(=atb931)/aab998 兜底
+     *  （旧 :145-151 dc 参数=前端 ab01Store 代查转传，新侧服务端直查 AB01 同源同值，
+     *  body 显式传参仍优先=透传面保留）。 */
     @Transactional
     fun commitAgreement(
         tb90Row: Map<String, Any?>,
@@ -59,9 +69,20 @@ class TdaProtocolCases(
     ): Map<String, Any?> {
         val tb90 = toEntity<TB90>(tb90Row)
         val tb91 = toEntity<TB91>(tb91Row)
-        if (tb90.atb900 == null) em.persist(tb90) else em.merge(tb90)
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
         val atb900 = tb90.atb900 ?: throw IllegalArgumentException("缺少协议号 atb900")
+        if (tb90.atb903.isNullOrBlank()) tb90.atb903 = nextAtb903()
+        tb90.atb90r = "2"
+        if (tb90.atb900 == null) em.persist(tb90) else em.merge(tb90)
+        if (tb91.atb91z == null) tb91.atb91z = atb900
+        tb91.atb912 = "2"
+        val ab01 = if (tb90.aab001 != null)
+            jdbcTemplate.queryForList("SELECT aab00e, aab004, aab998 FROM ab01 WHERE aab001=?::numeric", tb90.aab001)
+                .firstOrNull() else null
+        if (tb91.aab00e == null) tb91.aab00e = ab01?.get("aab00e")?.toString()
+        if (tb91.aab004 == null) tb91.aab004 = ab01?.get("aab004")?.toString()
+        val effAab004 = aab004 ?: ab01?.get("aab004")?.toString()
+        val effAab998 = aab998 ?: ab01?.get("aab998")?.toString() ?: ""
+        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
         val existing = em.createQuery(
             "select t from TB93 t where t.atb900 = :atb900", TB93::class.java)
             .setParameter("atb900", atb900).resultList
@@ -71,9 +92,9 @@ class TdaProtocolCases(
             tb93.atb900 = atb900
             tb93.atb900_1 = atb900
             tb93.aab001 = tb90.aab001
-            tb93.atb931 = aab004
+            tb93.atb931 = effAab004
             tb93.atb90ad = tb90.atb90ad
-            tb93.aab998 = aab998
+            tb93.aab998 = effAab998
             tb93.atb934 = "02"
             tb93.atb935 = "1"
             tb93.atb90ac = tb90.atb90ac
@@ -93,11 +114,22 @@ class TdaProtocolCases(
             em.persist(tb93)
             tb93Created = true
         }
-        return mapOf("atb900" to atb900, "tb93Created" to tb93Created)
+        return mapOf("atb900" to atb900, "atb903" to tb90.atb903, "tb93Created" to tb93Created)
     }
 
+    /** 协议编号生成（旧 tdaa_cont.js:139 HQL verbatim——to_char(sysdate,'yyyyMM')
+     *  ||lpad(nvl(max(substr(atb903,7))+1,1),4,'0') from TB90; substr 第 7 位起=月段后 4 位序号,
+     *  max 全表含历史月段, NULL 行被 max 忽略, 全空→1）。 */
+    private fun nextAtb903(): String =
+        jdbcTemplate.queryForObject(
+            "SELECT to_char(now(),'yyyyMM') || lpad((coalesce(max(substring(atb903 from 7))::numeric, 0) + 1)::int::text, 4, '0') FROM tb90",
+            String::class.java)!!
+
     /** 协议续签（tdabService.doContinue）：新协议落库；TB91 建新旧关联；TB93 批次迁移到新协议号；
-     *  atb90w='1' 时同步 8 个批次字段到 atb900_1=原协议号 的历史行 */
+     *  atb90w='1' 时同步 8 个批次字段到 atb900_1=原协议号 的历史行。
+     *  桥单 155/T5 随迁：①新协议 atb903 编号生成（旧 tdab_dialog_xq.js:373 同款 HQL，
+     *  atb903 空时生成）；②原协议 atb90p='0'（旧 :377-378 tb90Store_tmp.setItemValue("atb90p","0")
+     *  整行随 saveWithOther 落库——原协议行置"续签审核中"冻结位，此前 tmp 行仅取 atb900 未落写为缺口）。 */
     @Transactional
     fun continueAgreement(
         newRow: Map<String, Any?>,
@@ -111,7 +143,11 @@ class TdaProtocolCases(
         val oldTb90 = em.find(TB90::class.java, oldAtb900)
             ?: throw IllegalArgumentException("原协议不存在: $oldAtb900")
         tb90new.atb90w = null // 原文: 续签标志清空
-        if (oldTb90 != null) em.merge(oldTb90)
+        if (tb90new.atb903.isNullOrBlank()) tb90new.atb903 = nextAtb903()
+        if (oldTb90 != null) {
+            oldTb90.atb90p = "0" // 旧 xq.js:377-378 tb90Store_tmp atb90p='0'
+            em.merge(oldTb90)
+        }
         if (tb90new.atb900 == null) em.persist(tb90new) else em.merge(tb90new)
         em.flush()
         tb91.atb91z = tb90new.atb900
@@ -146,6 +182,157 @@ class TdaProtocolCases(
             "oldAtb900" to oldAtb900,
             "atb910" to tb90new.atb910,
         )
+    }
+
+    /** 终/中止申请（桥单 155/T1，旧 tdab_dialog_zz.js 亲读复刻）。旧端两段双存（doConfirm
+     *  :74-82：第一段 TB90+TB91(atb91z=0) 存→回调取回 atb910→TB91.atb91z=atb900 再存第二段）
+     *  的终态在本方法单事务内一次达成：TB91 atb91z=atb900 落定+TB90.atb910=atb910 回填
+     *  （旧 :75-76 终态锚）。载入腿（旧 doQuery :43-49：atb90u=当前时间/atb90r='2'/bae 五要素
+     *  /bae036）由前端弹窗打开即置（approval.js openZz），服务端对 atb90r/atb90p 兜底强制
+     *  （atb90r='2' :44、atb90p='0' :72）。atb913 文案（旧 :19-25）由前端拼好传入。 */
+    @Transactional
+    fun terminateApply(
+        tb90Row: Map<String, Any?>,
+        tb91Row: Map<String, Any?>,
+    ): Map<String, Any?> {
+        val tb90 = toEntity<TB90>(tb90Row)
+        val tb91 = toEntity<TB91>(tb91Row)
+        val atb900 = tb90.atb900 ?: throw IllegalArgumentException("缺少协议号 atb900")
+        val managed = em.find(TB90::class.java, atb900)
+            ?: throw IllegalArgumentException("协议不存在: $atb900")
+        managed.atb90r = "2"   // 旧 zz.js:44
+        managed.atb90p = "0"   // 旧 zz.js:72 doConfirm
+        for (c in listOf("atb90u", "atb90v", "bae011", "bae017", "bae019", "bae020", "bae022", "bae036")) {
+            val v = tb90Row[c] ?: continue
+            when (c) {
+                "atb90u" -> runCatching { managed.atb90u = java.time.LocalDate.parse(v.toString().take(10)) }
+                "atb90v" -> managed.atb90v = v.toString()
+                "bae011" -> managed.bae011 = v.toString()
+                "bae017" -> managed.bae017 = v.toString()
+                "bae019" -> managed.bae019 = v.toString()
+                "bae020" -> managed.bae020 = v.toString()
+                "bae022" -> managed.bae022 = v.toString()
+                "bae036" -> runCatching { managed.bae036 = java.time.LocalDate.parse(v.toString().take(10)) }
+                else -> {}
+            }
+        }
+        em.merge(managed)
+        tb91.atb911 = "14"     // 旧 zz.js:53 addRow
+        tb91.atb912 = "2"      // 旧 zz.js:54
+        if (tb91.atb91z == null) tb91.atb91z = atb900 // 旧 doConfirm :76 终态(第二段)
+        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        em.flush() // SEQ_TB91_ATB910 取号(旧第一段保存的取号目的)
+        managed.atb910 = tb91.atb910 // 旧 zz.js:75 终态回填
+        em.merge(managed)
+        return mapOf("atb900" to atb900, "atb910" to tb91.atb910)
+    }
+
+    /** 协议信息审核·单笔（桥单 155/T2，旧四 dialog doSave 逐行亲读复刻；废除旧 audit.js
+     *  :315-316 一刀切 {atb90r:'3',aae100:'1',atb912:'3'}）。分支与写集：
+     *  '11' 新签（xinqsh.js doSave :76-92）：通过 atb90r='3'+aae100='1'；不通过 atb90r='4'
+     *       （两支均无第三列写，aae100 只在通过支出现）。
+     *  '12' 续签（xuqsh.js doSave :123-155 纯过程调用 PRC_协议续签审核；过程体 dump
+     *       scripts/db/work/audit_PKG_人才派遣.sql:916-966 亲读）：通过 新协议(atb91z)
+     *       atb90r='3'+aae100='1' + 原协议(b91.atb900) atb90r='5'+aae100='0'；
+     *       不通过 新协议 atb90r='4'（旧协议恢复块系源注释死码，不实现）；
+     *       TB91 查无→appCode=-1 '未查询到审核信息'（:926-931 verbatim）。
+     *  '13' 变更（bgsh.js doSave :190-237）：通过 TB92(atb920=atb91z) 十字段抄回 TB90
+     *       +atb90r='3'，无 aae100 写；不通过 atb90r='4'。忠实保留旧 :198 缺陷——
+     *       atb90aa 取 TB92.atb90aa 原值列（其余九列全取 `_` 变更列），抄回原值=空抄；
+     *       批量通道 SH '13' 支取 atb90aa_ 与本单笔面不同源，两态并存如实登记。
+     *  '14' 终/中止（zzsh.js doSave :68-84）：通过 atb90r='5'+aae100='0'；不通过 atb90r='4'。
+     *  四支通过/不通过均 TB91 盖章（atb912=结果+aae013 意见+bae011/017/019/020/022+bae036=now；
+     *  旧 resetForm :62-69 整行保存的变更列面）。 */
+    @Transactional
+    fun auditProtocol(
+        atb911: String,
+        atb912: String,
+        aae013: String?,
+        atb910: Long?,
+        atb91z: Long?,
+        aae011: String?, aae017: String?, aae019: String?, aae020: String?, aae022: String?,
+    ): Map<String, Any?> {
+        if (atb912 == "4" && aae013.isNullOrBlank())
+            throw IllegalArgumentException("审核不通过必须录入审核意见") // 旧 doChange :56-65 '4'→aae013 必录
+        var appCode = 1
+        var errMsg: String? = null
+        when (atb911) {
+            "11" -> if (atb912 == "3")
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='3', aae100='1' WHERE atb900=?::numeric", atb91z?.toString())
+            else
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", atb91z?.toString())
+            "12" -> {
+                val b91 = jdbcTemplate.queryForList("SELECT * FROM tb91 WHERE atb910=?::numeric", atb910).firstOrNull()
+                if (b91 == null) {
+                    appCode = -1; errMsg = "未查询到审核信息"
+                } else if (atb912 == "3") {
+                    jdbcTemplate.update("UPDATE tb90 SET atb90r='3', aae100='1' WHERE atb900=?::numeric", atb91z?.toString())
+                    jdbcTemplate.update("UPDATE tb90 SET atb90r='5', aae100='0' WHERE atb900=?::numeric", b91["atb900"]?.toString())
+                } else {
+                    jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", atb91z?.toString())
+                }
+            }
+            "13" -> if (atb912 == "3") {
+                val b92 = jdbcTemplate.queryForList("SELECT * FROM tb92 WHERE atb920=?::numeric", atb91z).firstOrNull()
+                    ?: throw IllegalArgumentException("未查询到变更信息 atb920=$atb91z")
+                jdbcTemplate.update(
+                    """UPDATE tb90 SET aab004=?, atb90y=?, atb90aa=?, atb90ab=?, atb905=?,
+                       atb906=?, atb907=?, atb90a=?, atb90b=?, atb90z=?, atb90r='3'
+                       WHERE atb900=?::numeric""",
+                    b92["aab004_"], b92["atb90y_"], b92["atb90aa"] /* 旧 bgsh.js:198 忠实: 原值列非 atb90aa_ */,
+                    b92["atb90ab_"], b92["atb905_"], b92["atb906_"], b92["atb907_"],
+                    b92["atb90a_"], b92["atb90b_"], b92["atb90z_"], b92["atb900"])
+            } else
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", atb91z?.toString())
+            "14" -> if (atb912 == "3")
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='5', aae100='0' WHERE atb900=?::numeric", atb91z?.toString())
+            else
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", atb91z?.toString())
+            else -> throw IllegalArgumentException("未知审核类型 atb911=$atb911")
+        }
+        if (atb910 != null) jdbcTemplate.update(
+            """UPDATE tb91 SET atb912=?, aae013=?, bae011=?, bae017=?, bae036=now(),
+               bae019=?, bae020=?, bae022=? WHERE atb910=?::numeric""",
+            atb912, aae013, aae011, aae017, aae019, aae020, aae022, atb910)
+        return mapOf("appCode" to appCode, "errMsg" to errMsg, "atb911" to atb911, "atb912" to atb912)
+    }
+
+    /** 协议变更申请提交（桥单 155/T3，旧 tdac_cont.js doConfirm :341-365 亲读复刻）。
+     *  旧端两段双存（第一段 TB92(atb910=0)+TB91(atb91z=0)+TB90tmp 存→回调 TB92.atb910=TB91.atb910
+     *  +TB91.atb91z=TB92.atb920 再存）的终态单事务达成：TB92 persist→TB91 persist(atb91z=atb920)
+     *  →TB90 atb90r='2'（:349）→flush 取 atb910→TB92.atb910 回填（:360 终态）。
+     *  TB91.aab00e/aab004←AB01（旧 :352-356 getValueByHql 查 AB01，服务端直查同源）。 */
+    @Transactional
+    fun changeCommit(
+        tb92Row: Map<String, Any?>,
+        tb91Row: Map<String, Any?>,
+        tb90Row: Map<String, Any?>,
+    ): Map<String, Any?> {
+        val tb92 = toEntity<TB92>(tb92Row)
+        val tb91 = toEntity<TB91>(tb91Row)
+        val tb90 = toEntity<TB90>(tb90Row)
+        val atb900 = tb90.atb900 ?: throw IllegalArgumentException("缺少协议号 atb900")
+        if (tb92.atb910 == null || tb92.atb910 == 0L) tb92.atb910 = 0L // 旧 :350 占位, 终态由 flush 后回填
+        if (tb92.atb900 == null) tb92.atb900 = atb900
+        em.persist(tb92)
+        em.flush() // SEQ 取 atb920
+        val managed = em.find(TB90::class.java, atb900)
+            ?: throw IllegalArgumentException("协议不存在: $atb900")
+        managed.atb90r = "2" // 旧 :349 TB90tmp atb90r='2'
+        em.merge(managed)
+        tb91.atb911 = "13"   // 旧 resetForm :63 addRow
+        tb91.atb912 = "2"    // 旧 resetForm :64
+        if (tb91.atb91z == null || tb91.atb91z == 0L) tb91.atb91z = tb92.atb920 // 旧 :361 终态
+        val ab01 = if (managed.aab001 != null)
+            jdbcTemplate.queryForList("SELECT aab00e, aab004 FROM ab01 WHERE aab001=?::numeric", managed.aab001)
+                .firstOrNull() else null
+        tb91.aab00e = ab01?.get("aab00e")?.toString() // 旧 :352-356
+        tb91.aab004 = ab01?.get("aab004")?.toString()
+        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        em.flush() // SEQ 取 atb910
+        tb92.atb910 = tb91.atb910 // 旧 :360 终态回填
+        em.merge(tb92)
+        return mapOf("atb920" to tb92.atb920, "atb910" to tb91.atb910, "atb900" to atb900)
     }
 
     @Suppress("UNCHECKED_CAST")

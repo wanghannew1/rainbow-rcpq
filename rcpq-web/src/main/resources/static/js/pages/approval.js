@@ -71,43 +71,53 @@
     tdac: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "13", atb912: "2", atb913: "" },
             qq: { open: false, rows: [], q: { aab004: "" }, busy: false } },
   });
-  Object.keys(GRIDS).forEach(k => { st.grids[k] = { rows: [], busy: false, sel: null, form: {}, isNew: false, page: 1, total: 0 }; });
+  // 桥单 155/T6: dual 页每网格实例独立 state(旧 tdga_cont.js page_init :30-41 双 store 双
+  // query + doSave1/doSave2 :62-92 各自保存——原 dual[0] 硬编码致 AA93 永不载入)
+  Object.keys(GRIDS).forEach(k => {
+    st.grids[k] = (GRIDS[k].dual || [GRIDS[k].g]).map(() =>
+      ({ rows: [], busy: false, sel: null, form: {}, isNew: false, page: 1, total: 0 }));
+  });
 
   function iquery(code, params) { return api.iquery(code, params); }
 
-  // ── 参数族通用: 查询/选中/新增/保存 ──
-  async function loadG(k, page, size) {
-    const cfg = st.grids[k]; const g = GRIDS[k].g || GRIDS[k].dual[0]; cfg.busy = true;
-    cfg.page = page || 1;
-    if (size || !cfg.pageSize) cfg.pageSize = size || 10;
-    try { const r = await iquery(g.q, Object.assign({ store: g.store, page: String(cfg.page), pageSize: String(cfg.pageSize) }, g.fixed || {}));
-      cfg.rows = r.rows || []; cfg.total = r.totalCount || 0; }
-    catch (e) { ElMessage.error(e.message); }
-    cfg.busy = false;
+  // ── 参数族通用: 查询/选中/新增/保存(idx=网格实例序; dual 页 loadG 不带 idx=全成员齐载) ──
+  function gAt(k, idx) { const arr = st.grids[k]; return arr[idx != null ? idx : 0]; }
+  async function loadG(k, page, size, idx) {
+    const list = GRIDS[k].dual || [GRIDS[k].g];
+    const targets = idx != null ? [list[idx]] : list;
+    const idxs = idx != null ? [idx] : list.map((_, i) => i);
+    for (let n = 0; n < targets.length; n++) {
+      const g = targets[n]; const cfg = st.grids[k][idxs[n]];
+      cfg.busy = true;
+      if (page != null) cfg.page = page;
+      if (size || !cfg.pageSize) cfg.pageSize = size || 10;
+      try { const r = await iquery(g.q, Object.assign({ store: g.store, page: String(cfg.page), pageSize: String(cfg.pageSize) }, g.fixed || {}));
+        cfg.rows = r.rows || []; cfg.total = r.totalCount || 0; }
+      catch (e) { ElMessage.error(e.message); }
+      cfg.busy = false;
+    }
   }
-  function pickG(k, row, gi) {
-    const cfg = st.grids[k]; const g = gi || GRIDS[k].g || GRIDS[k].dual[0];
-    cfg.gi = gi; cfg.sel = row; cfg.isNew = false;
+  function pickG(k, row, gi, idx) {
+    const cfg = gAt(k, idx); const g = GRIDS[k].dual ? GRIDS[k].dual[idx] : GRIDS[k].g;
+    cfg.sel = row; cfg.isNew = false;
     cfg.form = {}; (g.cols || []).forEach(c => { cfg.form[c] = row[c] != null ? String(row[c]) : ""; });
   }
-  function newG(k) {
-    const cfg = st.grids[k]; const g = GRIDS[k].g || GRIDS[k].dual[0];
-    cfg.gi = null; cfg.sel = null; cfg.isNew = true; cfg.form = {};
+  function newG(k, idx) {
+    const cfg = gAt(k, idx); const g = GRIDS[k].dual ? GRIDS[k].dual[idx] : GRIDS[k].g;
+    cfg.sel = null; cfg.isNew = true; cfg.form = {};
     (g.cols || []).forEach(c => { cfg.form[c] = ""; });
     if (g.fixed) Object.assign(cfg.form, g.fixed);
   }
-  async function saveG(k) {
-    const cfg = st.grids[k];
-    const g = cfg.gi || (GRIDS[k].g || GRIDS[k].dual[0]);
-    const save = g.save || (cfg.gi && cfg.gi.save);
-    if (!save) return ElMessage.warning("该页无保存通道(只读)");
-    if (cfg.isNew && cfg.form[g.pk] != null && cfg.form[g.pk] !== "") { /* 新增带主键 */ }
+  async function saveG(k, idx) {
+    const cfg = gAt(k, idx);
+    const g = GRIDS[k].dual ? GRIDS[k].dual[idx] : GRIDS[k].g;
+    if (!g.save) return ElMessage.warning("该页无保存通道(只读)");
     const row = Object.assign({}, cfg.sel || {}, cfg.form);
     if (cfg.isNew) row.__isNew = true;
     try {
-      const r = await api.interaction(save, { rows: [row], aae011: api.store.oper.aae011 });
+      const r = await api.interaction(g.save, { rows: [row], aae011: api.store.oper.aae011 });
       ElMessage.success(`已保存 (改 ${r.updated || 0} 增 ${r.inserted || 0})`);
-      loadG(k);
+      loadG(k, null, null, idx);
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
 
@@ -251,7 +261,11 @@
     st.tdab.busy = true; st.tdab.page = page || 1;
     st.tdab.pageSize = size || st.tdab.pageSize || 10;
     try {
-      const r = await iquery("REQ-tdab_cont-tb90Store-Q", { store: "v_ab01_tb90Store_1", page: String(st.tdab.page), pageSize: String(st.tdab.pageSize) });
+      // 桥单 155/T5（旧 tdab_cont.js doQuery :25 硬过滤 verbatim）：
+      // atb90p='1' and atb90r='3' 行集预置（152 号 dstatus 先例, 可清件复跑 925 面）
+      const r = await iquery("REQ-tdab_cont-tb90Store-Q", Object.assign({
+        store: "v_ab01_tb90Store_1", page: String(st.tdab.page), pageSize: String(st.tdab.pageSize),
+        atb90p: "1", atb90r: "3" }, st.tdab.q || {}));
       st.tdab.rows = r.rows || []; st.tdab.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.tdab.busy = false;
@@ -275,14 +289,30 @@
     } catch (e) { ElMessage.error("失败: " + e.message); }
   }
   async function openZz(row) {
-    st.tdab.zz.open = true; st.tdab.zz.row = row; st.tdab.zz.form = { atb90u: "", atb90v: "" };
+    // 桥单 155/T1 载入腿（旧 tdab_dialog_zz.js doQuery :43-49 亲读）：载入即置
+    // atb90u=当前时间/atb90r='2'/bae 五要素(bae011/017/022/019/020)/bae036；atb913
+    // 文案（旧 :19-25 doChangeAtb913）随 atb90u 联动拼好。
+    st.tdab.zz.open = true; st.tdab.zz.row = row;
+    st.tdab.zz.form = Object.assign({}, st.tdab.zz.form, {
+      atb90u: api.nowLocal(), atb90v: "", atb90r: "2",
+      ...api.operBae(),
+    });
+    const aab004 = row.aab004 || "";
+    st.tdab.zz.form.atb913 = (aab004 && st.tdab.zz.form.atb90u)
+      ? `${aab004}于${st.tdab.zz.form.atb90u}终/中止派遣协议，请审核` : "";
   }
   async function tdbTerminate() {
+    // 桥单 155/T1 提交腿（旧 zz.js doConfirm :68-84 复刻，服务端单事务等价两段双存）：
+    // TB91 addRow(atb911='14',atb912='2',aae019/020,aae036)（:52-58）+atb913 文案（:16-22）
+    // +atb90p='0'（:72）+atb90r='2'（载入腿 :44）；终态 atb91z=atb900+TB90.atb910=atb910。
+    // 直落 atb90r='4' 的旧缺陷已废（154 验收 T1）。
     const row = st.tdab.zz.row;
     try {
-      await api.interaction("REQ-tdab_dialog_zz-tb90Store-Save",
-        { rows: [Object.assign({}, row, st.tdab.zz.form, { atb90r: "4" })], aae011: api.store.oper.aae011 });
-      ElMessage.success("终/中止已提交到审核");
+      const r = await api.interaction("REQ-tdab_dialog_zz-tb90Store-Save",
+        { tb90: Object.assign({}, row, st.tdab.zz.form),
+          tb91: { atb911: "14", atb912: "2", atb913: st.tdab.zz.form.atb913, ...api.operBae() },
+          aae011: api.store.oper.aae011 });
+      ElMessage.success(`终/中止已提交到审核 (流水号 ${r.terminated ? r.terminated.atb910 : "?"})`);
       st.tdab.zz.open = false; loadTdab();
     } catch (e) { ElMessage.error("失败: " + e.message); }
   }
@@ -304,14 +334,33 @@
     } catch (e) { ElMessage.error(e.message); }
     st.tdac.busy = false;
   }
+  // TB92 变更行 13 原值列（旧 tdac_cont.js qsSelect :101 copyByArray verbatim）
+  const TB92COPY = ["atb900", "atb904", "atb905", "atb906", "atb907", "atb90a", "atb90b",
+    "atb90c", "aab004", "atb90y", "atb90z", "atb90aa", "atb90ab"];
+  // 10 变更列 `_`（旧 qsSelect :104-209 填原值起步, 用户可改）
+  const TB92CHG = ["aab004_", "atb90y_", "atb90aa_", "atb90ab_", "atb905_", "atb906_",
+    "atb907_", "atb90a_", "atb90b_", "atb90z_"];
+  function pickTdac(row) {
+    st.tdac.sel = row; st.tdac.form = {};
+    // 旧 qsSelect :100-129: 13 原值列拷入+10 变更列置原值起步
+    TB92COPY.forEach(c => { st.tdac.form[c] = row[c] != null ? String(row[c]) : ""; });
+    TB92CHG.forEach(c => { const src = c.slice(0, -1); st.tdac.form[c] = row[src] != null ? String(row[src]) : ""; });
+  }
   async function tdacCommit() {
+    // 桥单 155/T3（旧 tdac_cont.js doConfirm :341-365 复刻）：TB92 变更行+TB91('13','2')
+    // +TB90 atb90r='2'（:349）三写一事务；终态 TB92.atb910=atb910（:360）/TB91.atb91z=atb920
+    // （:361）服务端回填。atb913 缺文案登记（154 发现 7 之 3, 旧端 addRow 无 atb913 同款）。
     const row = st.tdac.sel;
     if (!row) return ElMessage.warning("先选协议行");
     try {
-      await api.interaction("REQ-tdac_cont-tb92Store-Save",
-        { rows: [Object.assign({}, row, { aab004_: st.tdac.form.aab004_, atb905_: st.tdac.form.atb905_ })],
+      const tb92 = {}; TB92COPY.forEach(c => { tb92[c] = row[c]; });
+      TB92CHG.forEach(c => { tb92[c] = st.tdac.form[c] || null; });
+      const r = await api.interaction("REQ-tdac_cont-tb92Store-Save",
+        { tb92, tb90: { atb900: row.atb900, atb90r: "2" },
+          tb91: { atb911: "13", atb912: "2", ...api.operBae() },
           aae011: api.store.oper.aae011 });
-      ElMessage.success("变更已提交到审核 (tb92 通道)");
+      ElMessage.success(`变更已提交到审核 (变更号 ${r.changeCommitted ? r.changeCommitted.atb920 : "?"})`);
+      loadTdac();
     } catch (e) { ElMessage.error("失败: " + e.message); }
   }
   async function tdacQueryDlg() {
@@ -330,7 +379,7 @@
     loadG("tdga");
   }
   const onTab = (name) => {
-    if (GRIDS[name] && !st.grids[name].rows.length) loadG(name);
+    if (GRIDS[name] && !st.grids[name][0].rows.length) loadG(name);
     else if (name === "azaa" && !st.az.rows.length) loadAz();
     else if (name === "azab" && !st.azab.rows.length) loadAzab();
     else if (name === "azad" && !st.azad.rows.length) loadAzad();
@@ -353,26 +402,26 @@
           <div class="kv">{{ cfg.note }}</div>
           <div v-for="p in gridPane(k)" :key="p.idx" style="margin-bottom:14px">
             <h4>{{ p.g.t }}</h4>
-            <el-table :data="st.grids[k].rows" size="small" border :height="tH(340)" highlight-current-row
-                      @current-change="r=>pickG(k, r, p.gi)">
+            <el-table :data="st.grids[k][p.idx].rows" size="small" border :height="tH(340)" highlight-current-row
+                      @current-change="r=>pickG(k, r, p.gi, p.idx)">
               <el-table-column v-for="c in p.g.cols" :key="c" :prop="c" :label="c" min-width="90"/>
             </el-table>
-            <wb-pager :page="st.grids[k].page" :page-size="st.grids[k].pageSize" :total="st.grids[k].total" @change="(p2, s2) => loadG(k, p2, s2)"/>
+            <wb-pager :page="st.grids[k][p.idx].page" :page-size="st.grids[k][p.idx].pageSize" :total="st.grids[k][p.idx].total" @change="(p2, s2) => loadG(k, p2, s2, p.idx)"/>
             <el-form inline size="small" v-if="!cfg.readOnly" style="margin-top:6px">
               <el-form-item v-for="c in p.g.cols" :key="c" :label="c">
-                <el-input v-model="st.grids[k].form[c]" style="width:110px"/>
+                <el-input v-model="st.grids[k][p.idx].form[c]" style="width:110px"/>
               </el-form-item>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="查询"
                 note="GET REQ-Q→QueryExecutor 等值+前缀(10 行/页)">
-                <el-button type="primary" :loading="st.grids[k].busy" @click="loadG(k)">查询</el-button>
+                <el-button type="primary" :loading="st.grids[k][p.idx].busy" @click="loadG(k, null, null, p.idx)">查询</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="新增"
                 note="旧端新增键映射 Q(开夹具表单); 表单清空后填主键保存=insert">
-                <el-button @click="newG(k)">新增</el-button>
+                <el-button @click="newG(k, p.idx)">新增</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="保存"
                 :note="'REQ update 通道 rows 整行 ('+ (p.g.save||'') +')'">
-                <el-button type="success" @click="saveG(k)">保存</el-button>
+                <el-button type="success" @click="saveG(k, p.idx)">保存</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="删除"
                 note="未接线: 审批.md 删除键无独立接口信号; 铁律=逻辑删除(作废标记), 二阶段按改造清单处理">
@@ -382,7 +431,7 @@
             <el-form inline size="small" v-else style="margin-top:6px">
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="查询"
                 note="只读接线: GET REQ-Q→QueryExecutor">
-                <el-button type="primary" :loading="st.grids[k].busy" @click="loadG(k)">查询</el-button>
+                <el-button type="primary" :loading="st.grids[k][p.idx].busy" @click="loadG(k, null, null, p.idx)">查询</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="导出列表"
                 note="未接线: 无后端导出通道(报盘 POI 域另行评估)">
@@ -568,13 +617,12 @@
         </el-tab-pane>
 
         <el-tab-pane name="tdac" label="协议变更申请">
-          <el-table :data="st.tdac.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>st.tdac.sel=r">
+          <el-table :data="st.tdac.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickTdac">
             <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r']" :key="c" :prop="c" :label="c" min-width="90"/>
           </el-table>
             <wb-pager :page="st.tdac.page" :page-size="st.tdac.pageSize" :total="st.tdac.total" @change="(p, s) => loadTdac(p, s)"/>
           <el-form inline size="small" style="margin-top:6px">
-            <el-form-item label="单位名称(变更后)"><el-input v-model="st.tdac.form.aab004_" style="width:140px"/></el-form-item>
-            <el-form-item label="协议签订日期(变更后)"><el-input v-model="st.tdac.form.atb905_" style="width:120px"/></el-form-item>
+            <el-form-item v-for="c in TB92CHG" :key="c" :label="c"><el-input v-model="st.tdac.form[c]" style="width:120px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息变更申请" page="td/a/c tdac_cont" area="变更信息(3)" btn="提交到审核"
               note="REQ-tdac_cont-tb92Store-Save (TB92 变更落库通道); AB01 组别 HQL 门在过程内">
               <el-button type="primary" @click="tdacCommit">提交到审核</el-button>
@@ -599,7 +647,7 @@
         loadAz, pickAz, saveAz, loadContacts, saveContact, loadAzab, pickAzab, saveAzab, loadAzad,
         loadTdaa, pickTdaa, newTdaa, tdaaSave, loadTb93, pickTb93, saveTb93, syncTb93,
         loadTdab, openXq, tdbContinue, openZz, tdbTerminate, openDet,
-        loadTdac, tdacCommit, tdacQueryDlg, onTab, api };
+        loadTdac, pickTdac, tdacCommit, tdacQueryDlg, TB92CHG, onTab, api };
     },
   };
 })();
