@@ -1,119 +1,150 @@
 # I007 · 员工信息审核（旧 tdbd_cont ↔ 新 audit·tdbd 页签）
 
-> 单166 批次 B1 · 八节模板。证据标记：[旧·代码]=旧 JSP/JS/PL/SQL file:line；[旧·文档]=rainbowpq
-> docs 登记；[新·代码]=本仓 Kotlin/JS file:line；[册]=docs/flow-spec 已验收册文。本项 ②③ 节
-> 主锚＝02册（已验收勘误闭环，回执 119/122）与 03册（回执 128）——本册不重复展开其证，只按项
-> 重组＋列级字段清单；锚点抽验见 ⑦。
+> 单166 批次 B1 · 八节模板（指导单 169 按键级演进版）。证据标记：[旧·代码]=旧 JSP/JS/PL/SQL
+> file:line；[旧·文档]=rainbowpq docs 登记；[新·代码]=本仓 Kotlin/JS file:line；[册]=docs/flow-spec
+> 已验收册文。**本档②节为按键级权威考据**（指导单 169 任务 1a：JSP/cont.js/弹窗 js 实文逐键，
+> 嵌套逐层至叶）。**⚠ 活路由发现（单169 考据产出，候指导方裁决，见⑧）**：旧单笔实活路由为
+> doLeader（tdbd_cont.js:527 起），02册 §3 所锚 openPage（:78-198）零活调用＝死副本。
 
 ## ① 项定位
 
 | 项 | 值 |
 |---|---|
-| I号 | I007 |
+| I号 | I007（子页面 12 行 I007.1-I007.12 已注册总表，指导单 169 任务 1b） |
 | 菜单路径（旧） | 人才派遣管理→员工管理→员工信息审核 |
-| 旧页面 | `pages/td/b/d/tdbd_cont.jsp`＋`tdbd_cont.js`（rowSet=tb91Store）＋8 子页弹窗（xinqsh/cbsh/zzsh/ygdzsh/jbbgsh/dzjsdy…） |
-| 新页面 | `static/js/pages/audit.js` 页签 tdbd（审核台·员工信息审核）＋DLGS 9 项弹窗配置 |
+| 旧页面 | `pages/td/b/d/tdbd_cont.jsp`＋`tdbd_cont.js`（网格 v_tc90_tb91Store_L）＋弹窗族 12（§②.2）＋二级弹窗 2（mx/mxjs） |
+| 新页面 | `static/js/pages/audit.js` 页签 tdbd＋DLGS 9 项弹窗配置（:29-57） |
 | 状态 | 已接（audit.js:1 码注；09册 §0 行 1） |
-| 风险层 | 结合部（直指 R 行 22，本项=本批最大核销件） |
-| 文档 | 本文件 |
+| 风险层 | 结合部（直指 R 行 22） |
+| 文档 | 本文件（子页面行同指本档②节） |
 
-## ② 旧系统全链（UI→请求→网关/过程→表.字段列级）
+## ② 旧系统全链（按键级权威考据，实文逐键）
 
-主网格与查询腿：`tdbd_cont.js:493-501` doQuery＝硬条件 `atb911 in ('20','21','23','25','26','27')
-order by atc900` 挂 `v_tc90_tb91Store_L`，setInteraction `REQ-tdbd_cont-tb91Store-Q`（:495）
-→ 网关 GET /interaction → QueryExecutor → 视图 **V_TC90_TB91**（60 列分段 UNION ALL，首段
-`atb911 IN ('20','23','27') AND atb91z=tc90.atc900`）[02册 §1，锚 tdbd_cont.js:493-495]。
+### ②.1 主页面 7 键（tdbd_cont.jsp 实文；全数 dojo.connect 活键，tdbd_cont.js:14-20）
 
-按键→通道→写表列级总表（[旧·代码] tdbd_cont.js；[旧·文档] 审批.md 子页路由）：
+| # | 键名 | 控件 id（JSP 行） | 绑定 handler | 通道 | 写表.字段（列级） | 死活 |
+|---|---|---|---|---|---|---|
+| 1 | 查询 | btn_query_1（:116） | doQuery（:14） | GET REQ-tdbd_cont-tb91Store-Q（:495 实挂） | 只读 V_TC90_TB91（硬条件 atb911 in(20,21,23,25,26,27) order by atc900 :493-501） | ✅ |
+| 2 | 清空条件 | btn_reset（:117） | doReset（:15） | 客户端清表单 | — | ✅ |
+| 3 | 撤销合同终止 | jsid_cancle（:163） | doCancle（:19） | proc PKG_RCPQ.PRC_撤销合同终止(atc900)（reader_corpus.txt:53732-53771）＋REQ-4b4e4848 行更新（:434-436） | TC90：ATB90R='3'＋置空 17 字段（AAA202/204,AAA502/504,AAA602/604,ATC90I/K/L/N,BAE 六件,ATC90AV），不动 AAE100；TB91 留置 ATB912='4' | ✅ |
+| 4 | 批量审核通过 | jsid_pl（:164） | doPass（:17） | 员工桶 PRC_COMFIRM_SH(atb910串,"3",盖章五参)（:234-240）＋终止桶 PRC_员工终止审核_批量（:253-259），23/27 分流（:216-218） | TC90.ATB90R/TC90_LIST/AC01/TB92→TB90/TC9W,U,E,T 六支/尾链 TB91 六件盖章（csh_main.txt:578-586） | ✅ |
+| 5 | 单笔审核 | btn_leader（:165） | doLeader（:16） | **活路由=doLeader（:527-720）**，见②.3 | 见②.3 分支表 | ✅ |
+| 6 | 批量审核不通过 | jsid_pl_cancel（:166） | doNoPass（:18） | proc PKG_人才派遣.PRC_员工批量审核不通过(atb910串,aae011,aac003_1)（:330-363） | TB91 打回族 | ✅（新侧 disabled：audit.js:344-347） |
+| 7 | 错误数据删除 | jsid_del（:167） | doDel（:20） | proc PKG_人才派遣.PRC_删除员工(atc900)（:364-392；length=1 赋值病怪癖） | 物理删（旧怪癖忠实候选） | ✅（新侧 disabled：:348-351） |
 
-| 按键 | 请求/过程 | 写表.字段（列级） |
-|---|---|---|
-| 查询 | REQ-tdbd_cont-tb91Store-Q（GET） | 只读 V_TC90_TB91 |
-| 批量审核通过 doPass（:211-283） | 员工桶 `PKG_RCPQ.PRC_COMFIRM_SH(atb910串,"3",aae011,017,019,020,022)`（:234-240）；终止桶 `PKG_人才派遣.PRC_员工终止审核_批量(atb910_1串,aae011)`（:253-259） | TC90.ATB90R='3'+跨年 TC08 门；TC90_LIST；AC01 回链；TB92→TB90；TC9W/TC9U/TC9E/TC9T 六支 PRC_YDSH；尾链 **TB91.SET ATB912='3',AAE013=NULL,BAE011/017/019/020/022=PRM_*,BAE036=SYSDATE WHERE ATB910=…**（csh_main.txt:578-586） |
-| 单笔审核 openPage（:85-198） | 20→xinqsh / 21→cbsh / 23→zzsh（当月门 :114-122 `当月减少的合同不能当月进行审核!`）/ 24→ygdzsh / 25→jbbgsh / 26→dzjsdy | 见下分通道 |
-| ├ 20 xinqsh 保存 | REQ-tdbd_dialog_xinqsh-save→doNew | AC01+TC90_BG |
-| ├ 21 cbsh 保存 | REQ-b51805f7…→doCbSh（X/B 双配置同码） | TC8G+TC9E |
-| ├ 23 zzsh 保存 | proc PRC_员工终止审核（单件 10 参；AA97 补退块全注释 tdbd_dialog_zzsh.js:101-214/:143-211） | TC90 终止字段+TB91 |
-| ├ 24 ygdzsh 保存 | update（tc90Store-Save） | TC90.ATB90R='3'+AAE100='1'+TB91.ATB912='3' |
-| ├ 25 jbbgsh 保存 | REQ-f6dcdbe7…→doJbbg | **九表广播**：AC01/TC90/TC90_LIST 各 3 列＋TC9W/TC9U/TC9E/TC9T/TC9V/TC93 各 1 列（tdbdService.java doJbbg，[03册 :175]） |
-| ├ 26 dzjsdy 保存 | REQ-0ccf1c0a…→doJsdy | TC90+TC90_LIST（atb930=TB91.ATB900 前置主键） |
-| 撤销合同终止 doCancle（:391-448） | 仅 atb911∈{23,27}（:395）→ proc `PKG_RCPQ.PRC_撤销合同终止(atc900)`（reader_corpus.txt:53732-53771）→ REQ-4b4e4848 行更新 | TC90：ATB90R='3'＋置空 AAA202/AAA204/AAA502/AAA504/AAA602/AAA604/ATC90I/ATC90K/ATC90L/ATC90N+BAE 六件+ATC90AV 共 **17 字段**，不动 AAE100；两门：缺合同 -1／ATC90P/PA/W='1' 停保 -1（文案逐字）；TB91 留置 ATB912='4' |
-| 批量审核不通过 doNoPass（:330-363） | proc `PKG_人才派遣.PRC_员工批量审核不通过(atb910串,aae011,aac003_1)` | TB91 打回族（**新侧未移植**） |
-| 错误数据删除 doDel（:364-392） | proc `PKG_人才派遣.PRC_删除员工(atc900)` | 物理删（旧 `length=1` 赋值病判空失效＝怪癖忠实候选）（**新侧未移植**） |
-| 报盘批量参保导出 doExpbz/doExpbz2（:53-81） | specialExport2 十五列×2 | 只读导出，条件 `atb911='20' and atc90g='1' and aaa030='1'|'2'`（**审批.md 未登记，新侧无键**） |
+js 死码（有函数无触发面，实文证据）：doExpbz/doExpbz2（:54-76，specialExport2 十五列江南/江南-1；
+**JSP 零按键＋dojo.connect 零绑定**＝死码，较 02册 §11-8「文档缺漏」更准定性=无触发面）；
+doFormatter（:40-44 整段注释）＋grid 双击绑 openPage（:26/:28 均注释）。
 
-分派器（后端，055/059 已验收）：COMFIRM_SH 17 支＝11→:81/12→:86/13→:99/14→:126（源 bug
-忠实：WHERE ATB910=ATB91Z）/20→:131/21→:186/22→:369/24→:390/25→:399/26→:444/31→:477/
-32→:491/52→:505/35→:519/41→:534/42→:548/51→:562（TFSH 恒 ORA-01403 面 -1 忠实）＋
-'23'/'27' 不走分派器（doPass 分流实文 :216-218）[02册 §6，锚 csh_main.txt L4852-5444]。
+### ②.2 弹窗族 12（嵌套第 1 层；每键 JSP 实文行锚）
 
-## ③ 新系统全链（UI→请求→服务→表.字段列级）
+| 弹窗（I号行） | 键（id=标签, JSP 行） | 通道（弹窗 js 实文） | 路由来源 | 死活 |
+|---|---|---|---|---|
+| xinqsh（I007.1） | btn_save=保存(:926 家族位)；btn_close=关闭 | REQ-tdbd_dialog_xinqsh-save／tb91Store-Q／tc90Store-Q | doLeader '20' | ✅ |
+| bgsh（I007.3） | btn_save/btn_close | **tb91Store←REQ-1d7d5f25ee0e（:21）**；**tc92Store_cb←REQ-4cc016388145（:45/:219，保存腿）** | **doLeader '21'（:554）** | ✅（cbsh 在其 :555 被注释） |
+| cbsh（I007.2） | btn_save/btn_close | REQ-b51805f78fbe（tc90Store 系） | 仅死副本 openPage '21'（:107）引用 | ⛔ 触发面死（活路由不达，见②.3 发现） |
+| zzsh（I007.4） | btn_save/btn_close/btn_print=打印生活补助表 | REQ-tdbd_dialog_zzsh-tb91Store-Q／tc90Store-Q；proc PKG_RCPQ_FZ.PRC_CHANGE_…；**二级弹窗 mx（:23-24 活）／mxjs（:177-178 注释死）** | doLeader '23' | ✅ |
+| ygdzsh（I007.5） | btn_save/btn_close | REQ-tdbd_dialog_ygdzsh-tb90Store-Q／tb91Store-Q／tc90Store-Q | doLeader '24' | ✅ |
+| jbbgsh（I007.6） | btn_save/btn_close | REQ-f6dcdbe7e8d1／REQ-tdbd_dialog_jbbgsh-query／-save | doLeader '25' | ✅ |
+| dzjsdy（I007.7） | jsid_save/jsid_close | REQ-3a8e273a00af | doLeader '26' | ✅ |
+| renewall（I007.8） | btn_save/btn_close | REQ-tdbd_dialog_renewall-query／-save | **doLeader '22' atb91z==null 分支（:571-590，批量续签）** | ✅（02册 §3「无 22 分支」系死副本口径） |
+| xuqsh（I007.9） | btn_save/btn_close | REQ-tdbd_dialog_xuqsh-tb91Store-Q／tc90Store-Q／tc90Store-Save | **doLeader '22' atb91z 非空分支（:591-609）** | ✅ |
+| zhongzhi_sh（I007.10） | jsid_save/jsid_close/jsid_print=打印生活补助表 | REQ-a2095f1b762c；proc PKG_人才派遣.PRC_员工终止审核；PKG_RCPQ_FZ.PRC_CHANGE_…；**二级弹窗 mxjs（:92 活）** | **doLeader '27'（:698-705，当月门活 :699-703）**「员工清单后减少审核」 | ✅ |
+| mx（I007.11） | jsid_close=关闭 | REQ-6fba876ae309 | zzsh.js :23-24 | ✅（二级） |
+| mxjs（I007.12） | jsid_pass=全部审核通过；id_pass_no=审核不通过 | REQ-91c018ad83de；proc PKG_RCPQ_FZ.PRC_PASS_JS | zhongzhi_sh.js :92（活）；zzsh 路已注释（死） | ✅（经 I007.10 可达） |
 
-页面：`audit.js:88-98` load()＝同 REQ（REQ-tdbd_cont-tb91Store-Q）同 store（v_tc90_tb91Store_L）
-＋表单筛选 8 件（atb911/atb912/结算单元/组别/身份证/姓名/职工号/险金户头，:61）＋QueryExecutor
-分页 10 行/页；区间参数等值通道不生效 tip（:333-336）。
+### ②.3 活路由发现（本档考据核心产出，候裁决）
 
-| 按键 | 通道 [新·代码] | 服务/过程→表.字段 |
-|---|---|---|
-| 批量审核通过 batchPass（:101-113） | `/proc/PRC_COMFIRM_SH`（:109）全选合并一桶 | `TdbfAuditCoreCases.kt` :40 注册/:53 handle/:71 comfirmSh/:90 when(atb911) 17 支（11→:91…51→:295）/:359 stampTb91 尾链盖章＝TB91 六件同旧 |
-| 单笔路由（:131） | `DLGS[key]‖DLGS[row.atb911]‖DLGS["23"]`；DLGS 9 项配置 :29-57 | 20→doNew(:152-156)/21→doCbSh(:157-161)/22→doRenewAll(:166-167)/23→proc 员工终止审核_批量 单键(:148-151，信封异形裸 post)/24→update+atb90r='3'+aae100='1'+atb912='3'(:170-173)/25→doJbbg(:162-165)/26→doJsdy(:168-169) |
-| 撤销终止 terminateCancle | interaction REQ-4b4e4848 → 网关 doTerminateCancle（InteractionGatewayController.kt:403-407）→ TdbdStateMachineCases.doTerminateCancle：过程面（17 字段置空+两门旧文案 {error,code:-1}）+保存面（TB91 留置 atb912='4'） | 桥单 121 T1 重裁后＝旧两步层叠合一通道；e2e_bc121 28 断言（17 字段逐项/5 多字段不写/门拒零写/tc93_tf 零删/TB91 留置）双跑绿 |
-| 批量审核不通过（:344-347） | disabled＋tip「旧端亦无批量不通过独立接口」 | **tip 与实文相悖**（[旧·代码] :330-363 有 proc）→ §11-6 勘正候选 |
-| 错误数据删除（:348-351） | disabled＋tip | proc 未移植（§11-7） |
-| 报盘导出×2 | 无键无 tip | §11-8（文档缺漏型缺口） |
+tdbd_cont.js 实文：**单笔审核活函数＝doLeader（:527，唯一定义；btn_leader:16 连接）**；02册 §3
+所锚 openPage（:78-198）的调用面＝:26/:28（双击行绑，两行均注释）＋:41 doFormatter（整段注释）
+→ **openPage 零活调用＝死副本**。活路由分支实文差异：
+
+| atb911 | 活路由（doLeader 行锚） | 02册 §3 死副本口径 | 差异 |
+|---|---|---|---|
+| 20 | xinqsh（:534-551） | 同 | 一致 |
+| **21** | **bgsh「员工变更审核」（:552-570；cbsh 在 :555 注释）** | cbsh（:107） | **弹窗错位候选：新侧 DLGS['21']→cbsh** |
+| **22** | atb91z 空→renewall 批量续签（:571-590）；非空→xuqsh（:591-609） | 「无 22 分支」 | **新侧 '22'→renewall 单值；xuqsh 分支缺** |
+| **23** | zzsh，**当月门 :619-623 全注释＝门死**（:617 text 计算未用） | 当月门活（:114-122） | **门死活颠倒候选**（桥单 120 T5 新侧补门=给死门补活） |
+| 24 | ygdzsh（:642-656） | 同 | 一致 |
+| 25 | jbbgsh（:660-…） | 同 | 一致 |
+| 26 | dzjsdy（:679-…） | 同 | 一致 |
+| **27** | **zhongzhi_sh（:698-705），当月门活（:699-703 showMsg 逐字）** | 「无 27 分支」 | **'27' 单笔支新侧未设**（DLGS 回落 '23'） |
+
+03册 R050 行已登记「openPage 当月门活／doLeader 门注释」双态并裁「统一开门面＋当月门」——
+但当时未判定**哪份是活路由**（本档实文证据：活=doLeader）。'21' 弹窗错位连带：新侧 '21' 写
+通道 REQ-b51805f7（cbsh 系）vs 活 bgsh 保存腿 REQ-4cc01638（tc92Store_cb 系）＝**写通道错挂
+候选**。以上四项（活路由锚定/21 错位/23 门死活/27 单笔支缺）**候指导方裁决**，裁决前 I007 判定
+句维持 02册/03册口径并加「活路由发现候裁」括注。
+
+### ②.4 分派器与既有列级账（转引）
+
+COMFIRM_SH 17 支＋尾链 TB91 六件盖章＝02册 §6（csh_main.txt L4852-5444 行锚全在册）；批量
+不通过/错误数据删除 proc＝02册 §5。本档不重复。
+
+## ③ 新系统全链（按键级）
+
+| 键（audit.js 锚） | 通道 | 服务→表 | 对旧 |
+|---|---|---|---|
+| 查询 load（:88-98） | 同 REQ 同 store＋筛选 8 件＋分页 10 | QueryExecutor→V_TC90_TB91 | 通道一致/展示超集 |
+| 批量审核通过 batchPass（:101-113） | /proc/PRC_COMFIRM_SH（:109） | TdbfAuditCoreCases.kt :90 when 17 支+stampTb91 | 通路一致/前端分流缺失（§11-2） |
+| 单笔 DLGS 9 项（:29-57，路由 :131 `DLGS[key]‖DLGS[row.atb911]‖DLGS["23"]`） | 20 doNew :152-156／21 doCbSh :157-161（**活语义应指 bgsh 通道，候裁**）／22 doRenewAll :166-167／23 proc 员工终止审核_批量 单键 :148-151／24 update :170-173／25 doJbbg :162-165／26 doJsdy :168-169／X xuqsh／B bgsh（模板单参不可达） | 各 Cases.kt | 见②.3 |
+| 撤销终止 terminateCancle | REQ-4b4e4848→doTerminateCancle（InteractionGatewayController.kt:403-407） | 17 字段+两门+TB91 留置（桥单 121 重裁，e2e_bc121 28 断言） | 一致 |
+| 批量审核不通过（:344-347） | disabled＋tip（tip 文案与实文相悖勘正候选 §11-6） | proc 未移植 | 缺口忠实 |
+| 错误数据删除（:348-351） | disabled | proc 未移植 | 缺口忠实 |
+| 报盘导出×2 | 无键 | — | **旧=死码**（本档②.1 实文），新侧无键＝忠实，§11-8 定性可由「文档缺漏」升「死码不接」 |
+| '27'/'22'分支 | DLGS 无 '27' 键（回落 '23' proc 批量单键）；xuqsh=X 冗余不可达 | — | 候裁 |
 
 ## ④ 判定（完整句）
 
-**查询腿一致（同 REQ 同视图同分页），展示域新侧超集（旧硬条件 6 值 vs 新无强制域）；批量通过
-通路一致但前端分流缺失（23/27 行并入员工桶→终止业务落账不发生，=02册 §11-2 最重提请）；单笔
-六支通道一致（'23' 单件↔批量单键=已登记有意差异；'22' 触发面超集=§11-3；当月门已补，桥单 120
-T5）；撤销终止经桥单 121 重裁后判定一致（过程面 17 字段+两门+文案逐字，保存面 TB91 留置）；三键
-旧有新缺（批量不通过/错误数据删除/报盘导出×2）为忠实缺口非差异。**
+**查询腿一致（同 REQ 同视图），展示域新侧超集；批量通过通路一致但前端 23/27 分流缺失
+（§11-2 最重提请在案）；单笔六支（20/24/25/26）通道一致，'21'/'22'/'23'/'27' 四支因活路由
+发现（②.3：21→bgsh 错位候选、22 双分支、23 当月门死、27 单笔支）候指导方裁决后改判；撤销
+终止＝一致（桥单 121 重裁）；批量不通过/错误数据删除＝旧活新缺（忠实缺口）；报盘导出×2＝
+旧死码（实文本档②.1）新无键＝忠实。**
 
 ## ⑤ 测试数据
 
-- 库：旧 RCPQ_TEST（Oracle 172.16.0.60:1521/orcl ccrcpq/ccrc）；新 PG `rainbow_rcpq`（rcpq/rcpq_dev）。
-- 隔离月 **209911/209912**；户头 `aaa030='999001'`；操作员 `aae011='9999'`。
-- 查询腿：现网同步数据即可——`SELECT count(*) FROM v_tc90_tb91 WHERE atb912='2'`（PG 实证 109 行，
-  02册 §0：20×4/21×50/23×55）。
-- 写腿夹具（须隔离，禁生产户头）：造 1 行 TC90（atc900 取 2099 段）+TB91（atb911='21'，atb912='2'，
-  atb91z=atc900，AAE011='9999'）——tb91 列 bp 夹具课：varchar 值绑 numeric 目标列显式 ::numeric。
-- 撤销终止夹具：TC90 行置 ATC90P/PA/W 全 NULL（避开停保门）+ATB90R='4'，TB91 对应行 atb911='23'。
+- 旧 RCPQ_TEST（172.16.0.60:1521/orcl ccrcpq/ccrc）；新 PG rainbow_rcpq（rcpq/rcpq_dev）。
+- 隔离月 209911/209912；户头 aaa030='999001'；操作员 aae011='9999'。
+- 查询腿：现网 TB91 待审行（v_tc90_tb91 atb912='2'，PG 实证 109 行：20×4/21×50/23×55）。
+- 写腿夹具：TC90（atc900=2099 段）+TB91（atb911='21'，atb912='2'，atb91z=atc900，AAE011='9999'）；
+  撤销终止夹具 ATC90P/PA/W 全 NULL+ATB90R='4'。varchar 绑 numeric 显式 ::numeric。
 
 ## ⑥ 人工可复测步骤
 
-旧（http://localhost:8091，zhanghsh 登录）：
-1. 人才派遣管理→员工管理→员工信息审核：网格应只见员工族 6 值（20/21/23/25/26/27）——所见=网格
-   「审核类型」列值域；SQL：`SELECT atb911,count(*) FROM v_tc90_tb91 GROUP BY atb911`（旧库同款视图）。
-2. 勾 1 行「21」→单笔→cbsh 弹窗→保存：预期 alert「审核完成！」；SQL：`SELECT atb912,bae011,bae036
-   FROM tb91 WHERE atb910=<行号>` → '3'/操作员/时间。
-3. 勾含「23」行→批量通过：预期 confirm「所选信息包含终止审核，是否继续？」；SQL：TC90 对应行
-   ATB90R/终止 17 字段被过程面写（批量分支生效）。
-4. 「23」行→撤销合同终止：预期 confirm 文案逐字+成功「撤销合同终止成功!」；SQL：TC90 该行
-   ATB90R='3' 且 AAA202 等 17 字段 IS NULL、AAE100 不变；TB91 该行 ATB912='4' 保留。
+旧（8091，zhanghsh）→人才派遣管理→员工管理→员工信息审核：
+1. 网格 6 值域（20/21/23/25/26/27）；SQL `SELECT atb911,count(*) FROM v_tc90_tb91 GROUP BY atb911`。
+2. **'21' 行单笔：预期弹窗标题「员工变更审核」（bgsh，:556 title 实文）**——若实见 bgsh 则②.3
+   活路由发现得到运行时旁证；保存后 SQL `SELECT atc92x… FROM tc92 WHERE …`＋TB91 盖章六件。
+3. '23' 行当月终止日期单笔：**预期无拦截直接弹窗**（门死，:619-623 注释）——与 02册 口径相反，
+   运行时复测=裁决关键证据。
+4. '27' 行当月终止日期单笔：预期「当月减少的合同不能当月进行审核!」拦截（:703）。
+5. '22' 行（atb91z 空/非空各一）：预期分别弹「员工批量续签审核」/「员工续签审核」。
+6. 撤销合同终止：confirm 文案逐字+成功「撤销合同终止成功!」；SQL：TC90 17 字段 IS NULL、AAE100
+   不变、TB91 留置 '4'。
 
-新（http://localhost:8080 → 审核台 audit 页 → tdbd 页签）：
-1. 网格展示含 11/13/14 历史值（超集面，02册 §11-1 在案）——预期所见如实标注。
-2. 同一行「21」单笔→保存：SQL（PG）同上，值应同旧（'3'/9999/时间）。
-3. 勾含「23」行→批量通过：**预期=分派器无 23/27 支，仅 TB91 盖章、终止落账不发生**（§11-2 提请
-   裁决中，复测以此预期核对新侧现状）；SQL：TC90 终止字段应**未**被写。
-4. 撤销终止键：文案逐字三段（confirm/门拒/成功）；SQL 同旧第 4 步（17 字段置空+TB91 留置'4'）。
+新（8080→审核台→tdbd 页签）：同 6 步映射（2/3/4/5 步预期=②.3 候裁后按裁决口径回填；当前
+新侧现状=cbsh 弹窗/当月门活/renewall 单值/'27' 回落 23）。
 
 ## ⑦ 覆盖映射（核销 R 号清单——168 备案 1「列全」口径）
 
-- **直指 22 行（全列）**：R013（02:79 '20' doNew）、R014（02:80 '21' doCbSh）、R015（02:83 '24'
-  update）、R016（02:84 '25' doJbbg）、R017（02:85 '26' doJsdy）、R018（02:204 查询通道）、
-  R019（02:205 网格展示域）、R020（02:206 批量通过分流）、R021（02:207 单笔路由）、R023（02:210
-  撤销合同终止）、R024（02:211 批量审核不通过）、R025（02:213 报盘导出×2）、**R026（02:214 双归属
-  =tdbd+tdad，本项与 I084 各列全）**、R032（03:27 '21' 变更审核）、R033（03:28 '25' 九表广播）、
-  R035（03:30 '26' 调转结算单元审核）、R037（03:33 '23' 单笔当月门）、R038（03:34 '23'/'27' 批量）、
-  R039（03:36 撤销终止 17 字段）、R045（03:175 doJbbg 广播列级）、R050（03:181 当月门）、
-  R051（03:182 zzsh 10 参+AA97 全注释）。
-- 行级三要素（旧锚/新锚/完整句）已在各 R 行原册 §对照表成立，本档②③④节为项级重组＋列级字段
-  清单升级；册级挂账行（02册 :208 子页保存通道=盘点表 R022 等）见 00-总表 附录 A，随批 B 逐项落锚。
+- **直指 22 行（全列）**：R013（02:79 '20' doNew）、R014（02:80 '21' doCbSh——**活路由发现涉行，
+   候裁后或改挂 bgsh 通道**）、R015（02:83 '24'）、R016（02:84 '25'）、R017（02:85 '26'）、
+   R018（02:204 查询通道）、R019（02:205 展示域）、R020（02:206 批量分流）、R021（02:207 单笔
+   路由）、R023（02:210 撤销终止）、R024（02:211 批量不通过）、R025（02:213 报盘导出——死码
+   定性升级）、**R026（02:214 双归属 tdbd+tdad，两项⑦各列全）**、R032（03:27 '21'）、R033
+   （03:28 '25' 九表广播）、R035（03:30 '26'）、R037（03:33 '23' 当月门——**门死活候裁涉行**）、
+   R038（03:34 批量 23/27）、R039（03:36 撤销 17 字段）、R045（03:175 doJbbg 列级）、R050
+   （03:181 双态门——本档②.3 即其深化）、R051（03:182 zzsh 10 参）。
+- 册级挂账行（R022 子页保存通道等）见 00-总表 附录 A。
 
 ## ⑧ 验收记录（留白）
 
-- 指导方抽检：（待填——建议抽验 ②表'23'当月门行锚 :114-122、③表 DLGS 回落链 :131、⑥步 3
-  批量分流预期）
-- 裁决挂账：§11-2 批量分流、§11-3 '22' 触发面、§11-6 tip 勘正（均 02册在案，本项不另立）。
+- **指导单 169 任务 1a 完备判据自查**：主页面 JSP 按键 grep=7（:116/:117/:163-167）＝②.1 表
+  7 行 ✓；弹窗族 JSP 按键 grep 合计=25（bgsh2/cbsh2/dzjsdy2/jbbgsh2/mx1/mxjs2/renewall2/
+  xinqsh2/xuqsh2/ygdzsh2/zhongzhi_sh3/zzsh3）＝②.2 表 25 键 ✓；js 死码 3（doExpbz/doExpbz2/
+  doFormatter）已列 ✓。键数闭合。
+- **活路由发现候裁（4 项）**：①02册 §3 活路由锚定改 doLeader:527 ②'21' 弹窗/写通道错位
+  ③'23' 当月门死（:619-623 注释实文）④'27' 单笔支新侧缺＋'22' xuqsh 分支缺——附实文行锚
+  齐备，候指导方裁决；裁决前不动 02册/03册册文与新侧行为。
+- 指导方抽检：（待填）
