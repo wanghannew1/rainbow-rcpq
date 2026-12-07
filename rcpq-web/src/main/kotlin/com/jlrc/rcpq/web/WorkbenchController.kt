@@ -683,6 +683,21 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         return mapOf("gate" to (rows.firstOrNull()?.get("gate")?.toString() ?: "1"))
     }
 
+    /** '27' zhongzhi_sh '3' 支 AA97 未确认基数查询(180 批余项 M24/M25 甄别后接线; 旧
+     *  tdbd_dialog_zhongzhi_sh.js:64 getValueByHql("select aaa970 from AA97 where aaa97f='1'
+     *  and aaa971="+curr_year+" and aae100='0' and atc900="+atc900)), curr_year 旧=
+     *  lemis.util.getCurrentDBTime() 年段(:27)→此处服务端 now() 年同源。aa97Store 元数据
+     *  白名单缺 aaa97f/aaa971 条件列故不走 QueryExecutor(非列名参数静默丢弃=危险), 专端点
+     *  先例=/terminate-month-gate(桥单 120 T5)。查无行→{aaa970:null}→前端落 proc() 直审。
+     *  只读无审计(铁律 8 面向写操作)。 */
+    @GetMapping("/aa97-unconfirmed/{atc900}")
+    fun aa97Unconfirmed(@PathVariable atc900: Long): Map<String, Any?> {
+        val rows = jdbcTemplate.queryForList(
+            """SELECT aaa970 FROM aa97 WHERE aaa97f='1' AND aaa971=to_char(now(),'yyyy')
+               AND aae100='0' AND atc900=?::numeric""", atc900)
+        return mapOf("aaa970" to rows.firstOrNull()?.get("aaa970")?.toString())
+    }
+
     /** 审核台报盘导出双键(桥单 120 T4; 旧 tdbd_cont.js:53-76 doExpbz/doExpbz2):
      *  - 标题 = 「企业社会保险报盘批量参保(江南)」/「(江南-1)」+ DB 时间 yyyy/MM/dd(旧
      *    unieap.dateFormat(lemis.util.getCurrentDBTime(),'yyyy/MM/dd'), 时间取 DB 面);

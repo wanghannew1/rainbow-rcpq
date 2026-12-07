@@ -102,7 +102,9 @@
     // '27' 员工清单后减少审核: 旧 doLeader :694-716 实挂 zhongzhi_sh 子页+当月门(同 '23' 门)
     "27": { t: "员工清单后减少审核 (zhongzhi_sh)", page: "td/b/d tdbd_dialog_zhongzhi_sh",
       q: [["REQ-a2095f1b762c465a88d08355f0a49614", "tc90Store", { atc900: "atb91z" }]],
-      save: { kind: "proc", label: "保存(员工清单后减少审核)" } },
+      // doZhongzhi(180 批余项/M24-25 甄别后接线): 旧 zhongzhi_sh.js doSave :15-128 亲读复刻——
+      // '3'→四层守卫+confirm+PRC_CHANGE_BASE+para 门→条件开 mxjs; proc()=批量过程单键(021 波备案)
+      save: { kind: "doZhongzhi", label: "保存(员工清单后减少审核)" } },
     // '24'(180 批): ab01 查询腿=旧 ygdzsh.js initPage :61-65(aab001=tb91 行 atb900);
     // save 改 doYgdzsh 特征节(旧 :85 saveWithOther(tb91Store) 双 store 同 DC, 通用 update
     // 单 store 丢 tb91 节——xuqsh :430 同款判据)
@@ -147,6 +149,7 @@
     rows3: [], sel3: [], busy3: false, page3: 1, total3: 0, size3: 10,
     rows3: [], sel3: [], busy3: false,
     dlg: null, dlgRows: {}, dlgRowsAll: {}, dlgForm: { atb913: "", aae013: "" }, dlgBusy: false,
+    mxjs: { open: false, atc900: null, rows: [], busy: false }, // '27'→mxjs 补退明细子窗(M24/M25, 180 批余项)
   });
 
   function qs(o) {
@@ -330,10 +333,47 @@
     }
     st.dlgBusy = true;
     try {
-      if (s.kind === "proc") { // 员工终止审核: 批量过程单键=旧单件等价; 信封={code,msg} 异形(021 波), 裸 post
+      if (s.kind === "proc") { // '23'=zzsh: 批量过程单键=旧单件等价(021 波备案); 信封={code,msg} 异形, 裸 post
         const r = await api.post("/proc/" + encodeURIComponent("PKG_人才派遣.PRC_员工终止审核_批量"),
           { atb910: String(row.atb910), aae011: api.store.oper.aae011 });
         if (r.code !== 1) throw new Error(r.msg || ("code=" + r.code));
+      } else if (s.kind === "doZhongzhi") {
+        // '27'=zhongzhi_sh(180 批余项/M24-25; 旧 tdbd_dialog_zhongzhi_sh.js doSave :15-128 亲读复刻):
+        // '3'→四层守卫 :57-64(atc909∈{01,07,02,08} 且 atc90g='1' 且 atc90c 非空 → AA97 未确认
+        // 基数 aaa970 :64 getValueByHql, 新端 /wb/aa97-unconfirmed)→confirm :66-67 verbatim→是→
+        // PKG_RCPQ_FZ.PRC_CHANGE_BASE :72-80 7 参(dump 源 audit_PKG_RCPQ_FZ.sql L1602: 活体=
+        // P_APCODE:=1+全部逻辑注释→PRM_NUM 恒 NULL; 铁律1 备份库实测包体 INVALID+活调
+        // ORA-04063/06508=生产运行时报错面, B6-2 no-op=可用重建轨)→para(=首 OUT PRM_NUM,
+        // Util.js:284-296 传输层 dc.getParameter("para"))>0→开 mxjs 弹窗(审核不落, 旧 :89-105);
+        // else 静默 return(旧 :103-105, 审核不落)。confirm 否→proc()(旧 :110); 守卫不过→proc()
+        // (:114-125 五个 else); atb912!='3'→proc()(:123-125)。旧 :22-24 客户端 atb90r 写行为
+        // 死写(行不经 update 通道落库)不搬。
+        const tc90 = st.dlgRows["tc90Store"] || {};
+        const proc = async () => {
+          const r = await api.post("/proc/" + encodeURIComponent("PKG_人才派遣.PRC_员工终止审核_批量"),
+            { atb910: String(row.atb910), aae011: api.store.oper.aae011 });
+          if (r.code !== 1) throw new Error(r.msg || ("code=" + r.code));
+        };
+        const b912 = st.dlgForm.atb912;
+        if (b912 === "3") {
+          if (["01", "07", "02", "08"].includes(tc90.atc909) && tc90.atc90g === "1" &&
+              !(tc90.atc90c == null || tc90.atc90c === "")) {
+            const cur = String(new Date().getFullYear());
+            const r97 = await api.wb("/aa97-unconfirmed/" + row.atb91z);
+            if (r97.aaa970) {
+              try { await ElMessageBox.confirm("【" + cur + "】年缴费基数已经导入,但尚未生效,是否采用新基数生成补退明细?选择”否“,在[工资基数确认]时,该人将不再生成补退明细。", "提示信息"); }
+              catch (e) { await proc(); st.dlgBusy = false; return; } // confirm 否→旧 :110
+              const cb = await api.proc("PKG_RCPQ_FZ.PRC_CHANGE_BASE", Object.assign(
+                { aaa970: String(r97.aaa970), aae003: prevYm(tc90.atc90i) }, api.operAae()));
+              if (cb.appCode === -1) { st.dlgBusy = false; return ElMessage.error(cb.errMsg); } // 旧 :83-88
+              const para = cb.para != null ? Number(cb.para) : (cb.num != null ? Number(cb.num) : 0);
+              st.dlgBusy = false;
+              if (para > 0) { await openMxjs(row.atb91z); return; } // 旧 :89-105
+              return; // 旧 :103-105 静默(重建轨 no-op PRM_NUM=null 常态落此)
+            }
+            await proc(); // :114-116 AA97 查无行
+          } else await proc(); // :117-125 守卫不过
+        } else await proc(); // :123-125 '4'/空
       } else if (s.kind === "doNew") {
         // '20'=xinqsh(180 批; 旧 xinqsh.js doSave :99-148): '3'→跨年守卫 :111-116(aaa203/503/603
         // 年段.substring(0,4)!=当前年 aae001(:1=DB time 'yyyy')且对应 atc90p/pa/w 空时,
@@ -443,6 +483,33 @@
       st.dlg = null; load();
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
     st.dlgBusy = false;
+  }
+
+  // ── '27'→mxjs 员工基数调整补退明细子窗(M24/M25; 旧 tdbd_dialog_mxjs.js 亲读复刻) ──
+  function prevYm(v) { // 旧 zhongzhi_sh.js :20 to_char(add_months(to_date(atc90i,'yyyyMM'),-1),'yyyyMM')(费用终止年月=终止月前一月); 新行 atc90i 系 ISO 串
+    if (v == null || v === "") return "";
+    const s = String(v), y = +s.substring(0, 4), m = +s.substring(5, 7);
+    if (!y || !m) return "";
+    return m === 1 ? (y - 1) + "12" : y + String(m - 1).padStart(2, "0");
+  }
+  async function openMxjs(atc900) { // 旧 zhongzhi_sh :91-102 showDialog(mxjs)+mxjs.js :6-11 查询腿
+    st.mxjs = { open: true, atc900, rows: [], busy: false };
+    try {
+      const r = await iquery("REQ-91c018ad83de4f87ac785f94a3bef152",
+        { store: "ac10Store", aac101: "2", atc9t4: "2", atc900: String(atc900),
+          sort: "atc932", order: "asc" }); // 旧 :6-7 条件+setOrder("atc932 asc") verbatim
+      st.mxjs.rows = r.rows || [];
+    } catch (e) { ElMessage.error("查询失败: " + e.message); }
+  }
+  async function passJs(v) { // 旧 mxjs.js doPass :40-58/doPassNo :16-34 分叉复刻
+    st.mxjs.busy = true;
+    try {
+      const r = await api.proc("PKG_RCPQ_FZ.PRC_PASS_JS", { atc900: String(st.mxjs.atc900), atc9t4: v });
+      if (r.appCode === -1) { st.mxjs.busy = false; return ElMessage.error(r.errMsg || "出错"); } // 旧 :21-25/:45-49
+      await ElMessageBox.alert(v === "3" ? "基数调整审核通过,请继续操作。" : "基数调整审核不通过,请继续操作。", "提示信息"); // :27-31/:50-55 onComplete:doClose
+      st.mxjs.open = false; // 旧 doClose :35-39 setReturn(1)+close(主窗留, 旧 onComplete 空 :99-101)
+    } catch (e) { ElMessage.error(e.message); }
+    st.mxjs.busy = false;
   }
 
   // ── tdad 协议信息审核 ──
@@ -829,7 +896,7 @@
           </el-form>
           <div style="text-align:right">
             <wb-dsf-tip v-if="st.dlg" :menu="'人才派遣管理(审批角色)'" :page="st.dlg.d.page" area="审核信息" :btn="st.dlg.d.save.label"
-              :note="'审批.md 逐键: '+st.dlg.d.save.label+' → '+(st.dlg.d.save.kind==='proc' ? 'proc PRC_员工终止审核_批量(单键)' : (st.dlg.d.save.kind==='doAudit' ? 'audit 节→TdaProtocolCases.auditProtocol(TB90 分支写+TB91 盖章, 旧 dialog doSave 复刻)' : st.dlg.d.save.code))">
+              :note="'审批.md 逐键: '+st.dlg.d.save.label+' → '+(st.dlg.d.save.kind==='proc' ? 'proc PRC_员工终止审核_批量(单键)' : (st.dlg.d.save.kind==='doZhongzhi' ? '守卫链→confirm→PRC_CHANGE_BASE→para 门→条件开 mxjs(PRC_PASS_JS) / 直落 PRC_员工终止审核_批量(zhongzhi_sh doSave :15-128 复刻)' : (st.dlg.d.save.kind==='doAudit' ? 'audit 节→TdaProtocolCases.auditProtocol(TB90 分支写+TB91 盖章, 旧 dialog doSave 复刻)' : st.dlg.d.save.code)))">
               <el-button type="primary" :loading="st.dlgBusy"
                  @click="st.dlg.tab==='tdad' ? saveDlg2() : (st.dlg.tab==='tdae' ? saveDlg3() : saveDlg())">
                 {{ st.dlg.d.save.label }}</el-button>
@@ -838,12 +905,35 @@
           </div>
         </template>
       </el-dialog>
+
+      <!-- '27'→mxjs 员工基数调整补退明细子窗(M24/M25; 旧 tdbd_dialog_mxjs.jsp 亲读复刻,
+           列序 :30-46 verbatim 17 列; FieldSet title=补退明细 :24) -->
+      <el-dialog title="员工基数调整补退明细" :model-value="st.mxjs && st.mxjs.open"
+                 @update:model-value="v=>{ if(!v) st.mxjs.open=false }" width="1050px" destroy-on-close>
+        <el-table :data="st.mxjs.rows" size="small" border max-height="300" v-loading="st.mxjs.busy">
+          <el-table-column type="index" label="#" width="44"/>
+          <el-table-column prop="atc932" label="社保所属年月" width="110"/>
+          <el-table-column v-for="c in ['aaa301','bba001','baa001','aaa302','bba002','baa002','aaa304','bba003','baa003','aaa305','bba004','aaa306','bba005','bba000','baa000','atc9eh','atc9t4']"
+                           :key="c" :prop="c" :label="c" min-width="105"/>
+        </el-table>
+        <div style="text-align:right;margin-top:10px">
+          <wb-dsf-tip menu="人才派遣管理(审批角色)" page="td/b/d tdbd_dialog_mxjs" area="补退明细" btn="全 部 审 核 通 过"
+            note="旧 mxjs.js doPass :40-58→PKG_RCPQ_FZ.PRC_PASS_JS(atc900,'3'); 铁律1: 生产包体 INVALID(备份库实测活调 ORA-04063/06508), 新走 B6-2 重建轨(ac10 atc9t4 行翻); 文案 :51-53 verbatim">
+            <el-button type="primary" :loading="st.mxjs.busy" @click="passJs('3')">全 部 审 核 通 过</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理(审批角色)" page="td/b/d tdbd_dialog_mxjs" area="补退明细" btn="审 核 不 通 过"
+            note="旧 mxjs.js doPassNo :16-34→PRC_PASS_JS(atc900,'4'); 文案 :27-30 verbatim">
+            <el-button type="warning" :loading="st.mxjs.busy" @click="passJs('4')">审 核 不 通 过</el-button>
+          </wb-dsf-tip>
+          <el-button @click="st.mxjs.open=false">关 闭</el-button>
+        </div>
+      </el-dialog>
     </div>`,
     setup() {
       onMounted(onMountedAll);
       return { st, T911, T912, T911D6, T911D4, T912D2,
         load, clearF, batchPass, batchNoPass, delError, expbz, terminateCancle, openDlg, saveDlg,
-        load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api };
+        load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api, passJs };
     },
   };
 })();
