@@ -19,7 +19,7 @@
 
 | 证 | 内容 | 出处 |
 |---|---|---|
-| ①菜单册 | 04册 §11（**真锚 :151-165**；盘点表锚列 :38/:146/:150 系旧版错位，勘正申报 §七）[实测 5 键]+PRC 过程段+⚠两缺陷注记——与我方实文逐项吻合 | rainbowpq docs/菜单按键分析二期/04-事项管理.md |
+| ①菜单册 | 04册 §11（**真锚 :151-169**〔§11=:151-:169，§12 始 ：171〕；盘点表锚列 :38/:146/:150 系旧版错位，勘正申报 §七）[实测 5 键]+PRC 过程段+⚠两缺陷注记——与我方实文逐项吻合 | rainbowpq docs/菜单按键分析二期/04-事项管理.md |
 | ②DS rowSetName | 3 件：TC93_PJGZ×2（tc93_pjgzStore 条件存储+tc93_pjgzStore_1 网格存储）+V_TC93_TC9AA（弹窗 v_tc93_tc9aaStore） | pages/td/i/x/*.ds.js |
 | ③服务端通道 | cont XML：**REQ-ea143cb5a32f48288ab1b6effc573f9c**（Q，LemisBusinessMgrPoJo.query）；dialog XML：**REQ-9e803f44e8564eff9b99ad414e333c6b**（Q 同通道）——两 XML 全在（applicationContext-*.xml 亲读） | resources/…/td/i/x/ |
 
@@ -34,7 +34,7 @@
 
 - **JSP 空壳实文**：body 仅一个空 `lemis.layout.Composite`（:23）——**无 form/grid/按钮任何 DOM**；仅引 v_tc93_tc9aaStore.ds.js :18+tdix_dialog.js :19。
 - tdix_dialog.js 却按有键面写：page_init :5-15 connect btn_query :7/btn_reset :8/jsid_close :9+取 dialogData :10-13+**进页即 doQuery() :14**；doQuery :16-25 **坏条件串实文 :18**：` aae002>=X aae002<=Y and aac003=Z' and aac002=W'`——两区间间**无 and**+姓名/身份证**引号不配对（缺左引号）**；setOrder "atc900 desc" :20→REQ-9e803f44。
-- **四重死形态**：①JSP 空壳 DOM 缺（三键无载体）②**connect btn_query undefined 挂而即死**（page_init :7 即抛、:8-14 全不执行——运行时 pageerror `btn_query is not defined` 硬证 §八）③假使 connect 静默过，进页 doQuery 坏条件串必 500 ④grid_1/form_1 引用全 undefined。R076「未使用通道」登记吻合（盘点表 :87 亲读）；04册 ⚠段仅记坏条件串（:165），**空壳+挂而即死两层为本批补全**。
+- **四重死形态**：①JSP 空壳 DOM 缺（三键无载体）②**connect btn_query undefined 挂而即死**（page_init :7 即抛、:8-14 全不执行——运行时 pageerror `btn_query is not defined` 硬证 §八）③假使 connect 静默过，进页 doQuery 坏条件串必 500 ④grid_1/form_1 引用全 undefined。R076「未使用通道」登记吻合（盘点表 :87 亲读）；04册 ⚠段仅记坏条件串（:169·两 ⚠ 同行），**空壳+挂而即死两层为本批补全**。
 
 ### ②.3 缺陷与怪癖清单
 
@@ -54,7 +54,7 @@
 | 形参 | 5 入（atb930/ksny/jsny/lb/nzj）2 出 |
 | 重建 | `DELETE FROM TC93_PJGZ WHERE ATB930=?`（整单元无版本痕迹重建） |
 | 循环 | TC90×TB93 WHERE ATB90R='3'（生效）AND ATB930=单元 |
-| 赋值 | R_TC93 12 字段：ID=SEQ_TC93_PJGZ_ID.NEXTVAL+ATB900/ATC900/AAB001/AAB004/ATB930/ATB931/AAC003/AAC002+**DBEGIN=KSNY/DEND=JSNY**（计算区间落列） |
+| 赋值 | R_TC93 11 字段：ID=SEQ_TC93_PJGZ_ID.NEXTVAL+ATB900/ATC900/AAB001/AAB004/ATB930/ATB931/AAC003/AAC002+**DBEGIN=KSNY/DEND=JSNY**（计算区间落列） |
 | 四分支 | lb'1'nzj'0'=SUM(ATC93AA)−NVL(W4)−NVL(W21)−NVL(W33)；lb'1'nzj'1'=**+NVL(SUM(NVL(ATC9AAB,0)),0)** 年终奖；lb'2'nzj'0'=SUM(ATC93C)；lb'2'nzj'1'=+年终奖；取数面=**V_TC93_TC9AA WHERE AAE002 窗 AND AAC003 AND AAC002**（按人匹配双键）；GZYS=COUNT(DISTINCT AAE002)；**四支外=GZZE/GZYS 保持 NULL**（无 ELSE 支） |
 | 均价 | `IF NVL(GZYS,0)<>0 THEN PJGZ=ROUND(NVL(GZZE,0)/NVL(GZYS,0),2) ELSE 0`——**除零→0 非 OTHERS**（与 PRC_计算补偿金除零走 OTHERS 成对照） |
 | 行级 EXCEPTION | INSERT VALUES R_TC93 的 per-row OTHERS→**PRM_CODE=DEF_ERR『计算平均工资出错：』+SQLERRM 但循环继续**（部分成功面） |
@@ -103,7 +103,7 @@
 
 ## 四、判定
 
-1. I064=tdix 三证合一成立（04册 §11 真锚 :151-165 逐项吻合＋DS 3 件＋双 REQ XML Q 通用通道在案），双副本 7 文件 IDENTICAL。
+1. I064=tdix 三证合一成立（04册 §11 真锚 :151-169 逐项吻合＋DS 3 件＋双 REQ XML Q 通用通道在案），双副本 7 文件 IDENTICAL。
 2. **tdix=已接（salary.js ⑤页签）**：query.js:3 甄别归档正确，00-总表「未接候甄别」判定过时本批落定——计算双键直映+查询 REQ 同号；④6 真缺口+⑤2 如实申报+⑥死弹窗结案。
 3. PRC_按单位计算平均工资 逐段一致（四分支/除零→0/按 AAC003+AAC002 双键匹配同名怪癖同构）；**有意差异 1**=行级续跑→铁律4 归并外层同文案（净效同 -1+回滚，注释自证）。编译态=RCPQ_TEST VALID+SupWageOld 实弹（回执 061），非铁律1 死包。
 4. 旧缺陷族如实登记：主查询直拼不加引号+and 开头（04册 ⚠ 在册）/明细弹窗四重死（本批补全空壳+挂而即死两层，R076 吻合）/nzj 跨字段借 aaa401 码表——前两者新侧参数化天然免疫。
@@ -124,8 +124,8 @@
 | R | 盘点表 | 内容 | 锚勘正 |
 |---|---|---|---|
 | R061 | :72 | 按单位计算平均工资（tdix） | 原锚 :38 错位→真锚 04册 §11 :151-161（:38 现文=tdic 段注记行） |
-| R073 | :84 | 平均工资四分支公式＋结果网格 REQ-ea143cb5（tdix_cont.js:39） | 原锚 :146 错位→真锚 :163（过程段）/ :154（查询键） |
-| R076 | :87 | 明细弹窗 REQ-9e803f44 条件串引号残缺=未使用通道 | 原锚 :150 错位→真锚 :165（⚠注记）——「两侧同残缺」判定吻合（新侧无此弹窗面） |
+| R073 | :84 | 平均工资四分支公式＋结果网格 REQ-ea143cb5（tdix_cont.js:39） | 原锚 :146 错位→真锚 :163（过程段）/ :157（查询键）〔191 验收备案行漂修正：原记 :154 系同段漂〕 |
+| R076 | :87 | 明细弹窗 REQ-9e803f44 条件串引号残缺=未使用通道 | 原锚 :150 错位→真锚 :169（⚠注记·两 ⚠ 同行）〔191 验收备案行漂修正：原记 :165〕——「两侧同残缺」判定吻合（新侧无此弹窗面） |
 
 **勘误申报四件**：
 1. **I064 原 R 列 R060/R072 错挂摘除**（170 预挂系旧版快照号）：R060 盘点真身（:71 亲读）=「工资审核通过（TC93_PASS）」＝**I027-tddg** 真主（02册 :127 jsid_pass doPass）；R072（:83 亲读）=「修改工资细项模板 PRM_FLAG 恒 '0'」＝**I025-tddb** 真主（02册 :78 btn_excel_new 族）。真主补挂候 I027/I025 增量批或对账批（不代改他单行）。I064 R 列=**R061、R073、R076**。
