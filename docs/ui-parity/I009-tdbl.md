@@ -10,7 +10,7 @@
 |---|---|
 | ①旧菜单树/角色清单 | rainbowpq《角色界面清单/员工结算单元调转.md》:1-23 全文（三面板七键全录：调转前〔查询/清空条件/调转>>/全部调转·tc90Store_old 203 列〕/调转后〔<<回退/全部回退·tc90Store_new 203 列〕/申请信息〔审核类型 atb911/审核内容 atb913/审核标志 atb912/备注 aae013＋提交到审核〕；:23 按键→接口＝查询→REQ-3d16cfb2→LemisBusinessMgrPoJo.query[Q]；:9 健康度「◻ 服务层存活, 页面未实测(卷11 判读)·装载复测✗(卷66)·源库同败忠实(A/B 8090): tb91Store」）；写入重放战役《06-tdbl结算单元调转.md》:1/:3/:9 **实弹在册**（2026-11-21 8091·员工4 AAC001=998004/ATC900=70767·**'26' 提交→审核 全周期打穿零残留**）；新仓 03册《03-变更与终止链.md》:66 §4＋:29 表行6；09册 :33 表行12 |
 | ②DS rowSetName | 七 store：tc90Store_old/tc90Store_new→`TC90`（09册 :33 锚 tc90Store_old.ds.js:17）＋tb93Store_old/tb93Store_new→`TB93`＋tb90Store→`TB90`＋tb91Store→`TB91`＋userStore→用户表（**tb93Store_new 无 pin 实弹**＝09册 :33 口径在册；tb91Store 源库同败忠实＝装载查询败不影响提交通路，06册 :9 TB91 27152330 实弹落库为证） |
-| ③cont.js 实挂 | tdbl_cont.js:98 `REQ-047bd90ca8f54b798ed71d49ba3fab1e`（doConfirm 提交·registry IN：type M·bean tdbl_tdblService·method update）＋:254 `REQ-3d16cfb28ee6419a821b1b43f255eb0a`（查询·registry IN）；新侧 query.js :36-37 bl 页签＋InteractionGatewayController.kt :343-348（tdblService.update→archiveForTransfer）＋interactions.json :965/:982 |
+| ③cont.js 实挂 | tdbl_cont.js:98 `REQ-047bd90ca8f54b798ed71d49ba3fab1e`（doConfirm 提交·registry IN：type M·bean tdbl_tdblService·method update）＋:254 `REQ-3d16cfb28ee6419a821b1b43f255eb0a`（查询·registry IN）；新侧 query.js **:38-39** bl 页签（〔205 勘误 h：原标 :36-37 系 lx 发票申请页签行，bl 实锚 :38 起·q REQ-3d16cfb2 在 :39〕）＋InteractionGatewayController.kt :343-348（tdblService.update→archiveForTransfer）＋interactions.json :965/:982 |
 
 双副本：`pages/td/b/l/` 9 文件 vs `lemis/pages/td/b/l/` **全 IDENTICAL**。
 
@@ -18,12 +18,12 @@
 
 | 键 | 旧行为（旧源实文） | 新行为（新源） | 判定 |
 |---|---|---|---|
-| 查询 btn_query（:5 connect） | doQueryTc90ForOld :231-258：con=「atb930='(当前选中结算单元)'」拼串＋**:238-239 注释死条件两行**（atb90r='3' and aae100='1'＋aae00p not in——**候选序错位修正案旧源实文**）＋REQ-3d16cfb2（:254） | query.js :38 bl：**REQ 同号直用**＋store tc90Store_old＋sort aae036 倒序＋A45 组合条件；note「原 TB93 路由系候选序错位已修」 | **一致（① P1·R204 母锚）**；:238-239 死条件＝候选序修正案旧源依据（⑥注记） |
+| 查询 btn_query（:20 connect〔205 勘误 h：原标 :5 系 connect 锚漂移——connect 11 条实锚 :5-:21，btn_query 实挂 :20〕） | doQueryTc90ForOld :231-258：con=「atb930='(当前选中结算单元)'」拼串＋**:238-239 注释死条件两行**（atb90r='3' and aae100='1'＋aae00p not in——**候选序错位修正案旧源实文**）＋REQ-3d16cfb2（:254） | query.js :38 bl：**REQ 同号直用**＋store tc90Store_old＋sort aae036 倒序＋A45 组合条件；note「原 TB93 路由系候选序错位已修」 | **一致（① P1·R204 母锚）**；:238-239 死条件＝候选序修正案旧源依据（⑥注记） |
 | 清空条件 btn_reset（:21） | doResetTc90ForOld（实名非 doReset）→resetForm :292-317＋tb91Store addRow 预置块（atb911:'26'/atb912:'2'） | A45 清空域（工作台化） | 一致（②通路） |
-| 调转>> jsid_toNew（:7） | doToNew :160-187：左网格选中行迁右（tb90Store→tc90Store_new addRow＋删源行） | **无对应面** | **缺口（④ P4·池④强件·整面）** |
-| 全部调转（:9） | doToNewAll :189-216：全量迁移 | 同上 | 缺口（并入 P4） |
-| <<回退（:11） | doToOld :121-138：右网格回迁 | 同上 | 缺口（并入 P4） |
-| 全部回退（:13） | doToOldAll :140-157 | 同上 | 缺口（并入 P4） |
+| 调转>> jsid_toNew（:11〔205 勘误 h：原标 :7 锚漂移〕） | doToNew :160-187：左网格选中行迁右（tb90Store→tc90Store_new addRow＋删源行） | **无对应面** | **缺口（④ P4·池④强件·整面）** |
+| 全部调转（:12〔205 勘误 h：原标 :9 锚漂移〕） | doToNewAll :189-216：全量迁移 | 同上 | 缺口（并入 P4） |
+| <<回退（:14〔205 勘误 h：原标 :11 锚漂移〕） | doToOld :121-138：右网格回迁 | 同上 | 缺口（并入 P4） |
+| 全部回退（:15〔205 勘误 h：原标 :13 锚漂移〕） | doToOldAll :140-157 | 同上 | 缺口（并入 P4） |
 | 提交到审核（:17） | doConfirm :64-119：空选拦「请选择目标结算单元！」(:116)/「无可提交数据！」(:112)→confirm「是否确定调转？」(:75)→**atb913 拼串** (:78-84：cnt>1『${aac003}等以上${cnt}名员工于${sysdate}申请从【${atc90x}】调转到【${atb931}】，请审核』/单数版)→**atb900=getRow("userStore",0).atb930+";"+atb930_new 分号串** (:97)→**REQ-047bd90c save** (:98)→「您当前申请的《员工调转结算单元审核》已经提交成功，请等待审核！」(:101)；atb931 取值=V_AB01_TB93 hql（:70·:69 注释死 aab00e 块） | 后端通路在（网关 archiveForTransfer :344-348＋TdbeTdblCases :62-89：atb912='2'＋copyToList TC90_LIST·atb900 分号串透传）×**前端无发起面** | **后端一致（② P3）×前端缺口（并入 P4）**；06册 :9 实弹＝TB91 '26' 27152330（**ATB900='旧;新' 动态锚**）＋TC90_LIST 克隆行（ATB90R='2'/AAE100='0'） |
 
 辅助件（不占键行）：doSelectTb93Old :218-229（tb93Store_old 选中回填 atb930_new）＋isLeader 分支 :25-31（zzz011 QuickSearch 数据域过滤）＋TB91 申请信息面板 4 字段（atb911 审核类型/atb913 审核内容/atb912 审核标志/aae013 备注——随 P4 面缺）＋TB93 双面板（调转前/后单元选择·tb93Store_old 有 pin 实弹/tb93Store_new 无＝09册 :33 口径）。
