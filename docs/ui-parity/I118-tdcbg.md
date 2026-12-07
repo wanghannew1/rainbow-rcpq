@@ -2,7 +2,7 @@
 
 > 页身份：人才派遣管理→员工异动/补退费管理→医保参保地变更｜旧页 `td/c/bg/tdcbg_cont.jsp`（cont js 48 行·jsp 225 行·ds 1〔tc90Store〕）
 > 判定：**已接（写腿 proc 已移植＋前端挂）×查询腿＝通路替换**——写腿 `PKG_保险人员增减.PRC_变更参保地` 已移植（Jishu6Cases.kt ⑥ biangengCandi **:245-353**·六守卫文案 verbatim↔旧源 work/pkg_bxryzz.sql **:7031-7312**〔PKG_保险人员增减＝铁律 1 INVALID 在册包·**移植前运行时证据**＝卷18 页面实测＋insure.js W6 交付实弹＋卷50 同包页面层实弹族〕）＋insure.js biangeng **:53-61** 挂（api.proc ZR+PRC_变更参保地 {atc900, xz, aaa020}）；查询腿 REQ-e652d03c（registry **:7482** 在册）旧 qs_1→qsSelect **:11-21** vs 新 /contract-search（WorkbenchController **:222-230**）＋/districts（**:281-288**）＝通路替换；差异面＝人员信息 24 label 只读回显 vs 新合同表 7 列＝**列收窄（④弱候选）**＋xz 旧固定 '2'（医保）vs 新 radio 1社保/2医保/3公积金 default '3'＝**UI 扩围（⑤有意差异·候裁台账收编）**＋属地 tree lemis_tree_region_220000000000 vs districts select＝通路替换＋属地字典暂缓（忠实逗号串语义·用户 2026-11-11 拍板在案）
-> worklist 顺位第 23 位｜**n=0 有效**：单载预设 R042/R055 **双摘除候裁＝错吸第十四例**（两元核验拦下·回源真身＝tdae 协议处理台域≠tdcbg·见 §七——209 单恒行首执战果）
+> worklist 顺位第 23 位｜**n=0 有效**：单载预设 R042/R055 **双摘除＝错吸第十四例·已裁准**（两元核验拦下·回源真身＝tdae 协议处理台域≠tdcbg·见 §七——209 单恒行首执战果·**210 验收裁准落定·I085 侧补挂已落地〔00-总表 I085 R 列 210 验收裁准补挂〕**）
 
 ## 一、三证合一
 
@@ -20,14 +20,14 @@
 
 | 键 | 旧行为（旧源实文） | 新行为（新源） | 判定 |
 |---|---|---|---|
-| 保存 btn_save（:4 connect→doSave·角色清单 :561「保存 → proc PKG_保险人员增减.PRC_变更参保地」） | doSave :28-48：isModifiedAndValidate([form_1])→paraIn=[atc900+'', **'2'**, jsid_aaa110_1.getValue()+'']→**proc `" PKG_保险人员增减.PRC_变更参保地"`**（:30 前置空格）→appCode==-1 时 errMsg 逐字回显 else「保存成功」（:47）·**xz 固定 '2'＝本页只办医保**（:31 第二参硬编码） | **已接**：insure.js biangeng :53-61（api.proc(ZR+"PRC_变更参保地", {atc900: rp.cur.atc900, xz: rp.bgXz, aaa020: rp.bgAaa020})·:59 log「变更参保地完成: 新合同 ATC900=…旧合同置 ATB90R='5', 跨险种状态列 '0'→'4'」）↔Jishu6Cases.kt biangengCandi **:245-353**（procName 注册 ⑥·六守卫+状态机+发号全在·见下段） | **一致（①·已接面）** |
-| 查询腿 qs_1 QuickSearch→qsSelect（:2 connect·:11-21） | qsSelect :11-21：resetForm→setCondition aac001=X→**REQ-e652d03c**（:16·type Q）→form bind 回显 24 字段（aaa110_1 tree lemis_tree_region_220000000000 popup 300px＝唯一可编辑） | **通路替换**：/contract-search（WorkbenchController.kt **:222-230**·aac002/aac003 LIKE+atc900 精确·12 列·LIMIT 50）＋/districts（**:281-288**·AA12×TC90 四线属地实际使用域）＝等价改写非行为差异（台账不收编口径） | **一致（①·通路替换）** |
+| 保存 btn_save（**:9** connect→doSave〔211 勘误 k：原 :4 同上偏移·cat -n 铁证 :9〕·角色清单 :561「保存 → proc PKG_保险人员增减.PRC_变更参保地」） | doSave :28-48：isModifiedAndValidate([form_1])→paraIn=[atc900+'', **'2'**, jsid_aaa110_1.getValue()+'']→**proc `" PKG_保险人员增减.PRC_变更参保地"`**（:30 前置空格）→appCode==-1 时 errMsg 逐字回显 else「保存成功」（:47）·**xz 固定 '2'＝本页只办医保**（:31 第二参硬编码） | **已接**：insure.js biangeng :53-61（api.proc(ZR+"PRC_变更参保地", {atc900: rp.cur.atc900, xz: rp.bgXz, aaa020: rp.bgAaa020})·:59 log「变更参保地完成: 新合同 ATC900=…旧合同置 ATB90R='5', 跨险种状态列 '0'→'4'」）↔Jishu6Cases.kt biangengCandi **:245-353**（procName 注册 ⑥·六守卫+状态机+发号全在·见下段） | **一致（①·已接面）** |
+| 查询腿 qs_1 QuickSearch→qsSelect（**:4** connect〔211 勘误 k：原 :2 系 sed 首空行吞行偏移误读·cat -n 铁证 :4〕·:11-21） | qsSelect :11-21：resetForm→setCondition aac001=X→**REQ-e652d03c**（:16·type Q）→form bind 回显 24 字段（aaa110_1 tree lemis_tree_region_220000000000 popup 300px＝唯一可编辑） | **通路替换**：/contract-search（WorkbenchController.kt **:222-230**·aac002/aac003 LIKE+atc900 精确·12 列·LIMIT 50）＋/districts（**:281-288**·AA12×TC90 四线属地实际使用域）＝等价改写非行为差异（台账不收编口径） | **一致（①·通路替换）** |
 
 **Jishu6Cases biangengCandi :245-353 ↔ 旧源 pkg_bxryzz.sql :7031-7312 逐段吻合**（铁律 10 出处·2026-12-07 亲读双源）：六守卫文案 verbatim——「查询变更前合同出错」「变更险种格式不正确」「变更参保地格式不正确」「参保地没有变化」「该员工选择不参加社保·医保·公积金」「该员工社保·医保·公积金未参保成功」「{ym}单位已经结算，请下月再办理」「新增合同信息出错」＋旧合同置 ATB90R='5'＋跨险种状态列 '0'→'4'＋**CASE 读改后值 quirk 忠实照抄**（:294 注释在册·年月列恒 ELSE 不更新）＋新合同全列动态拷贝（information_schema 列序）＋seq_tc90_atc900 发号（1e7 段）＋per-xz 覆写 aaa110/aaa111/aaa601/aaa603＋ATC90PA=NULL/AAA608=NULL。
 
 条件域（form_1 binding tc90Store·jsp :31 起·**probe206 实拍 24 label**）：aac003 姓名/aac002 公民身份号码/aac004 性别/bab305 户口所在地/aac017 婚姻状况/aac011 文化程度/aac009 户口性质/aac005 民族/aae005 联系电话/aab004 单位名称/aae00p 服务性质/atc90c 合同开始日期/atc90e 员工登记日期/aae002 费用开始年月/aaa402 是否参加医疗保险/aaa005 医保个人编号/aaa302 医保缴费基数/aaa305 工伤缴费基数/aaa306 生育缴费基数/aaa111 医保参保属地（以上 20＝角色清单 :557 全录·:555 健康度）＋**aaa110_1 医保参保属地（变更后）＝唯一可编辑**（tree lemis_tree_region_220000000000）＋**aae019 经办人/aae036 经办日期/aae020 经办机构**（经办三件套只读回显）＝**24 label·角色清单漏登 4 件（清单漏登第三例申报·候裁）**。
 
-⑥死缺陷组（申报不占 P 行）：①**:5-8 三注释死 connect**（setGloablVars/qs_aac002/btn_add_c→resetForm·函数体在＝旧侧连接摘除残迹）；②**:14 debugger 活残留**（qsSelect 函数体内·生产带调试断点＝旧侧自身缺陷面如实记·新侧无对应）。
+⑥死缺陷组（申报不占 P 行）：①**:5/:6/:8 三处注释死 connect**〔211 勘误 k：原「:5-8 三注释死」区间写法不准——cat -n 铁证 :5 系 setGloablVars 残迹/:6 qs_aac002/:8 btn_add_c→resetForm·函数体在＝旧侧连接摘除残迹〕；②**:14 debugger 活残留**（qsSelect 函数体内·生产带调试断点＝旧侧自身缺陷面如实记·新侧无对应）。
 
 ## 三、通道/REQ 表
 
@@ -65,12 +65,12 @@ probe206_live.json（写键全未点·**verdict=true**）：旧侧 8091 `/pages/
 
 | R | 单载预设（209 指导单/worklist） | 回源实锚（盘点表原文行亲读＋册实文亲读·两元＝行内 proc/store/REQ＋旧挂载页路径） | 判 |
 |---|---|---|---|
-| R042 | 挂 I118-tdcbg | 盘点表 :53 `｜R042｜变更终止(03)｜:40｜一致（义务 3/4 见 §12）｜协议处理台四支 11/12/13/14｜结合部｜批1｜`→03册 :40 表行17＝「协议处理台四支 11/12/13/14｜tdae qxcl/xqcl/bgcl/zzcl｜回炉三件套＋取消 X｜audit.js tdae 页签｜saveDlg3 双 store｜一致」＝**真身=tdae 协议处理台四弹窗**（audit.js DLG3·qxcl/xqcl/bgcl/zzcl·旧挂载页 td/a/e≠td/c/bg·行内无 tdcbg 元素） | **摘除候裁＝错吸第十四例**（真身 tdae→**建议补挂 I085-tdae**〔其册已交付 199 批·audit.js DLG3 四弹窗＝其 §二主面·旧挂载页路径两元全吻合〕·勿径改登记册） |
-| R055 | 挂 I118-tdcbg | 盘点表 :66 `｜R055｜变更终止(03)｜:188｜一致｜tdae 处理台门 atb911∈11-14 AND atb912 NOT IN(1,2)（tdae_cont.js:46）｜分支逻辑｜批2｜`→03册 :188 §12 表行18＝「tdae 处理台门 atb911∈11-14 AND atb912 NOT IN(1,2)（tdae_cont.js:46）｜tdae 页签 atb911__in=11,12,13,14＋T912D2{3,4}（audit.js:52-53）｜一致」＝**真身=tdae 处理台门**（tdae_cont.js:46 **即 I085册 §二 P1 行同锚**〔I085-tdae.md :23 引 :45-52·atb911 in('11','12','13','14') :46〕·铁证级） | **摘除候裁＝错吸第十四例**（同上组·建议补挂 I085-tdae·勿径改登记册） |
+| R042 | 挂 I118-tdcbg | 盘点表 :53 `｜R042｜变更终止(03)｜:40｜一致（义务 3/4 见 §12）｜协议处理台四支 11/12/13/14｜结合部｜批1｜`→03册 :40 表行17＝「协议处理台四支 11/12/13/14｜tdae qxcl/xqcl/bgcl/zzcl｜回炉三件套＋取消 X｜audit.js tdae 页签｜saveDlg3 双 store｜一致」＝**真身=tdae 协议处理台四弹窗**（audit.js DLG3·qxcl/xqcl/bgcl/zzcl·旧挂载页 td/a/e≠td/c/bg·行内无 tdcbg 元素） | **已裁准＝错吸第十四例（210 验收裁准·211 批标注式改判）**（原「摘除候裁」作废——真身 td ae→补挂 I085-tdae 已落地〔00-总表 I085 R 列 210 验收裁准补挂·R042='12' 保存 03册 :40 表行17〕·与 I118 n=0 判定并存） |
+| R055 | 挂 I118-tdcbg | 盘点表 :66 `｜R055｜变更终止(03)｜:188｜一致｜tdae 处理台门 atb911∈11-14 AND atb912 NOT IN(1,2)（tdae_cont.js:46）｜分支逻辑｜批2｜`→03册 :188 §12 表行18＝「tdae 处理台门 atb911∈11-14 AND atb912 NOT IN(1,2)（tdae_cont.js:46）｜tdae 页签 atb911__in=11,12,13,14＋T912D2{3,4}（audit.js:52-53）｜一致」＝**真身=tdae 处理台门**（tdae_cont.js:46 **即 I085册 §二 P1 行同锚**〔I085-tdae.md :23 引 :45-52·atb911 in('11','12','13','14') :46〕·铁证级） | **已裁准＝错吸第十四例（210 验收裁准·211 批标注式改判）**（同上组·补挂 I085-tdae 已落地·R055=处理台门 03册 :188 表行18） |
 
-**单载 vs 回源结论**：两行全摘除候裁·**错吸第十四例**（真身 tdae——祸因同第十二/十三例「worklist 就近归属＋域册号粗粒度」变体：**关键词「变更」错配**——R042/R055 行文「协议处理台四支/处理台门」系 tdae 协议变更处理域，worklist 按「变更」就近挂 tdcbg 变更参保地；而 03册 真正的 tdcbg 一致行（:41 表行18/:190 表行20）**从未被任何 R 行锚过**＝tdcbg 系无 R 锚页·本册判定全凭本册三证自立体考据）。两元核验恒行（208 采认）本批首执战果：行内 proc/store/REQ＋旧挂载页路径两元全崩（tdae_cont.js:46/audit.js/td/a/e vs tdcbg_cont.js:30/tc90Store/td/c/bg）。防复发成文随册 §七（与 I147 §七 同款）。
+**单载 vs 回源结论**：两行全摘除·**错吸第十四例·已裁准（210 验收·211 批标注式落定）**（真身 tdae——祸因同第十二/十三例「worklist 就近归属＋域册号粗粒度」变体：**关键词「变更」错配**——R042/R055 行文「协议处理台四支/处理台门」系 tdae 协议变更处理域，worklist 按「变更」就近挂 tdcbg 变更参保地；而 03册 真正的 tdcbg 一致行（:41 表行18/:190 表行20）**从未被任何 R 行锚过**＝tdcbg 系无 R 锚页·本册判定全凭本册三证自立体考据）。两元核验恒行（208 采认）本批首执战果：行内 proc/store/REQ＋旧挂载页路径两元全崩（tdae_cont.js:46/audit.js/td/a/e vs tdcbg_cont.js:30/tc90Store/td/c/bg）。防复发成文随册 §七（与 I147 §七 同款）。
 
 ## 八、复测指引与探针产物
 
 - 探针脚本 work/probe206_live.py（tdcbg＋tdcba 双旧页＋新侧 8080 ?tab=insure/?tab=yue 深链接）；产物 probe206_live.json＋tdcbg_live.png＋new8080_insure_live.png，work/ 归属本批新名无覆写。
-- P3 列收窄补面随池④弱件排期（候指导方裁）；P4 xz 扩围台账收编＋tip page 串勘正候裁；R042/R055 裁决随回执 210 候指导方裁（I085 侧补挂落定后联动登记册）；I118 n=0 有效＝B1 首例无 R 锚册（判定凭三证自立体考据·如实申报）。
+- P3 列收窄补面随池④弱件排期（候指导方裁）；P4 xz 扩围台账收编＋tip page 串勘正候裁；R042/R055 **已裁准（210 验收·211 批标注式）**＝I085 侧补挂已落地〔00-总表 I085 R 列〕·本册维持 n=0 有效＝B1 首例无 R 锚册（判定凭三证自立体考据·如实申报）；本册勘误批 k 三处随 211 批落定（connect :4/:9＋⑥① :5/:6/:8 改写·grep「211 勘误 k」）。
