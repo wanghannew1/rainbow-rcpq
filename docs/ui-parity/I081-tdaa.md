@@ -1,7 +1,7 @@
 # I081-tdaa 新签单位协议申请（B1 第 31 份·213 批）
 
 > 项定位：旧 td/a/a/tdaa_cont.jsp（单位协议档案域·10册审批面表行12）｜新工作台「审批·参数协议」?tab=approval&sub=tdaa（approval.js tdaa 区块）。
-> 判定：**已接（主体四腿）**——①暂存腿 `REQ-tdaa_cont-Save` 同号直用→`TdaProtocolCases.saveAgreement`（:36-53）＝旧 tdaaService.doSave（:35-58）逐段同构（TB90 落库+SEQ 取号 :40-41／TB91 新建支 atb91z=atb900 :43＋atb912 强制'1' :44＋atb910 回写 :47-48）；②提交腿 `REQ-tdaa_cont-Commit` 同号直用→`commitAgreement`（:63-118）＝旧 doConfirm JS 三步+doCommit 服务端全链（atb903 HQL verbatim :123-126↔旧 :138-139／atb90r'2' :74/atb912'2' :77↔旧 :140-141／TB93 自建 :90-116↔旧 :79-102·**发现4 表述精化见下**）；③读腿 `REQ-tdaa_cont-tb90Store-Q` 同号直用（registry :10086·approval.js :205）＝旧 tb90Store 同 store（形态形变：旧 QuickSearch 单位快选→表单无网格 vs 新网格+表单工作台化·10册已判口径维持）；④结算单元弹窗三通道（tb93Store query :10020/save :10033＋proc PKG_SYNCHR_UPDATE.PRC_变更结算单元名称·TdInfraCellNameProc :578-584→changeCellName :482-500 三 UPDATE tb93/tc93/tc90 :492-494）。×真缺口＝**读腿暂存过滤+qsSelect 四分支状态守卫未随迁**（池②×2 行·立档）＋**表单预置族/附件键收窄**（池④弱·立档）。×有意差异＝TB93 提交门未迁+新侧自动建（§三 G 段·tip 文案勘正候选⑤）＋doDel 物理删三表＝铁律8 retrofit 单列候选（注记不立档）。×旧死族不搬＝非缺口（孤儿查询页整文件死+两孤儿 ds·如实记）。
+> 判定：**已接（主体四腿）**——①暂存腿 `REQ-tdaa_cont-Save` 同号直用→`TdaProtocolCases.saveAgreement`（:36-53）＝旧 tdaaService.doSave（:35-58）逐段同构（TB90 落库+SEQ 取号 :40-41／TB91 新建支 atb91z=atb900 :43＋atb912 强制'1' :44＋atb910 回写 :47-48）；②提交腿 `REQ-tdaa_cont-Commit` 同号直用→`commitAgreement`（:63-118）＝旧 doConfirm JS 三步+doCommit 服务端全链（atb903 HQL PG 方言转写（语义 verbatim·214 验收勘误随手精化）:123-126↔旧 :138-139／atb90r'2' :74/atb912'2' :77↔旧 :140-141／TB93 自建 :90-116↔旧 :79-102·**发现4 表述精化见下**）；③读腿 `REQ-tdaa_cont-tb90Store-Q` 同号直用（registry :10086·approval.js :205）＝旧 tb90Store 同 store（形态形变：旧 QuickSearch 单位快选→表单无网格 vs 新网格+表单工作台化·10册已判口径维持）；④结算单元弹窗三通道（tb93Store query :10020/save :10033＋proc PKG_SYNCHR_UPDATE.PRC_变更结算单元名称·TdInfraCellNameProc :578-584→changeCellName :482-500 三 UPDATE tb93/tc93/tc90 :492-494）。×真缺口＝**读腿暂存过滤+qsSelect 四分支状态守卫未随迁**（池②×2 行·立档）＋**表单预置族/附件键收窄**（池④弱·立档）。×有意差异＝TB93 提交门未迁+新侧自动建（§三 G 段·tip 文案勘正候选⑤·**214 裁准＝⑤台账收编 A53＋tip :548 文案已随 215 勘误批改**）＋doDel 物理删三表＝铁律8 retrofit 单列候选（注记不立档·**214 裁准采认＝清册 §五清单候选·不计 pending**）。×旧死族不搬＝非缺口（孤儿查询页整文件死+两孤儿 ds·如实记）。
 > ③.9 计数：①3②2④1⑤1＝**7 行**（⑥死组申报不占行·立档 3）。
 
 ## ① 项定位（三证）
@@ -18,7 +18,7 @@
 |---|---|---|---|---|
 | btn_save | 暂存 | REQ-tdaa_cont-Save(M)→tdaaService.doSave＋回查 REQ-tdaa_cont-tb91Store-Q | ①活 :45 ②可见（保存中 setVisible(false) :220 成功后 :247 复显＝瞬态非死）③过 | jsp:400；js:45/:219-256 |
 | btn_confirm | 提交到审核 | 前置 TB93 计数门 HQL(:129)→**JS 三步 :138-150**→REQ-tdaa_cont-Commit :152→saveWithOther(tb91) :153 | ①活 :47 ②可见 ③过 | jsp:401；js:47/:119-170 |
-| btn_del | 删除 | REQ-tdaa_cont-tb91Store-Q 查 tb93(:186)→REQ-tdaa_cont-tb90Store-Save 两支(:190/:197)·**TB90+TB91+TB93 三表物理删** | ①活 :46 ②可见 ③过 | jsp:404；js:46/:172-215〔铁律8 retrofit 单列候选〕 |
+| btn_del | 删除 | REQ-tdaa_cont-tb91Store-Q 查 tb93(:186)→REQ-tdaa_cont-tb90Store-Save 两支(:190/:197)·**TB90+TB91+TB93 三表物理删** | ①活 :46 ②可见 ③过 | jsp:404；js:46/:172-215〔铁律8 retrofit 单列候选·214 裁准采认＝清册 §五〕 |
 | btn_add | 新增协议 | 纯前端 resetFormTb90:582（30 项默认预置 :585-617） | ①活 :43 ②可见 ③过 | jsp:403；js:43/:582-626 |
 | jsid_reset | 清屏 | 纯前端 resetForm:573 | ①活 :44 ②可见 ③过 | jsp:402；js:44/:569-571 |
 | jsid_tb93 | 结算单元 | 弹窗 tdaa_dialog_tb93.jsp（REQ-tdaa_dialog_tb93-tb93Store-query/save） | ①活 :41→doAddTb93:285（dialogData 13 字段 :311-325）②可见 ③过 | jsp:398；js:41/:285-:329 |
@@ -51,7 +51,7 @@
 |---|---|---|---|
 | 表格行选 pickTdaa | — | 回填 TB90COLS 9 列表单·**无状态守卫** | approval.js:210-213（挂 :532） |
 | 暂存 tdaaSave('save') | 暂存 | POST /interaction/REQ-tdaa_cont-Save `{tb90,tb91,aae011}`（**无 aab004/aab998**） | approval.js:215-226（REQ :221） |
-| 提交到审核 tdaaSave('commit') | 提交到审核 | POST /interaction/REQ-tdaa_cont-Commit | approval.js:222（tip :547-550 note「TB93 门在过程内」→**与实现不符＝tip 勘正候选⑤**） |
+| 提交到审核 tdaaSave('commit') | 提交到审核 | POST /interaction/REQ-tdaa_cont-Commit | approval.js:222（tip :547-550 note「TB93 门在过程内」→**与实现不符＝tip 勘正候选⑤·214 裁准采认＝文案已随 215 勘误批改**） |
 | 结算单元 loadTb93 | 结算单元 | GET REQ-tdaa_dialog_tb93-tb93Store-query（弹窗打开即查） | approval.js:227-234（REQ :230·**10册 :232 漂-2 已亲核**） |
 | tb93 行选 pickTb93 | — | 回填 atb931/atb900/bbb002/atb932/atb933 | approval.js:235-239（挂 :558） |
 | tb93 保存 saveTb93 | 保存 | POST REQ-tdaa_dialog_tb93-tb93Store-save（rows 整行） | approval.js:240-247（REQ :242） |
@@ -61,7 +61,7 @@
 
 - 网格 8 列（:533 atb900/atb903/atb904/atb905/atb907/atb90a/atb90r/aae100）＋表单 TB90COLS 9（:200）＋审核域 au 3 字段（atb911 默认"11"/atb912 默认"2" :65·**atb912 新建支被服务端强制回"1" :44＝前端默认值仅提交腿前可见无实义·如实记**）。条件域**无**（st.tdaa 无 q 字段 :65）。
 - **saveAgreement :36-53**（@Transactional :36）：toEntity→persist/merge :40→flush SEQ_TB90 取号 :41→TB91 无主键支 :42-48（atb91z=atb900 :43＋**atb912 强制'1' :44**＋persist :45＋flush SEQ_TB91 :46＋atb910 回写 :47-48）→return {atb900,atb910}。类头申报 :16「语义来源：旧 tdaaService.doSave/doCommit+tdabService.doContinue（规格重写）」。
-- **commitAgreement :63-118**：签名含 aab004/aab998 透传参 :64-69（网关取 body InteractionGatewayController.kt:484）；atb900 空 throw :72/atb903 空→nextAtb903 :73；**atb90r="2" :74/atb912="2" :77**；**AB01 直查兜底 :78-84**（aab00e/aab004 回填 :81-82＝旧 :142-143 等值承接；`effAab004 = aab004 ?: ab01?.aab004` :83/`effAab998 = aab998 ?: ab01?.aab998 ?: ""` :84）；TB93 批次构建 :90-116（existing 空才建·atb900_1 :93/**atb931=effAab004 :95/aab998=effAab998 :97/atb934="02" :98/atb935="1" :99**/八字段抄 TB90 :100-107/TEST 五要素+aae036=now :108-113）；atb903 HQL **verbatim** :123-126↔旧 :138-139。
+- **commitAgreement :63-118**：签名含 aab004/aab998 透传参 :64-69（网关取 body InteractionGatewayController.kt:484）；atb900 空 throw :72/atb903 空→nextAtb903 :73；**atb90r="2" :74/atb912="2" :77**；**AB01 直查兜底 :78-84**（aab00e/aab004 回填 :81-82＝旧 :142-143 等值承接；`effAab004 = aab004 ?: ab01?.aab004` :83/`effAab998 = aab998 ?: ab01?.aab998 ?: ""` :84）；TB93 批次构建 :90-116（existing 空才建·atb900_1 :93/**atb931=effAab004 :95/aab998=effAab998 :97/atb934="02" :98/atb935="1" :99**/八字段抄 TB90 :100-107/TEST 五要素+aae036=now :108-113）；atb903 HQL **PG 方言转写**（nvl→coalesce/substr→substring/sysdate→now·第 7 位起 max+1 lpad4 语义 verbatim·「verbatim」用词精化＝214 验收勘误随手）:123-126↔旧 :138-139。
 - **「发现4」表述精化（R228 判定维持·表述勘正）**：10册原表述「JS 三步未随迁→TB93 批次 atb931/aab998=null」按现行实文不成立——现行代码**无硬置 null**：atb931/aab998=透传参数优先（:64-69）＋AB01 直查兜底（:78-84）＋双双落空才 null/""（:83-84）；而**新前端恒不传此二参**（approval.js:221-222）→网关 :484 恒 null→TB93.atb931/aab998 完全由服务端 AB01 直查供给。准确表述＝「**aab004/aab998 前端透传腿未随迁，由服务端直查 AB01 等值替代**」（aab998 落空兜底**空串**非 null＝与旧 :149 空串语义一致）。旧侧 :61 空 SysUserInfo 经办全空缺陷→新侧 TEST 五要素 :108-113＝有意差异（试点占位·02册先例同族如实记）。
 
 ## ④ 覆盖判定与计数（③.9）
@@ -69,12 +69,12 @@
 | # | 类 | 内容 |
 |---|---|---|
 | 1 | ① | 暂存腿 REQ-tdaa_cont-Save 同号直用→saveAgreement :36-53 同构（atb912='1' 强制+atb91z+atb910 回写全同） |
-| 2 | ① | 提交腿 REQ-tdaa_cont-Commit 同号直用→commitAgreement :63-118（JS 三步全承接·atb903 HQL verbatim） |
+| 2 | ① | 提交腿 REQ-tdaa_cont-Commit 同号直用→commitAgreement :63-118（JS 三步全承接·atb903 HQL PG 方言转写〔语义 verbatim·214 验收精化〕） |
 | 3 | ① | 读腿 REQ-tdaa_cont-tb90Store-Q 同号直用＋tb93 弹窗三通道（query/save/同步改名 proc 同名直调） |
 | 4 | ② | **读腿暂存过滤未迁**（旧 qs_1 硬过滤 atb90r='1' and atb90t='1' and atb90p<>'0' :37-38 vs 新无条件全表 :205）→池② P3 |
 | 5 | ② | **qsSelect 四分支状态守卫未迁**（'2'/'3'+'0'/'3'转变更/'4' 四文案 :92-114 vs 新 pickTdaa :210-213 无守卫）→池② P4 |
 | 6 | ④ | **表单预置族+附件键收窄**（resetFormTb90 30 项默认 :585-617＋atb913 自动文案 :231＋新增腿回填 :225-227＋jsid_upload 附件管理弹窗 vs 新 newTdaa 仅清空+无附件键）→池④弱 P5 |
-| 7 | ⑤ | TB93 提交门形变（旧 doConfirm :129-132 门「请至少新增一个结算单元!」未迁 vs 新自动建 :90-116）＋tip :548「TB93 门在过程内」与实现不符＝**tip 勘正候选⑤** |
+| 7 | ⑤ | TB93 提交门形变（旧 doConfirm :129-132 门「请至少新增一个结算单元!」未迁 vs 新自动建 :90-116）＋tip :548「TB93 门在过程内」与实现不符＝**tip 勘正候选⑤·214 裁准＝⑤台账收编（总账 A53·215 勘误批 m 入账）＋tip 文案已改** |
 
 ⑥死组申报（不占行）：孤儿查询页整文件死（5 键活但零打开点）＋两孤儿 ds（632/784 行）＋注释死 connect 1（doChangeWxbl 131 行死函数）＋tb93 弹窗注释死 6 函数+6 connect+debugger＋registry 死挂 3（tb91Store-Q/tb90Store-Save/dialog_query-Q）＋doDel 三表物理删（铁律8 retrofit 单列候选）＋tb93 网格 atb90e 重复/atb90f 缺席（旧自身渲染缺陷不搬）＋旧 :61 空 SysUserInfo 经办全空（不搬注记·新 TEST 五要素替代）。
 
@@ -94,14 +94,14 @@
 
 | R | 盘点表锚 | 判 | 回源实锚 |
 |---|---|---|---|
-| R228 | 盘点表 :239「审批面(10)｜:42｜一致（查询/暂存/tb93/同步腿）＋发现 4（提交腿三处）｜新签协议申请(tdaa)｜结合部｜批1」 | **亲验保留** | 10册 :42 表行12 verbatim 吻合（td/a/a/tdaa＋tb90Store→TB90＋tdaa_cont.js 六锚＋tb90Store/TB90 925 行）＝本册 P1-P3 母锚；**两元第二元**：行内六锚全部 tdaa_cont.js/tdaaService.java tdaa 域实文（agent 逐锚亲核吻合·10册锚口径=交互行锚非函数行锚已注记）＋「新签」跨域预警核验：tb90Store/TB90 域自证协议档案域·零 TC90/TC9W 混入＝未吸 I009 ✓。「发现4」三处＝JS 三步 :138-150 verbatim 亲读＋服务端 :60-105 亲读＝判定链成立**判维持·表述精化**（③节） |
+| R228 | 盘点表 :239「审批面(10)｜:42｜一致（查询/暂存/tb93/同步腿）＋发现 4（提交腿三处）｜新签协议申请(tdaa)｜结合部｜批1」 | **亲验保留** | 10册 :42 表行12 verbatim 吻合（td/a/a/tdaa＋tb90Store→TB90＋tdaa_cont.js 六锚＋tb90Store/TB90 925 行）＝本册 P1-P3 母锚；**两元第二元**：行内六锚全部 tdaa_cont.js/tdaaService.java tdaa 域实文（agent 逐锚亲核吻合·10册锚口径=交互行锚非函数行锚已注记）＋「新签」跨域预警核验：tb90Store/TB90 域自证协议档案域·零 TC90/TC9W 混入＝未吸 I009 ✓〔214 验收勘误随手精化：「零 TC90/TC9W 混入」按 16 文件全 grep 口径不确——tdaa_dialog_tb93.js:200 `select count(*) from TC90 where atb930=` 实有 1 处字面命中＝册内②节已登记的 TC90 人员存在删除门·TB93 结算单元业务自身合法跨表引用非社保报增域混入；准确表述＝「**R 归属零混入＋tb93 弹窗 TC90 删除门系册内已登记合法引用**」〕。「发现4」三处＝JS 三步 :138-150 verbatim 亲读＋服务端 :60-105 亲读＝判定链成立**判维持·表述精化**（③节） |
 | R237 | 盘点表 :248「审批面(10)｜:305｜一致｜tdaa 暂存｜写表金额状态｜批1」 | **亲验保留** | 10册 :305 表行10 verbatim 吻合（doSave TB90 落库+TB91 新建 atb912='1'/atb91z 关联 tdaaService.java:35-58↔saveAgreement TdaProtocolCases.kt:33-50·**现行实锚 :36-53＝+3 漂如实注记**）＝本册 P1 母锚 |
 
 ## ⑧ 候裁
 
 1. 池② P3/P4＋池④弱 P5 三行补面排期（候指导方裁·与 I118 P3/I084 P5 同族批）。
-2. TB93 门形变＋tip :548 文案勘正（⑤候裁勿径改）。
-3. doDel 物理删三表＝铁律8 retrofit 单列新增候选（§五·候裁）。
+2. TB93 门形变＋tip :548 文案勘正（**214 裁准＝⑤台账收编采认：总账 A53 入账＋tip 文案已随 215 勘误批改**）。
+3. doDel 物理删三表＝铁律8 retrofit 单列新增候选（§五·候裁→**214 裁准＝清单候选采认·已入清册 §五〔不计 pending·213 批注记不立档口径维持〕**）。
 4. 同步改名 no-op 语义（新后端静默 vs 旧前端守卫+errMsg）＝宽松差异如实记·候裁归⑤。
-5. 10册 :331-332 §7 发现4 条目行锚漏改（旧 :143/:142/:146-151→实 :140/:138-139/:145-149）＝行漂申报候选归对账批＋10册 :232 漂-2 同批。
+5. 10册 :331-332 §7 发现4 条目行锚漏改（旧 :143/:142/:146-151→实 :140/:138-139/:145-149）＝行漂申报候选归对账批＋10册 :232 漂-2 同批（**214 裁准＝归对账批采认**）。
 6. 附件管理/联系人等附属键族补面归属（azaa 页已有对应件＝跨页收窄注记·候裁）。

@@ -3,6 +3,8 @@
 批次：B1-11｜日期：2026-12-07｜依据回执：191｜前置：190 签收点单（R061 真主落点先闭环）
 域：人才派遣管理→事项管理→平均工资（按结算单元）（旧菜单属事项管理组，td/i/x）
 
+> **215 批换头注记（worklist 位 30 闭环）**：215 指导单排 I064 重产册——经考据本册（B1-11 全键级）即在，**位 30 实质＝R060/R072 真主补挂尾款非重建册**：R060 已补挂 I027（215 批·00-总表 I027 R 列在案）、R072 已于 195 批补挂 I025（本批复核判词维持）；本批复核五锚抽验零实质锚漂＋三层存活性补强（§二 注记）＋深链接 `?tab=salary&sub=tdix` 实证。B1 计数不因位 30 增册（真册数以 I065 后=33/63 申报）。
+
 ---
 
 ## 一、项定位
@@ -27,7 +29,8 @@
 
 - 条件 6 件（form_1 binding tc93_pjgzStore）：atb931 结算单元名称（QuickSearch configId=tb93 弹窗列 1 atb931，JSP :42）｜dbegin 开始年月/dend 结束年月（:48/:54 sqlopera='='）｜**dend_1 是否包含年终奖 jsid_nzj（:62 renderType=dend_1，码表 `lemis_codelist_aaa401`——xa-metadata :3262 aaa401 label=「是否参加养老保险」，跨字段借码表怪癖）**｜aac002 公民身份号码/aac003 姓名（:68/:74）。
 - 网格 6 列（grid_1 单选，binding tc93_pjgzStore_1）：fixed 2=aac002/aac003（:92-93）+header 4=aab004/pjgz/gzze/gzys（:96-99）；toolbar paging+export client。
-- 按钮 5（page_init :2-9 connect 7 件：query :4/reset :5/atb931 onSelect :6+onClear :7/create1 :8/create2 :9/gzmx :10；jsid_nzj 默认 '0' :11）：jsid_query 查询（doQuery :20-47：**六条件手工拼串——atb930= :24/dend= :30/aac002= :33/aac003= :36 四处不加引号（aac002/aac003 dataType=12 VARCHAR），atb930 空时 and 开头**→REQ-ea143cb5）｜jsid_reset 重置（resetForm :56-64：nzj 复位 '0' :63）｜jsid_create1 按应发工资（doCreate1 :65-95：lb='1' :74→**PKG_工资发放.PRC_按单位计算平均工资**(atb930,ksny,jsny,lb,nzj) :75-80→「生成成功！」+doQuery 刷新）｜jsid_create2 按实发工资（doCreate2 :96-126：lb='2' :105 同构）｜jsid_gzmx 工资明细（doView :127-153：单选拦「请选择一条人员信息！」:151→DialogUtil tdix_dialog.jsp :138-149 dialogData{aac002,aac003,begin,end}）。
+- 按钮 5（page_init :2-9 connect 7 件：query :4/reset :5/atb931 onSelect :6+onClear :7/create1 :8/create2 :9/gzmx :10；jsid_nzj 默认 '0' :11〔215 批复核微瑕标注：page_init 段范围实为 **:1-19**（:1 函数头/:11-18 nzj 默认+leader 过滤）·行内单件锚 :4-:10 逐一全准〕）：jsid_query 查询（doQuery :20-47：**六条件手工拼串——atb930= :24/dend= :30/aac002= :33/aac003= :36 四处不加引号（aac002/aac003 dataType=12 VARCHAR），atb930 空时 and 开头**→REQ-ea143cb5）｜jsid_reset 重置（resetForm :56-64：nzj 复位 '0' :63）｜jsid_create1 按应发工资（doCreate1 :65-95：lb='1' :74→**PKG_工资发放.PRC_按单位计算平均工资**(atb930,ksny,jsny,lb,nzj) :75-80→「生成成功！」+doQuery 刷新）｜jsid_create2 按实发工资（doCreate2 :96-126：lb='2' :105 同构）｜jsid_gzmx 工资明细（doView :127-153：单选拦「请选择一条人员信息！」:151→DialogUtil tdix_dialog.jsp :138-149 dialogData{aac002,aac003,begin,end}）。
+- **三层存活性补强（215 批·212 验收成文新规溯及执行）**：层1＝page_init :1-19 七 connect 全活零注释（:4-:10）·全文件 ：60-153 无第二处 connect/无注释态 connect/无 debugger/无 JS display 开关；层2＝隐藏键 0（tdix_cont.jsp+tdix_dialog.jsp grep `display:none|hidden|visibility` 零命中·五键全可见 jsp:82 查询/:83 重置/:84 按应发工资/:85 按实发工资/:103 工资明细）；层3＝无页签（TabContainer|dijitTab 零命中·记「无」·布局=FieldSet 条件区+TitlePane :89 tp_2「查询结果」）。弹窗死态复核维持（§②.2/§八·零变化）。目录 7 文件·双副本 diff -rq IDENTICAL（215 批复验）。
 - **权限过滤怪癖**：非 leader 时 jsid_atb931 setBindingVars 强制 ` zzz011='经办' ` 过滤（:13-18）——quicksearch 单元域按经办收敛（与 tddx doQuery1 非 leader 强制 aae011 同族）。
 
 ### ②.2 弹窗（工资明细 tdix_dialog）——死弹窗
@@ -128,7 +131,7 @@
 | R076 | :87 | 明细弹窗 REQ-9e803f44 条件串引号残缺=未使用通道 | 原锚 :150 错位→真锚 :169（⚠注记·两 ⚠ 同行）〔191 验收备案行漂修正：原记 :165〕——「两侧同残缺」判定吻合（新侧无此弹窗面） |
 
 **勘误申报四件**：
-1. **I064 原 R 列 R060/R072 错挂摘除**（170 预挂系旧版快照号）：R060 盘点真身（:71 亲读）=「工资审核通过（TC93_PASS）」＝**I027-tddg** 真主（02册 :127 jsid_pass doPass）；R072（:83 亲读）=「修改工资细项模板 PRM_FLAG 恒 '0'」＝**I025-tddb** 真主（02册 :78 btn_excel_new 族）。真主补挂候 I027/I025 增量批或对账批（不代改他单行）。I064 R 列=**R061、R073、R076**。
+1. **I064 原 R 列 R060/R072 错挂摘除**（170 预挂系旧版快照号）：R060 盘点真身（:71 亲读）=「工资审核通过（TC93_PASS）」＝**I027-tddg** 真主（02册 :127 jsid_pass doPass）；R072（:83 亲读）=「修改工资细项模板 PRM_FLAG 恒 '0'」＝**I025-tddb** 真主（02册 :78 btn_excel_new 族）。真主补挂候 I027/I025 增量批或对账批（不代改他单行）。I064 R 列=**R061、R073、R076**。〔**215 批落定**：R060 已真主补挂 I027（215 指导单裁准·双证锚齐·00-总表 I027 R 列在案）；R072 已于 195 批补挂 I025（本批复核判词维持＋源锚勘正 :145→:146 漂+1 归对账批）。§七勘误1 摘除申报=全案闭合〕
 2. **盘点表工资域段锚列系统性错位申报**：R057-R077 段锚列与 04册现行版逐行对不上（抽核 R061/:38→tdic 注记行、R073/:146→tdiw 删除行、R076/:150→§11 前行；02册 :31-40 同不匹配＝tddf 段）——登记面快照错位族（184 定谳）扩围，归对账批（锚列按 04册现行版重钉）。
 3. **R 总账工资域段整体 -1 实证**：总账 :277-286 R064=盘点 R065/R065=R066/R067=R068/R068=R069/R069=R070/R070=R071/R073=R074/R075=R076/R076=R077（锚列相同、内容右移一号）——与导入通道段 R189-191=-1（190 备案②）同模式，对账批「总账错位段对齐」清单**扩围两段**。
 4. **189 批转述勘正（自纠）**：189 回执 §四与 I030-tddx.md R061 行「04:38 tdix」系转述盘点表锚列未回源 04册核锚（铁律10）——本批亲读定谳真锚 :151-161，I030 :166 行随带标注式勘正。

@@ -545,7 +545,7 @@
               <el-button @click="tdaaSave('save')">暂存</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›新签单位协议申请" page="td/a/a tdaa_cont" area="当前缴费比例" btn="提交到审核"
-              note="REQ-tdaa_cont-Commit→tdaaService.doCommit (TB93 门在过程内)">
+              note="REQ-tdaa_cont-Commit→tdaaService.doCommit (旧 TB93 提交门未迁·新侧服务端自动建 TB93 批次·214 验收采认勘正)">
               <el-button type="primary" @click="tdaaSave('commit')">提交到审核</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›新签单位协议申请" page="td/a/a tdaa_cont" area="当前缴费比例" btn="结算单元"

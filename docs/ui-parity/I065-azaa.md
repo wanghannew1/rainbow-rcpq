@@ -1,0 +1,96 @@
+# I065-azaa 单位基本信息维护（B1 第 33 份·215 批）
+
+> 项定位：旧 az/a/a/azaa_cont.jsp（单位档案域·树+表单·10册审批面表行9）｜新工作台「审批·参数协议」?tab=approval&sub=azaa（approval.js azaa 区块·页签名「单位维护」）。
+> 判定：**已接（主体三腿：查询/保存/联系人）**——①查询腿 `REQ-azaa_cont-ab01Store-query` 同号直用（registry :10851·approval.js :128）；②保存腿 `REQ-azaa_cont-ab01Store-Update` 同号直用→`AzCases.saveUnitTree`（:48-76）＝旧 azaaService.update 逐段同构（**TC90/TC90_LIST 四条冗余同步 verbatim 同构** :66-73↔java:62-65＋**PRC_CREATE_CHILD→rebuildUnitChildIndex :243-268 等价**·R234 判「一致（逐条对齐）」维持）；③联系人两腿 Q+save 同号直用→`saveContact`（:80-91·aab078='1' 唯一化 bulkUpdate 同构）。×真缺口＝**新增腿整腿未迁**（树右键 doNew 族·池④强）＋**附件管理整域未迁**（filelist+bdfj+SYS_FILE 三腿零移植·前端 disabled tip 如实记·池④强）＋**联系人经办三件套缺写＋rebuild 操作人形变**（aae019/020/036 恒 NULL＝I066 aae036 同形态·池③改挂候选·候裁）＋**附属键族/面收窄/前端三门未迁**（池④弱）。×有意差异＝**删除键未渲染**（旧 jsid_del 物理 DELETE AB01 单行不清理 AB07/SYS_FILE/子节点＝旧缺陷面·新侧不搬·铁律8 retrofit §五候选·不计 pending）＋AuditLog 留痕增强（/interaction 全写腿 wb_audit_log＝新侧增强如实记）＋单 Hibernate 流程 vs 新单事务＝**无 azab 式事务形状差**（A52 不适用本页）。×形状形变＝树导航→平铺网格+分页（10册 :146 注记维持）。
+> ③.9 计数：①3④4⑤1＝**8 行**（⑥死组申报不占行·立档 4）。
+
+## ① 项定位（三证）
+
+- 旧：az/a/a/azaa_cont.jsp（332 行）＋azaa_cont.js（509 行）＋4 ds（ab01Store/ab07Store/ab07Store_list/sys_fileStore·rowSetName :17 四件 …baseDB.A.AB01/AB07＋S.SYS_FILE）＋弹窗三对（contact 163/91·filelist 100/151·bdfj 42/81）；审批.md 证①（**rainbowpq 原版 azaa 段 :282-307·新仓 legacy 镜像 :286-311 偏移 +4＝双副本不同步注记·引证以 rainbowpq 原版为准**；:300 登记的 checkIsHave AB07 门取自 contact.js:16-35 注释死块＝证①单点失真·以服务端 bulkUpdate java:86-90 为准）；10册 :39 表行9＋§2.3 :131-148＋§6 行17 :312。菜单=单位基本信息管理→单位基本信息维护。
+- 新：approval.js azaa 区块（state :61-62·函数 :125-165·模板 :448-486·tip 4 件五件套 verbatim :451/:462/:466/:470）＋AzCases.kt（500 行·com/jlrc/rcpq/service/az/·saveUnitTree :48-76＋saveContact :80-91＋rebuildUnitChildIndex :243-268·网关 azRoute InteractionGatewayController :543/:544）。菜单=工作台「审批·参数协议」→「单位维护」页签（深链接 ?tab=approval&sub=azaa）。
+- registry 7 REQ 全清单（Q3+M4）：:10851 query/:10862 save/:10873 Update/:10884 filelist-query/:10895 filelist-save/:10906 contact-query/:10918 contact-save——新旧 XML 一一对应（**:10862 非 213 批 I066 册所记「死挂」＝删除腿专用通道·勘正申报 §⑧**）。
+- 双副本：az/a/a/ 12 文件 IDENTICAL 0 diff（215 批实测·真路径=rainbowpq work/rcpq_backup_20261126_pre_fresh/lemis/pages/）。
+
+## ② 旧系统全链（按键级·三层存活性核查）
+
+### 宿主页 4 键＋树右键 2＋QuickSearch 3（全活·无网格无页签）
+
+| 键 id | label | 通道 | 三层判定 | file:line |
+|---|---|---|---|---|
+| jsid_concat | 联系人 | 弹窗 contact.jsp（空 aab001 守卫「请先保存单位基本信息!」:471-473） | ①活 :21 ②可见 ③过 | jsp:320；js:21/:468-489 |
+| jsid_file | 附件管理 | 弹窗 filelist.jsp（dialogData{keyValue:aab001,tableName:"AB01"}） | ①活 :22 ②可见 ③过 | jsp:321；js:22/:491-510 |
+| jsid_save | 保存 | 前置三门（isModifiedAndValidate :381＋TB90 atb90r='3' 指路门 :382-388「单位已经签订了有效的派遣协议,请至【单位基本信息变更】模块进行修改!」:385＋aab00a 纯数字 :393/唯一性 HQL :398-400「【单位编号】不能重复！」:403 **全在前端·服务端无**）→REQ-…-Update（新增 :432/修改 :447 两支同码）→azaaService.update | ①活 :15 ②可见 ③过 | jsp:322；js:15/:380-464 |
+| jsid_del | 删除 | TB90 任意记录门 :76-77「该单位签订过派遣协议,不能删除!」＋confirm「该操作不能回退，确定删除该单位信息？」:82→**REQ-azaa_cont-ab01Store-save（小写 save·删除专用分码）**:86→通用 update **物理 DELETE AB01 单行**（AB07/SYS_FILE/子节点/AB06 不清理＝01卷 :141/:278 旧缺陷面） | ①活 :16 ②可见 ③过 | jsp:323；js:16/:72-105〔铁律8 §五候选〕 |
+| 树 doAdd | 新增单位信息 | doNew :220-294：aab00a 自动生成 lpad(max+1,8,'0') :253＋父属地五项继承 :254-264＋经办三件套预填 :256-258＋根节点险金户默认 :274-292＋**PRC_基本信息.PRC_单位树维护**（:416·paraIn=[parentid]→新树 id·body :1154-1290） | ①右键活 :35 ②Menu display:none 系组件常态 ③过 | jsp:35；js:220-294 |
+| 树 doModify | 修改单位信息 | doModify :298-364（**树 onClick 亦直挂 jsp:28＝点节点即查**→REQ-…-query :341-343）；TB90 门注释死 :335-339（该门只在 doSave :384 活） | ①活 :36/:28 ②可见 ③过 | jsp:36；js:298-364 |
+| qs_aab004（单位名称） | 输入单位名称 | onSelect→doSetTree :108-114→GotoNode :116-167（PRC_获取节点的路径 :117＋REQ-…-query :144）·configId=azaa_ab01（QuickSearchConfig.xml:2961-2968 FROM V_AB01） | ①活 :18-20 ②可见 ③过 | jsp:41；xml:2961-2968 |
+| jsid_aaa031 | 险金户头名称（表单内嵌 QS） | configId=qs_aa03（xml:2986-2993）·onSelect→doSelectAa03 :64-71/onClear→doClearAa03 :58-62 | ①活 :27-28 ②可见 ③过 | jsp:259-263；js:27-28 |
+| jsid_bae011 | 关联经办人（表单内嵌 QS） | configId=sys_org_user_unit（xml:1231-1234）·onSelect→doSelectAae011 :34-43（写 bae019）/onClear→doClearAae011 :44-49 | ①活 :29-30 ②可见 ③过 | jsp:281-285；js:29-30 |
+
+page_init（cont.js:10-33）：connect 全活 10 条零注释死（:12-:30 逐条）＋`debugger;` 残迹 :31＋doaaa031() :32（:50-57 纯内存预设险金户头文本「吉林省彩虹人才开发资源服务有限公司」＋aaa030='1'·不落库）。**三层存活性全过**：①无注释死 connect ②无 hidden 键（4 键全 visible·setPageUseful(false) :14 初始全禁用）③无页签（记「无」）。**page_init 无自动查询无写库＝probe safe**（树初始化 getConstructTree.do 只读·probe209 环境面如实记 §六）。
+
+### 后端（azaaService.java 95 行）
+
+- **update :45-79**：新增判定 aab001==null :51→haschild='false' :53/父节点置 'true' :54-59→saveOrUpdate AB01 :61→**4 条 bulkUpdate 冗余同步**（TC90.aab004/TC90_LIST.aab004/TC90.aab004_1(where aab001_1)/TC90_LIST.aab004_1 :62-65·无条件执行·新增时 WHERE 不命中=no-op）→行回写 :66-68→**PRC_CREATE_CHILD**（:69-72·paraIn=[aab001, **ab01.getAae011() 行内关联经办人**]·body PACKAGE_BODY_PKG_基本信息.sql:1329-1412：定位根 :1339-1356＋DELETE ab01_child WHERE root :1358＋INSERT SELECT SEQ…CONNECT BY :1364-1374＋根行 lvl=1 :1375-1382）→appCode<1 throw -30032 :73-76→flush :77。**单 Hibernate 流程非 azab 式逐字段 COMMIT**（事务形状与新单事务无差·A52 不适用）。**AB06 留痕：无**（azaa 全腿不写 AB06）。
+- 联系人 doSave :81-93：aab078='1'→bulkUpdate 唯一化 :86-90＋saveOrUpdate :91。附件：azaaFileService.java（uploadbdfj :46-131·**图片 1M 限 :65-68/文件 5M 限 :69-72——JSP 标题写 10M（bdfj.jsp:23）与实现不符＝旧侧自身文案漂移**·exe 拒收 bdfj.js:21-23·Base64 入 SYS_FILE.filevalue :80-81/:108）＋azaaFileAjax.java（下载 :27-78·Base64 解码写临时文件 :69-72）＋附件删除物理 DELETE（filelist.js doDel :121-146·confirm「是否确认删除已选择信息？」:127·铁律8 候选）。
+- 注释死块登记（⑥死组·不占行）：cont.js :39/:47-48/:152-153/:159-160/:235-240/:248/:307-311/:312-318/:335-339/:441-443/:456-458＋contact.js:16-35（默认联系人 JS 守卫整段＝审批.md:300 失真源）＋`debugger;` ×3（:31/:51/:66）。
+
+## ③ 新系统全链（approval.js azaa 区块＋AzCases）
+
+| 键 | label | 端点/通道 | file:line |
+|---|---|---|---|
+| 查询 loadAz | 查询 | GET REQ-azaa_cont-ab01Store-query `{store,page,pageSize,aab004__like}` | approval.js:126-135（REQ :128·tip :451-452） |
+| 表格行选 pickAz | — | 回填 AZCOLS 9 列表单 | approval.js:136-139（挂 :459-461） |
+| 保存 saveAz | 保存 | POST REQ-azaa_cont-ab01Store-Update `rows:[sel+form]`+aae011 | approval.js:140-147（REQ :142·tip :462-463·文案「单位信息已保存 (saveUnitTree)」:144） |
+| 联系人 loadContacts/saveContact | 联系人 | el-dialog「单位联系人」：GET REQ-azaa_dialog_contact-ab07Store-query（aab001 过滤）＋POST REQ-azaa_dialog_contact-ab07Store-save `rows:[sel+form+aab001]`（**按钮 :disabled="!st.az.sel"** :468） | approval.js:148-156/:157-165（弹窗 :475-485·tip :466-467） |
+| 附件管理 | 附件管理 | **disabled 键＋tip「未接线: 附件上传域无后端通道」**（:470-473·如实记） | approval.js:470-473 |
+| 删除 | —（未渲染） | tip 口径 :10「删除类键=旧端映射 Q 或逻辑删除铁律无独立后端 → tip」；技术通路在册（:10862→UpdateExecutor deleted 分支 UpdateExecutor.kt:88-95 em.remove·AB01 实体在册）＝**补面可通·未渲染=有意差异不搬** | approval.js:10；10册 :147-148 |
+
+网格 6 列（:457 aab001/aab004/aab00a/aab019/aae005/aab998）＋表单 AZCOLS 9（:125·与 azab 共用）＋联系人弹窗网格 6 列（:478 id/aab004/aab071/aac003/aab072/aab078）＋表单 4 编辑列（:481-482）。**新增键：无**（树右键 doNew 族整腿无对应·st.az 无 isNew·gateway __isNew 翻译对 azaa 不生效=azRoute 提前 return）。
+
+**saveUnitTree :48-76 逐段**：新增判定 :50↔java:51 同／haschild :52-53/:55-61↔:53/:54-59／merge :63↔saveOrUpdate :61／**4 条冗余同步 :66-73↔java:62-65 verbatim 同构**（新加 if(code!=null) 守卫 vs 旧无条件 no-op＝语义等价）／rebuildUnitChildIndex(parentid, **TEST_USER_AAE011="9999"**) :74↔java:69-72（paraIn 第二参形变＝旧行内 aae011→新 TEST 常量·:466/:33/:465 登录上下文 TODO 头注）。**rebuildUnitChildIndex :243-268＝PRC_CREATE_CHILD 等价**：向上找根 WITH RECURSIVE :248-256↔proc WHILE 循环＋DELETE :257↔:1358＋INSERT depth+1 :258-267↔:1364-1382（根行 lvl=1 等价）；**PG 可见性注释自证**（:244「新节点自身未提交, 不可作为起点」＝旧 proc 同事务可见性依赖的等价规避）。saveContact :80-91：aab078 唯一化 :82-88↔java:86-90 同构＋persist/merge :89↔:91。
+
+## ④ 覆盖判定与计数（③.9）
+
+| # | 类 | 内容 |
+|---|---|---|
+| 1 | ① | 查询腿 REQ-azaa_cont-ab01Store-query 同号直用（树导航→平铺网格+分页＝形状形变·10册 :146 注记维持·旧单节点条件 vs 新全量+__like 如实记） |
+| 2 | ① | 保存腿 REQ-azaa_cont-ab01Store-Update 同号直用→saveUnitTree :48-76（4 条冗余同步 verbatim＋PRC_CREATE_CHILD 等价·R234 判「一致（逐条对齐）」维持） |
+| 3 | ① | 联系人两腿 REQ 同号直用→saveContact :80-91（aab078 唯一化同构） |
+| 4 | ④ | **新增腿整腿未迁**（doNew 族：aab00a 自动生成 :253/父属地继承 :254-264/经办三件套 :256-258/根节点险金户 :274-292/PRC_单位树维护 :416-430）→池④强件·面级 |
+| 5 | ④ | **附件管理整域未迁**（filelist 查询/删除物理删/下载临时文件＋bdfj 上传 1M/5M 限+exe 拒收+Base64＋azaaFileAjax＋SYS_FILE 零引用·前端 disabled tip 如实记）→池④强件·整域级 |
+| 6 | ④ | **联系人经办三件套缺写＋rebuild 操作人形变**（旧前端预填 aae019/020/036 contact.js:53-55→新恒 NULL＝I066 aae036 缺写同形态〔差在旧系前端预填非 proc 写入〕→池③改挂候选·候裁；rebuild 第二参旧行内 aae011→新 TEST_USER "9999"＝关联经办人编辑腿未迁并案） |
+| 7 | ④ | **附属键族/面收窄/前端三门未迁**（险金户头 jsid_aaa031＋关联经办人 jsid_bae011 两 QS＋清屏＝I066 同形态；联系人面 13 字段→4 编辑列/12 列→6 列/修改双键无；TB90 atb90r='3' 指路门＋aab00a 双校验＋isModifiedAndValidate 三门全前端未随迁）→池④弱 |
+| 8 | ⑤ | **删除键未渲染**（旧物理 DELETE AB01 单行不清理子表＝旧缺陷面·新侧不搬·§五 retrofit 候选·不计 pending）＋AuditLog 留痕增强（/interaction 全写腿 wb_audit_log＝新侧增强如实记）＋无 azab 式事务形状差（单 Hibernate↔单事务·A52 不适用如实记） |
+
+⑥死组申报（不占行）：cont.js 注释死块 11 处＋contact.js:16-35 默认联系人守卫整段（审批.md:300 证①单点失真源）＋debugger ×3＋附件删除物理删（§五候选联动）＋bdfj.jsp:23「10M」文案漂移（旧自身·不搬注记）＋azab_cont.js:51 复用 azaa 联系人弹窗（01卷 :287 共享组件·合法非死）。
+
+**立档 4 行**（池④强×2＋缺写 P3 池别候裁×1＋池④弱×1·pending (a)）。
+
+## ⑤ 测试数据与隔离月
+
+- PG 实测：ab01 989 行（旧 986）＋ab07 1 行＋sys_file 9 行＋**ab01_child 619 行（rebuild 链在库实证）**＋v_ab01 视图在册（V11__views_fix_gap.sql:2 WITH RECURSIVE＝旧 QuickSearch azaa_ab01 所用 V_AB01 等价物）。夹具候选=选一叶子单位改 aab004 走保存→验 4 条冗余同步落面（tc90/tc90_list aab004 同步）＋ab01_child 重建行集 diff；联系人新增一行走 saveContact→验 aab078 唯一化＋aae019/020/036 恒 NULL 缺口复现。
+- 同步表口径：AB01/AB07/SYS_FILE 在同步族（写两次同步间窗口＋probe 标记隔离）；ab01_child=新侧自有重建表（非同步族·rebuild 全量重建幂等）。
+
+## ⑥ 人工复测（probe209·215 批）
+
+- verdict=true（work/probe209_live.json＋azaa_live.png＋new8080_azaa_live.png＋new8080_azaa_contact.png＋tdix_live_215.png＋new8080_tdix_live.png·写键全不点）：旧 8091 azaa 主面＝**环境面如实记：getConstructTree.do?method=getRootTree 空响应（200/0B·POST 同·curl 实测）→init_tree cont.js:182 userTrees.getDataStore 抛错→page_render 未达→statebar 键未渲染（页面卡「正在初始化」·本地重放通道 artifact 非旧代码缺陷·卷66 装载复测✓系 .60 实境）**——不受影响面＝静态 JSP 表单区 **26 label 全实拍**（25 renderType＋_customlabel「关联经办人」·与 §② A10 清单逐字吻合）＋qs_aab004 defaultText「输入单位名称」实拍＋typeof 13 函数全 function（doSave/doDel/doContact/doFile/doModify/doNew/doSetTree/GotoNode/init_tree/setPageUseful/doSelectAa03/doSelectAae011/doaaa031）＋**无网格如实断言（grid_present=false）**。新 8080 ?tab=approval&sub=azaa 深链接直达＋查询实弹 **grid 10 行**（共 989 条·主键升序注记 verbatim 实拍）＋表单 9 字段实拍＋**附件管理 disabled=true 实拍**＋联系人弹窗只读点开（行选→联系人·loadContacts 纯 Q）＝标题「单位联系人」＋6 列实拍＋0 行（ab07 该单位无联系人如实记）＋pageerrors 0。tdix 段＝215 复核补强（5 键 label 全合＋条件 6 label 全读＋typeof 六函数全 function＋查询实弹 grid 非空＋新 8080 ?tab=salary&sub=tdix 深链接直达＋「刷新结果」键+7 列表头实弹·结算单元未选 0 行如实记＝191 bc62 通路已证非反证）。
+- probe 脚本：work/probe209_live.py＋work/probe209_contact_append.py（补件·联系人键 :disabled="!st.az.sel" 守卫须先点行选课在案）。
+
+## ⑦ R 核销
+
+| R | 盘点表锚 | 判 | 回源实锚 |
+|---|---|---|---|
+| R225 | 盘点表 :236「审批面(10)｜:39｜一致（形状差异注记）｜单位维护(azaa)｜结合部｜批1」 | **亲验保留** | 10册 :39 表行9 verbatim 吻合（az/a/a/azaa＋ab01Store→AB01（ds.js:17）＋ab07Store→AB07 联系人＋azaa_cont.js:144（GotoNode query）/:432/:447（doSave Update）/:86（doDel 小写 save）/:299-300 联系人＋ab01Store/AB01 986 行）＝本册 P1-P3 母锚；**两元第二元**：行内五锚全部 azaa 域实文亲核吻合（:144 GotoNode 内 setInteraction(query)✓/:86 doDel✓/:299-300 系 contact.js 锚行号略粗语义正确）＋错配专条核验：az/a/a 12 文件 grep azab 零命中·TB90 3 命中均系本页合法跨域守卫（:76 删除门活/:336 注释死/:384 doSave 门活）·TB91/TB92/TC90 零命中＝**azaa↔azab 互吸零混入·未吸 I066 ✓**（反向 azab_cont.js:51 复用联系人弹窗＝01卷 :287 共享组件合法注记） |
+| R234 | 盘点表 :245「审批面(10)｜:301｜一致（逐条对齐）｜azaa 保存｜展示只读｜批3」 | **亲验保留** | 10册 :301 §6 表行6 verbatim 吻合（azaaService.update：AB01＋TC90/TC90_LIST 四条冗余同步＋PRC_CREATE_CHILD（旧 java:62-65/:69）↔AzCases.saveUnitTree 四条同构＋rebuildUnitChildIndex（AzCases.kt:69-74））＝本册 P2 母锚·**编号勘正（任务书作「:301 表行7」·实锚 :301＝§6 表行6·表行7=:302 联系人保存同属 azaa·两行双引为 R234 佐证面）**；**215 批增量亲读**：4 条同步 verbatim 同构＋rebuild :243-268 等价＋第二参 TEST_USER 形变如实记（判「一致」维持·形变注记随 ④6/⑧） |
+
+## ⑧ 候裁
+
+1. 池④强×2（新增腿整腿/附件管理整域）＋池④弱×1 补面排期（候指导方裁·新增腿复活键化候选＝⑤扩围族同 I088 口径勿径改）。
+2. 联系人经办三件套缺写＋rebuild 操作人形变＝池③改挂候选（per 214 验收 I066 aae036 P3 改挂池③ precedent·候裁后随施工批；TEST_USER 接线＝会话经办人接线族 B8 同型）。
+3. **registry :10862「死挂」口径勘正申报**（213 批 I066 册 ⑥死组所记）：该码系旧侧删除腿专用通道（azaa_cont.js:86 实挂·旧 XML 两 bean 分码 save=LemisBusinessMgrPoJo.update :29-33≠Update=azaa_azaaService.update :43-47·写入重放战役 vol31:5-8 运行时旁证 2026-11-22 插入重放 200+DB 确认）＝非死挂·系**删除腿未迁面**；I066 册 ⑥死组已随本批标注式勘正（原文不动·候指导方核）。
+4. 删除键补面候选＝铁律8 retrofit（清册 §五候选 2·与 I081 doDel 同族·不计 pending·补面立项时入账）。
+5. 附件域立项候裁（multipart+Base64 上传/临时文件下载/删除三腿＋1M/5M 限+exe 拒收语义·SYS_FILE 两 REQ 通道技术可通）。
+6. aab00a 双校验/TB90 指路门防呆＝纯前端防呆第一阶段允许项候选（per 214 验收 aab00a 采认同族）。
+7. 码注计数口径：「码注×16」（00-总表 I065 行旧值）实测 "azaa" 字符串 approval.js 14 次——本批判定列精化后以实扫口径为准（计数来源差异如实记）。
+8. probe209 环境面（getConstructTree.do 空响应→azaa 主面 statebar 未渲染）＝本地重放通道 artifact——如需 azaa 键面级运行时实拍，候 .60 实境或通道修复后补probe（静态 26 label＋typeof 13 函数＋卷66 装载复测✓已足判定佐证）。
