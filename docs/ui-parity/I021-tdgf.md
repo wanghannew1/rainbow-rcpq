@@ -13,7 +13,7 @@
 - **(只读) 三证呼应恰合（237 单义务·判词限定维持）**：
   - 证①〔旧·代码〕tdgf_cont.js 零直接写 REQ（四函数 doQuery/doReset/doConfirm/doExport 全卷 grep 写码零·写路径全在导入弹窗 Service 直调 `tdgfService.do?method=getExcal` 非 REQ 通道·dialog_import.js :22-:23 亲读）＋**旧网格无 edit 属性**（jsp :98 grid_1 无 edit·vs tdgi jsp :25 `edit="{editType:'rowEdit',singleClickEdit:true}"` 有编辑对照——只读网格实证）。
   - 证②〔新·代码〕approval.js :47 `readOnly: true` verbatim＋:10 头注释「纯查询页(azad/tdgf 查询腿)只读」。
-  - 证③〔新·消费面〕GRIDS g 无 save 键→saveG :113 `if (!g.save) return ElMessage.warning("该页无保存通道(只读)")` 双保险＋导出列表/个人编号导入更新两键 disabled tip（:387-:394 tip 区＋:441 note「未接线: 旧端 tdgf_dialog_import 无注册码, 导入通道属 /import 域二阶段」）＝**probe220 新页截图两键灰置 disabled 在网实拍**。
+  - 证③〔新·消费面〕GRIDS g 无 save 键→saveG :114 `if (!g.save) return ElMessage.warning("该页无保存通道(只读)")` 双保险＋导出列表/个人编号导入更新两键 disabled tip（:435-:441 tip 区＋:441 note「未接线: 旧端 tdgf_dialog_import 无注册码, 导入通道属 /import 域二阶段」）＝**probe220 新页截图两键灰置 disabled 在网实拍**。
   - 三面互洽＝R223「一致（只读）」判词域＝查询主腿维持·写路径（导入弹窗/导出）系判词域外如实分记（§④ 既有注记段）。
 - **registry 甄别卡**（恒行：卡数＝registry page 同前缀码数）：grep page=tdgf 仅 :3032 一处＝1 卡（`"REQ-tdgf_cont` 前缀计数=1 恰合）·**dialog_import 无卡**（getExcal 系 Service servlet 直调非 REQ 通道·10册 :112「:264-266 导入子页（无注册码）」既有考据恰合）。
 - **probe220 运行时铁证**：URL verbatim `/interaction/REQ-tdgf_cont-tc90Store-Q?store=tc90Store&page=1&pageSize=10`（点击 #tab-tdgf·reqs 在网·GRIDS 首签课恒行以目标 REQ 命中判定）。
@@ -23,7 +23,7 @@
 ## ② R223 亲读段（判词「一致（只读）」·判词域＝查询主腿）
 
 - 盘点表 :234 verbatim `| R223 | 审批面(10) | :37 | 一致（只读） | 个人信息更新(tdgf) | 结合部 | 批1 |`——判词行本体纯一致（只读）限定·判词域＝查询主腿通路（10册 :37 母锚 REQ :48＋ds 三证恰合·本批三证呼应亲读维持）。
-- 10册 :110-:117 判定节亲读：证① 审批.md:248/:250/:252＋:262 查询接口＋**:264-266 导入子页（无注册码）**；证② ds :17；证③ tdgf_cont.js:48；新侧 :47-:50 readOnly＋「实弹 TC90 52,949 行；导出列表/个人编号导入更新两键 tip disabled（approval.js:387-394）＝旧键（审批.md:259 按键：导出列表｜个人编号导入更新）无后端诚实面」。
+- 10册 :110-:117 判定节亲读：证① 审批.md:248/:250/:252＋:262 查询接口＋**:264-266 导入子页（无注册码）**；证② ds :17；证③ tdgf_cont.js:48；新侧 :47-:50 readOnly＋「实弹 TC90 52,949 行；导出列表/个人编号导入更新两键 tip disabled（approval.js:387-394）＝旧键（审批.md:259 按键：导出列表｜个人编号导入更新）无后端诚实面〔行漂注 238 验收 11③：approval.js 232 批 47ec74f 后 tip 区实锚 :435-:441·10册 :110-:117 所引 :387-:394 系写作期旧行号〕。
 
 ## ③ registry 三卡甄别段（237 单义务·恒行卡数=page 同前缀码数）
 
@@ -37,7 +37,7 @@
   - 导入腿：doConfirm :79-101 确认文案 verbatim「导入xls文件，将更新对应人员的社保个人编号、公积金账号和医保卡编号，是否确定导入文件。」＋DialogUtil tdgf_dialog_import.jsp 690×150「导入个人编号信息[请选择xls文件]」＋dialog 双键「导入数据/关闭窗口」＋fileFilter xls＋**dojo.io.iframe.send→tdgfService.do?method=getExcal**（:22-:23 亲读·三错误提示 sheet 页错误/格式不满足/完成）＝新侧 :441 note「导入通道属 /import 域二阶段」挂账＋10册 :112「无注册码」在案·两键 tip disabled 诚实面已建（probe220 实拍）。
   - 导出腿：doExport :25-34 HQL 明文 `select atc900,aac003,aac002,aaa001,aaa004,aaa003 from TC90`＋excelTitle「个人信息更新名册」＋hqlTitle「流水号(勿动)，姓名，公民身份证号，社保个人编号，公积金账号，医保卡号，tdgf_export」＋specialExport2＝新侧通用「导出列表」disabled tip 键在网（approval.js :436-:438 note「未接线: 无后端导出通道(报盘 POI 域另行评估)」·GRIDS 通用模板）。
   - 条件族七字段未逐字段接线＝查询面工作台化通例（10册 :116-:117 注记 verbatim＋09册 §6 行 5-6 同口径）＋日期区间算子缺口 tip（approval.js :5-:6）。
-- **aae100='1' 预置甄别段（237 单义务·实读后申报·勿预判兑现）**：旧系 **form 条件默认值**形制（page_init :21 `form_aae100.setValue("1")`＋doReset :64-67 重置后再预置·jsp :68 readonly 下拉 codelist lemis_codelist_aae100）——**非 store 活过滤**（vs tdgi :5 setCondition store 层活过滤异形制·vs I032 qs_1.setBindingVars 活过滤亦异）＝用户可改可清的查询默认值·probe220 旧截图「有效标记 [1]」在网实拍运行时铁证。新侧 GRIDS 无 fixed 键＋条件面板无默认值＝**首查行集行为差**（旧点查询带 aae100='1'→PG 48,887 行 vs 新首查全量 53,017 行·差 4,130·PG 双数在案＋新截图 aae100 列 1/0 混合实拍）——**归属判定：照 10册「条件区七字段未逐字段接线＝查询面工作台化通例」既有注记口径·非②P4 立档**（②P4 先例 I032 系 store 活过滤行集恒收窄·本例系可清除的查询默认值·形制不同如实分记）·行为差数字如实记（48,887/53,017）。
+- **aae100='1' 预置甄别段（237 单义务·实读后申报·勿预判兑现）**：旧系 **form 条件默认值**形制（page_init :21 `form_aae100.setValue("1")`＋doReset :64-67 重置后再预置·jsp :68 readonly 下拉 codelist lemis_codelist_aae100）——**非 store 活过滤**（vs tdgi :6 setCondition store 层活过滤异形制·vs I032 qs_1.setBindingVars 活过滤亦异）＝用户可改可清的查询默认值·probe220 旧截图「有效标记 [1]」在网实拍运行时铁证。新侧 GRIDS 无 fixed 键＋条件面板无默认值＝**首查行集行为差**（旧点查询带 aae100='1'→PG 48,887 行 vs 新首查全量 53,017 行·差 4,130·PG 双数在案＋新截图 aae100 列 1/0 混合实拍）——**归属判定：照 10册「条件区七字段未逐字段接线＝查询面工作台化通例」既有注记口径·非②P4 立档**（②P4 先例 I032 系 store 活过滤行集恒收窄·本例系可清除的查询默认值·形制不同如实分记）·行为差数字如实记（48,887/53,017）。
 
 ## ⑤ ⑤1 形制注（不立档·如实记·1 行档来源）
 
