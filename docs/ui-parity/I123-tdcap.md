@@ -16,7 +16,7 @@
 
 ## ③ 新侧全链（tax.js ap 键级）
 
-ap 页签（:20-24）→upload 一键流（`/import/sys/tc30_bp04`＋自动校验）→commit（ElMessageBox＋PRC_新个税回盘提交）；**无 gate 字段**（bk 形制先例 tax.js :26-27）＝②P3 本体；批次面 :187 户头门控 lazy-load（rows=0 形制如实记）；批次明细 4 列。:120-121 注释漂移同 I129 册（「ap…旧弹窗无此门」与 :25 活门 verbatim 矛盾）。
+ap 页签（:20-24）→upload 一键流（`/import/sys/tc30_bp04`＋自动校验）→commit（ElMessageBox＋PRC_新个税回盘提交）；**无 gate 字段**（bk 形制先例 tax.js :26-27）＝②P3 本体；批次面 :187 户头门控 lazy-load（rows=0 形制如实记·222 验收微漂 (c) 同 I129 册申辩维持）；批次明细 4 列。:120-121 注释漂移同 I129 册（「ap…旧弹窗无此门」与 :25 活门 verbatim 矛盾）。
 
 ## ④⑤ proc 腿亲读＋BC-08 判词内容锚亲读
 

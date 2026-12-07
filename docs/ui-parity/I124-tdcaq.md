@@ -1,7 +1,7 @@
 # I124-tdcaq 累计附加扣除回盘（B1 第 39 份·221 批·回盘族三联乙·本单重点专项）
 
 > 项定位：旧 td/c/aq/tdcaq_cont.jsp＋tdcaq_dialog_import.jsp（13 文件·六 ds：tc30Store_grid/tc30Store_query/tc30_bpStore/tc30_bpStore_1/tc30_bp04Store/tc30_bp04Store_1＋userStore）｜新工作台 tax 页签 aq（tax.js :16-19 `key:"aq", id:"tc30_bp", label:"累计附加扣除回盘", sheet:"薪金所得回盘"`）。
-> 判定：**已接（proc 腿＝BC-08 复算 19/19 面亲读满足·R165 真锚）×真缺口＝模板模块错挂强候选（②P3·本册核心发现）**——①proc 两件同名直调 `PRC_薪金所得回盘校验/提交`（旧 dialog :28 proName verbatim＋:64 族）＝TdcTaxHuipanCases.kt :495/:504 注册名逐字吻合（xinjinCheck/xinjinCommit 本册域）；②主查询 REQ `REQ-tdcaq_cont-query`（旧 cont.js :18 tc30Store_grid 实挂·可读名）＝registry :9452 同码；③弹窗批次 REQ `REQ-tdcaq_dialog_import_query`（旧 dialog :113/:119/:127/:133 四支 tc30_bpStore/_1）＝registry :9440 同码；④判词「一致(BC-08 复算 19/19)」内容锚亲读满足（19/19 清单＝薪金段 L795-1056·e2e_bc08 指导方亲跑 14/14）。×**真缺口＝引擎模板面模块错挂**：旧 `Import("tc30_bp_a")`（dialog :50）＋doExp :141 `module="tc30_bp_a"` 双腿同挂 **tc30_bp_a 29 列模板**（旧 impTemplate/tc30_bp_a.xls 实有＋si_pg.txt :61 ENTITY=…TC30_BP·DESCRIPTION=专项扣除国税回盘1·mapping 29 行含 abp003＋abp00b~r 全家）vs 新 `id:"tc30_bp"`（tax.js :16）＝**7 列模板**（mapping 7 行：aac002/aac003/atc301~305·无 abp 系业务列）→xinjinCheck :102-117 需 abp003＋九金额列（abp00b/c/d/e/f/n/o/q/r）**全不在新模板映射→引擎路实弹导入必缺列**（abp003=null→「所得期间起不能为空」族全行拒）；**tax.js :18 note 自承「所得期间起 ABP003 必填」与 :16 id="tc30_bp" 7 列映射自相矛盾**（同文件两行互搏）；106 批 17 份台账（work/tpl_compare.py IDS）**不含 tc30_bp_a**＝台账未覆盖面；BC-08 e2e :136 `INSERT INTO tc30_bp (id,ace100,aac002,aac003,abp003,abp00b,…)` **直插表绕引擎模板面→19/19 绿不覆盖本缺口**；实弹验证＝写面走隔离月另批（probe 写键全不点红线）→**强候选·候裁勿径改**。×次缺口＝旧 cont 主查询面整面未迁（②P4）＋批次明细列收窄（④P3）＝立档 3。×⑥死组＝checkIsHave :25 注释死（旧侧自身死面·如实记）＋孤儿页 tdcaq_import.jsp＋:81 注释死 tc9w_bp01 不占行。
+> 判定：**已接（proc 腿＝BC-08 复算 19/19 面亲读满足·R165 真锚）×真缺口＝模板模块错挂强候选（②P3·本册核心发现）**——①proc 两件同名直调 `PRC_薪金所得回盘校验/提交`（旧 dialog :28 proName verbatim＋:64 族）＝TdcTaxHuipanCases.kt :495/:504 注册名逐字吻合（xinjinCheck/xinjinCommit 本册域）；②主查询 REQ `REQ-tdcaq_cont-query`（旧 cont.js :18 tc30Store_grid 实挂·可读名）＝registry :9452 同码；③弹窗批次 REQ `REQ-tdcaq_dialog_import_query`（旧 dialog :113/:119/:127/:133 四支 tc30_bpStore/_1）＝registry :9440 同码；④判词「一致(BC-08 复算 19/19)」内容锚亲读满足（19/19 清单＝薪金段 L795-1056·e2e_bc08 指导方亲跑 14/14）。×**真缺口＝引擎模板面模块错挂**：旧 `Import("tc30_bp_a")`（dialog :50）＋doExp :141 `module="tc30_bp_a"` 双腿同挂 **tc30_bp_a 29 列模板**（旧 impTemplate/tc30_bp_a.xls 实有＋si_pg.txt :61 ENTITY=…TC30_BP·DESCRIPTION=专项扣除国税回盘1·mapping 29 行含 abp003＋abp00b~r 全家）vs 新 `id:"tc30_bp"`（tax.js :16）＝**7 列模板**（mapping 7 行：aac002/aac003/atc301~305·无 abp 系业务列）→xinjinCheck :102-117 需 abp003＋九金额列（abp00b/c/d/e/f/n/o/q/r）**全不在新模板映射→引擎路实弹导入必缺列**（abp003=null→「所得期间起不能为空」族全行拒）；**tax.js :19 note 自承「所得期间起 ABP003 必填」〔222 验收微漂 (b) :18→:19 带正〕与 :16 id="tc30_bp" 7 列映射自相矛盾**（同文件两行互搏）；106 批 17 份台账（work/tpl_compare.py IDS）**不含 tc30_bp_a**＝台账未覆盖面；BC-08 e2e :136 `INSERT INTO tc30_bp (id,ace100,aac002,aac003,abp003,abp00b,…)` **直插表绕引擎模板面→19/19 绿不覆盖本缺口**；实弹验证＝写面走隔离月另批（probe 写键全不点红线）→**强候选·候裁勿径改**。×次缺口＝旧 cont 主查询面整面未迁（②P4）＋批次明细列收窄（④P3）＝立档 3。×⑥死组＝checkIsHave :25 注释死（旧侧自身死面·如实记）＋孤儿页 tdcaq_import.jsp＋:81 注释死 tc9w_bp01 不占行。
 > ③.9 计数：①1②2④1⑤1＝**5 行**（⑥死组申报不占行·立档 3）。
 
 ## ① 项定位（三证）
@@ -18,7 +18,7 @@
 
 1. 旧腿：dialog :50 doImport＋:141 doExp 双挂 `tc30_bp_a`·旧 impTemplate/**tc30_bp_a.xls 实有**（rainbowpq/src/main/webapp/lemis/impTemplate/ ls 实证·**tc30_bp.xls 不存在**＝旧侧模板名即 _a）。
 2. 映射面：si_pg.txt :61 `IMPORT_ID=tc30_bp_a|…ENTITY_NAME=…T.TC30_BP|DESCRIPTION=专项扣除国税回盘1`（si_ora.txt :61 同 verbatim·s8_appendix86.txt :10 `tc30_bp_a(TC30_BP)`）＝mapping **29 行**（abp001~p 全家＋aac002/003＋abp003 所得期间起＋abp00b/c/d/e/f/n/o/q/r 九金额）；新 tc30_bp mapping **7 行**（aac002/aac003/atc301~305·无 abp 系）。
-3. 新腿：tax.js :16 `id:"tc30_bp"`＋:18 note 自承 ABP003 必填（**同文件自相矛盾 verbatim**）；xinjinCheck :102-117（`val abp003 = rec["abp003"] as String?`＋toNum 九金额列 verbatim）→新模板导入行集无此 11 列→校验全拒候选；**新侧全仓 grep `tc30_bp_a` 零引用**（rcpq-web/src＋rcpq-service/src 实测）。
+3. 新腿：tax.js :16 `id:"tc30_bp"`＋:19 note 自承 ABP003 必填（**同文件自相矛盾 verbatim**）；xinjinCheck :102-117（`val abp003 = rec["abp003"] as String?`＋toNum 九金额列 verbatim）→新模板导入行集无此 11 列→校验全拒候选；**新侧全仓 grep `tc30_bp_a` 零引用**（rcpq-web/src＋rcpq-service/src 实测）。
 4. 台账面：work/tpl_compare.py IDS 17 份含 tc30_bp/tc30_bp04/tc31_bp **不含 tc30_bp_a**＝106 批台账未覆盖；08册 行20 列数 7 已载（旧 29 列模板当时未比对面）。
 5. e2e 绕面：e2e_bc08_tax_huipan.py :136/:140 `INSERT INTO tc30_bp (id,ace100,aac002,aac003,abp003,abp00b,…)` 直插全列→BC-08 19/19＝proc 面（校验/提交过程逻辑）绿·引擎模板面缺口未暴露。
 6. 判定口径：实弹（上传 Excel 走 /import/sys/tc30_bp）＝写面（INSERT tc30_bp 批次行）→**隔离月另批**·本批静态三证立档强候选·候裁勿径改（修复向＝新 aq 挂 tc30_bp_a 模块·PG mapping 29 行已备）。
@@ -38,7 +38,7 @@
 
 | ③.9 | 池 | 内容 | 锚 |
 |---|---|---|---|
-| ②P3（强候选） | 查询面池 | **引擎模板模块错挂**（29 列 tc30_bp_a→7 列 tc30_bp·下载/上传双腿 :50/:141→tax.js :16·xinjinCheck 11 业务列不在映射→引擎路导入必缺列候选·税.js :18 note 自承矛盾·台账未覆盖·e2e 直插绕面）→实弹候隔离月·**候裁勿径改** | 本册 ③段五证 |
+| ②P3（强候选） | 查询面池 | **引擎模板模块错挂**（29 列 tc30_bp_a→7 列 tc30_bp·下载/上传双腿 :50/:141→tax.js :16·xinjinCheck 11 业务列不在映射→引擎路导入必缺列候选·税.js :19 note 自承矛盾·台账未覆盖·e2e 直插绕面）→实弹候隔离月·**候裁勿径改** | 本册 ③段五证 |
 | ②P4 | 查询面池 | **旧 cont 主查询面整面未迁**（TC30 主表网格 19 列＋三条件＋必录门＋aae001 预置＋QS 户头）vs 新 aq 仅批次面（I093 P4 同形态） | probe212 截图 |
 | ④P3 | 界面件池（弱） | **批次明细面列收窄**（弹窗 9 列 ace10a/ace10b/ace100/aac002/aac003/abp001/abp002/abp003/abp006 vs 新 4 列 aac003/aac002/ace10a/ace10b） | dialog jsp |
 | ⑤1 | —（不立档） | 弹窗三键→一键流形制＋导出族（specialExport1）→新无＋checkIsHave 旧注释死＝两侧同无门（行为等效如实记） | — |
