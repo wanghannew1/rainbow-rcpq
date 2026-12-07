@@ -20,21 +20,22 @@
 - **节内明注半**：09册 :151-:154 tddf 节亲读——:152 证③「REQ-tddf_cont-Q；aa81Store 明细腿 :35/:39/:137/:142 另挂 REQ-tddf_cont-U 等」＋:153 新侧锚（行漂勘正在册）＋**:154 注记 verbatim「doSaveAa80/doSaveAa81 网关路由在册（[新·代码] InteractionGatewayController.kt:222-233）＝写键通路已备、UI 未挂」**——节内明注显性挂账写键缺面（与 R206 暗注型〔判词行本体无注·暗注在节内〕同族异形：tddf 系「明注」·判词双口径张力弱于 dab 案·故 v1 补注令仅涉 R206·R207 不在令内如实记勿越令擅改盘点表）。
 - 形制申报：R207 节内明注型是否需同构补注（盘点表 :218）候指导方裁·本批不预改。
 
-## ③ 明细腿甄别段（235 单义务·registry 四码逐卡亲读＋消费面逐码 grep）
+## ③ 明细腿甄别段（235 单义务·237 批 w1 增量勘正＝registry **五码**逐卡亲读＋消费面逐码 grep）
 
-- **REQ 码全录四码**（registry 亲读·全部在册）：
+- **REQ 码全录五码**（registry 亲读·全部在册·235 批初录四码系**漏 dialog Q 码**·237 批 w1 增量令补第五卡——指导方 registry 复核新发现·执行方采认·恒行新增「registry 甄别卡数=registry page 同前缀码数」）：
   | REQ | registry method | cont.js 挂点 | 语义 |
   |---|---|---|---|
   | REQ-tddf_cont-Q | query | :35/:39/:108/:142/:176/**:190** | 主腿查询（:108/:176）＋明细重查（:39 删后/:142 存后/:190 行点击带出） |
   | REQ-tddf_cont-U | **doSaveAa81**（服务路由·非通用 update） | :137 | 明细保存腿（doSave :130-148） |
   | REQ-ca7139469c57400aa99fc390fb578490 | update（哈希码） | :35 | 明细删除腿（doDel） |
+  | REQ-tddf_dialog_addAa80-Q | query | dialog addAa80.js **:37**（initPage 修改支） | **弹窗修改支回显查询腿**〔237 批 w1 补卡·registry :2572 亲读＝type Q·method=query·stores [aa80Store]·旧源 :34-:45 initPage if(aaa800) 修改支 :36 setCondition＋:37 setInteraction＋:38 query 回调 :40 jsid_form.bind 表单绑定；else 新增支 reset＋addRow 模板不挂码〕 |
   | REQ-tddf_dialog_addAa80-U | **doSaveAa80**（服务路由） | dialog addAa80.js :21 | 弹窗模板保存腿 |
-- **甄别细化三条如实申报**：①09册 :152「另挂 REQ-tddf_cont-U 等」的「等」字覆盖 :35 哈希码 REQ-ca7139469（method=update）——非 REQ-tddf_cont-U·逐码正身如上表；②**:190 doCheckSelect（主网格行点击→明细带出）亦挂 REQ-tddf_cont-Q＝09册 :152 未列本挂点·本批补录**（四挂点 :35/:39/:142/:190 中三处系明细重查）；③REQ-tddf_cont-U／REQ-tddf_dialog_addAa80-U 的 registry method=doSaveAa81/doSaveAa80＝**SERVICE 服务路由码**（LemisBusinessMgrPoJo 专属方法·非通用 update 通道）——query.js :46 note「SERVICE; doSaveAa80/81 路由在册」恰合（09册 :154 InteractionGatewayController.kt:222-233 引判同源）。
-- **新前端消费面 grep（逐码）**：REQ-tddf_cont-Q→**1 处实挂**（query.js :47）；REQ-tddf_cont-U→0；REQ-ca7139469→0；REQ-tddf_dialog_addAa80→0＝**三写码通路备而 UI 缺**（09册 :154 明注引判）。
+- **甄别细化四条如实申报**：①09册 :152「另挂 REQ-tddf_cont-U 等」的「等」字覆盖 :35 哈希码 REQ-ca7139469（method=update）——非 REQ-tddf_cont-U·逐码正身如上表；②**:190 doCheckSelect（主网格行点击→明细带出）亦挂 REQ-tddf_cont-Q＝09册 :152 未列本挂点·本批补录**（四挂点 :35/:39/:142/:190 中三处系明细重查）；③REQ-tddf_cont-U／REQ-tddf_dialog_addAa80-U 的 registry method=doSaveAa81/doSaveAa80＝**SERVICE 服务路由码**（LemisBusinessMgrPoJo 专属方法·非通用 update 通道）——query.js :46 note「SERVICE; doSaveAa80/81 路由在册」恰合（09册 :154 InteractionGatewayController.kt:222-233 引判同源）；④**REQ-tddf_dialog_addAa80-Q 系 235 批四码甄别漏卡**（弹窗修改支回显查询腿·与新增支 reset+addRow 互补·registry :2572 在册）——237 批 w1 增量令补卡·消费面前缀 grep=0（work/mg_w1_q5.txt grep_exit=1 真值·214 课重定向法）＝**查询备码亦 UI 缺**（弹窗整域未迁判定的组成部分·不翻判定不增立档·如实记）。
+- **新前端消费面 grep（逐码）**：REQ-tddf_cont-Q→**1 处实挂**（query.js :47）；REQ-tddf_cont-U→0；REQ-ca7139469→0；REQ-tddf_dialog_addAa80-Q→0（w1 补测）；REQ-tddf_dialog_addAa80-U→0＝**四写码＋一回显查询码通路备而 UI 缺**（09册 :154 明注引判）。
 
 ## ④ 真缺口立档 2
 
-- **④P3（强）明细域＋弹窗腿＋写键整域未迁＝「通路备而 UI 缺」**〔09册 :154 明注引判·registry 四码在册·异 I037 hq「通路+UI 双缺」如实分记〕：
+- **④P3（强）明细域＋弹窗腿＋写键整域未迁＝「通路备而 UI 缺」**〔09册 :154 明注引判·registry 五码在册〔237 批 w1 增量勘正：235 批「四码」系漏 dialog Q 码·现五码全录 §③·卡数=registry page 同前缀码数恒行〕·异 I037 hq「通路+UI 双缺」如实分记〕：
   - 明细网格腿：jsid_grid_aa81（jsp :49 binding aa81Store·**edit rowEdit singleClickEdit＝行内编辑网格**）6 列（fixed 2：aaa901 码表 lemis_codelist_aaa901＋aaa902；header 4：acb208 码表 lemis_codelist_acb208＋aae019/020/036 三列 readonly meta）——probe219 截图列头 verbatim「工资项目/工资细项名称/冻结标记/经办人/经办机构/经办日期」6 列。
   - 行点击带出：doCheckSelect :187-194（:189 setCondition aaa800＋:190 REQ-tddf_cont-Q）；编辑门 doCheckSelectAa81 :93-102（RowStatus==2＋isModified「请先保存再修改!」）。
   - 保存腿 doSave :130-148（:131 isModifiedAndValidate＋:132-136 RowStatus 2→3＋:137 REQ-tddf_cont-U「保存成功!」＋:140-:145 存后按选中 aaa800 重查）；新增腿 doAddAa81 :150-172（:152 门「请先选择工资模板信息!」＋:156 isModified 门「请先保存再新增!」＋:161-:166 addRow 模板 aaa800＋aae019/020＋aae036 getCurrentDBTime＋:169 setEdit 进编辑）；删除腿 doDel :18-51（:20 单选门「请先选择一条工资细项信息!」＋:26 checkIsHave `select count(*) from AA90 where aaa800=` **关联门**「已经与结算单位关联，不能删除!」＋:31 confirm「是否确定删除该工资明细项目？」＋:34 deleteSelectedRows＋:35 REQ-ca7139469＋:38-:42 删后重查）；**aaa902 重名双门 doAaa902 :53-90**（:62-:64 HQL count 门〔NEWMODIFIED 分支排除自身 aaa810〕＋:66-:73 getCountByHql「该细项名称已经存在，不允许重复。」＋:76-:89 行内 countValue>1 同文案＋editor onChange 挂接 :11＋半角逗号转全角 :55）。
