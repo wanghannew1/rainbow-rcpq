@@ -97,7 +97,7 @@ V_TB97_GR 视图语义＝TB97 限 `ATB976='2'` 个人到账〔菜单文档 03 §
 
 ## 六 复测指引
 
-replay2 login 后 8091 开 `/pages/td/l/x/tdlx_cont.jsp`：4 键全活；btn_query 点击无 pageerror（左括号后端包层）；弹窗 1 直开 18 字段 label、typeof doAtb993=undefined；弹窗 2 直开 4 键、jsid_dstatus=''（覆洗）。probe197_live.json 可复跑。
+replay2 login 后 8091 开 `/pages/td/l/x/tdlx_cont.jsp`：4 键全活；btn_query 点击无 pageerror（左括号后端包层）；弹窗 1 直开 17 字段 label〔199 勘误 b：原记 18，198 验收 JSP renderType 17 种亲数〕、typeof doAtb993=undefined；弹窗 2 直开 4 键、jsid_dstatus=''（覆洗）。probe197_live.json 可复跑。
 
 ## 七 R 核销与归属裁决
 
@@ -117,7 +117,7 @@ replay2 login 后 8091 开 `/pages/td/l/x/tdlx_cont.jsp`：4 键全活；btn_que
 work/probe197_live.json（probe197_live.py 可复跑；产物归属：probe 脚本/截图随 work/ 本批新增）：
 
 - tdlx 主面：4 键全活（btn_query「查询」/btn_reset「重置」/btn_ls「历史开票记录」/btn_add「开发票申请」visible=true）＋条件 4 label 全读＋all_keys 6 件；btn_query 只读点击后 pageerrors_after=[]（**左括号条件串运行时零异常**）；grid 空渲染（重放 REQ 环境性，同 tddb 族口径）。
-- 弹窗 1（flag:"A" 直开）：opened=true；btn_save/btn_close 活；**18 字段 label 全实拍**（8 明细项齐含 atb994_8 劳务派遣员工工资(保险费)）；typeof doSave/doClose=function、**doAtb993/doHj=undefined**（:38-46 注释死挂吻合）；preset atb994 读值''（bind 时机环境性）。
+- 弹窗 1（flag:"A" 直开）：opened=true；btn_save/btn_close 活；**17 字段 label 全实拍**〔199 勘误 b：原记 18〕（8 明细项齐含 atb994_8 劳务派遣员工工资(保险费)）；typeof doSave/doClose=function、**doAtb993/doHj=undefined**（:38-46 注释死挂吻合）；preset atb994 读值''（bind 时机环境性）。
 - 弹窗 2 直开：4 键全活（btn_qx「取消发票申请」label 实拍）；typeof doQuery/doQx/doClose=function、doExp=undefined（历史弹窗无导出＝实文吻合）；**jsid_dstatus=''**（:8 预置 '0' 被 :13 resetForm 覆洗＝跨 store 绑定怪癖运行时实证）。
 - pageerrors 总账：0 条 JS 异常（码表 500 族 0 条——tdlx 页码表通道健康）；截图 tdlx_live.png/tdlx_dlg1_live.png/tdlx_dlg2_live.png。
 - 只读纪律：未点任何保存/提交/作废写键；btn_query 为 Q 通道读键可点（195 批先例）。

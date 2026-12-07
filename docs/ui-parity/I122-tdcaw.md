@@ -46,7 +46,7 @@ dump＝work/pkg_all/PACKAGE_BODY_PKG_派遣批量导入.sql（8453 行）；**08
 | proc（dump 锚） | 旧（亲读逐段） | 新侧 | 一致性 |
 |---|---|---|---|
 | PRC_特殊情况导入校验 :3357-3686 | 4 参（PRM_ACE100/PRM_AAE002/2 OUT）。**三表月确认门槛**（:3368-3394）：TC9W atc9w8='3'＋aae002→「…社保增减变化已经确认，无法再办理该月的特殊情况登记」；TC9W1→医保；TC9U→公积金。游标 TC06_BP WHERE ACE10A IS NULL AND ACE100=（:3396）：N_OK=3＋ACE10A:=3→**五重 REPLACE**（CHR13/CHR10/CHR9/x→X/空格×AAC002+AAC003 双字段 :3407-3417）→PRC_PARSE_AAC002 身份证校验（败「公民身份证号码不合法|」）→AC01 按 AAC002+AAC003 查 AAC001（NO_DATA_FOUND「未查询到基本信息|」）→TC06 重复登记检查（AAE002+AAC001→「特殊情况已经登记，不允许重复登记|」）→PRC_代码项判断 ATC061（IFBL='1'）＋**六险异动情况至少一**（ATC062..067 全 NULL→「【各险种异动情况】至少填写一个|」:3472-3478）＋ATC062..067 代码项×6（IFBL='0'）→**六截止年月 TO_DATE(+01) 格式校验**（ATC06A..F→「【X异动截止年月】格式不正确|」:3504-3580 区）＋**六基数 TO_NUMBER 格式校验**（AAA301..306→「【调整后X缴费基数】格式不正确|」:3581-3620 区）→**条件必填×2**：ATC061='02'→ATC06C 必填「…【02-享受生育津贴】…【医保异动截止年月】不能为空||」/ATC061='03'→AAA301 必填「…【03-社保基数调整】…【调整后养老缴费基数】不能为空||」（:3621-3636）→V_MSG 非空 RAISE→UPDATE TC06_BP SET ACE10A=N_OK, ACE10B=V_MSG WHERE ID（:3663-3670）；OTHERS→-1「批量导入特殊情况信息校验出错，错误信息：…」 | TdbpImportCases.kt **checkSpecialCase** :2146 起（三门槛 :2147-2153 同文案/五重 REPLACE :2167-2171/parseAac002/TC06 重复/六至少一/格式校验/02·03 条件必填）＋注册 :3011 | 逐段一致（e2e tc06_bp 校验腿实弹通过） |
-| PRC_特殊情况导入提交 :3687-3806 | 4 参（PRM_ACE100/PRM_AAE011/2 OUT）。SYS_ORG_USER_UNIT 查经办人（败-1「查询经办人信息出错…」）→游标 TC06_BP WHERE ACE10A='3' AND ACE100=→**三发号器** SEQ_TC06_ATC060/SEQ_SYS_BAZ001/SEQ_SYS_BAZ002 NEXTVAL（:3718-3723）→TC06 行组装：AAC001/AAC002/AAC003/ATC061〔代码项判断 IFBL='1'〕/AAE002/ATC062..067〔×6〕＋**十二列照抄 ATC06A 怪癖**（:3767-3778 亲读：`R_TC06.ATC06B := TO_NUMBER(REC.ATC06A)` 起 ATC06B..F 六截止年月与 AAA302..306 六基数**全部误用 REC.ATC06A**——旧侧复制粘贴 bug 在册实文）＋ATC06Z='0'＋AAE011/017/036=SYSDATE/019/020/022 七经办→INSERT INTO TC06 VALUES R_TC06（OTHERS→**「插入合同信息出错」＋SQLERRM**〔文案复制残留〕:3791-3795）→UPDATE TC06_BP SET ACE10A='1' WHERE ID；E_EXCEPTION→UPDATE ACE10A/ACE10B；OTHERS→-1「批量导入特殊情况信息提交出错…」 | 同文件 **commitSpecialCase** 段＋注册 :2942；**十二列照抄忠实保留并头注**（Kt :2243「忠实 bug: ATC06B-F 与 AAA301-306 全部误用 REC.ATC06A(原样保留)」＋:2258-2259 atc06a×12 实落） | 逐段一致（含忠实 bug 保留；e2e tc06_bp 提交腿实弹通过） |
+| PRC_特殊情况导入提交 :3687-3806 | 4 参（PRM_ACE100/PRM_AAE011/2 OUT）。SYS_ORG_USER_UNIT 查经办人（败-1「查询经办人信息出错…」）→游标 TC06_BP WHERE ACE10A='3' AND ACE100=→**三发号器** SEQ_TC06_ATC060/SEQ_SYS_BAZ001/SEQ_SYS_BAZ002 NEXTVAL（:3718-3723）→TC06 行组装：AAC001/AAC002/AAC003/ATC061〔代码项判断 IFBL='1'〕/AAE002/ATC062..067〔×6〕＋**十二列照抄 ATC06A 怪癖**（:3767-3778 亲读〔199 勘误 a·198 验收行漂第八例：十二列真锚 **:3779-3791**，:3767-3778 为段前文〕：`R_TC06.ATC06B := TO_NUMBER(REC.ATC06A)` 起 ATC06B..F 六截止年月与 AAA302..306 六基数**全部误用 REC.ATC06A**——旧侧复制粘贴 bug 在册实文）＋ATC06Z='0'＋AAE011/017/036=SYSDATE/019/020/022 七经办→INSERT INTO TC06 VALUES R_TC06（OTHERS→**「插入合同信息出错」＋SQLERRM**〔文案复制残留〕:3791-3795〔199 勘误 a：该文案真锚 **:3803**，:3791-3795 为 OTHERS 段全跨度；:2279 同文案＝复制源〕）→UPDATE TC06_BP SET ACE10A='1' WHERE ID；E_EXCEPTION→UPDATE ACE10A/ACE10B；OTHERS→-1「批量导入特殊情况信息提交出错…」 | 同文件 **commitSpecialCase** 段＋注册 :2942；**十二列照抄忠实保留并头注**（Kt :2243「忠实 bug: ATC06B-F 与 AAA301-306 全部误用 REC.ATC06A(原样保留)」＋:2258-2259 atc06a×12 实落） | 逐段一致（含忠实 bug 保留；e2e tc06_bp 提交腿实弹通过） |
 
 ## 三 新系统对照
 
@@ -81,7 +81,7 @@ dump＝work/pkg_all/PACKAGE_BODY_PKG_派遣批量导入.sql（8453 行）；**08
 
 1. tab1 登记面移植实弹：保存置标（atc06z='0'/aae100='1'）＋删除逻辑删（aae100→'0'）＋捞人 10 字段逐项落行链；
 2. PRM_AAE002 三门槛实弹（TC9W/TC9W1/TC9U atc9*8='3' 月确认态下校验拒绝文案逐字）＋ATC061='02'/'03' 条件必填两支；
-3. 十二列照抄 ATC06A 怪癖行级对拍（旧 proc dump :3767-3778 ↔ Kt :2258-2259 同构已核，行级落库值对照候隔离月）。
+3. 十二列照抄 ATC06A 怪癖行级对拍（旧 proc dump :3767-3778〔199 勘误 a：真锚 :3779-3791〕↔ Kt :2258-2259 同构已核，行级落库值对照候隔离月）。
 
 ## 六 复测指引
 
@@ -105,9 +105,9 @@ replay2 login 后 8091 开 `/pages/td/c/aw/tdcaw_cont.jsp`：双页签「特殊�
 
 work/probe197_live.json＋work/probe197_tab2.json（probe197_live.py＋tab2 补探可复跑）：
 
-- tab1 装载：**DOM 层装载成功**（双页签 label 实拍「特殊情况登记/特殊情况导入」）；tab1 键 3 全活（btn_add「新增」/btn_save「保存」/jsid_del「删除」）＋条件 label 29 条全读（tab1 23＋tab2 5＋aae013 备注）；qs_1/qs_aac002/jsid_aac003/jsid_aae002 四件在册。
+- tab1 装载：**DOM 层装载成功**（双页签 label 实拍「特殊情况登记/特殊情况导入」）；tab1 键 3 全活（btn_add「新增」/btn_save「保存」/jsid_del「删除」）＋条件 label 28 条全读（tab1 23＋tab2 5；aae013 为弹窗备注字段不计〔199 勘误 c：原记 29 系并入备注误计〕）；qs_1/qs_aac002/jsid_aac003/jsid_aae002 四件在册。
 - **tab2 页签切换实拍**：dijit.byId('tab').selectChild(dijit.byId('tab2')) 后 btn_query/btn_reset/btn_import 翻 visible=true、tab1 键翻 false——**hidden＝页签未激活非死键**（首次探针 visible=false 三键由此解释）；切换后 pageerrors=[]。
 - **卷66「装载复测✗」双口径**：本次 DOM 装载完成，唯**码表族 gearcache 500×12**（lemis_codelist_atc061 单查＋getMultiCodeList 8 联查＋tab2 族 9 联查全 500＝重放环境码表服务不达，下拉值域空）——与「源库同败忠实(A/B 8090)」环境性口径吻合，页面结构活。
 - 导入弹窗直开：4 键全活（jsid_import「导入」/jsid_commit「提交」/jsid_close「关闭」/id_down「特殊情况导入模板下载」label 全实拍）；五函数 typeof 全 function（doImport/doCommit/doClose/doExp/doCheckBujiao）；jsid_aae002 预置读值''（渲染时序环境性，如实记）。
-- pageerrors 总账：**0 条 JS 异常**（doCheckBujiao 死参未触发＝只读纪律未 blur 业务年月控件；12 条 console err 全为码表 500 环境性）；截图 tdcaw_live.png/tdcaw_tab2_live.png/tdcaw_dlg_live.png。
+- pageerrors 总账：**0 条 JS 异常**（doCheckBujiao 死参未触发＝只读纪律未 blur 业务年月控件；console 输出 16 条＝12 条码表 500 环境性＋4 条 unload noise〔199 勘误 c 并注：原记仅 12 条 err〕）；截图 tdcaw_live.png/tdcaw_tab2_live.png/tdcaw_dlg_live.png。
 - 只读纪律：未点导入/提交/删除/保存任何写键；doCommit 死锁/P9 死参/P10 死引用三件＝静态三证申报（§2.3），运行时不证如实标注。
