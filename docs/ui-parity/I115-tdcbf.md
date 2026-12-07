@@ -217,8 +217,8 @@ tab2 导出工具栏 P14/行为件 5＝P8 上传即校验·P9 提交门·P10·P1
 | R153 | 导入通道(08):48 | tc04_bp 模板行（7列5头，special.js 生育补贴，tdcbf_dialog_import.js:50，PRC_生育补贴校验/提交 :4373/:4505） | 一致：模板 7 列 PG 实查＝data_form 0-6；:4373/:4505 本批复读 pkg_paiqian_import.sql 坐实 |
 | R170 | 导入通道(08):215 | tc04_bp 参数行（旧无参 tdcbf:50↔新无参 special.js） | 一致：dialog_import.js:50 Import("tc04_bp") 无 params；special.js 仅通用 aae011 |
 | R247 | 市医保专项(11):50 | B1 行 tc04 生育补贴（判定一致·通路替换） | 判定成立；**行内「父 tdcabf_cont.jsp」系笔误**——tdcabf 全仓不存在（pages/＋lemis/pages/ 双查），正主 tdcbf_cont.jsp（勘误1） |
-| R263 | 市医保专项(11):393 | row12 导入即自动校验（tdcbf:48-59 五路亲验） | 一致：doImport :48-78 上传回调内 :59 调校验过程 |
-| R266 | 市医保专项(11):395 | row15 提交门 checkIsHave（tdcbf:25/:44） | 一致：:25 checkIsHave／:43-46 else「无可提交数据!」 |
+| R263 | 市医保专项(11):390【188 批行锚自勘勘正：原引 :393 系引漂，:393 实为 row15】 | row12 导入即自动校验（tdcbf:48-59 五路亲验） | 一致：doImport :48-78 上传回调内 :59 调校验过程 |
+| R266 | 市医保专项(11):393【188 批行锚自勘勘正：原引 :395 系引漂，:395 实为 row17 tc07】 | row15 提交门 checkIsHave（tdcbf:25/:44） | 一致：:25 checkIsHave／:43-46 else「无可提交数据!」 |
 
 **勘误三申报**（候裁随动，均不动他行）：
 1. **册11:50 B1 行父页名笔误**：「父 tdcabf_cont.jsp」→tdcbf_cont.jsp（tdcabf 双目录查无；
