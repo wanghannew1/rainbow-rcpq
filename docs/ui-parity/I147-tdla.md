@@ -3,7 +3,7 @@
 > 页身份：人才派遣管理→资金管理→工资发放｜旧页 `td/l/a/tdla_cont.jsp`（cont js 616 行·无自有弹窗〔费用清单弹窗跨域复用 td/d/ae〕·ds 2）
 > 判定：**未接（整页）×后端零接**——查询腿路由在册（REQ-1b677bd855594c22a9ab43cf36d1fa4e·interactions.json :6488·type Q·tc8mStore 族·**无页面挂**＝query.js :324 未接线名单「财务域 8 页☠」tdla 之首〔079+081, 152 更新〕）；消费面 proc `PKG_财务.PRC_工资提交_批量` **全仓零移植**（rcpq-service Kotlin＋interactions.json procName 双 grep 零命中·2026-12-07 实扫）＝比 I001-tdna「后端半接」更深一档——过程面也未移植。PKG_财务＝INVALID 整包（铁律 1 2026-11-11 在册）→补面按「忠实报错＋可用重建」双轨；运行时证据=页面级＋库状态级（二期03卷 §11-12 实测 DOM＋代码级·flag 3/4/5 三态语义·TC8M 状态机·库内 ATC8M3×ATC8M4 分布）＋同包页面层复核（卷50 发票族实弹 7/7）＋装载级（卷64 :11 td/l 十页装载✓·:24「整包编译失败类页面死亡在装载级全面证伪」），**过程级写入重放未见**→隔离月对拍必列
 > 写表金额状态高危档：flag='3' UPDATE TC8M ATC8M4='1'+ATC8M5=ATC8M5+1／flag='4' ATC8M3 '1'→'2'＋经办七件套／flag='5' ATC8M3 '2'→'1'（WHERE 限 ATC8M3='2'）——语义逐字钉于 §二
-> worklist 顺位第 21 位｜n=2：R066/R071（核销见 §七：**两行摘除候裁＝错吸第十三例**·真身=tddg 工资导入审核域非 tdla）
+> worklist 顺位第 21 位｜n=2：R066/R071（核销见 §七：**两行已裁准摘除＝错吸第十三例〔208 验收裁准·209 批标注式〕**·真身=tddg 工资导入审核域非 tdla）
 
 ## 一、三证合一
 
@@ -67,12 +67,12 @@ probe205_live.json（写键全未点·**verdict=true**）：旧侧 8091 `/pages/
 
 | R | 单载预设（207 指导单） | 回源实锚（盘点表原文行亲读＋册实文亲读） | 判 |
 |---|---|---|---|
-| R066 | 挂 I147-tdla | 盘点表 :77 `｜R066｜工资域(04)｜:135｜一致｜COMMIT_TC93 80% 门＋SALARYCOMPUTE_SH＋ATC93P='0'＋ACE10A='1'（body:57…｜分支逻辑｜批2｜`→04册《04-工资域链.md》:135 表行4＝「COMMIT_TC93 80% 门＋SALARYCOMPUTE_SH＋ATC93P='0'＋ACE10A='1'（body:5719-5771）｜同构三段（TdbpImportCases.kt:2554-2592）｜一致」＝**真身=PKG_IMP.PRC_COMMIT_TC93 工资导入提交门**（tddg_cont.js:107〔＝R058 同 proc〕＋salary.js:52 直调在册·I027-tddg 域）——**≠tdla**（tdla 消费 proc=PKG_财务.PRC_工资提交_批量·包域不同〔PKG_IMP vs PKG_财务〕·页面域不同〔tddg 派遣费用管理 vs tdla 资金管理〕） | **摘除候裁＝错吸第十三例**（与 R071 两行一组·建议补挂 I027-tddg〔其册已交付·R 列现有 R057/R058·R058 同 proc COMMIT_TC93 真身互洽〕·勿径改登记册） |
-| R071 | 挂 I147-tdla | 盘点表 :82 `｜R071｜工资域(04)｜:143｜一致｜审核七列=ATC93P='0'＋AAE211/217/236=SYSDATE＋AAE219/220/222（PROCEDURE_…｜写表金额状态｜批1｜`→04册 :143 表行12＝「审核七列=ATC93P='0'＋AAE211/217/236=SYSDATE＋AAE219/220/222（PROCEDURE_PRC_SALARYCOMPUTE_SH.sql:176-187）｜salaryComputeSh 同构（TdWageCases.kt:139-151）；e2e_bc62_wage.py:135-146 黄金对照｜一致」＝**真身=PRC_SALARYCOMPUTE_SH 审核链**（表行 11 同段：TC93_PASS 拆逗号串逐件→SALARYCOMPUTE_SH＝PKG_工资发放 body:1172-1208↔TdWageCases.kt:154-179＝tddg 弹窗审核/salary.js ③ tab `PRC_TC93_PASS` 域〔salary.js:157 直调在册〕·I027 判定已接面）——**≠tdla**（tdla 六写键 proc≠SALARYCOMPUTE_SH·域归属同上） | **摘除候裁＝错吸第十三例**（同上组·建议补挂 I027-tddg·勿径改登记册） |
+| R066 | 挂 I147-tdla | 盘点表 :77 `｜R066｜工资域(04)｜:135｜一致｜COMMIT_TC93 80% 门＋SALARYCOMPUTE_SH＋ATC93P='0'＋ACE10A='1'（body:57…｜分支逻辑｜批2｜`→04册《04-工资域链.md》:135 表行4＝「COMMIT_TC93 80% 门＋SALARYCOMPUTE_SH＋ATC93P='0'＋ACE10A='1'（body:5719-5771）｜同构三段（TdbpImportCases.kt:2554-2592）｜一致」＝**真身=PKG_IMP.PRC_COMMIT_TC93 工资导入提交门**（tddg_cont.js:107〔＝R058 同 proc〕＋salary.js:52 直调在册·I027-tddg 域）——**≠tdla**（tdla 消费 proc=PKG_财务.PRC_工资提交_批量·包域不同〔PKG_IMP vs PKG_财务〕·页面域不同〔tddg 派遣费用管理 vs tdla 资金管理〕） | **已裁准＝错吸第十三例（208 验收裁准·209 批标注式改判）**（原「摘除候裁」作废——与 R071 两行一组·补挂 I027-tddg 已落地〔00-总表 I027 R 列 208 验收裁准补挂·R058 同 proc COMMIT_TC93 真身互洽〕） |
+| R071 | 挂 I147-tdla | 盘点表 :82 `｜R071｜工资域(04)｜:143｜一致｜审核七列=ATC93P='0'＋AAE211/217/236=SYSDATE＋AAE219/220/222（PROCEDURE_…｜写表金额状态｜批1｜`→04册 :143 表行12＝「审核七列=ATC93P='0'＋AAE211/217/236=SYSDATE＋AAE219/220/222（PROCEDURE_PRC_SALARYCOMPUTE_SH.sql:176-187）｜salaryComputeSh 同构（TdWageCases.kt:139-151）；e2e_bc62_wage.py:135-146 黄金对照｜一致」＝**真身=PRC_SALARYCOMPUTE_SH 审核链**（表行 11 同段：TC93_PASS 拆逗号串逐件→SALARYCOMPUTE_SH＝PKG_工资发放 body:1172-1208↔TdWageCases.kt:154-179＝tddg 弹窗审核/salary.js ③ tab `PRC_TC93_PASS` 域〔salary.js:157 直调在册〕·I027 判定已接面）——**≠tdla**（tdla 六写键 proc≠SALARYCOMPUTE_SH·域归属同上） | **已裁准＝错吸第十三例（208 验收裁准·209 批标注式改判）**（同上组·补挂 I027-tddg 已落地〔00-总表 I027 R 列〕） |
 
-**单载 vs 回源结论**：两行全摘除候裁·**错吸第十三例**（真身=tddg 工资导入审核域·04册 对照表行 4/12·与 R105 第十二例〔本批 I144 侧〕同批连环——**祸因=worklist 就近归属＋「工资域」册号粗粒度**：04册 对照表 13 行跨 tddb/tddg/salary/结算多页域，R 行按册号就近挂单载页而未回源到行内 proc/页面域）。防复发：R 行回源必核**行内 proc 名＋旧挂载页路径**两元（本批两案同一教训·与回执 117 新规互补）。
+**单载 vs 回源结论**：两行全已裁准摘除（208 验收·209 批落册）·**错吸第十三例**（真身=tddg 工资导入审核域·04册 对照表行 4/12·与 R105 第十二例〔本批 I144 侧〕同批连环——**祸因=worklist 就近归属＋「工资域」册号粗粒度**：04册 对照表 13 行跨 tddb/tddg/salary/结算多页域，R 行按册号就近挂单载页而未回源到行内 proc/页面域）。防复发：R 行回源必核**行内 proc 名＋旧挂载页路径**两元（本批两案同一教训·与回执 117 新规互补）。
 
 ## 八、复测指引与探针产物
 
 - 探针脚本 work/probe205_live.py（tdla＋tdlv 双页＋新侧 8080 query lv 页签）；产物 probe205_live.json＋截图，work/ 归属本批新名无覆写。
-- P3 补面与 proc 级对拍候选见 §五.1/§五.2/§五.3；R066/R071 裁决随回执 208 候指导方裁（I027 侧补挂落定后联动登记册）。
+- P3 补面与 proc 级对拍候选见 §五.1/§五.2/§五.3；R066/R071 已裁准（208 验收·209 批落册）——I027 侧补挂已落地〔00-总表 I027 R 列〕。
