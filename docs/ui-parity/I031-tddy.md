@@ -26,23 +26,23 @@
 
 - 条件区 1 件：atb931 结算单元名称（like，jsid_tb93 binding v_td04_tb93Store）。
 - 网格 5 列（jsid_grid 单选，binding v_td04_tb93Store_1）：固定 2＝aae002 费用结算年月（码表 lemis_codelist_aae002）/cnt 计数；主头 3＝atd043 经济补偿金合计/atb90a/atd047。
-- 按钮 3（page_init :3-7）：jsid_query 查询（doQuery :57-67：createCondition(jsid_tb93)→**REQ-2d62dd84**→grid）｜jsid_print_1 发放明细（doExp :38-55：单选拦「请选择结算单元。」→**:41 `debugger;` 调试残留**→atb930+aae002→getValueByHql 查 atb931→**:51-52 `var filename` 重复声明**（首个「经济补偿金(年月 单元)」格式被第二个 `atb931+aae002+经济补偿金` 覆盖＝下载文件名旧 bug）→specialExport1(hql="",xls,filename,fields=`atb930;aae002`,module=**tddy_export**)——服务端 IOUtilTxt.object2ExcelTd04 按 fields 自组（FileDownLoadServlet.java:81，02册 :223 引）｜jsid_print_2 经济补偿金清单（doPrint :11-36：单选→DialogUtil tddy_dialog.jsp「费用清单」width=screen，dialogData{atb930,aae002,height}）。
+- 按钮 3（page_init :2-9，connect :5-7）：jsid_query 查询（doQuery :57-67：createCondition(jsid_tb93)→**REQ-2d62dd84**→grid）｜jsid_print_1 发放明细（doExp :38-55：单选拦「请选择结算单元。」→**:44 `debugger;` 调试残留**→atb930+aae002→getValueByHql 查 atb931→**:52-53 `var filename` 重复声明**（首个「经济补偿金(年月 单元)」格式被第二个 `atb931+aae002+经济补偿金` 覆盖＝下载文件名旧 bug）→specialExport1(hql="",xls,filename,fields=`atb930;aae002`,module=**tddy_export**)——服务端 IOUtilTxt.object2ExcelTd04 按 fields 自组（FileDownLoadServlet.java:81，02册 :223 引）｜jsid_print_2 经济补偿金清单（doPrint :11-36：单选→DialogUtil tddy_dialog.jsp「费用清单」width=screen，dialogData{atb930,aae002,height}）。
 
 ### ②.2 弹窗（费用清单 tddy_dialog）
 
-- dialog.js :2-3 取 dialogData{atb930,aae002}（**:4 height 传参死传**——initPage iframe 高度硬编码 540px，dialogData.height 无消费）。
-- page_init :5-10：initPage()＋connect jsid_comfirm/doConfirm＋**jsid_cancle connect 注释态（:7）＋:9 `domNode.style.display="none"` 隐藏**——且 **doCancle 函数体在文件中根本不存在＝三重死**。
-- initPage :35-49：`checkIsHave("select count(*) from TD04 where atc9p4='1' and aae002=… and atb930=…")` → 已确认则隐藏确认键 else 显示（**atc9p4 门显隐切换**）→ iframe.setSrc(**Report-ResultAction reportId=efe54027-32fb-4df1-9af0-cd2e6c779d4d&atb930=…&aae002=…**)；window.open 旧路注释态。**考据点：efe54027 与 tddx 死函数 doExport（jsid_export 死键）同 reportId——同一报表在 tddx 死、在 tddy 活**。
-- 按钮 2：jsid_comfirm **费用清单确认**（**JSP :52 id 属性=`id_tj`**——非 jsid_ 前缀，189 批 `[id^="id_"]` 枚举课正好覆盖；doConfirm :15-33：**PKG_RCPQ_WY.PRC_CONFIRM_TD04**(atb930,aae002,aae011)→成功 showMsg「确认成功!」＋确认键自隐藏）｜jsid_cancle 撤销确认 ⛔三重死。
+- dialog.js :1-2 取 dialogData{atb930,aae002}（**height 传参死传**——cont.js :32 传入，dialog.js 全文无消费；initPage iframe 高度硬编码 540px :44）。
+- page_init :3-12：initPage()＋connect jsid_comfirm/doConfirm（:8）＋**jsid_cancle connect 注释态（:9）＋:11 `domNode.style.display="none"` 隐藏**——且 **doCancle 函数体在文件中根本不存在＝三重死**。
+- initPage :34-46：`checkIsHave("select count(*) from TD04 where atc9p4='1' and aae002=… and atb930=…")` → 已确认则隐藏确认键 else 显示（**atc9p4 门显隐切换**）→ iframe.setSrc(**Report-ResultAction reportId=efe54027-32fb-4df1-9af0-cd2e6c779d4d&atb930=…&aae002=…**)；window.open 旧路注释态（:43）。**考据点：efe54027 与 tddx 死函数 doExport（jsid_export 死键）同 reportId——同一报表在 tddx 死、在 tddy 活**。
+- 按钮 2：jsid_comfirm **费用清单确认**（**JSP :44 id 属性=`id_tj`**——非 jsid_ 前缀，189 批 `[id^="id_"]` 枚举课正好覆盖；doConfirm :14-32：**PKG_RCPQ_WY.PRC_CONFIRM_TD04**(atb930,aae002,aae011)→成功 showMsg「确认成功!」＋确认键自隐藏）｜jsid_cancle 撤销确认 ⛔三重死。
 
 ### ②.3 死件与残留清单
 
 | 件 | 实文 | 判死 |
 |---|---|---|
-| jsid_cancle 撤销确认 | dialog.js :7 connect 注释＋:9 display none＋**doCancle 函数体不存在** | 三重死（02册 :228「连接注释+隐藏」半记载，函数体缺席为本批补全） |
-| dialogData.height | dialog.js :4 传参 vs initPage iframe 硬编码 540px | 死传参 |
-| doExp :41 `debugger;` | cont.js :41 | 活代码内调试残留（与 tddx doSet :258 同族） |
-| doExp :51-52 filename 重复声明 | cont.js :51-52 | 旧 bug：下载文件名实际=第二声明 |
+| jsid_cancle 撤销确认 | dialog.js :9 connect 注释＋:11 display none＋**doCancle 函数体不存在** | 三重死（02册 :228「连接注释+隐藏」半记载，函数体缺席为本批补全） |
+| dialogData.height | cont.js :32 传参 vs initPage iframe 硬编码 540px（dialog.js 无消费） | 死传参 |
+| doExp :44 `debugger;` | cont.js :44 | 活代码内调试残留（与 tddx doSet :258 同族） |
+| doExp :52-53 filename 重复声明 | cont.js :52-53 | 旧 bug：下载文件名实际=第二声明 |
 
 ### ②.4 旧 proc 实文：PKG_RCPQ_WY.PRC_CONFIRM_TD04（corpus :66184-66365）
 
@@ -77,7 +77,7 @@
 | P3 | ④缺口 | jsid_print_2 经济补偿金清单（→费用清单弹窗） | 新侧无 | 真缺口申报 |
 | P4 | ④缺口 | 弹窗 iframe 报表 efe54027（与 tddx 死键 doExport 同 ID 的活用点） | 新侧无报表后端 | 真缺口申报 |
 | P5 | ④缺口 | jsid_comfirm 费用清单确认（PRC_CONFIRM_TD04→UPDATE TD04 ATC9P4='1'＋INSERT TC8U/TC8UMX） | 新侧无（PG 四对象在册可对接） | 真缺口申报（含后端过程移植） |
-| P6 | ⑥死 | jsid_cancle 撤销确认 | 不继承（三重死：connect 注释 :7＋隐藏 :9＋doCancle 函数体不存在） | 死面结案 |
+| P6 | ⑥死 | jsid_cancle 撤销确认 | 不继承（三重死：connect 注释 :9＋隐藏 :11＋doCancle 函数体不存在） | 死面结案 |
 
 **死件注记 3 件并入死面不另立键位**：dialogData.height 死传参/doExp :41 debugger/doExp :51-52 filename 重复声明（旧文件名 bug）。
 
@@ -110,5 +110,24 @@
 
 - 产物：`work/tddy_live_probe.json`＋双截图（tddy_live.png/tddy_dlg_live.png）；脚本 `work/probe_tddy_live.py`（会话 A59978CD）。
 - 主面 3 键全活文案吻合（查询/发放明细/经济补偿金清单）＋条件 atb931=结算单元名称在案。
-- 弹窗直开（dialogData{atb930:'37182',aae002:'202611'} 只读）：**id_tj=费用清单确认 visible=true**（JSP :52 id 属性陷阱实证——jsid_ 前缀枚举必漏，189 批 `[id^="id_"]` 课覆盖）＋**jsid_cancle=撤销确认 visible=false 隐藏实拍**（三重死之隐藏证）＋**iframe 报表 efe54027 实加载**（URL 实拍含 atb930=37182&aae002=2026…）。确认键显＝initPage 门 else 支实测（37182+202611 尚无 atc9p4='1' 行）。
+- 弹窗直开（dialogData{atb930:'37182',aae002:'202611'} 只读）：**id_tj=费用清单确认 visible=true**（JSP :44 id 属性陷阱实证——jsid_ 前缀枚举必漏，189 批 `[id^="id_"]` 课覆盖）＋**jsid_cancle=撤销确认 visible=false 隐藏实拍**（三重死之隐藏证）＋**iframe 报表 efe54027 实加载**（URL 实拍含 atb930=37182&aae002=2026…）。确认键显＝initPage 门 else 支实测（37182+202611 尚无 atc9p4='1' 行）。
 - console 噪音=码表族 500＋unload policy 常态，不计 verdict。**verdict=true**（键面全证）。
+
+---
+
+## 九、【190 批验收备案：行号锚自勘修正，2026-12-07】
+
+190 验收备案（非阻断）指出行号锚漂移四处（同族第四例，纯号漂内容语义全对）。本批随带自勘＝双副本 IDENTICAL 前提下亲读 `pages/td/d/y/` 实文逐锚重钉，**指导方四处全准，自勘另加四处**：
+
+| 锚 | 原文 | 实文重钉 | 证据 |
+|---|---|---|---|
+| doExp debugger | :41 | **:44** | cont.js :44 `debugger;` |
+| filename 重复声明 | :51-52 | **:52-53** | cont.js :52/:53 两连 `var filename`（specialExport1 调用实位 :54） |
+| jsid_cancle connect 注释 | :7 | **:9** | dialog.js :9 `// dojo.connect(jsid_cancle,…) |
+| display none 隐藏 | :9 | **:11** | dialog.js :11 `jsid_cancle.domNode.style.display="none"` |
+| id_tj JSP | :52 | **:44** | tddy_dialog.jsp :44 `jsid="jsid_comfirm" id="id_tj"` |
+| doConfirm | :15-33 | **:14-32** | dialog.js 函数体 |
+| initPage | :35-49 | **:34-46** | dialog.js 函数体（setSrc :45，iframe 540px 硬编码 :44） |
+| dialogData 取值 | dialog.js :2-3 | **:1-2** | dialog.js :1-2；height 死传参真锚＝**cont.js :32 传入、dialog.js 全文无消费**（原记「:4 传参」误） |
+
+正文各锚已按实文重钉（§②.1/②.2/②.3/③.9/§八＋00-总表 :84 内嵌锚同步）。防复发：旧侧行号锚引前必 grep 锚文本验证行位（sed 分段读数错位族第三形态）。
