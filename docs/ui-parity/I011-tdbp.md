@@ -96,9 +96,25 @@ ACE10A；提交段=「确认提交」→checkIsHave 数 ace10a→「XX提交」�
 | W5 | 新增保险导入路 | jsid_imp_tab6＝批量新增保险 [JSP:123；cont.js:25]＋import4 弹窗 4 键 [:87-90]＋qs_atb931 | imports 新增保险页签键组 [同 W1 五锚] | ③合并 | 逐成员同 W1 ✓（R152；门 '3'；TB91('21','2')＋TC92 依赖 bgsh '21' 审核） |
 | W6 | （仅新侧）续签表单路 | —（旧无独立表单路） | change.js 续签表单路 [:33-40] | ⑤新有旧无 | R151 备案「另有 change.js 表单路」（ace10a='2' 拒绝行不提交 :34-36＝旧门语义） |
 | W7 | 信息更新 tab2 整腿＋主页模板下载 | 主页 id_down [JSP:87；cont.js:20；**:31 setVisible(false) 隐藏**＋指旧 module tc90_imp :146 残]＋tab2 5 键 [jsid_clear :167,:7/jsid_query :168,:8/jsid_reset :169,:9/jsid_down_tab2 :194,:10/jsid_imp_tab2 :195,:11 **cont.js:16 removeChild 整签**] | 无 | ⑥旧死新无→**(c) 死面结案** | **08册 发现8 结案＋147 验收追认**；双证＝静态锚（:16/:31）＋173 活探针（tdbp_live.png：tab2 不在 DOM/jsid_down_tab2 不在/id_down hidden）——PKG_IMP.PRC_AC01_GX_IMP 在册零活口不接＝忠实 |
-| W8 | tab1 合同列表查询 | id_query＝查 询 [JSP:88；cont.js:27→doQueryTab1 :49→REQ-b7236806… :58]＋qs_atb930 [JSP:71；:33-34] | query.js 合同查询页（跨页承接；**REQ-b7236806 新侧零消费**——2026-12-07 grep 实证 js/registry 无命中） | ②通路替换→**候裁申报备案** | 功能承接＝查询工作台（00b 索引 TC90 读面已接）；REQ 通道退役＋grid 导出 toolbar（:119）由查询页导出件承接——无既有备案号，**随回执申报候裁** |
+| W8 | tab1 合同列表查询 | id_query＝查 询 [JSP:88；cont.js:27→doQueryTab1 :49→REQ-b7236806… :58]＋qs_atb930 [JSP:71；:33-34] | query.js 合同查询页（跨页承接；**REQ-b7236806 新侧零消费**——2026-12-07 grep 实证 js/registry 无命中） | ②通路替换→**候裁申报备案（179 补逐成员对拍：6 件 5 承接 1 缺口）** | 功能承接＝查询工作台（00b 索引 TC90 读面已接）；逐成员对拍见③表后附件——查询/条件件 5 承接＋grid **数据导出 toolbar（:119）未承接＝(a) 残余**（查询页导出件＝条件导出 JSON :124-136，非数据面），随回执申报候裁 |
 
 **表外非键件对拍**：id_grid（:90）TC90 列表网格 ↔ query.js 合同读面（随 W8）；弹窗批次读面 grid 五弹窗各异哈希 REQ ↔ imports 批次明细表（CE10.ACE100 读面，②.2 末列锚）。
+
+**W8 逐成员覆盖对拍（179 备案补件，178 验收裁准「认②＋须附对拍」）**——旧 tab1 doQueryTab1
+（cont.js:49-77）查询面件 ↔ 新 query.js 员工信息查询页签（hm，V_TC90_DZH2，00b TC90 读面）：
+
+| # | 旧 tab1 件（旧源锚） | 新侧着落点（query.js 实锚） | 判 |
+|---|---|---|---|
+| 1 | id_query 查询键 [JSP:88; cont.js:27→doQueryTab1 :49] | 页签通用查询键（doQuery，GET REQ-Q→QueryExecutor，:226-229 锚注） | 承接 ✓ |
+| 2 | aae036 日期区间双条件 [cont.js:51/:57 ≥/<+] | 高级组合条件比较类（大于/小于对日期数字列生效 :277 模板注; `__f{i}c/o/v` :94）＋默认 sort=aae036 倒序 [:14 系 PAGES sort 缺省] | 承接 ✓（形状差：等值快捷条＋组合行替双槽，②通路替换在备案内） |
+| 3 | aae019 经办人 [cont.js:60-63 readonly] | 条件列可选（非预置、非只读）——新侧按需加行 | 承接 ✓（readonly 预置不复制＝②形状差） |
+| 4 | qs_atb930 结算单元选择 [JSP:71; cont.js:33-34] | 条件列下拉（filterable=store 元数据白名单 :82，防缺列静默空转） | 承接 ✓（弹选器→条件行，②形状差） |
+| 5 | atb90r 审核标志 [cont.js:74-77] | 条件列可选（同上白名单） | 承接 ✓ |
+| 6 | id_grid 导出 toolbar export="1" [JSP:119] | **query.js 无网格数据导出件**——仅条件导出/导入 JSON（condExport :124-136，文件名 查询条件_<页签>_<日期>.json）＝条件面非数据面 | **缺口 (a) 残余**→随回执申报（数据导出＝Excel 落地面，归报表引擎池候裁与 M15/M22 同批） |
+
+对拍小结：6 件中 5 件承接（1 件逐键、4 件形状差在②备案语义内）、1 件缺口（数据导出）＝W8
+候裁备案的 (a) 残余部分，178 验收「缺件转(a)残余」判语落地。W8 行末列「grid 导出 toolbar
+由查询页导出件承接」表述随本表勘正：查询页导出件＝条件导出，**数据导出未承接**。
 
 ## ④ 判定（完整句）
 
