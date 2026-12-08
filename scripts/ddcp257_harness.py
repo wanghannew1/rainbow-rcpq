@@ -119,6 +119,7 @@ def compare_table(spec, run_dir):
     date_cols = {c.lower() for c in spec.get("date_cols", [])}
     calc_cols = {c.lower() for c in spec.get("calc_cols", [])}
     exempt_map = spec.get("exempt", {})
+    mirror_exempt = spec.get("mirror_exempt", {})
     results = []
     for a, b in matched:
         pkv_ora = ",".join(str(a.get(c, "")) for c in spec["pk"])
@@ -132,7 +133,8 @@ def compare_table(spec, run_dir):
         r = N.compare_rows(a, b, pk_cols=tuple(spec["pk"]),
                            calc_cols=tuple(calc_cols), ts_cols=tuple(ts_cols),
                            code_cols=tuple(code_cols), date_cols=tuple(date_cols),
-                           exempt_map=exempt_map, domain_check=dc)
+                           exempt_map=exempt_map, domain_check=dc,
+                           mirror_exempt=mirror_exempt)
         results.append({"pk_ora": pkv_ora, "pk_pg": pkv_pg, "domain_ok": dom,
                         **r})
     return {"table": name, "ora_rows": nor, "pg_rows": npg, "matched": len(matched),
@@ -183,7 +185,7 @@ def write_report(run_dir, title, input_ref, tables):
         md.append("### %s" % t["table"])
         md.append(md_table_verdicts(t))
     md += ["", "## ④ 豁免",
-           "- R6 审计列族(aae019/aae013/bae 族等, aae011/bae011 不在其内=R12 角色敏感)",
+           "- **R12-M 镜面对(真发现#15·259 〇2)**: aae013/017/019/020/022+bae013/017/019/020/022 十列不再 R6 盲豁免, 改跨面语义配对实比六对(013/017/020/022 锚对+011/019 操作者对·跨面优先/同面同值等价/两处皆无=真差); 锚对不等=diff(可 mirror_exempt 登记豁免), 操作者对不等=R12 登记; 镜面对未形成(表缺对偶列)回退 R6 盲豁免",
            "- R3 时间戳族归日比(aae036/bae036)",
            "- R9 单侧列=one-sided 记档不判败(判定清单内逐列标注)",
            "- 登记豁免见 spec exempt(引对照表 ID)", "",
