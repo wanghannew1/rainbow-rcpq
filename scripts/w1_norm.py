@@ -30,6 +30,56 @@ SPECS = {
 }
 BAZ_EXEMPT = {"baz001": "两侧各自发号(260 口径 baz 族·SEQ_SYS_BAZ001 双库独立)",
               "baz002": "两侧各自发号(260 口径 baz 族·SEQ_SYS_BAZ002 双库独立)"}
+# 输入面差异豁免册(263 R-W1·O 链真点考据定谳·每列附旧源实文出处)——O 侧走真 UI 校验面
+# (必录/字典/flag 列强制有值)·S 侧走 API 直写(无元数据校验)=写侧通道差异·非语义差
+INPUT_DIFF = {
+    "aaa943": "差异: 旧 UI ComboBox 预置'0'(可否补结 flag·aa10 AAA943 字典'0'不可补结/'1'可"
+              "补结实锚·旧 UI 录 0.16 即[可否补结]数据过长 wire -30050 证)·S API 该列 NULL 无 flag 语义",
+    "aaa100": "差异: 旧 UI 属地树必录(tdgb/tdgc dialog aaa100 输入件·aaa101 注入 nullable=false "
+              "wire -30050 [属地]不可为空证)·S API 未传属地",
+    "aaa101": "差异: TDGB=旧 UI 属地名注入(吉林省长春市)·TDGC=S 侧标记串 wcp251tdgc(非属地语义)"
+              "·同列两族语义不同源各记",
+    "aaa946": "差异④: 旧 dialog 日期件 prec=6 必录(unieap NumberTextBox prec=6·946/947 required"
+              " wire 证)·探针录 D6 窗 300101/301231·S API NULL",
+    "aaa947": "差异④ 同 aaa946",
+    "aaa987": "差异④ 同 aaa946(tdgg 987/988 必录)",
+    "aaa988": "差异④ 同 aaa946",
+    "aaa996": "差异④ 同 aaa946(tdgh 996/997 必录)",
+    "aaa997": "差异④ 同 aaa946",
+    "aaa952": "差异⑤: 旧 tdgc dialog 无 aaa952 输入件(JSP 实锚·旧侧 NULL)·S 侧写'1'",
+    "aaa993": "差异⑥: 旧 UI 必录女超龄(aa99Store.ds.js aaa993 nullable=false 实锚·mbox [女超龄"
+              "年龄]校验未通过 wire 证)·S API NULL 无校验=新侧校验缺口登记(候裁)",
+    "aaa994": "差异⑥ 同 aaa993(男超龄·ds.js nullable=false)",
+    "aaa995": "差异⑥ 同 aaa993(退休提醒·ds.js nullable=false)",
+    "aaa033": "差异⑦: 旧 aa03 行编辑必录公积金账号(aa03Store.ds.js nullable=false·mbox [公积金"
+              "账号]校验未通过 wire 证·夹具行原 NULL)·S API 空''直写无校验=新侧校验缺口登记(候裁)",
+    "aab301": "差异⑪: 旧侧 POJODS validate 四列必录(ab01Store.ds.js nullable=false 实锚: 所在地区划/"
+              "单位性质/经济类型/地址·run17 NULL 即 -30050 实证)·O 保留 unit21 克隆真值·S ''空串",
+    "aab019": "差异⑪ 同 aab301(单位性质)",
+    "aab020": "差异⑪ 同 aab301(经济类型)",
+    "aae006": "差异⑪ 同 aab301(地址)",
+    "aab00a": "差异⑨: 旧侧 POJODS validate aab00a 单位编号必录(run10 wire -30050 [单位编号]数据"
+              "不可为空实锚)·探针填 20991299 数字标记(兼过旧 UI regex+唯一性 HQL)·S ''(PG 空串)",
+    "id": "差异⑩: 旧侧 Update 服务端按树 id SELECT INTO(run11 wire -30032 ORA-01403 实锚)→克隆带"
+          "树节点 id/ordernum(45 字 wcp263aznode 形状·parentid=unit21 父)·S 侧三列 NULL",
+    "parentid": "差异⑩ 同 id",
+    "ordernum": "差异⑩ 同 id",
+    "aaa983": "差异⑧: 旧 tdgg dialog widget 级 required(最低比例%·run9 反证: 空值 detailValidate "
+              "拒·ds 元数据 nullable=true 但 JSP 件强制)·S API NULL",
+    "aaa984": "差异⑧ 同 aaa983(最高比例%)",
+    "aaa985": "差异⑧ 同 aaa983(最低缴费基数)",
+    "aaa986": "差异⑧ 同 aaa983(最高缴费基数)",
+}
+
+def _pk_domain(a, b):
+    """R1 域断言(非 twin 家族两侧各自发号): PG 新侧 1e7 段起(seq_offset 抬段口径·CLAUDE.md
+    同步节)·ORA 旧侧旧段。pg_after 值=a·ora_after 值=b。"""
+    try:
+        ia, ib = int(float(a)), int(float(b))
+        # 等值支=镜像自测(--pg-only a==b 双 1e7 段)安全面·真 twin 走 twin=None 不经此
+        return ia == ib or (ia >= 10 ** 7 and 0 < ib < 10 ** 7)
+    except (TypeError, ValueError):
+        return False
 
 def main():
     from pathlib import Path
@@ -46,7 +96,8 @@ def main():
             out["verdict"] = "SINGLE_SIDE" if out["verdict"] == "PASS" else out["verdict"]
             continue
         vres = compare_rows(prow, orow, pk_cols=pk, ts_cols=tuple(ts),
-                            exempt_map=dict(BAZ_EXEMPT))
+                            exempt_map=dict(BAZ_EXEMPT, **INPUT_DIFF),
+                            domain_check=None if twin else _pk_domain)
         verdict = "PASS" if vres["ndiff"] == 0 else "DIFF"
         out["families"].append({"family": tag, "table": table, "verdict": verdict,
                                 "diffs": vres["ndiff"], "cols": vres["verdicts"]})

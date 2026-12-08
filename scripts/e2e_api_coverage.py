@@ -25,6 +25,34 @@ def sql(q):
     return (r.stdout or "").strip()
 
 
+def band_backup_delete(table, where, tag):
+    """266 卫规③: 带清/键集清删前 \\copy 行级备份(work/ddcp263_auto/时间戳_tag表.tsv)。
+    266 实弹课: 本套件 step2 克隆腿旧版只增不清——20991634/1635 两行滞留实证
+    (aac002=22010219961106%·aac003='回盘验证乙'·aab004 抄克隆源虹基酒店·atb90r=3),
+    批始三条件键集抓存量(带+证号族+夹具名)+备份先行+删, 尾部再清当轮 clones2 键。"""
+    _d = "/home/ubuntu/github/rainbow-rcpq/work/ddcp263_auto"
+    os.makedirs(_d, exist_ok=True)
+    import time as _t
+    _f = f"{_d}/{_t.strftime('%Y%m%d_%H%M%S')}_{tag}_{table}.tsv"
+    r = subprocess.run(
+        ["psql", "-h", "localhost", "-U", "rcpq", "-d", "rainbow_rcpq", "-c",
+         f"\\copy (SELECT * FROM {table} WHERE {where}) TO '{_f}' WITH (FORMAT text)"],
+        capture_output=True, text=True, env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
+    if r.returncode != 0:
+        raise RuntimeError(f"band backup FAIL {table}: {r.stderr[:200]}")
+    d = sql(f"DELETE FROM {table} WHERE {where}")
+    n = int(d.split()[-1]) if d.startswith("DELETE") else -1
+    chk(f"带清备份先行 {tag}.{table}(卫规③·删 {n} 行)", n >= 0, _f.split('/')[-1])
+    return n
+
+
+def clone_family_keyset():
+    """本套件克隆族键集(三条件: 2099 带+证号族+夹具名——真证撞卡需三条件同中=夹具安全)"""
+    return sql("SELECT COALESCE(string_agg(atc900::text,','),'0') FROM tc90 "
+               "WHERE atc900>=20990000 AND atc900<21000000 "
+               "AND aac002 LIKE '22010219961106%' AND aac003='回盘验证乙'")
+
+
 def post(path, body, timeout=120):
     req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
@@ -77,6 +105,10 @@ chk("社保回盘提交 契约字段(success/objection/stop)",
 #  隔离月登记表(桥单 20261126-003): 209901=e2e_import_sys §11 / 209902=本步 / 209903=冒烟 tc9w_bp04。)
 step(2, "市医保异动回盘 隔离月夹具(2行) 导入+校验+提交")
 YM2 = "209902"
+# 266 防复发: 批始抓历轮克隆滞留键集+备份先行清(20991634/1635 漏网实证=旧版只增不清)
+_k2 = clone_family_keyset()
+if _k2 != "0":
+    band_backup_delete("tc90", f"atc900 IN ({_k2})", "apicov2")
 sql("DELETE FROM tc9w_bp04 WHERE aae002=209902")
 sql("DELETE FROM tc9w1 WHERE aae002=209902")   # 隔离月=纯本步工件(Oracle 同步域永不产生该月行)
 W2 = [7, 9, 10, 5, 8, 4, 2, 1, 6, 3, 7, 9, 10, 5, 8, 4, 2, 1]
@@ -220,6 +252,17 @@ r = proc("PKG_保险补退.PRC_保险当月补缴", {"atc900": atc900, "aae002":
 ok1 = r.get("appCode") == 1
 structured = r.get("appCode") == -1 and bool(r.get("errMsg"))
 chk("保险当月补缴 结构化返回(1 或带 errMsg 的 -1)", ok1 or structured, str(r)[:140])
+
+# ---- 8. 266 防复发清场: 当轮克隆键清+零残留断言(旧版只增不清课) ----
+if clones2:
+    band_backup_delete("tc90", f"atc900 IN ({','.join(clones2)})", "apicov2end")
+chk("克隆族零残留(266·2099 带+证号族+夹具名三条件)", clone_family_keyset() == "0",
+    clone_family_keyset())
+sql("DELETE FROM tc9w_bp04 WHERE aae002=209902")
+sql("DELETE FROM tc9w1 WHERE aae002=209902")
+chk("隔离月工件零残留(209902)", sql(
+    "SELECT (SELECT count(*) FROM tc9w_bp04 WHERE aae002=209902)"
+    "||'/'||(SELECT count(*) FROM tc9w1 WHERE aae002=209902)") == "0/0")
 
 print("\n==== API 覆盖补齐 e2e 总结 ====")
 if FAILS:

@@ -3,7 +3,7 @@
 
 链路(同人递进): tc90_bp 新签(生成 AC01/TC90 待审) → 审核通过 → tc90_bp2 更新(改电话落账)
 → tc90_bp3 续签(写 TC90_QDLS + atc90f='2') → tc90_bp4 新增保险(校验面)。
-基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 107(140 波+17, 141 波+1, 144 波 §9 探针化+1, 146 波 §9 清欠门+3, 148 波 盖章四字段+1); 运行: python3 scripts/e2e_import_sys.py
+基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 112(…148 波盖章四字段+1=107; 266 批+5=卫规③带清备份先行×4+克隆族双族零残留×1); 运行: python3 scripts/e2e_import_sys.py
 前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人; 单位 151/协议 58332/结算单元 37312。
 用法: python3 scripts/e2e_import_sys.py
 说明: Excel 由下载的模板反向填充(按列头中文定位), 同时测到模板生成端点; 断言一律按本 run
@@ -35,6 +35,28 @@ def sql(q: str):
                        capture_output=True, text=True,
                        env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
     return (r.stdout or "").strip()
+
+
+def band_backup_delete(table: str, where: str, tag: str) -> int:
+    """266 卫规③(指导方 264 验收立规): 带清谓词删前 \\copy 行级备份——2099 隔离带将来若
+    经夜同步 upsert 进来镜像行, e2e 带清不再静默删(备份可逆+删数入断言)。
+    264 勘误联动: 263 §12 带清谓词(:674 族)五轮复跑扫走 2099 带历史锚 102 行无备份=102 漂移真凶。
+    备份落 work/ddcp263_auto/(gitignored)·时间戳文件名; 返回删除行数。"""
+    import os as _os
+    _d = "/home/ubuntu/github/rainbow-rcpq/work/ddcp263_auto"
+    _os.makedirs(_d, exist_ok=True)
+    _f = f"{_d}/{datetime.datetime.now().strftime('%Y%m%d_%H%M%S')}_{tag}_{table}.tsv"
+    r = subprocess.run(
+        ["psql", "-h", "localhost", "-U", "rcpq", "-d", "rainbow_rcpq", "-c",
+         f"\\copy (SELECT * FROM {table} WHERE {where}) TO '{_f}' WITH (FORMAT text)"],
+        capture_output=True, text=True,
+        env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
+    if r.returncode != 0:
+        raise RuntimeError(f"band backup FAIL {table}: {r.stderr[:200]}")
+    d = sql(f"DELETE FROM {table} WHERE {where}")
+    n = int(d.split()[-1]) if d.startswith("DELETE") else -1
+    check(f"带清备份先行 {tag}.{table}(卫规③·删 {n} 行·备份 work/ddcp263_auto)", n >= 0)
+    return n
 
 
 def post_json(path: str, body: dict) -> dict:
@@ -671,9 +693,9 @@ check("§12 透传落 TB99: aaa030/aaa031+抬头 atb99y", sql(
 # 段位谓词·atb91z 挂本套件 2099 夹具 tc90 族·历史 §12 只清 bp+tb99 漏了审核链落表=262 尾差
 # 2099 族实证) ②wb_audit_log 自产面(action 族+本 run 时窗·interaction 行 aae011 NULL 只能按
 # action 收)——「本波自产物=0」硬项。
-sql(f"DELETE FROM tb91 WHERE atb91z>=20990000 AND atb91z<21000000")
-sql(f"DELETE FROM tc92 WHERE atc900>=20990000 AND atc900<21000000")
-sql(f"DELETE FROM tc90_qdls WHERE atc900>=20990000 AND atc900<21000000")
+band_backup_delete("tb91", "atb91z>=20990000 AND atb91z<21000000", "s12band")
+band_backup_delete("tc92", "atc900>=20990000 AND atc900<21000000", "s12band")
+band_backup_delete("tc90_qdls", "atc900>=20990000 AND atc900<21000000", "s12band")
 # 人员链自产(§2-§6·ID18 本套件实体键·tb91@50000794 尾差实证=§12 旧圈只圈 2099 夹具
 # 域漏人员链): 先子后父 tb91→tc90_list→tc90→ac01→导入批行。
 # 课(263 实弹×3): ①模块级 atc900 已被 §11.2 克隆腿循环变量覆写——清场键不可复用业务
@@ -690,9 +712,19 @@ _t90q = ",".join(f"'{k}'" for k in _t90s.split(","))
 sql(f"DELETE FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s})")
 sql(f"DELETE FROM tc90_list WHERE atc900 IN ({_t90s})")
 sql(f"DELETE FROM tc90 WHERE aac002='{ID18}'")
-# §11.2 克隆腿面(263 实弹⑥·20991619-629 残留实证): 克隆行 aac002=ID18B(合成证号池每轮
-# 新号)≠ID18——主链键集抓不到, 补 ID18B 面(克隆腿只 INSERT tc90·无 tb91/list 伴生)。
-sql(f"DELETE FROM tc90 WHERE aac002='{ID18B}'")
+# §11.2 克隆腿面(263 实弹⑥·20991619-629 残留实证; 266 勘误升级): 固定值 aac002='{ID18B}'
+# 只抓当轮——ID18B 合成证号池每轮新号, 历轮滞留行漏网。改三条件键集批始抓存量
+# (2099 atc900 带+本套件证号族 22010219961105%+夹具名 aac003='回盘验证员'·真证撞卡需
+# 三条件同中才算=夹具安全+备份先行可逆), 删前收键集(删 tc90 后子查询空集课反向应用)。
+# 266 实弹勘误: 20991634/1635 两行系 api_coverage 回盘验证乙族(22010219961106%·其套件
+# 无 tc90 克隆清场), 非 ID18B 漏网——归因链见回执 266。
+_t90b = sql("SELECT COALESCE(string_agg(atc900::text,','),'0') FROM tc90 "
+            "WHERE atc900>=20990000 AND atc900<21000000 "
+            "AND aac002 LIKE '22010219961105%' AND aac003='回盘验证员'")
+if _t90b != "0":
+    band_backup_delete("tc90", f"atc900 IN ({_t90b})", "s12id18b")
+else:
+    sql(f"DELETE FROM tc90 WHERE aac002='{ID18B}'")
 sql(f"DELETE FROM ac01 WHERE aac002='{ID18}'")
 sql(f"DELETE FROM tc90_bp WHERE ace100={ace} OR aac002='{ID18}'")
 sql(f"DELETE FROM wb_audit_log WHERE aae036 > now() - interval '2 hours' AND ("
@@ -712,8 +744,17 @@ check("§12 清场零残留(bp+tb99+人员链+2099 域·恒行③自证)", sql(
     f"||'/'||(SELECT COUNT(*) FROM tc90_bp WHERE ace100={ace} OR aac002='{ID18}')"
     f"||'/'||(SELECT COUNT(*) FROM tc92 WHERE atc900>=20990000 AND atc900<21000000)"
     f"||'/'||(SELECT COUNT(*) FROM tc90_qdls WHERE atc900>=20990000 AND atc900<21000000)") == "0/0/0/0/0/0/0/0/0")
+# 266 防复发断言(20991634/1635 漏网课): 双克隆族(本套件回盘验证员+api_coverage 回盘验证乙)
+# 三条件(2099 带+证号族+夹具名)零残留——历轮滞留+跨套件滞留一并圈进。
+check("§12 2099 带克隆族双族零残留(266 防复发)", sql(
+    "SELECT (SELECT COUNT(*) FROM tc90 WHERE atc900>=20990000 AND atc900<21000000 "
+    "AND aac002 LIKE '22010219961105%' AND aac003='回盘验证员')"
+    "||'/'||(SELECT COUNT(*) FROM tc90 WHERE atc900>=20990000 AND atc900<21000000 "
+    "AND aac002 LIKE '22010219961106%' AND aac003='回盘验证乙')") == "0/0")
+_seq_head = sql("SELECT 21000000-last_value FROM pg_sequences WHERE sequencename='seq_tc90_atc900'")
 print(f"  [diag] tc900s={_t90s} ID18={ID18} ace={ace} "
-      f"tb91_residue={sql('SELECT count(*) FROM tb91 WHERE atb910>50000600')}")
+      f"tb91_residue={sql('SELECT count(*) FROM tb91 WHERE atb910>50000600')} "
+      f"seq_tc90_headroom_to_21000000={_seq_head}")
 
 passed = sum(1 for _, ok in results if ok)
 print(f"\n=== 结果: {passed}/{len(results)} PASS ===")
