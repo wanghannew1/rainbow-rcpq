@@ -6,6 +6,8 @@
 #   ⑦条件灰置键门行为双态(azaa/azab :disabled="!sel" 门闭=disabled 实证+零写·门开=真提交四断言)
 # 特别记录: tdgj 新增腿照打记录实际形态(旧端无新增键=新端扩展面·无发号通路 AA03 实体无生成器+PG 无序列·候裁申报)
 # azab 半成功口径: PG 行差+audit 为准不以 toast 为准(指导单 251 §二)
+# 恒行③声明(263 单·262 tb91 尾差课): 本探针自产物=运行时化自管——段尾逐段 DELETE 按发号 pk
+# (:121/:145/:173/:197/:218)+ab06 段位清(:321)+final 白名单对账零残留断言, 复跑自产物恒=0。
 import json, subprocess, sys
 from playwright.sync_api import sync_playwright
 
@@ -18,6 +20,16 @@ def pg1(sql):
     if r.returncode != 0:
         raise RuntimeError("PG FAIL: " + r.stderr[:300])
     return r.stdout.strip()
+
+AFTER = {}  # 263 单: 五步法③ AFTER 快照(族→全列 json)·cleanup 前 dump·harness 输入面
+def dump_after(tag, table, where):
+    """全列单行 json(row_to_json 自描述列名) — ORA 侧 O 链同列清单 TSV 拼接后归一比对。"""
+    r = subprocess.run(PGC[:-1] + ["-c",  # PGC 尾元=裸 '-c' 占位·去后补 '-c'+语句(263 实弹⑤: 缺 '-c' 时 psql 落交互模式静默空输出)
+        f"SELECT row_to_json(t)::text FROM (SELECT * FROM {table} WHERE {where} LIMIT 1) t"],
+        capture_output=True, text=True)
+    if r.returncode != 0:
+        raise RuntimeError("PG FAIL: " + r.stderr[:300])
+    AFTER[tag] = json.loads(r.stdout.strip()) if r.stdout.strip() else None
 
 out = {"steps": []}
 def step(name, ok, detail, soft=False):
@@ -118,6 +130,7 @@ with sync_playwright() as p:
     step("TDGB_modify_keep", abs(float(v94) - 0.30) < 1e-9 and int(pg1("SELECT count(*) FROM aa94")) == base["aa94"] + 1,
          {"v": v94, "form_pre": form_val_pre, "msg2": msg2, "req_hits": len(hit2),
           "verdict": "tdgb 修改腿不重选行(件2 机制同款 GRIDS 共用 saveG)"})
+    dump_after("TDGB_new", "aa94", f"aaa940={pk94}")
     pg1(f"DELETE FROM aa94 WHERE aaa940={pk94}")  # 段尾自管清场
     step("TDGB_cleanup", int(pg1("SELECT count(*) FROM aa94")) == base["aa94"], {"cleared": pk94})
 
@@ -142,6 +155,7 @@ with sync_playwright() as p:
          {"msg": msg, "req": hit[-1] if hit else None, "cnt": cnt, "newrow": newrow95,
           "verdict": "tdgc 新增腿: aa95 发号+PG 新行(aaa952 段值落库)"})
     shot(pg, "TDGC_insert")
+    dump_after("TDGC_new", "aa95", f"aaa950={newrow95.split('|')[0]}")
     pg1(f"DELETE FROM aa95 WHERE aaa950={newrow95.split('|')[0]}")
     step("TDGC_cleanup", int(pg1("SELECT count(*) FROM aa95")) == base["aa95"], {"cleared": newrow95.split("|")[0]})
 
@@ -170,6 +184,7 @@ with sync_playwright() as p:
           "seq": [seq98_pre, seq98_post], "audit": audit_last(),
           "verdict": "tdgg 新增腿: Long id 回植 @GeneratedValue 发号恢复(251 失误修复面·seq last 非 NULL)"})
     shot(pg, "TDGG_insert")
+    dump_after("TDGG_new", "aa98", f"id={newrow98.split('|')[0]}")
     pg1(f"DELETE FROM aa98 WHERE id={newrow98.split('|')[0]}")
     step("TDGG_cleanup", int(pg1("SELECT count(*) FROM aa98")) == base["aa98"], {"cleared": newrow98.split("|")[0]})
 
@@ -194,6 +209,7 @@ with sync_playwright() as p:
          {"msg": msg, "req": hit[-1] if hit else None, "cnt": cnt, "newrow": newrowh,
           "verdict": "tdgh 新增腿: fixed aaa991='1' 随行落库(段语义保持)+发号+audit"})
     shot(pg, "TDGH_insert")
+    dump_after("TDGH_new", "aa99", f"aaa990={newrowh.split('|')[0]}")
     pg1(f"DELETE FROM aa99 WHERE aaa990={newrowh.split('|')[0]}")
     step("TDGH_cleanup", int(pg1("SELECT count(*) FROM aa99")) == base["aa99"], {"cleared": newrowh.split("|")[0]})
 
@@ -215,6 +231,7 @@ with sync_playwright() as p:
          {"msg": msg, "req": hit[-1] if hit else None, "newrow": newrowi,
           "verdict": "tdgi 新增腿: fixed aaa991='2' 随行落库(双段同表互不污染)"})
     shot(pg, "TDGI_insert")
+    dump_after("TDGI_new", "aa99", f"aaa990={newrowi.split('|')[0]}")
     pg1(f"DELETE FROM aa99 WHERE aaa990={newrowi.split('|')[0]}")
     step("TDGI_cleanup", int(pg1("SELECT count(*) FROM aa99")) == base["aa99"], {"cleared": newrowi.split("|")[0]})
 
@@ -246,6 +263,7 @@ with sync_playwright() as p:
          soft=True)
     shot(pg, "TDGJ_add_absent")
     # 修改腿还原
+    dump_after("TDGJ_mod", "aa03", "aaa030=4")
     pg1("UPDATE aa03 SET aaa032=%s WHERE aaa030=4" % ("'"+v032_pre.replace("'", "''")+"'" if v032_pre != "<NULL>" else "NULL"))
     step("TDGJ_cleanup", pg1("SELECT coalesce(aaa032,'<NULL>') FROM aa03 WHERE aaa030=4") == v032_pre
          and int(pg1("SELECT count(*) FROM aa03 WHERE aaa031='wcp251tdgjnew'")) == 0,
@@ -283,6 +301,7 @@ with sync_playwright() as p:
          {"msg": msg, "req": hit[-1] if hit else None, "v": vaz, "audit": audit_last(),
           "verdict": "azaa 修改腿门开: saveUnitTree(merge+AB01_CHILD 索引重建)PG 行差+audit verbatim(隔离单位 20991201)"})
     shot(pg, "AZAA_modify")
+    dump_after("AZAA_mod", "ab01", "aab001=20991201")
     pg1("UPDATE ab01 SET aab998='998备注' WHERE aab001=20991201")
     step("AZAA_restore", pg1("SELECT coalesce(aab998,'<NULL>') FROM ab01 WHERE aab001=20991201") == "998备注", {"restored": "998备注"})
 
@@ -314,6 +333,7 @@ with sync_playwright() as p:
          {"msg": msg, "req": hit[-1] if hit else None, "v": vab, "audit": audit_last(),
           "verdict": "azab 修改腿门开: azabService.update→PRC_单位基本信息变更(PG 行差+audit 为准·半成功口径照单§二)"})
     shot(pg, "AZAB_modify")
+    dump_after("AZAB_mod", "ab01", "aab001=20991201")
     pg1("UPDATE ab01 SET aab998='998备注' WHERE aab001=20991201")
     # 还原+自管清场: ab01 还原+本批自产 AB06 审计行 DELETE(发号域>1e7·254 晨复核课:
     # azab 通道写 AB06 审计行=探针自产面, restore 只还原 ab01 不够, final 断言已加 ab06_res=0)
@@ -378,5 +398,10 @@ step("final_whitelist_accounting",
      and final["ab06_res"] == 0
      and final["ac01_final"] == "13333333333|<NULL>|11" and not final["pgerr"],
      final)
+out["after"] = AFTER  # 263 单五步法③: PG 侧 AFTER 快照随探针输出
+import os as _os
+_os.makedirs("/home/ubuntu/github/rainbow-rcpq/work/ddcp263", exist_ok=True)
+json.dump(AFTER, open("/home/ubuntu/github/rainbow-rcpq/work/ddcp263/pg_after_w1.json", "w"), ensure_ascii=False, indent=1, default=str)
+
 json.dump(out, open(W + "/probe_write_W2.json", "w"), ensure_ascii=False, indent=1)
 print("VERDICT:", "PASS" if all(s["ok"] for s in out["steps"]) else "PASS* (soft 记录段含)" if all(s["ok"] or s.get("ok") is False for s in out["steps"]) else "FAIL")

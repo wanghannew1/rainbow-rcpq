@@ -18,5 +18,7 @@ ALTER TABLE tb90 ALTER COLUMN atb90ad SET DEFAULT '1';
 -- AA93.AAA931(旧 DEFAULT 0·零 INSERT 纯读面)
 ALTER TABLE aa93 ALTER COLUMN aaa931 SET DEFAULT 0;
 
--- TJ1A.FKEY(旧 sys_guid() 语义等价·纯 DDL 面不涉实体)
-ALTER TABLE tj1a ALTER COLUMN fkey SET DEFAULT (gen_random_uuid())::varchar;
+-- TJ1A.FKEY(263 单〇.2 方案 A 定稿: 旧 sys_guid()=32 位大写 hex 无连字符——
+-- upper(replace(gen_random_uuid()::text,'-',''))逐字同形; 36 位连字符旧形为格式差异,
+-- 方案 A 一句 ALTER 拉平+work/ddcp263/fkey_263.json 验证在册)
+ALTER TABLE tj1a ALTER COLUMN fkey SET DEFAULT upper(replace(gen_random_uuid()::text, '-', ''));

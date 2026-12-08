@@ -667,11 +667,53 @@ check("§12 透传落 TB99: aaa030/aaa031+抬头 atb99y", sql(
     f"SELECT COALESCE(aaa030::text,'-')||'/'||aaa031||'/'||atb99y FROM tb99 WHERE atb990={T990}"
     ) == f"{AAA030_12}/{AAA031_12}/bc138e2e发票抬头")
 # 清场: 本 run 圈定(冒烟铁律: 禁跨 run LIKE 计数——清场同圈定) bp 批次行+TB99 落行物理删
+# 263 单恒行③运行时化(262 验收移交·tb91 尾差 8 行课): 补收 ①tb91 审核链自产行(2099 隔离域
+# 段位谓词·atb91z 挂本套件 2099 夹具 tc90 族·历史 §12 只清 bp+tb99 漏了审核链落表=262 尾差
+# 2099 族实证) ②wb_audit_log 自产面(action 族+本 run 时窗·interaction 行 aae011 NULL 只能按
+# action 收)——「本波自产物=0」硬项。
+sql(f"DELETE FROM tb91 WHERE atb91z>=20990000 AND atb91z<21000000")
+sql(f"DELETE FROM tc92 WHERE atc900>=20990000 AND atc900<21000000")
+sql(f"DELETE FROM tc90_qdls WHERE atc900>=20990000 AND atc900<21000000")
+# 人员链自产(§2-§6·ID18 本套件实体键·tb91@50000794 尾差实证=§12 旧圈只圈 2099 夹具
+# 域漏人员链): 先子后父 tb91→tc90_list→tc90→ac01→导入批行。
+# 课(263 实弹×3): ①模块级 atc900 已被 §11.2 克隆腿循环变量覆写——清场键不可复用业务
+# 变量, 删前自查自持键; ②MAX(atc900) 单键抓错主链——ID18 名下多行(主链+克隆滞留),
+# MAX 取到滞留行则主链 tb91 漏删(50000794→800 连环实证)→改键集 IN 全列删, 删 tc90
+# 前先收键集(tc90 删后子查询空集·NOT IN 恒真课反向应用); 空集兜底 '0' 占位。
+# ③tb91 的 atb91z 语义随写侧漂移: 新签/终止族=atc900, bp4 变更族=atc920 变更单号
+# (TdbpImportCases:1629 实锚)——属主键=tb91.atb900 列(=str(atc900) 同插), 清场/
+# 断言双键域 atb900+atb91z 才齐。tc92(变更单)/tc90_qdls(签订历史)同夹具段全收。
+_t90s = sql(f"SELECT COALESCE(string_agg(atc900::text,','),'0') FROM tc90 WHERE aac002='{ID18}'")
+# tb91.atb900=varchar(实体 String 列·bp4 写 str(atc900))——数字串键集须引号包裹, 裸 IN
+# 撞 varchar=integer 无操作符(263 实弹④)
+_t90q = ",".join(f"'{k}'" for k in _t90s.split(","))
+sql(f"DELETE FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s})")
+sql(f"DELETE FROM tc90_list WHERE atc900 IN ({_t90s})")
+sql(f"DELETE FROM tc90 WHERE aac002='{ID18}'")
+# §11.2 克隆腿面(263 实弹⑥·20991619-629 残留实证): 克隆行 aac002=ID18B(合成证号池每轮
+# 新号)≠ID18——主链键集抓不到, 补 ID18B 面(克隆腿只 INSERT tc90·无 tb91/list 伴生)。
+sql(f"DELETE FROM tc90 WHERE aac002='{ID18B}'")
+sql(f"DELETE FROM ac01 WHERE aac002='{ID18}'")
+sql(f"DELETE FROM tc90_bp WHERE ace100={ace} OR aac002='{ID18}'")
+sql(f"DELETE FROM wb_audit_log WHERE aae036 > now() - interval '2 hours' AND ("
+    f"action LIKE 'proc:PKG_派遣批量导入%' OR action LIKE 'proc:PKG_IMP%' "
+    f"OR action LIKE 'proc:PKG_费用结算%' OR action LIKE 'interaction:%xinqcl%' "
+    f"OR target LIKE '%20991443%' OR target LIKE '%20991444%')")
 sql(f"DELETE FROM tb99_bp WHERE ace100={ACE12}")
 sql(f"DELETE FROM tb99 WHERE atb990={T990}")
-check("§12 清场零残留(bp+tb99)", sql(
+check("§12 清场零残留(bp+tb99+人员链+2099 域·恒行③自证)", sql(
     f"SELECT (SELECT COUNT(*) FROM tb99_bp WHERE ace100={ACE12})"
-    f"||'/'||(SELECT COUNT(*) FROM tb99 WHERE atb990={T990})") == "0/0")
+    f"||'/'||(SELECT COUNT(*) FROM tb99 WHERE atb990={T990})"
+    f"||'/'||(SELECT COUNT(*) FROM tb91 WHERE (atb900 IN ({_t90q}) OR atb91z IN ({_t90s})) "
+    f"OR (atb91z>=20990000 AND atb91z<21000000))"
+    f"||'/'||(SELECT COUNT(*) FROM tc90 WHERE aac002='{ID18}' OR aac002='{ID18B}')"
+    f"||'/'||(SELECT COUNT(*) FROM ac01 WHERE aac002='{ID18}')"
+    f"||'/'||(SELECT COUNT(*) FROM tc90_list WHERE atc900 IN ({_t90s}))"
+    f"||'/'||(SELECT COUNT(*) FROM tc90_bp WHERE ace100={ace} OR aac002='{ID18}')"
+    f"||'/'||(SELECT COUNT(*) FROM tc92 WHERE atc900>=20990000 AND atc900<21000000)"
+    f"||'/'||(SELECT COUNT(*) FROM tc90_qdls WHERE atc900>=20990000 AND atc900<21000000)") == "0/0/0/0/0/0/0/0/0")
+print(f"  [diag] tc900s={_t90s} ID18={ID18} ace={ace} "
+      f"tb91_residue={sql('SELECT count(*) FROM tb91 WHERE atb910>50000600')}")
 
 passed = sum(1 for _, ok in results if ok)
 print(f"\n=== 结果: {passed}/{len(results)} PASS ===")

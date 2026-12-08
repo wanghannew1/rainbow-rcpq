@@ -14,7 +14,10 @@
 恒行(冒烟桩十三课·段位谓词有界+自产物即产即清):
   - PG atb900=SEQ 1e7 段自产(响应捕获 pk·按 pk 清); tb91=SEQ 5e7 段自产(按 pk 清);
     ORA=90020001 单键有界(9e7 预留段 90000000-94999999 在册); wb_audit_log 按
-    target LIKE 自产键+当日窗清。终态两侧零残留断言(可复跑)。
+    action+当日窗清(interaction 行 aae011/target 均 NULL·裸 target LIKE 撞旧 e2e
+    数字巧合课)。终态两侧零残留断言(可复跑)。
+恒行③声明(263 单·262 tb91 尾差课): 本探针自产物=批尾自收(业务行按响应 pk 精确删
+  +audit 按 action+时窗)+零残留断言=运行时化本体, 复跑自产物恒=0。
 用法: python3 scripts/probe_261_fixcheck.py
 输出: work/ddcp261/fixcheck_261.json
 """

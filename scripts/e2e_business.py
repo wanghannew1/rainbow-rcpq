@@ -71,6 +71,18 @@ while (sql(f"SELECT COUNT(*) FROM ac01 WHERE aac002='{ID18}'") not in ("0", "")
     ID18 = gen_id(_seq)
 NAME = "端到端验证员"
 
+# 263 单恒行③运行时化(262 验收移交·tb91 尾差 8 行=历跑自产物堆积课): 批始基线快照,
+# 步骤 12 按 本批实体键(ID18/ace 族/atc900)+段位谓词(atb970/atb990>批始 max·有界)自收
+# 全部自产物→「本波自产物=0」批尾硬断言。
+B0 = {
+    "tb97": sql("SELECT coalesce(max(atb970),0) FROM tb97"),
+    "tb99": sql("SELECT coalesce(max(atb990),0) FROM tb99"),
+    "aa95": sql("SELECT count(*) FROM aa95"),
+    "aa96": sql("SELECT count(*) FROM aa96"),
+    "ab06": sql("SELECT coalesce(max(id),0) FROM ab06"),
+    "ts": sql("SELECT to_char(now(),'YYYY-MM-DD HH24:MI:SS')"),
+}
+
 step(0, "准备: 合法测试身份证 + 批次号")
 print("  身份证:", ID18, " (按当天日期生成, 重跑不冲突)")
 ace = sql("SELECT nextval('seq_ce10_ace100')")
@@ -204,6 +216,53 @@ check("终止生效(atb90r=2+终止日期)", term.startswith("2/2028-12-31"), te
 # 桥单 025 加固: jynum 仅在终止提交 atb90r='3' 门内赋值——非空即终止实弹指纹(防出生值虚绿, 回执 024)
 check("终止实弹指纹(jynum 非空)", "NULL" not in term and term.count("/") >= 2 and term.split("/")[2] not in ("-", ""), term)
 check("终止审核流水(23)", tb9123.startswith("23"), tb9123)
+
+step(12, "自清场(263 单恒行③运行时化·262 tb91 尾差 8 行课)")
+# 删面=本批自产物, 谓词三类: ①本批实体键(aac002=ID18/atc900/ace100 IN 本批 ace 族——ID18
+# 每跑新生成不可能撞存量=主键甄别非业务值匹配) ②段位有界(atb970/atb990>批始 max=
+# 本批 nextval 发号) ③audit 按 action 族+时窗。先子后父; aa95/aa96/ab06 断言零增量。
+A0 = B0["ts"].replace(" ", "T")  # audit 时窗下界
+del_aces = ",".join({str(x) for x in (ace, ace97, ace99, ace3, ace1) if x})
+# 课(263 实弹·tb91@50000802 残留定谳): 续签提交(步骤 10)就地更新主链不插新行不写
+# tb91(TdbpImportCases.commitRenewImport 实锚)——但 tb91.atb91z 语义随写侧漂移:
+# bp4 变更族挂 atc920 变更单号, 属主键=tb91.atb900 列——双键域 atb900+atb91z 才齐;
+# 删 tc90 前先收 ID18 名下全键集(tc90 删后子查询空集→NOT IN 恒真课反向应用);
+# 空集兜底 '0' 占位。
+_t90s = sql(f"SELECT COALESCE(string_agg(atc900::text,','),'0') FROM tc90 WHERE aac002='{ID18}'")
+# tb91.atb900=varchar(bp4 写 str(atc900))——引号包裹防 varchar=integer 无操作符(263 实弹④)
+_t90q = ",".join(f"'{k}'" for k in _t90s.split(","))
+for q in (
+    f"DELETE FROM tc93_bp1 WHERE ace100 IN ({del_aces}) OR aac002='{ID18}'",
+    f"DELETE FROM tc93 WHERE atc900 IN ({_t90s})",
+    f"DELETE FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s})",
+    f"DELETE FROM tc90_qdls WHERE atc900 IN ({_t90s})",
+    f"DELETE FROM tc90 WHERE aac002='{ID18}'",
+    f"DELETE FROM ac01 WHERE aac002='{ID18}'",
+    f"DELETE FROM tb97 WHERE atb970>{B0['tb97']}",          # 段位: 本批到账发号
+    f"DELETE FROM tb99 WHERE atb990>{B0['tb99']}",          # 段位: 本批发票发号
+    f"DELETE FROM tb97_bp WHERE ace100 IN ({del_aces})",
+    f"DELETE FROM tb99_bp WHERE ace100 IN ({del_aces})",
+    f"DELETE FROM tc90_bp WHERE aac002='{ID18}' OR ace100 IN ({del_aces})",
+    f"DELETE FROM tc90_bp1 WHERE aac002='{ID18}' OR ace100 IN ({del_aces})",
+    f"DELETE FROM tc90_bp3 WHERE aac002='{ID18}' OR ace100 IN ({del_aces})",
+    f"""DELETE FROM wb_audit_log WHERE aae036 >= '{B0["ts"]}'::timestamp AND (
+        action LIKE 'interaction:REQ-tdbf%' OR action LIKE 'interaction:REQ-tddd%'
+        OR action LIKE 'proc:PKG_派遣批量导入%' OR action LIKE 'proc:PKG_人才派遣公共%')""",
+):
+    sql(q)
+zz = sql(f"""SELECT (SELECT COUNT(*) FROM ac01 WHERE aac002='{ID18}')
+  ||'/'||(SELECT COUNT(*) FROM tc90 WHERE aac002='{ID18}')
+  ||'/'||(SELECT COUNT(*) FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s}))
+  ||'/'||(SELECT COUNT(*) FROM tc93 WHERE atc900 IN ({_t90s}))
+  ||'/'||(SELECT COUNT(*) FROM tb97 WHERE atb970>{B0['tb97']})
+  ||'/'||(SELECT COUNT(*) FROM tb99 WHERE atb990>{B0['tb99']})
+  ||'/'||(SELECT COUNT(*) FROM wb_audit_log WHERE aae036 >= '{B0["ts"]}'::timestamp
+          AND action LIKE 'proc:PKG_派遣批量导入%')""")
+check("自清场零残留(七表)", zz == "0/0/0/0/0/0/0", zz)
+_a95, _a96 = sql("SELECT count(*) FROM aa95"), sql("SELECT count(*) FROM aa96")
+check("aa95/aa96 零增量", _a95 == B0["aa95"] and _a96 == B0["aa96"],
+      f"aa95 {B0['aa95']}->{_a95} aa96 {B0['aa96']}->{_a96}")
+check("ab06 零增量", sql(f"SELECT count(*) FROM ab06 WHERE id>{B0['ab06']}") == "0")
 
 print("\n" + "=" * 60)
 fails = [r for r in results if not r[1]]
