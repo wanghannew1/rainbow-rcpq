@@ -1,7 +1,7 @@
 # I020-tdgi 超龄退休提醒——B1 第 56 份全键级（237 批·2026-12-08）
 
 > worklist 位 55 `{"in":"I020","code":"tdgi","n":1,"title":"超龄年龄及退休提醒时间设置","risk":"结合部","vols":["10"],"rns":["R222"]}`
-> **判定＝已接（①1④2⑤1＝4 行档·立档 2）**·R222 判词「一致」判词域＝查询＋保存双腿通路（旧 24 行极简卷·I022 tdgj 同族形制）·新侧＝approval.js GRIDS 族 tdgi 页签（:42-:46 配置驱动＋saveG :111-:124 消费）
+> **判定＝已接（①1④2⑤1＝4 行档·立档 2）**·R222 判词「一致」判词域＝查询＋保存双腿通路（旧 24 行极简卷·I022 tdgj 同族形制）·新侧＝approval.js GRIDS 族 tdgi 页签（:42-:46 配置驱动＋saveG :111-:122〔x2③ 241 验收勘正：函数体实终 :122·:123 空行 :124 注释行原误并入区间·亲验 approval.js:111-:122〕 消费）
 > **aaa991='2' 预置过滤甄别定谳＝已随迁·非②P4 缺口**（§③ 实读后申报·fixed 机制＋probe220 运行时铁证双证）
 > **title 出入第四例申报候裁勿径改**（§⑨ 四证段·rns ["R222"] 不动·worklist title 不动·照位 48/49/53 先例）
 
@@ -10,7 +10,7 @@
 - **旧双腿**：tdgi_cont.js 24 行全卷亲读（grep -n 实钉）——page_init :1-:12〔:6 `getDS("aa99Store").setCondition("aaa991 ='2'")` 预置过滤＋**:7 `setInteraction("REQ-3363f6add78f46d4b3c0841e02d82aa6")`**＋:8-:10 `query(function(){ grid_1.getBinding().setDataStore(...) })`＝**进页自动查询**＋:12 connect btn_save_1→doSave1〕；doSave1 :13-24〔:16 `isModifiedAndValidate([grid_1])`＋**:17 `setInteraction("REQ-0b844c5b381e4377baee5ef9aed16d97")`**（update）＋:18 save＋:20「保存成功」〕。母锚 10册 :36 行 6 verbatim「6 ｜超龄退休提醒(tdgi)｜td/g/i/tdgi｜超龄年龄及退休提醒时间设置（审批.md:234…）｜aa99Store→AA99（td/g/i/aa99Store.ds.js:17）｜tdgi_cont.js:7（REQ-3363f6ad…）/:17（REQ-0b844c5b…）｜aa99Store/AA99 aaa991='2'→1 行｜一致｜」——**双 REQ 锚 :7/:17 verbatim 恰合零行漂**（grep -n 实钉复核）。
 - **ds 三证**：aa99Store.ds.js :17 rowSetName `com.neusoft.lemis.apps.entities.baseDB.A.AA99`（aaa990 主键「主键」）。
 - **新双腿已接（GRIDS 配置驱动）**：approval.js :42-:46 tdgi 项亲读——`label: "超龄退休提醒"`＋`area: "超龄年龄及退休提醒时间设置"`＋note「AA99 aaa991='2' 段(服务层存活页未实测卷 11)」＋g 配置 `{t:"AA99 超龄设置", store:"aa99Store", q:"REQ-3363f6add78f46d4b3c0841e02d82aa6", save:"REQ-0b844c5b381e4377baee5ef9aed16d97", pk:"aaa990", fixed:{aaa991:"2"}, cols:[aaa992,aaa993,aaa994,aaa995]}`——**q/save 双码各归恰合**：查询腿＝REQ-3363f6ad↔旧 :6·保存腿＝REQ-0b844c5b↔旧 :16。
-- **save 消费逻辑亲读**：saveG :111-:124 `if (!g.save) return warning("该页无保存通道(只读)")`（tdgi save 非空→有保存通道）＋:118 `api.interaction(g.save, {rows:[row], aae011:…})`＝**rows 整行消费**（I022 tdgj 同款形制·UpdateExecutor 元数据白名单）＋:119「已保存 (改 X 增 Y)」＋:120 loadG 刷新。
+- **save 消费逻辑亲读**：saveG :111-:122〔x2③ 241 验收勘正：函数体实终 :122·:123 空行 :124 注释行原误并入区间·亲验 approval.js:111-:122〕 `if (!g.save) return warning("该页无保存通道(只读)")`（tdgi save 非空→有保存通道）＋:118 `api.interaction(g.save, {rows:[row], aae011:…})`＝**rows 整行消费**（I022 tdgj 同款形制·UpdateExecutor 元数据白名单）＋:119「已保存 (改 X 增 Y)」＋:120 loadG 刷新。
 - **registry 双卡甄别**（恒行：卡数＝registry page 同前缀码数）：grep page=tdgi_cont.jsp 恰 2 卡（:3160/:3171）——REQ-3363f6ad＝type Q·method query·stores [aa99Store]；REQ-0b844c5b＝**type M·method update**·stores [aa99Store]——**码-键-函数三向恰合**（:12 save 键→doSave1→:16 REQ）。前缀甄别：`"REQ-tdgi` grep 计数=0（grep_exit=1 真值）＝**两码均哈希码非 tdgi 前缀码**（照 I022/I032 哈希码先例甄别·page 卡数恒行自洽）。
 - **probe220 运行时铁证**：URL verbatim `/interaction/REQ-3363f6add78f46d4b3c0841e02d82aa6?store=aa99Store&page=1&pageSize=10&aaa991=2`（点击 #tab-tdgi·**`&aaa991=2` fixed 参数进 URL 实锤**·reqs 在网）＋旧侧 `POST /rcpq/ria_pojo.do?method=action&` 进页自动查询铁证（REQ 码在 POST body·217 课形制）＋**保存键红线不点**。
 - **API 直击**：`/interaction/REQ-3363f6ad…?store=aa99Store&page=1&pageSize=1&aaa991=2` → routedTo=LemisBusinessMgrPoJo.query·store=aa99Store·**table=AA99**·cols_n=15·rows_n=1·**total=1**——恰合 10册「aaa991='2'→1 行」＋PG 同值（§⑩）。
