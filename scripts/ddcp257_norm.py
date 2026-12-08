@@ -95,10 +95,14 @@ def mirror_row_verdicts(a_row, b_row, *, mirror_exempt=None):
             continue  # 对偶列不在表·配对不形成
         covered.add(ax)
         covered.add(bx)
-        old_v = norm_null(a_row.get(ax))
+        # 第 20 跑对称化(259§一 W4 假 DIFF 课): 旧侧同构取值——旧行 baeX 非空优先(W4 夹具把章
+        # 种在 bae 面=两侧同文·tb91 旧行 bae 面被过程盖章), 否则同面 aaeX, 皆无=None。
+        # 257 场景不受影响(旧行 bae 面全 NULL→fallback aaeX=原行为)。不破坏跨面语义:
+        # 旧系统过程写 aae 面时旧行 baeX=NULL 仍取 aaeX。
+        old_v, old_face = stamp_val(a_row, ax, bx)
         new_v, face = stamp_val(b_row, ax, bx)
         label = f"MIRROR {ax}↔{bx}"
-        detail = f"old.{ax}={old_v!r} new[{face}]={new_v!r}"
+        detail = f"old[{old_face}]={old_v!r} new[{face}]={new_v!r}"
         if old_v is None and new_v is None:
             verdicts.append({"col": label, "verdict": "same", "rule": "R12-M",
                              "detail": detail + " 双侧未盖"})

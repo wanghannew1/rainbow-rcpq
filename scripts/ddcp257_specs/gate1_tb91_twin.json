@@ -1,8 +1,29 @@
-{"runid":"gate1",
- "title":"门1 tb91 双胞胎夹具自对拍(atb910=90000001·9e7段)",
- "input_ref":"两侧 tb91 直插同值夹具行(9e7 段); 定向规则面: aae036/bae036 同日异时刻(R3)·aae019 4101/4102 与 aae013 双侧异值(R6 豁免面)·aae011/bae011=jiaq 同值(R12)·aae017/aab00e/aab004/atb931/baz002 双 NULL(R4)",
- "tables":[
-  {"name":"tb91","where":"atb910>=90000000","pk":["atb910"],"match":"pk",
-   "code_cols":["atb911","atb912","aae022","bae022","bae019"],
-   "ts_cols":["aae036","bae036"],"date_cols":[],"calc_cols":[],"exempt":{}}
- ]}
+{
+ "runid": "gate1",
+ "title": "门1 tb91 双胞胎夹具自对拍(atb910=90000001·9e7段)",
+ "input_ref": "两侧 tb91 直插同值夹具行(9e7 段); 定向规则面: aae036/bae036 同日异时刻(R3)·aae019 4101/4102 与 aae013 双侧异值(R6 豁免面)·aae011/bae011=jiaq 同值(R12)·aae017/aab00e/aab004/atb931/baz002 双 NULL(R4)",
+ "tables": [
+  {
+   "name": "tb91",
+   "where": "atb910>=90000000 AND atb910<90013000",
+   "pk": [
+    "atb910"
+   ],
+   "match": "pk",
+   "code_cols": [
+    "atb911",
+    "atb912",
+    "aae022",
+    "bae022",
+    "bae019"
+   ],
+   "ts_cols": [
+    "aae036",
+    "bae036"
+   ],
+   "date_cols": [],
+   "calc_cols": [],
+   "exempt": {}
+  }
+ ]
+}
