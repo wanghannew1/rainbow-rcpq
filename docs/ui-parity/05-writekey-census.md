@@ -1,0 +1,252 @@
+# 写键普查清单终稿(249 单§三.1·三证合一·全面实弹底册)
+
+扫描面: static/js/pages/*.js 全部 el-button 写类键＋GRIDS save 通道码(键集口径=初稿 census_247 73 键)
+通道实码=函数体括号配平**全量**提取(interaction REQ/api.proc/api.wb)·registry 在册核=interactions.json 684 卡
+
+| 页面文件 | 键名 | 函数 | 类型 | 状态 | 通道实码 | registry | 灰置分类 | tip 要点 |
+|---|---|---|---|---|---|---|---|---|
+| approval.js | 新增 | newG | 增 | 活 | — | — |  | 旧端新增键映射 Q(开夹具表单); 249 件1 修后主键留空保存=序列发号 insert(原空串提交 detached persist 必 |
+| approval.js | 保存 | saveG | 改 | 活 | — | — |  | 'REQ update 通道 rows 整行 ('+ (p.g.save／／'') +')' |
+| approval.js | 删除 | — | 删 | 灰置 | — | — | 二阶段 | 未接线: 审批.md 删除键无独立接口信号; 铁律=逻辑删除(作废标记), 二阶段按改造清单处理 |
+| approval.js | 导出列表 | — | 导 | 灰置 | — | — | 二阶段 | 未接线: 无后端导出通道(报盘 POI 域另行评估) |
+| approval.js | 个人编号导入更新 | — | — | 灰置 | — | — | 二阶段 | 未接线: 旧端 tdgf_dialog_import 无注册码, 导入通道属 /import 域二阶段 |
+| approval.js | 保存 | saveAz | 改 | 条件灰置 | interaction:REQ-azaa_cont-ab01Store-Update | ✓ |  | REQ-azaa_cont-ab01Store-Update→azaaService.update→saveUnitTree(调 PRC_C |
+| approval.js | 联系人 | loadContacts | 写? | 条件灰置 | interaction:REQ-azaa_dialog_contact-ab07Store-query | ✓ |  | 弹窗: ab07Store 查询+doSave(saveContact) |
+| approval.js | 附件管理 | — | — | 灰置 | — | — | 二阶段 | 未接线: 附件上传域无后端通道 |
+| approval.js | 保存 | saveContact | 改 | 活 | interaction:REQ-azaa_dialog_contact-ab07Store-save | ✓ |  |  |
+| approval.js | 保存 | saveAzab | 改 | 条件灰置 | interaction:REQ-azab_cont-ab01Store-save | ✓ |  | REQ-azab_cont-ab01Store-save→azabService.update→PRC_单位基本信息变更(auditUnit |
+| approval.js | 信封打印 | — | — | 灰置 | — | — | 二阶段 | 未接线: 打印域无后端 |
+| approval.js | 附件管理 | — | — | 灰置 | — | — | 二阶段 | 未接线: 附件域无后端 |
+| approval.js | 暂存 | tdaaSave | 改 | 活 | interaction:REQ-tdaa_cont-Commit; interaction:REQ-tdaa_cont-Save | ✓ |  | REQ-tdaa_cont-Save→tdaaService.doSave{tb90,tb91} |
+| approval.js | 提交到审核 | tdaaSave | 写? | 活 | interaction:REQ-tdaa_cont-Commit; interaction:REQ-tdaa_cont-Save | ✓ |  | REQ-tdaa_cont-Commit→tdaaService.doCommit (旧 TB93 提交门未迁·新侧服务端自动建 TB93  |
+| approval.js | 清屏 | newTdaa | 写? | 活 | — | — |  | 弹窗 tb93 查询/保存 + 同步结算单元名称=PROC PRC_变更结算单元名称(069 移植真门) |
+| approval.js | 保存 | saveTb93 | 改 | 活 | interaction:REQ-tdaa_dialog_tb93-tb93Store-save | ✓ |  |  |
+| approval.js | 同步结算单元名称 | syncTb93 | 写? | 活 | proc:PKG_SYNCHR_UPDATE.PRC_变更结算单元名称 | ✓ |  | PROC PKG_SYNCHR_UPDATE.PRC_变更结算单元名称 (tb93/tc93/tc90 三表同改, 069 波 golden |
+| approval.js | 续签申请 | openXq | 写? | 活 | interaction:REQ-tdab_dialog_xq-tb90Store-Q | ✓ |  | 弹窗 xq: tb90Store_xq 查询 + doContinue{new,tmp,tb91} |
+| approval.js | 终/中止 | openZz | 写? | 活 | — | — |  | 弹窗 zz: tb90Store-Save update(atb90r='4') |
+| approval.js | 提交到审核 | tdbContinue | 写? | 活 | interaction:REQ-tdab_dialog_xq-tb90Store-Update | ✓ |  | REQ-tdab_dialog_xq-tb90Store-Update→tdabService.doContinue |
+| approval.js | 提交到审核 | tdbTerminate | 写? | 活 | interaction:REQ-tdab_dialog_zz-tb90Store-Save | ✓ |  | REQ-tdab_dialog_xq-tb90Store-Update→tdabService.doContinue |
+| approval.js | 提交到审核 | tdacCommit | 写? | 活 | interaction:REQ-tdac_cont-tb92Store-Save | ✓ |  | REQ-tdac_cont-tb92Store-Save (TB92 变更落库通道); AB01 组别 HQL 门在过程内 |
+| approval.js | 高级查询 | tdacQueryDlg | 写? | 活 | interaction:REQ-tdac_dialog_query-tb90Store-Q | ✓ |  | GET REQ-tdac_cont-tb90Store-Q; 高级查询弹窗 REQ-tdac_dialog_query |
+| approval.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-tdga_cont-aa92Store-Save | ✓ |  |  |
+| approval.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-tdga_cont-aa93Store-Save | ✓ |  |  |
+| approval.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-tdgb_cont-aa94Store-Save | ✓ |  |  |
+| approval.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-tdgc_cont-aa95Store-Save | ✓ |  |  |
+| approval.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-tdgg_cont-update | ✓ |  |  |
+| approval.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-a711678dd2f04e0ead33b960a4c9a070 | ✓ |  |  |
+| approval.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-0b844c5b381e4377baee5ef9aed16d97 | ✓ |  |  |
+| approval.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-bbfe0e465bbb4b0c8b5f31b90529b2ce | ✓ |  |  |
+| audit.js | 批量审核通过 | batchPass | 写? | 活 | — | — |  | 旧 doPass tdbd_cont.js:211-283 分桶忠实: '23'/'27'→PRC_员工终止审核_批量(终止业务落账 TC9 |
+| audit.js | 批量审核不通过 | batchNoPass | 写? | 活 | proc:PKG_人才派遣.PRC_员工批量审核不通过 | ✓ |  | 旧 doPass tdbd_cont.js:211-283 分桶忠实: '23'/'27'→PRC_员工终止审核_批量(终止业务落账 TC9 |
+| audit.js | 错误数据删除 | delError | 写? | 活 | proc:PKG_人才派遣.PRC_删除员工 | ✓ |  | 旧 doDel tdbd_cont.js:375-409: PRC_删除员工(atc900, 六表清理 TC90_LIST/TC90/TC9 |
+| audit.js | 报盘导出(江南) | expbz | 写? | 活 | — | — |  | 旧 doDel tdbd_cont.js:375-409: PRC_删除员工(atc900, 六表清理 TC90_LIST/TC90/TC9 |
+| audit.js | 报盘导出(江南-1) | expbz | 写? | 活 | — | — |  | 旧 doExpbz2 tdbd_cont.js:65-76: 同上 15 列, 条件 aaa030='2'(江南-1 户头); 旧 UI 未 |
+| audit.js | 批量通过 | batchPass2 | 写? | 活 | — | — |  | 审批.md 原文: 批量通过→proc PKG_RCPQ.PRC_COMFIRM_SH(真门) |
+| audit.js | 处理 | — | — | 条件灰置 | — | — |  |  |
+| audit.js | {{ st.dlg.d.save.label }} | (动态句柄) | 写? | 活 | — | — |  |  |
+| audit.js | 关闭 | (动态句柄) | 写? | 活 | — | — |  |  |
+| audit.js | 全 部 审 核 通 过 | passJs | 写? | 活 | proc:PKG_RCPQ_FZ.PRC_PASS_JS | ✓ |  | 旧 mxjs.js doPass :40-58→PKG_RCPQ_FZ.PRC_PASS_JS(atc900,'3'); 铁律1: 生产包体 |
+| audit.js | 审 核 不 通 过 | passJs | 写? | 活 | proc:PKG_RCPQ_FZ.PRC_PASS_JS | ✓ |  | 旧 mxjs.js doPassNo :16-34→PRC_PASS_JS(atc900,'4'); 文案 :27-30 verbatim |
+| audit.js | 关 闭 | (动态句柄) | 写? | 活 | — | — |  | 旧 mxjs.js doPassNo :16-34→PRC_PASS_JS(atc900,'4'); 文案 :27-30 verbatim |
+| calc.js | 计算 | run | 写? | 活 | proc:PKG_人才派遣公共.PRC_计算险金 | ✓ |  |  |
+| change.js | 校验+提交 | renewRun | 写? | 活 | proc:PKG_派遣批量导入.PRC_员工续签提交; proc:PKG_派遣批量导入.PRC_员工续签校验; wb:/batch/; wb:/renew-batch | ✓ |  | 匹配生效合同→写签订历史 TC90_QDLS+atc90f='2' |
+| change.js | 校验+提交 | termRun | 写? | 活 | proc:PKG_派遣批量导入.PRC_员工终止导入提交; proc:PKG_派遣批量导入.PRC_员工终止导入校验; wb:/batch/; wb:/terminate-batch | ✓ |  | PRC_员工终止导入提交: 报减名册/工资结束年月 atc90av/费用结束年月 aae003; 有效合同走审核 TB911=23 |
+| hire.js | ③ 生成批次 → 校验 → 提交 | run | 写? | 活 | proc:PKG_派遣批量导入.PRC_员工导入提交; proc:PKG_派遣批量导入.PRC_员工导入校验; wb:/batch/; wb:/hire-batch | ✓ |  | PRC_员工导入校验/PRC_员工导入提交; 新系统合并为一键(新签批次 TC90_BP→TB91 待审) |
+| hz.js | 生成名册并推送 | push | 写? | 条件灰置 | wb:/hz/push | ✓ |  | 旧报增名册导入为生产即 INVALID 死包未移植; 新系统由合同推导推送 TC9W(等效替代) |
+| hz.js | 审核通过(勾选) | pass | 写? | 活 | wb:/hz/pass | ✓ |  | tc90.atc90p='0'; TC9W 更新沿用旧系统报错行为 |
+| hz.js | 延续至下月(勾选) | nextMonth | 写? | 活 | wb:/hz/next | ✓ |  | tc90.aaa201 社保参保年月+1; TC9W 更新沿用旧系统报错行为 |
+| hz.js | {{ isHf() ? "登记回盘结果" : "报增成功" }} | openOk | 写? | 活 | — | — |  | isHf() ? '写 TC9W_BP02 正常行(基数/比例缺省=名册值), 异动回盘校验→提交后更新 TC90.ATC90W/AAA00 |
+| hz.js | 报增失败 | confirmNo | 其他写 | 活 | wb:/hz/confirm | ✓ |  | 登记异议(aaa90w='2'+原因), 回盘提交后转参保异议 |
+| hz.js | {{ isHf() ? "异动校验" : "成功校验" }} | check | 写? | 活 | — | — |  | isHf() ? '已移植过程 PRC_公积金异动回盘校验(清洗+匹配+编号/比例校验; W0#1: 旧校验尾置终态被注释→移至提交后)'  |
+| hz.js | 回盘提交 | commit | 写? | 活 | — | — |  | isHf() ? '已移植过程 PRC_公积金异动回盘提交(参保成功回写 TC90.ATC90W/AAA004/比例/基数+停保+TC90_ |
+| hz.js | 封存校验 | fcCheck | 写? | 活 | — | — |  | 封存校验净效果=文本清洗(旧系统逐行结果回写被注释, 忠实); 封存提交回写 TC90.AAA004(ATC90W='2'时同时清) + 桶 |
+| hz.js | 封存提交 | fcCommit | 写? | 活 | — | — |  | 封存校验净效果=文本清洗(旧系统逐行结果回写被注释, 忠实); 封存提交回写 TC90.AAA004(ATC90W='2'时同时清) + 桶 |
+| hz.js | 异议校验 | yyCheck | 写? | 活 | — | — |  | 异议校验: ABP003 含'100066835'+'状态封存'→启封, 否则异议; 提交: 启封置 TC9U.ATC9U1='2'/ATC |
+| hz.js | 异议提交 | yyCommit | 写? | 活 | — | — |  | 异议校验: ABP003 含'100066835'+'状态封存'→启封, 否则异议; 提交: 启封置 TC9U.ATC9U1='2'/ATC |
+| hz.js | 补差校验 | bjCheck | 写? | 活 | proc:PKG_保险人员增减.PRC_省医保基数补差回盘校验 | ✓ |  | 已移植过程 PRC_省医保基数补差回盘校验/提交(按 AAA005 医保个人编号匹配+当月 TC93 校验; 提交重建 TJ0B2 台账,  |
+| hz.js | 补差提交 | bjCommit | 写? | 活 | proc:PKG_保险人员增减.PRC_省医保基数补差回盘提交 | ✓ |  | 已移植过程 PRC_省医保基数补差回盘校验/提交(按 AAA005 医保个人编号匹配+当月 TC93 校验; 提交重建 TJ0B2 台账,  |
+| hz.js | 补差确认 | buchaQueRen | 其他写 | 活 | proc:PKG_保险人员增减.PRC_保险补差确认 | ✓ |  | 已移植过程 PRC_省医保基数补差回盘校验/提交(按 AAA005 医保个人编号匹配+当月 TC93 校验; 提交重建 TJ0B2 台账,  |
+| hz.js | 取消确认 | buchaQueRen | 写? | 活 | proc:PKG_保险人员增减.PRC_保险补差确认 | ✓ |  | 已移植过程 PRC_省医保基数补差回盘校验/提交(按 AAA005 医保个人编号匹配+当月 TC93 校验; 提交重建 TJ0B2 台账,  |
+| hz.js | 工资表生成 | gzb | 写? | 活 | proc:PKG_保险人员增减.PRC_省医保工资表 | ✓ |  | 已移植过程 PRC_省医保工资表(重建 TC9W_BP07, 险金引擎计算五险扣款; 当月已回盘则拒绝) |
+| hz.js | 减免校验 | gsJmCheck | 写? | 活 | proc:PKG_保险人员增减.PRC_省工伤减免校验 | ✓ |  | 已移植过程 PRC_省工伤减免校验/提交(按 AAA009 编号匹配+TC09 重建; 额度/合计零值拒) |
+| hz.js | 减免提交 | gsJmCommit | 写? | 活 | proc:PKG_保险人员增减.PRC_省工伤减免提交 | ✓ |  | 已移植过程 PRC_省工伤减免校验/提交(按 AAA009 编号匹配+TC09 重建; 额度/合计零值拒) |
+| hz.js | 补差校验 | gsBcCheck | 写? | 活 | proc:PKG_保险人员增减.PRC_省工伤基数补差回盘校验 | ✓ |  | 已移植过程 PRC_省工伤基数补差回盘校验/提交(跨年所属期逐月摊分 TJ0B3; 缺月校验仍置'3'忠实; 旧 DELETE TJ0B3  |
+| hz.js | 补差提交 | gsBcCommit | 写? | 活 | proc:PKG_保险人员增减.PRC_省工伤基数补差回盘提交 | ✓ |  | 已移植过程 PRC_省工伤基数补差回盘校验/提交(跨年所属期逐月摊分 TJ0B3; 缺月校验仍置'3'忠实; 旧 DELETE TJ0B3  |
+| hz.js | 补差确认 | buchaQueRen | 其他写 | 活 | proc:PKG_保险人员增减.PRC_保险补差确认 | ✓ |  | 已移植过程 PRC_省工伤基数补差回盘校验/提交(跨年所属期逐月摊分 TJ0B3; 缺月校验仍置'3'忠实; 旧 DELETE TJ0B3  |
+| hz.js | 取消确认 | buchaQueRen | 写? | 活 | proc:PKG_保险人员增减.PRC_保险补差确认 | ✓ |  | 已移植过程 PRC_省工伤基数补差回盘校验/提交(跨年所属期逐月摊分 TJ0B3; 缺月校验仍置'3'忠实; 旧 DELETE TJ0B3  |
+| hz.js | 取消 | (动态句柄) | 取消 | 活 | — | — |  |  |
+| hz.js | 登记 | saveOk | 写? | 活 | wb:/hz/confirm | ✓ |  |  |
+| imports.js | 下载模板 | downloadTemplate | 写? | 活 | — | — |  | '东软: 弹窗[模板下载]键下发静态 .xls; 新系统由 sys_import_mapping 配置反向生成 xlsx, 列头=映射中文名 |
+| imports.js | 校验 | check | 写? | 条件灰置 | — | — |  | t.check + ' — 逐行身份证解析/代码项比对/有效合同冲突等, 结果写回批次行 ace10a(3 过/2 拒+ace10b 原因) |
+| imports.js | 提交 | commit | 提交 | 条件灰置 | — | — |  | t.commit + ' — ' + t.note |
+| insure.js | 社保退休停保 | sbStop | 写? | 活 | — | — |  | TC90.ATC90P='1'+AAA204/AAA209=停保年月; 停保年月 yyyymm 格式校验 |
+| insure.js | 医保退休停保 | ybStop | 写? | 活 | — | — |  | 市属 ATC90PA='1'/省 '0'+AAA602/604/609=AAC008 追加'80'(退休标识) |
+| insure.js | 生成补收基数 | bushou | 写? | 活 | proc:PKG_人才派遣公共.PRC_保险补收基数_个人 | ✓ |  | 三段(社保/医保仅省/公积金)按年分段写 TC08; 本年段不写=源语义; 重跑幂等(UK_TC08) |
+| insure.js | 变更参保地 | biangeng | 写? | 活 | — | — |  | 守卫链(属地未变/未选参保/未参保成功/当月已结算)+旧合同置'5'跨险种'4'+新合同发号; 属地字典暂缓=忠实逗号串语义 |
+| jishu.js | 核对 | hd | 写? | 活 | proc:PKG_缴费基数.PRC_ | ✓ |  | 资格判定(SYSDATE 年度窗口)+申报基数核对, AAE214 置 3/0 |
+| jishu.js | 确认 | qr | 其他写 | 活 | proc:PKG_缴费基数.PRC_ | ✓ |  | 基数落 TC90 + AA97 置'1'+经办件套; 仅对 AAE214='3' 行生效 |
+| jishu.js | 校验 | impCheck | 写? | 活 | proc:PKG_缴费基数.PRC_基数导入校验 | ✓ |  | Excel 导入面(lemis.imp)属旧系统; 本页消费其产物 AA97_BP(ACE100 批次) |
+| jishu.js | 提交 | impCommit | 提交 | 活 | proc:PKG_缴费基数.PRC_基数导入提交 | ✓ |  | AA97 落库(属地择一)+AA97_BP 置'1'; UK 命中走 UPDATE(已确认线 AAE214=1 不覆写) |
+| jishu.js | 生成模板 | sxTemplate | 写? | 活 | proc:PKG_缴费基数.PRC_公积金基数上下限模板 | ✓ |  | AA98 省市现窗×TC90 候选出窗员工→TC0A_BP01(导出弹窗属旧系统 Excel 面) |
+| jishu.js | 校验 | sxCheck | 写? | 活 | proc:PKG_缴费基数.PRC_公积金基数上下限调整校验 | ✓ |  | 校验: 比例{12,7}整数段+补缴三查+只查省限出窗; 提交: TC0A 落库+UK 命中 UPDATE(已审不覆写) |
+| jishu.js | 提交 | sxCommit | 提交 | 活 | proc:PKG_缴费基数.PRC_公积金基数上下限调整提交 | ✓ |  | 校验: 比例{12,7}整数段+补缴三查+只查省限出窗; 提交: TC0A 落库+UK 命中 UPDATE(已审不覆写) |
+| jishu.js | 通过 | audit | 审 | 活 | proc:PKG_缴费基数.PRC_公积金基数上下限调整审核 | ✓ |  | 通过: TC90.AAA303←AAA303_1+AA97 同步+AA97_BG 台账; 驳/取消已审态回滚; 转款已确认(TJ0D1/TJ |
+| jishu.js | 驳回 | audit | 审 | 活 | proc:PKG_缴费基数.PRC_公积金基数上下限调整审核 | ✓ |  | 通过: TC90.AAA303←AAA303_1+AA97 同步+AA97_BG 台账; 驳/取消已审态回滚; 转款已确认(TJ0D1/TJ |
+| jishu.js | 取消审核 | audit | 取消 | 活 | proc:PKG_缴费基数.PRC_公积金基数上下限调整审核 | ✓ |  | 通过: TC90.AAA303←AAA303_1+AA97 同步+AA97_BG 台账; 驳/取消已审态回滚; 转款已确认(TJ0D1/TJ |
+| jishu.js | 生成清单 | wsbGen | 写? | 活 | proc:PKG_缴费基数.PRC_ | ✓ |  | 按单元生成 AA97_DW 清单+AA97_GR 名册(资格判定+已申报排除); 名册弹窗属旧系统 Excel 面 |
+| jishu.js | 查询清单 | wsbLoad | 写? | 活 | — | — |  | 按单元生成 AA97_DW 清单+AA97_GR 名册(资格判定+已申报排除); 名册弹窗属旧系统 Excel 面 |
+| money.js | 导入 TB97 | arriveRun | 写? | 活 | proc:PKG_派遣批量导入.PRC_工行到账导入提交; proc:PKG_派遣批量导入.PRC_工行到账导入校验; wb:/arrival-batch; wb:/batch/ | ✓ |  | 银行回单 Excel→TB97_BP→TB97, 新系统工作台化 |
+| money.js | 下载模板 | downloadBankTemplate | 写? | 活 | — | — |  | '东软: 银行弹窗[模板下载]; 新系统由 sys_import_mapping 反向生成(' + curBank().sheet + ') |
+| money.js | 上传导入 | uploadBank | 写? | 条件灰置 | wb:/batch/ | ✓ |  | '东软: 银行弹窗[模板下载]; 新系统由 sys_import_mapping 反向生成(' + curBank().sheet + ') |
+| money.js | 校验 | checkBank | 写? | 条件灰置 | proc:PKG_派遣批量导入.; wb:/batch/ | ✓ |  | curBank().check + ' — 日期/金额格式逐行检查, 结果写回批次行' |
+| money.js | 提交 | commitBank | 提交 | 条件灰置 | proc:PKG_派遣批量导入.; wb:/batch/ | ✓ |  | curBank().commit + ' — 批次行落 TB97(atc900=-1 待核销哨兵), 之后在下方到账认领选员工确认' |
+| money.js | 导入 TB99 | invoiceRun | 写? | 活 | proc:PKG_派遣批量导入.PRC_发票导入提交; proc:PKG_派遣批量导入.PRC_发票导入校验; wb:/batch/; wb:/invoice-batch | ✓ |  | 发票 Excel→TB99_BP→TB99, 8 类费项目金额合计生成 atb993 项目编码串 |
+| money.js | 确认认领 | claimConfirm | 写? | 活 | wb:/claim-confirm | ✓ |  | 旧 doCon: 守卫(已核销不可确认)→八列回填+ATB976 1→2; 已核销报『存在已经核销的，进行确认操作!』 |
+| money.js | 取消确认 | claimUnconfirm | 写? | 活 | wb:/claim-unconfirm | ✓ |  | 旧 doDel: atc900 回 -1+八列清空+ATB976 2→1; 弹窗文案『删除』系旧怪癖忠实; 已核销报『无法批量取消!』 |
+| money.js | 删除选中 | arrivalDelete | 写? | 条件灰置 | wb:/arrival-delete | ✓ |  | 旧 doDel: 守卫 atb972>0 已核销不可删(无 dstatus 限定)→DSTATUS='-1' 逻辑删; 报『有的已核销欠费， |
+| money.js | 删除 | invoiceDelete | 删 | 活 | wb:/invoices/delete | ✓ |  |  |
+| query.js | 查询 | azbaSearch | 写? | 活 | interaction:REQ-azba_cont-ac01Store-Query | ✓ |  |  |
+| query.js | 保存变更 | azbaSave | 改 | 活 | interaction:REQ-azba_cont-ac01Store-Save | ✓ |  | REQ-azba_cont-ac01Store-Save→AzbaService.changeJbxx(整行 update 通道) |
+| query.js | (GRIDS save 通道) | saveG | 改 | 活 | interaction:REQ-09cae331c8154ee49d34302fde2f5528 | ✓ |  |  |
+| report.js | 生成名单 | gen | 提交 | 活 | — | — |  | 'PROC '+ZR+K.gen+'(aaa030+aae002+flag='+K.flag+'+aae011+'+K.param+'=参保 |
+| report.js | 报增员工 | emp | 写? | 条件灰置 | — | — |  | 'PROC '+ZR+K.emp+'(id=atc900+aae002+aaa030+aaa020=参保属地12位+aae011; 旧页面传 |
+| report.js | 确认可报盘 | — | — | 灰置 | — | — | 缺陷候选(后端缺口在途) | 需后端: PKG_人才派遣.PRC_COM_TC9W 在册但配套增减确认 proc 缺(9 件清单随回执)——整键待核发后接线 |
+| report.js | 过月撤销/批量修改/导入 | — | — | 灰置 | — | — | 缺陷候选(后端缺口在途) | 需后端: 增减确认/过月/过月撤销 3 proc 本险种缺(清单随回执); 批量修改/导入=旧端映射 Q 无独立后端 |
+| report.js | 查询 | yyLoad | 写? | 活 | interaction:REQ-tdcan_cont-tc9wStore-Q | ✓ |  | GET REQ-tdcan_cont-tc9wStore-Q (tc9wStore_grid) 只读 |
+| salary.js | 一键: 编制 → 核对 → 提交 | run | 写? | 活 | proc:PKG_IMP.PRC_CHECK_TC93; proc:PKG_IMP.PRC_COMMIT_TC93; wb:/batch/; wb:/salary-setup | ✓ |  | 一键编制 TC93 当月行→核对→提交; 含三金额比对/最低工资 80% 门槛 |
+| salary.js | 结算确认 | settleRun | 其他写 | 活 | — | — |  | PKG_费用结算.PRC_费用结算 — 旧弹窗 doConfirm 活跃键(tddd_dialog_compute.js:419): TB9 |
+| salary.js | 取消结算 | settleRun | 写? | 活 | — | — |  | PKG_费用结算.PRC_撤销结算 — 旧弹窗 doDel(tddd_dialog_compute.js:232): 已确认门+个人清欠门, |
+| salary.js | 下载模板 | tddgTemplate | 写? | 活 | — | — |  | Excel→/import/sys tc95_bp 批次(seq_tc95_id); 表头行 aac003='姓名' 判别面 |
+| salary.js | 导入 Excel | tddgUpload | 写? | 活 | — | — |  | Excel→/import/sys tc95_bp 批次(seq_tc95_id); 表头行 aac003='姓名' 判别面 |
+| salary.js | 提交(工资导入提交) | tddgCommit | 写? | 活 | — | — |  | PKG_工资发放.PRC_工资导入提交(ace100+atb930+aae002+atc937); 重复导入 DUP 门面在过程内 |
+| salary.js | 审核通过 | tddgPass | 审 | 活 | — | — |  | PKG_工资发放.PRC_TC93_PASS(atc930 逗号串); 旧端两键=校验/不校验最低工资限制, 新侧单过程同门 |
+| salary.js | 细项调整 | — | — | 灰置 | — | — | 二阶段 | 未接线: AA90 细项模板域无前端面(二阶段) |
+| salary.js | 刷新工资行 | tddgLoad | 写? | 活 | interaction:REQ-tddd_dialog_compute-tc93Store-Q | ✓ |  | 未接线: AA90 细项模板域无前端面(二阶段) |
+| salary.js | 查询 | tddbLoad | 写? | 活 | interaction:REQ-tddb_cont-tb90Store-Q | ✓ |  | GET REQ-tddb_cont-tb90Store-Q (tb90) |
+| salary.js | 工资名册 | tddbDlg | 写? | 条件灰置 | interaction:REQ-tddb_dialog_export-tc90Store-Q | ✓ |  |  |
+| salary.js | 导出工资名册 | tddbExport | 写? | 活 | — | — |  | PKG_工资发放.PRC_修改工资细项模板(atb930+atc931+atc932+atc937) — 名字叫模板实为名册导出面(审批清单 |
+| salary.js | 关闭 | (动态句柄) | 写? | 活 | — | — |  | PKG_工资发放.PRC_修改工资细项模板(atb930+atc931+atc932+atc937) — 名字叫模板实为名册导出面(审批清单 |
+| salary.js | 按应发工资 | tdixRun | 写? | 活 | — | — |  | PKG_工资发放.PRC_按单位计算平均工资(lb=1) → tc93_pjgz; bc62 后端 e2e 12700/4=3175 已绿 |
+| salary.js | 按实发工资 | tdixRun | 写? | 活 | — | — |  | PKG_工资发放.PRC_按单位计算平均工资(lb=2) → tc93_pjgz |
+| salary.js | 刷新结果 | tdixLoad | 写? | 活 | interaction:REQ-ea143cb5a32f48288ab1b6effc573f9c | ✓ |  | PKG_工资发放.PRC_按单位计算平均工资(lb=2) → tc93_pjgz |
+| salary.js | 重新计算补偿金 | tddxCalc | 写? | 活 | — | — |  | PKG_工资发放.PRC_计算补偿金(atc900+atb930+atd049); TB93 atb90y 门在过程内 |
+| salary.js | 查询 | tddxLoad | 写? | 活 | interaction:REQ-tddg_cont-Q | ✓ |  | td04Store_no(通用 Q 码+显式 store 兜底, 零新增后端) |
+| salary.js | 批量导入 | — | — | 灰置 | — | — | 有意不接(等效替代) | 已在 special.js 补偿金路(td04_bp)接线, 此处不重复 |
+| salary.js | 确认/删除/打印 | — | — | 灰置 | — | — | 二阶段 | 未接线: 确认=审核标记域/删除=逻辑删除铁律/打印=无后端(二阶段) |
+| salary.js | 保存 | tddxSave | 改 | 条件灰置 | interaction:REQ-f779089b55d84503869fe4a06ba7e77b | ✓ |  | REQ-f779089b→LemisBusinessMgrPoJo.update (update 通道 rows 整行) |
+| social.js | 报盘导出 | exportXls | 导 | 活 | — | — |  | 东软导出名册后人工对局方模板贴数; 新系统直接生成局方可报盘文件(参保登记/停保 .xlsx, 医保拆省/市 zip), 属增强 |
+| special.js | 下载模板 | downloadTemplate | 写? | 活 | — | — |  | '东软: 专项弹窗[模板下载]键; 新系统由 sys_import_mapping 反向生成 xlsx, 列头在第 ' + t.head + |
+| special.js | 校验 | check | 写? | 条件灰置 | — | — |  | t.check + (t.needYm ? '(需异动年月 aae002)' : '') + ' — 逐行匹配/查重, 结果写回批次行 ac |
+| special.js | 提交 | commit | 提交 | 条件灰置 | — | — |  | t.commit + ' — ' + t.note |
+| tax.js | 下载模板 | downloadTemplate | 写? | 活 | — | — |  | 东软: 回盘弹窗[模板下载]; 新系统由 sys_import_mapping 反向生成 xlsx |
+| tax.js | 校验 | check | 写? | 条件灰置 | — | — |  | t.pkg + t.check + ' — 行级原因写 ACE10B, 聚合消息逐字展示; 失败消息不上浮(appCode=1 口径)' |
+| tax.js | 提交 | commit | 提交 | 条件灰置 | — | — |  | t.pkg + t.commit + ' — ' + t.note |
+| tax.js | 生成报盘 | genBaopan | 提交 | 条件灰置 | — | — |  | 'PKG_税务接口.' + t.proc + '(aaa030/aae002/aae011) — ' + t.note |
+| tax.js | 导出 CSV | csv | 写? | 活 | — | — |  | 'PKG_税务接口.' + t.proc + '(aaa030/aae002/aae011) — ' + t.note |
+| tax.js | 比对 | compare | 写? | 条件灰置 | — | — |  | PKG_税务税收导入.PRC_数据比对(year+aae011) — TC93_SS 按人分组重算 TC93_DB(BDCE=差, 零差置  |
+| tax.js | 全部确认 | allConfirm | 写? | 活 | — | — |  | tc93_dbStore AllConfirm — 按年度批量 aae214='1'+经办章(DC 框架审计五件套) |
+| tax.js | 导出 CSV | csv | 写? | 活 | — | — |  | tc93_dbStore AllConfirm — 按年度批量 aae214='1'+经办章(DC 框架审计五件套) |
+| tax.js | 确认 | confirmRow | 其他写 | 活 | — | — |  |  |
+| tax.js | 不予补退 | nobtRow | 其他写 | 活 | — | — |  |  |
+| tax.js | 导出 CSV | csv | 写? | 活 | — | — |  | TC93_DB 只读查询(东软: 全部导出/查询/清空); 新系统同源只读面 |
+| yue.js | 重建月台账 | rebuild | 写? | 活 | proc:PKG_派遣保险月情况. | ✓ |  | 调对应 PRC_*月情况: 守卫(减员未审核/已确认跳过)→清表→按单元×在保员工经险金引擎重建 TJ 台账 |
+| yue.js | 月转款确认 | confirm | 写? | 活 | proc:PKG_派遣保险月情况.PRC_月转款确认 | ✓ |  | PRC_月转款确认: TABNAME 白名单(TJ0A~F)→主表 AAEZZZ='1'+经办, 明细 AAE013='1'; 已确认月重建 |
+| yue.js | 生成垫付台账 | dfCreate | 写? | 活 | proc:PKG_派遣保险月情况.PRC_月垫付情况 | ✓ |  | PRC_月垫付情况: 编排器硬序 社保11→医保21/22→工伤31/32→公积金41/42(清欠金额依次扣除, 次序不可调); V_TB9 |
+| yue.js | 查询垫付台账 | dfLoad | 写? | 活 | — | — |  | PRC_月垫付情况: 编排器硬序 社保11→医保21/22→工伤31/32→公积金41/42(清欠金额依次扣除, 次序不可调); V_TB9 |
+| yy.js | 反馈 | deal | 其他写 | 活 | — | — |  | flag=1 反馈(BACKSIGN 0→1, 市医保联动 TC9W1.ABP017); flag=2 取消(已转入拒) |
+| yy.js | 取消反馈 | deal | 取消 | 活 | — | — |  | flag=1 反馈(BACKSIGN 0→1, 市医保联动 TC9W1.ABP017); flag=2 取消(已转入拒) |
+| yy.js | 转入 | deal | 其他写 | 活 | — | — |  | 转入: BACKSIGN=1 前置, 状态列置 NULL(SAFESIGN 线)或 TC9W1.ABP016='0'; 取消转入: 状态列置 |
+| yy.js | 取消转入 | deal | 取消 | 活 | — | — |  | 转入: BACKSIGN=1 前置, 状态列置 NULL(SAFESIGN 线)或 TC9W1.ABP016='0'; 取消转入: 状态列置 |
+| yy.js | 执行同步 | ybSync | 写? | 活 | — | — |  | TC9W1 扫描(ATC9W1<>3): ABP016=0→异议行 INSIGN=1+TC90.ATC90PA=NULL; =2→重录异议+ |
+
+合计键行 153（活 122·条件灰置 20·静态灰置 11）
+状态口径: 活=可点; 条件灰置=:disabled="表达式"选中/批次门=活键(实弹须验证门行为); 静态灰置=裸 disabled 真未接线
+静态灰置三分类: 二阶段 8·缺陷候选(后端缺口在途) 2·有意不接(等效替代) 1·死键 0
+活键通道「—」计 52 键(纯前端/句柄式·排波时逐键入册核)
+
+## 64 档位↔页面文件映射(b1_worklist.json 权威源·item.code 字串页面源码在网=承载)
+
+| 档位 | code | 标题 | 承载页面 |
+|---|---|---|---|
+| I007 | tdbd | 员工信息审核 | audit |
+| I092 | tdcay | 市医保异动报盘回盘 | hz, social |
+| I011 | tdbp | 合同导入&信息更新 | hire, imports |
+| I148 | tdlb | 发票导入 | money |
+| I028 | tddd | 派遣单位月费用结算 | salary |
+| I030 | tddx | 经济补偿金录入/确认 | salary, special |
+| I139 | tdly | 到账（单位） | money |
+| I115 | tdcbf | 生育津贴回盘 | special |
+| I027 | tddg | 导入工资信息审核 | salary |
+| I142 | tdlx | 发票申请（个人） | query |
+| I122 | tdcaw | 特殊情况说明 | special |
+| I085 | tdae | 审核信息处理 | audit |
+| I044 | tdhdd | 发票信息查询 | query |
+| I034 | tddaf | 个人补退导入 | special |
+| I132 | tdce | 保险月垫付情况 | report, yue |
+| I120 | tdcbi | 意外险导入 | special |
+| I107 | tdcbj | 市医保应缴花名册 | yue |
+| I009 | tdbl | 员工变更结算单元调转 | query |
+| I002 | tdnb | 月结算情况 | query |
+| I001 | tdna | 提醒事项管理 | query |
+| I147 | tdla | 工资发放 | query |
+| I144 | tdlv | 发票管理 | query |
+| I118 | tdcbg | 医保参保地变更 | insure, report |
+| I093 | tdcba | 市医保月转款情况 | yue |
+| I088 | tdck | 社保异动报盘回盘 | hz |
+| I084 | tdad | 协议信息审核 | audit |
+| I081 | tdaa | 新签单位协议申请 | approval |
+| I066 | azab | 单位基本信息变更 | approval |
+| I065 | azaa | 单位基本信息维护 | approval |
+| I064 | tdix | 平均工资（按结算单元） | query, salary |
+| I050 | tdhb | 公积金基数上下限调整查询 | query |
+| I043 | tdhcc | 费用垫付查询 | query |
+| I038 | tdhm | 员工信息查询 | query |
+| I035 | tddag | 险金计算器 | query |
+| I129 | tdcbr | 实际纳税回盘 | tax |
+| I124 | tdcaq | 累计附加扣除回盘 | tax |
+| I123 | tdcap | 新个税回盘 | tax |
+| I086 | tdca | 员工社保报增申请 | report |
+| I083 | tdac | 协议信息变更申请 | approval |
+| I082 | tdab | 协议续签终/中止申请 | approval |
+| I071 | azbb | 个人基本信息变更 | query |
+| I068 | azba | 个人基本信息维护 | query |
+| I067 | azad | 单位信息查询 | approval |
+| I063 | tdiw | 省医保退休补缴 | query |
+| I051 | tdhc | 工资查询 | query |
+| I046 | tdhff | 提交审核信息查询 | query |
+| I041 | tdhaa | 工资发放查询 | query |
+| I037 | tdhq | 协议单元查询 | query |
+| I032 | tddab | 工资账号维护 | query |
+| I025 | tddb | 导出应发工资名册 | salary |
+| I023 | tddf | 工资细项模板维护 | query |
+| I022 | tdgj | 险金户信息 | approval |
+| I021 | tdgf | 个人信息更新 | approval |
+| I020 | tdgi | 超龄退休提醒 | approval |
+| I019 | tdgh | 最低工资 | approval |
+| I018 | tdgg | 平均工资基数 | approval |
+| I017 | tdgc | 报减异动期 | approval |
+| I016 | tdgb | 社保参数 | approval |
+| I015 | tdga | 所得税参数 | approval |
+| I014 | tdbt | 应发工资花名册核对 | query |
+| I010 | tdbo | 劳动合同终止查询 | query |
+| I005 | tdbc | 员工信息变更申请 | query |
+
+无前端承载档位(仅菜单/导入通道域):
+| I048 | tdhac | 经营情况统计表（按单位） | (总表无锚·候甄别) |
+
+注: ①通道实码系函数体全量提取·三证合一(菜单文档↔rowSetName↔setInteraction)对旧行为断言仍按协议§六执行, 本表为实弹排波底册
+②registry 列「✗缺册」=REQ 实码不在 interactions.json(候选异常·申报候裁)「—」=纯前端/proc/wb 通道不适用
+③灰置三分类依据=wb-dsf-tip note 文本+函数存在性·缺陷候选键=实弹排波重点核面
+④排波计划: 见回执 250 §三.2(活键优先按页族分批 5-8 页/批·每批四断言全框架复制 247/249 模式)
+## 排波计划(249 单§三.2·全面实弹铺开·每批四断言全框架复制 247/249 模式)
+
+| 批 | 页族 | 活键规模 | 范围 | 框架 |
+|---|---|---|---|---|
+| W1 | approval.js GRIDS 族＋azaa/azab 专用路由 | 22 | tdga/azba 已实弹(247 试点+249 修复复验)；续 tdgb/gc/gg/gh/gi/gj 新增/改存/条件门＋azaa saveUnitTree＋azab PRC 变更 | probe_write_W2.py |
+| W2 | hz.js 合同域＋query.js 写键 | 26 | 续签/终/中止申请腿(openXq/openZz)＋hz 推送族 23 键 | probe_write_W3.py |
+| W3 | salary.js 工资域 | 16 | tddx 保存(REQ-f779089b)/tddg 审核/tddb 导出名册弹窗/tdix | probe_write_W4.py |
+| W4 | audit.js 审核域 | 11 | tdbd 批量审核通过/不通过/撤销合同终止/错误数据删除＋tdae/tdad | probe_write_W5.py |
+| W5 | jishu.js 基数统计域＋yue.js 市医保 | 16 | 12 键基数族＋yue tj06 生成明细线 | probe_write_W6.py |
+| W6 | tax/money/special/imports/social/insure/yy/calc/change 余量 | 余 | 税务校验/提交/生成报盘·三银行到账·专项五路·条件灰置 20 键门行为全验证 | probe_write_W7.py |
+
+排波七律(每批): ①真实 DOM 点击(trusted event) ②四断言=REQ verbatim(__reqs)＋PG 行差(DSN in-shell)＋UI 复查＋audit 留痕与白名单外零写对账 ③夹具标记列自管清场(同步 UPSERT 无删除语义=249 真发现·批始重入＋批尾 DELETE) ④fail-fast ⑤审计列回填避让(aae019 系 DC 覆盖=不可作标记) ⑥BigDecimal 尾零断言放宽(includes) ⑦条件灰置键须验证门行为(选中门/批次门双态)。

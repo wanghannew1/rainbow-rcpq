@@ -12,13 +12,17 @@ WB.ui = WB.ui || {};
   async function post(path, body) {
     const r = await fetch(path, { method: "POST",
       headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    let b = null;
+    try { b = await r.json(); } catch (e) { /* 非 JSON 错误体 */ }
     if (!r.ok) {
       // 桥单 127: 网关错误面 JSON {error,code} 透出为可读消息(原 "HTTP 500/400" 文案不可定位)
-      let m = "HTTP " + r.status;
-      try { const b = await r.json(); if (b && b.error) m = b.error; } catch (e) { /* 非 JSON 错误体保持状态码文案 */ }
-      throw new Error(m);
+      throw new Error((b && b.error) || ("HTTP " + r.status));
     }
-    return r.json();
+    // 249 批(探针 A92_reinsert_guard 实证): 网关业务错=HTTP 200+{error,code:-30001} 形态
+    // (IllegalArgumentException 等)——只查 HTTP 状态会把业务错当成功返回(用户见「已保存
+    // (改 0 增 0)」假成功)。对齐旧端 ds 失败弹错框语义: 200 响应体含 error 键同抛透出
+    if (b && b.error) throw new Error(b.error);
+    return b;
   }
   async function get(path) {
     const r = await fetch(path);

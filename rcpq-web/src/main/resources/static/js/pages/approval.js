@@ -105,7 +105,10 @@
   function newG(k, idx) {
     const cfg = gAt(k, idx); const g = GRIDS[k].dual ? GRIDS[k].dual[idx] : GRIDS[k].g;
     cfg.sel = null; cfg.isNew = true; cfg.form = {};
-    (g.cols || []).forEach(c => { cfg.form[c] = ""; });
+    // 249 件1(战役真发现 #1 根修): 主键列置 null 非 ""——空串过 convertValue 实体 id 非 null
+    // →detached persist EntityExistsException 500; null→@GeneratedValue 序列发号(UpdateExecutor
+    // 协议「新增勿传主键」, PG seq last_value=NULL 实证 insert 通路此前从未走通)
+    (g.cols || []).forEach(c => { cfg.form[c] = c === g.pk ? null : ""; });
     if (g.fixed) Object.assign(cfg.form, g.fixed);
   }
   async function saveG(k, idx) {
@@ -113,11 +116,21 @@
     const g = GRIDS[k].dual ? GRIDS[k].dual[idx] : GRIDS[k].g;
     if (!g.save) return ElMessage.warning("该页无保存通道(只读)");
     const row = Object.assign({}, cfg.sel || {}, cfg.form);
-    if (cfg.isNew) row.__isNew = true;
+    if (cfg.isNew) { row.__isNew = true; if (row[g.pk] === "") row[g.pk] = null; } // 249 件1 双保险: 空串主键剔为 null
     try {
       const r = await api.interaction(g.save, { rows: [row], aae011: api.store.oper.aae011 });
       ElMessage.success(`已保存 (改 ${r.updated || 0} 增 ${r.inserted || 0})`);
-      loadG(k, null, null, idx);
+      // 249 件2(战役真发现 #2 根修): 保存后保持选中与表单对齐旧端「保存后可连续改」——
+      // 原直 loadG 重渲染触发 current-change(null)→pickG(null) 清 form+丢行选中, 二次保存
+      // 「修改行不存在」业务错; 现留存态→重查→按主键找回新行回填(修改态), 新增态保留用户
+      // 所填+sel 置空(isNew 已重置, 再保存走 modified 无主键=可读业务错, 防重复 insert)
+      const savedForm = Object.assign({}, cfg.form);
+      const pkv = row[g.pk] != null ? String(row[g.pk]) : null;
+      cfg.isNew = false;
+      await loadG(k, null, null, idx);
+      const nr = pkv != null ? (cfg.rows || []).find(x => x[g.pk] != null && String(x[g.pk]) === pkv) : null;
+      if (nr) { cfg.sel = nr; cfg.form = {}; (g.cols || []).forEach(c => { cfg.form[c] = nr[c] != null ? String(nr[c]) : ""; }); }
+      else { cfg.sel = null; cfg.form = savedForm; }
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
 
@@ -416,7 +429,7 @@
                 <el-button type="primary" :loading="st.grids[k][p.idx].busy" @click="loadG(k, null, null, p.idx)">查询</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="新增"
-                note="旧端新增键映射 Q(开夹具表单); 表单清空后填主键保存=insert">
+                note="旧端新增键映射 Q(开夹具表单); 249 件1 修后主键留空保存=序列发号 insert(原空串提交 detached persist 必 500)">
                 <el-button @click="newG(k, p.idx)">新增</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="保存"
