@@ -185,9 +185,13 @@ class TdWageCases(
         val atd049 = params["atd049"]?.toString()
         val errMsg = { d: String? -> "PKG_RCPQ_WY.PRC_GET_INFO调用出错，错误信息：${d}请将错误信息发给维护工程师" }
         try {
-            val atb90y = jdbc.queryForList("SELECT atb90y FROM tb93 WHERE atb930=?::numeric", atb930)
-                .firstOrNull()?.get("atb90y")
+            // 真发现#13(257 对拍实弹): Oracle SELECT ATB90Y INTO 对 NULL 值不抛 NO_DATA_FOUND —
+            // 旧写法 firstOrNull()?.get("atb90y") ?: NDF 把"行存在但 ATB90Y=NULL"误判成未找到。
+            // 行缺失才 NDF; 值 NULL 合法透传(OUT atb90y=null, appCode=1)
+            val tb93Row = jdbc.queryForList("SELECT atb90y FROM tb93 WHERE atb930=?::numeric", atb930)
+                .firstOrNull()
                 ?: return fail(err, errMsg("ORA-01403: 未找到任何数据"))
+            val atb90y = tb93Row["atb90y"]
             val c90 = jdbc.queryForList("SELECT * FROM tc90 WHERE atc900=?::numeric", atc900).firstOrNull()
                 ?: return fail(err, errMsg("ORA-01403: 未找到任何数据"))
 

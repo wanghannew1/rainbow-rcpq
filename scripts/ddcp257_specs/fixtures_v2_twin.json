@@ -1,0 +1,20 @@
+{"runid":"fixtures-v2",
+ "title":"真点批·五表双胞胎夹具族自对拍(9e7 段·BEFORE 快照兼用)",
+ "input_ref":"两侧同值直插: ab01@90000010/tb90@90000020(atb90p=1,atb90r=3 网格可见)/tb93@90000030(atb900_1=90000020 迁移配对锚)/tc90@90000040(atb90r=5 tddx 选择器可见)/td04@90000050(aae114=0,aae011=zhanghsh tab2 可见); 审计五元组=zhanghsh 实锚(4101/张洪山/吉林省彩虹人才开发咨询服务有限公司/410100000000); tb90.aae036 同日异时刻(R3 面)",
+ "tables":[
+  {"name":"ab01","where":"aab001=90000010","pk":["aab001"],"match":"pk",
+   "code_cols":[],"ts_cols":[],"date_cols":[],"calc_cols":[],"exempt":{}},
+  {"name":"tb90","where":"atb900=90000020","pk":["atb900"],"match":"pk",
+   "code_cols":["atb90r","aae100","atb90p","atb90y","atb90ac","atb903"],
+   "ts_cols":["aae036"],"date_cols":["atb905","atb906","atb907"],"calc_cols":[],
+   "exempt":{"atb90a":"R8·默认值缺失6处登记(257单〇之二: TB90.ATB90A旧侧DDL DEFAULT 0·新侧NULL·修复波统一裁)",
+             "atb90ad":"R8·默认值缺失6处登记(TB90.ATB90AD旧侧DDL DEFAULT 1·新侧NULL·修复波统一裁)",
+             "atb90b":"R8·默认值缺失6处登记(TB90.ATB90B旧侧DDL DEFAULT 0·新侧NULL·修复波统一裁)",
+             "atb90c":"R8·默认值缺失6处登记(TB90.ATB90C旧侧DDL DEFAULT 0·新侧NULL·修复波统一裁)"}},
+  {"name":"tb93","where":"atb930=90000030","pk":["atb930"],"match":"pk",
+   "code_cols":["atb934","atb935"],"ts_cols":[],"date_cols":[],"calc_cols":[],"exempt":{}},
+  {"name":"tc90","where":"atc900=90000040","pk":["atc900"],"match":"pk",
+   "code_cols":["atb90r"],"ts_cols":[],"date_cols":["atc90b","atc90i"],"calc_cols":[],"exempt":{}},
+  {"name":"td04","where":"atd040=90000050","pk":["atd040"],"match":"pk",
+   "code_cols":["aae114"],"ts_cols":[],"date_cols":[],"calc_cols":["atd043"],"exempt":{}}
+ ]}
