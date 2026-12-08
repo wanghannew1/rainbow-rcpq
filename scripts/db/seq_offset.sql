@@ -207,3 +207,11 @@ SELECT setval('seq_aa92_aaa921', 3, false);
 -- PG 侧新键 1e7 段起防两库撞号(全库惯例)。
 SELECT setval('seq_ab06_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ab06_id),
     (SELECT COALESCE(max(id),0)::bigint+1 FROM ab06), 10000000::bigint));
+
+-- tc95_bp 批次发号地板(2026-12-08 255 波真发现第11·probe_write_W4 S11 实弹复现):
+-- seq_tc95_id=1595355 落后 max(id)=1605710 达 10355 号 → 工资 Excel 上传通道
+-- (POST /import/sys/tc95_bp → 引擎 INSERT tc95_bp id=nextval)必撞 pk_tc95_bp
+-- "Key (id)=(1595355) already exists" 实证。bc62 直插显式键(20990931-32)绕开发号器
+ -- 故未暴露 = 生产即坏面。按 seq_td04_id 同款抬 1e7 段(批次表族惯例·防两库撞号)。
+SELECT setval('seq_tc95_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc95_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc95_bp), 10000001::bigint));

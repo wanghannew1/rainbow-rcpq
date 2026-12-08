@@ -180,8 +180,16 @@
     if (!tddb.sel) { ElMessage.warning("先选结算单元行"); return; }
     tddb.dlg = true;
     try {
+      // 真发现12 根修(255 波 probe_write_W4 S16 实弹): 旧 tddb_dialog_export.js(lemis)
+      // :44/:63-65 名册弹窗 tc90Store_grid 按 atb930=结算单元过滤, 主面行=v_ab01_tb90_tb93
+      // 联合视图行(行自带 atb930)——新仓主网格=tb90Store 裸表无 atb930 列, 旧接(075 波)
+      // 误把协议号塞进 atb930 参数=弹窗恒空表。以协议号经联合视图反查单元键对齐旧语义。
+      const rv = await iquery("REQ-tddb_cont-tb90Store-Q",
+        { store: "v_ab01_tb90_tb93Store_Q", atb900: tddb.sel.atb900 });
+      const unit = (rv.rows || [])[0] && (rv.rows[0].atb930 != null ? rv.rows[0].atb930 : tddb.sel.atb900);
+      tddb.unit = unit;
       const r = await iquery("REQ-tddb_dialog_export-tc90Store-Q",
-        { store: "tc90Store", atb930: tddb.sel.atb900 });
+        { store: "tc90Store", atb930: unit });
       tddb.c90 = r.rows || [];
     } catch (e) { tddb.c90 = []; }
   }
@@ -189,7 +197,8 @@
     if (!tddb.c90sel.length) { ElMessage.warning("先勾选员工(导出名册)"); return; }
     try {
       const r = await api.proc(W + "PRC_修改工资细项模板",
-        { atb930: String(tddb.sel.atb900), atc931: tddb.atc931, atc932: tddb.atc932,
+        { atb930: String(tddb.unit != null ? tddb.unit : tddb.sel.atb900),
+          atc931: tddb.atc931, atc932: tddb.atc932,
           atc937: String(tddb.atc937), aae011: api.store.oper.aae011 });
       tddb.log = "工资名册导出面完成: " + JSON.stringify(r).slice(0, 120);
       ElMessage.success("导出完成(细项模板面)");
