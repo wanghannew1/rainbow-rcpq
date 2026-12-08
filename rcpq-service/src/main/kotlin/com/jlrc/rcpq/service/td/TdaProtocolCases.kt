@@ -9,6 +9,7 @@ import jakarta.persistence.PersistenceContext
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import java.time.LocalDate
 import java.time.LocalDateTime
 
 /**
@@ -37,6 +38,18 @@ class TdaProtocolCases(
     fun saveAgreement(tb90Row: Map<String, Any?>, tb91Row: Map<String, Any?>): Map<String, Any?> {
         val tb90 = toEntity<TB90>(tb90Row)
         val tb91 = toEntity<TB91>(tb91Row)
+        // 261 修复批裁2(tb90 bae 缺章): 旧 tdad_dialog_xinqsh.js resetForm(:62-69) 对 tb90
+        // 整行预盖 BAE 六件(getUserInfo 实时取+BAE036=DB 时间)随 doSave 落表——新侧 API 面
+        // 操作者仅由请求载荷携带(approval.js tdaaSave tb91 ...api.operBae()), 同构对值=
+        // 从 tb91 取 bae 五件回填 tb90+bae036=当日(auditProtocol bae036=now() 同款);
+        // tb91 无 bae 面的直连 API 腿不补=维持原状不越权。
+        if (tb91.bae011 != null || tb91.bae017 != null || tb91.bae019 != null ||
+            tb91.bae020 != null || tb91.bae022 != null) {
+            tb90.bae011 = tb91.bae011; tb90.bae017 = tb91.bae017
+            tb90.bae019 = tb91.bae019; tb90.bae020 = tb91.bae020
+            tb90.bae022 = tb91.bae022
+            if (tb90.bae036 == null) tb90.bae036 = LocalDate.now()
+        }
         if (tb90.atb900 == null) em.persist(tb90) else em.merge(tb90)
         em.flush() // 使 SEQ_TB90_ATB900 生成协议号
         if (tb91.atb910 == null) {

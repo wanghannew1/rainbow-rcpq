@@ -60,9 +60,10 @@ pg1(f"DELETE FROM tb90 WHERE atb900 BETWEEN 10000001 AND 19999999")  # 续签腿
 pg1(f"DELETE FROM tb91 WHERE atb900='{FIX90}' AND atb911='12' AND aae036::date=CURRENT_DATE")
 pg1(f"UPDATE tb93 SET atb900={FIX90} WHERE atb900_1={FIX90} AND atb900<>{FIX90}")  # TB93 回迁
 pg1(f"UPDATE tb90 SET atb90p='1', atb910=NULL WHERE atb900={FIX90}")  # 夹具行冻结位还原
-# 输入面拉平(R8 默认值缺失 6 处在册缺陷候选的输入侧补齐): 旧 DDL ATB90C DEFAULT 0 使旧夹具行='0',
-# 新侧无默认值→NULL, 不拉平则 AFTER 逐列实比被源差异污染(2026-12-08, realpoint_after.json b_laep_note)
-pg1(f"UPDATE tb90 SET atb90c='0' WHERE atb900={FIX90}")
+# 输入面拉平已退役(261 修复批收编·2026-12-08): R8 默认值 6 处已修(PG DDL 261_defaults_fix.sql
+# +TB90 @DynamicInsert/@DynamicUpdate·修后重放 scripts/probe_261_fixcheck.py 7/7 实锚)——
+# 新夹具 INSERT 自吃 DEFAULT atb90c='0', 拉平 UPDATE 不再需要; 原注记(R8 默认值缺失 6 处
+# 在册缺陷候选的输入侧补齐, realpoint_after.json b_laep_note)随之关闭。
 pg1(f"UPDATE td04 SET atd043=21060 WHERE atd040={FIX050}")            # 修改腿基值还原
 base = {
     "tb90_fix": pg1(f"SELECT atb90p||'|'||atb90r||'|'||coalesce(atb903,'-') FROM tb90 WHERE atb900={FIX90}"),

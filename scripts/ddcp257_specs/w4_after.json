@@ -1,7 +1,7 @@
 {
  "runid": "w4-after",
  "title": "259§一 W4 audit 域 11 键·双侧真点 AFTER 快照对拍(13 表)",
- "input_ref": "五步法③④: 两侧各真实 UI 驱动(新侧 8080 probe_w4_new.py 16/16 PASS·jiaq 免登录; 旧侧 8091 probe_w4_old.py O 链 13 步·zhanghsh 会话 replay2 login 重取)后, 双侧同文夹具(9e7 域 90010000-90019999·w4_audit_fixtures.py 两侧逐字节同)逐表快照归一。配对策略申报: 全部为双胞胎夹具行同 PK(11 键操作=夹具行原地更新, 无真点发号新行)→match=pk(R1 退化=两侧同值直插域断言)。轮次口径: 盖章时间戳=当日(2026-12-08)两侧同日 R3; bae036(tb91 写面)=写时戳 R3。操作者对(裁4①): 旧 8091=zhanghsh/4101/张洪山 会话 vs 新 8080 免登录 jiaq/4101/贾悫 — bae011/bae019 不需同号对拍=exempt R12, 单位锚对(bae017/022/020 两侧同值 4101/410100000000/彩虹)literal 实比。默认值面: 夹具显式 INSERT 两侧同文, 唯 ORA DDL DEFAULT(tb90.atb90a/b/c='0'/atb90ad='1')在未赋列上单侧生效→R8 exempt 登记(=257 单〇之二同根·defaults_fix_evidence.md 在册·修复批候选)。导出面单列(裁4②): 报告「导出面」节登记 W4E expbz 新侧实拍逐列(N06)vs 旧侧 UI 未激活源码双锚(O06)有意差异, 不入本 DB 表对拍。13 表列集预扫(2026-12-08): 两侧仅大小写差(ORA 大写/PG 小写·harness 归一)=schema 同构零真异列。",
+ "input_ref": "五步法③④: 两侧各真实 UI 驱动(新侧 8080 probe_w4_new.py 19/19 PASS·jiaq 免登录; 旧侧 8091 probe_w4_old.py O 链 14/14 PASS(终态第 20 跑)·zhanghsh 会话 replay2 login 重取)后, 双侧同文夹具(9e7 域 90010000-90019999·w4_audit_fixtures.py 两侧逐字节同)逐表快照归一。配对策略申报: 全部为双胞胎夹具行同 PK(11 键操作=夹具行原地更新, 无真点发号新行)→match=pk(R1 退化=两侧同值直插域断言)。轮次口径: 盖章时间戳=当日(2026-12-08)两侧同日 R3; bae036(tb91 写面)=写时戳 R3。操作者对(裁4①): 旧 8091=zhanghsh/4101/张洪山 会话 vs 新 8080 免登录 jiaq/4101/贾悫 — bae011/bae019 不需同号对拍=exempt R12, 单位锚对(bae017/022/020 两侧同值 4101/410100000000/彩虹)literal 实比。默认值面: 夹具显式 INSERT 两侧同文, 唯 ORA DDL DEFAULT(tb90.atb90a/b/c='0'/atb90ad='1')在未赋列上单侧生效→R8 exempt 登记(=257 单〇之二同根·defaults_fix_evidence.md 在册·修复批候选)。导出面单列(裁4②): 导出面(裁4②)登记 W4E expbz 新侧实拍逐列(N06)vs 旧侧 UI 未激活源码双锚(O06)有意差异, 不入本 DB 表对拍——**实文件=work/ddcp257/export_surface_w4.md**(261 单〇.1③指针: 15 列逐字全同·内容与旧一致)。13 表列集预扫(2026-12-08): 两侧仅大小写差(ORA 大写/PG 小写·harness 归一)=schema 同构零真异列。",
  "tables": [
   {
    "name": "tb91",
@@ -23,7 +23,7 @@
    "exempt": {
     "bae011": "R12·操作者异源(裁4①: 旧 zhanghsh 会话 vs 新免登录 jiaq·不需同号对拍·盖章能力两侧同链路在证)",
     "bae019": "R12·操作者异源(同上·张洪山↔贾悫)",
-    "baz002": "R12 写侧通道差异(257 定谳同源): 旧侧 unieap UI 保存框架层 initConstants(InteractionParameterUtil.java:73)对 modified 行补 SEQ_SYS_BAZ002.nextval(实锚 10280865/73)·新侧工作台 API 保存面无框架层不补——记录/操作序号=框架通道副产物非业务过程差异"
+    "baz002": "R6 族·#14 BAZ 定谳账(261 单〇.1②撤 R12 措辞·257 定谳同源): 旧侧 unieap UI 保存框架层 initConstants(InteractionParameterUtil.java:73)对 modified 行补 SEQ_SYS_BAZ002.nextval(实锚 10280865/73)·新侧工作台 API 保存面无框架层不补——记录/操作序号=框架通道副产物, BAZ001/002 零活读面(baz_consumers_survey.md #14 三面实扫定谳)·补账家族按 R6 盲豁免登记"
    },
    "mirror_exempt": {},
    "pk_domain_ora": [
@@ -64,7 +64,7 @@
     "atb90b": "R8·ORA DDL DEFAULT 0 单侧生效(同上)",
     "atb90c": "R8·ORA DDL DEFAULT 0 单侧生效(同上)",
     "atb90ad": "R8·ORA DDL DEFAULT 1 单侧生效(同上·旧库实值 '1'=900 行铁证)",
-    "baz002": "R12 写侧通道差异(257 定谳同源): 旧侧 unieap UI 保存框架层 initConstants(InteractionParameterUtil.java:73)对 modified 行补 SEQ_SYS_BAZ002.nextval(实锚 10280865/73)·新侧工作台 API 保存面无框架层不补——记录/操作序号=框架通道副产物非业务过程差异"
+    "baz002": "R6 族·#14 BAZ 定谳账(261 单〇.1②撤 R12 措辞·257 定谳同源): 旧侧 unieap UI 保存框架层 initConstants(InteractionParameterUtil.java:73)对 modified 行补 SEQ_SYS_BAZ002.nextval(实锚 10280865/73)·新侧工作台 API 保存面无框架层不补——记录/操作序号=框架通道副产物, BAZ001/002 零活读面(baz_consumers_survey.md #14 三面实扫定谳)·补账家族按 R6 盲豁免登记"
    },
    "mirror_exempt": {},
    "pk_domain_ora": [

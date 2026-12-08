@@ -1,6 +1,8 @@
 package com.jlrc.rcpq.entity
 
 import jakarta.persistence.*
+import org.hibernate.annotations.DynamicInsert
+import org.hibernate.annotations.DynamicUpdate
 import java.io.Serializable
 import java.math.BigDecimal
 import java.time.LocalDate
@@ -8,6 +10,15 @@ import java.time.LocalDateTime
 
 @Entity
 @Table(name = "TB90")
+@DynamicInsert  // 261 修复批(默认值 6 处·裁1): 旧库 TB90.ATB90A/B/C DEFAULT 0+ATB90AD DEFAULT '1'
+                // (user_tab_columns 实锚·ATB90AD '1'=900 行铁证)——非动态 INSERT 全列含 NULL 会覆盖
+                // DEFAULT; 加注解后 NULL 字段不进 INSERT→四列吃 PG DEFAULT(与旧侧行为对齐)。
+                // 证据=work/ddcp257/defaults_fix_evidence.md·副作用评估在册(显式 set null 仍写 NULL
+                // =旧侧显式 NULL 同语义·merge/update 不受影响·PG 无其他 DEFAULT 列=行为差异面零)
+@DynamicUpdate  // 261 修复批复验实弹课: saveAgreement INSERT 吃 DEFAULT 后, atb910 回写
+                // em.merge(tb90) 触发全列 UPDATE 把 DEFAULT 列用内存 NULL 盖回(修后重放
+                // atb90a/b/c/ad=N|N|N|N 实锚)——动态 UPDATE 只写脏列(atb910)保住 DEFAULT;
+                // merge 脏检对比加载态快照, 显式改值/置 NULL 仍照写=整行保存语义不变
 open class TB90 {
     @Id
     @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SEQ_TB90_ATB900")
