@@ -242,7 +242,8 @@
 
 | 批 | 页族 | 活键规模 | 范围 | 框架 |
 |---|---|---|---|---|
-| W1 | approval.js GRIDS 族＋azaa/azab 专用路由 | 22 | tdga/azba 已实弹(247 试点+249 修复复验)；续 tdgb/gc/gg/gh/gi/gj 新增/改存/条件门＋azaa saveUnitTree＋azab PRC 变更 | probe_write_W2.py |
+| W1 | approval.js GRIDS 族＋azaa/azab 专用路由 | 22 | **✅实弹全通(251 波·probe_write_W2.py 29 步 VERDICT PASS·commit 167ec88)**: tdgb/gc/gg/gh/gi/gj 新增/改存全通(发号 10000012-10000028·发号 pk 回填·批尾自管清场零残留)+azaa 门双态/saveUnitTree 修改腿+azab 门双态/PRC 变更修改腿(auditAb06 发号根修后)+TDGJ_add_probe 扩展面 soft 记录(AA03 无发号通路·候裁)+azba 哨兵双向可逆+回归双绿 21/21+107/107 | probe_write_W2.py |
+| W2 | hz.js 合同域＋query.js 写键 | 26 | **候启(252 回执后指导方裁)** | probe_write_W3.py |
 | W2 | hz.js 合同域＋query.js 写键 | 26 | 续签/终/中止申请腿(openXq/openZz)＋hz 推送族 23 键 | probe_write_W3.py |
 | W3 | salary.js 工资域 | 16 | tddx 保存(REQ-f779089b)/tddg 审核/tddb 导出名册弹窗/tdix | probe_write_W4.py |
 | W4 | audit.js 审核域 | 11 | tdbd 批量审核通过/不通过/撤销合同终止/错误数据删除＋tdae/tdad | probe_write_W5.py |
