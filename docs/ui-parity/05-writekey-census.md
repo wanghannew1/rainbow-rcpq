@@ -250,3 +250,66 @@
 | W6 | tax/money/special/imports/social/insure/yy/calc/change 余量 | 余 | 税务校验/提交/生成报盘·三银行到账·专项五路·条件灰置 20 键门行为全验证 | probe_write_W7.py |
 
 排波七律(每批): ①真实 DOM 点击(trusted event) ②四断言=REQ verbatim(__reqs)＋PG 行差(DSN in-shell)＋UI 复查＋audit 留痕与白名单外零写对账 ③夹具标记列自管清场(同步 UPSERT 无删除语义=249 真发现·批始重入＋批尾 DELETE) ④fail-fast ⑤审计列回填避让(aae019 系 DC 覆盖=不可作标记) ⑥BigDecimal 尾零断言放宽(includes) ⑦条件灰置键须验证门行为(选中门/批次门双态)。
+
+## 271 修复批#2(16 族缺口收口·六件修复·2026-12-09)
+
+> 指导单 271(回执 272): W2/W3 两波 R 层对拍真发现六项收口。修复主体五件代码＋一件账注; 验收八条=probe_ddcp271_repair.py 12 腿真点(本节探针段)＋norm 三套复跑不回退(已跑·见 §271.4)。
+
+### 271.1 六件修复总账
+
+| 件 | 缺口(真发现出处) | 修复 | 旧源实文出处(铁律 10) |
+|---|---|---|---|
+| ① 必录族 UI 层 | W2/W3 对照表豁免册⑥⑦⑨⑪＋⑥'⑧'五族=新侧校验缺口候裁 | approval.js GRIDS.tdgi(required=aaa993/994/995)·GRIDS.tdgj(required=aaa033)·saveAz abRequiredCheck(AAB_REQUIRED=[aab00a,aab301,aab019,aab020,aae006] 五件)·saveAzab 同款·query.js azbaSave(AZBA_REQUIRED=[aae00c,cab299,aac013,aae00p,aae00r] 五件)·tdab xq atb90y/atb90aa 联动必录(件①⑥'⑧')·zz atb90v 必录(tdbTerminate 门) | 旧 ds.js nullable=false 全域族谱(267 波 required_field_census.md·977 store/2458 必录/487 setRequired); azba 五件=旧 azba_cont.jsp widget detailValidate mbox 实证(267 族谱⑧); cab299 文案权威=az/b/a/ac01Store.ds.js label「现户籍所在地」:176(az/b/c 带编码版才是「编码」·azba 页 include az/b/a 版·铁律 10 取材) |
+| ② zz HQL 门 | 268 真发现: S 侧 tdab zz 入口缺 HQL 有效员工门 | approval.js openZz :424-439 前置两步等价门(tb93 by atb900 收 atb930 集→tc90Store atb930__in+atb90r='3' totalCount>0 拦) | 旧 tdab_cont.js doCancel :74-79(HQL count!=0 即拦·夹具门计数 838 实锚·回执 268) |
+| ③ atc93ad 初始化 | 269 候裁: 新 roster 初始化集无 atc93ad(旧 NVL 落 0) | TdRosterCases.kt :73 初始化集补 `"atc93ad" to BigDecimal.ZERO` | 旧 PRC_工资导入提交 NVL(atc93ad,0) body:2738＋:2741-2742 DELETE+INSERT 重建实文(PKG_工资发放 body) |
+| ④ jsid_pass_1 键 | 269 真发现①: 「不校验最低工资限制」审核键新端无对应 | salary.js tddg 模板补第三审核键(v-if 次第='1' 才现·tddgPass1 查重拦+PRC_TC93_PASS) | 旧 salary_dialog_compute.js jsid_pass_1 doPass1 :27-71(无 80% 门=与 jsid_pass 分工·查重 atc900+aae001 年窗 filter) |
+| ⑤ aae211/236 章处置 | 269 豁免注记「旧不盖章=增量章」 | **翻案定谳=忠实非增量**(§271.2)·w3_norm 豁免册两处勘误注记已改 | §271.2 三证 |
+| ⑥ bae036 框架章账注 | 253 课: 旧框架交互保存自动盖 DB 当日·新 API 面不盖 | 账注(253/261 波已在案·TdaProtocolCases.saveAgreement bae 六件补丁=裁 2 落地)·本批复核无新增代码 | 旧 tdad_dialog_xinqsh.js resetForm :62-69 BAE 六件预盖 getUserInfo 实时+BAE036=DB 时间(#15/#14 台账) |
+
+### 271.2 件⑤ aae211/236 增量章结论翻案定谳(269 勘误申报)
+
+269 波结论「旧 PKG_工资发放/PKG_IMP 全文 AAE211/AAE236 零命中→新端 11 写面盖 aae211/aae236=增量章」——**取材面不全, 结论翻案**。写章者不在两包体内, 是**独立过程 PRC_SALARYCOMPUTE_SH**(269 考据只 dump 两包体=负向断言取材面教训)。三证合一:
+
+1. **user_source 实文**: PRC_SALARYCOMPUTE_SH :175-186 `IF P_APCODE='1' THEN UPDATE TC93 SET ATC93P='0', AAE211=PRM_AAE011, AAE217=PRM_AAE017, AAE236=SYSDATE, AAE219=PRM_AAE019, AAE220=PRM_AAE020, AAE222=PRM_AAE022 WHERE AAE001=... AND ATB930=...`(DbSrc211.java 全文 dump 在册);
+2. **运行时证据**: .60 生产 TC93 1223649 行 aae211 非空 1182920=96.6%·aae236 非空同率; 样本(liuxch·2026-12-08 时间戳)=现网在写(DbAae211.java 输出); 全库 user_source 含 AAE211 对象九件(PKG_RCPQ/PKG_RCPQ_FZ/PKG_保险人员增减/PKG_财务/PKG_费用结算/PKG_缴费基数/PKG_派遣批量导入/PKG_数据转换/PRC_SALARYCOMPUTE_SH);
+3. **新旧语句逐列同构**: 新 TdWageCases.kt :148-152 salaryComputeSh UPDATE 逐列对照(ATC93P='0'↔atc93p='0'·AAE211=PRM↔aae211 参数·AAE236=SYSDATE↔aae236=now()·五审计列同)=**忠实非增量**。
+
+另两写点: PKG_费用结算 :9475-9485(AAE214='1' 确认面)/:9726-9734(AAE214='0' 撤销面)→新 TdSettleLegs :118/:238 忠实镜像(本批复核)。**防复发规程**: 负向断言(「旧全文零命中」)取材面必须全库 user_source 非"两个包体 dump"(DbSrc211 全库 GROUP BY 查询即标准形制·已入 271 探针 S0 断言面)。w3_norm.py 豁免册 aae011 两处注记已勘误(「语义判读由『增量章』改判『忠实』」)。
+
+### 271.3 文案逐字对照表(S0 断言 26 条·机读面=probe_ddcp271_repair.py s0_static)
+
+| # | 新文案 needle(approval.js/query.js/salary.js) | 旧源出处(file:line) |
+|---|---|---|
+| 1-5 | tdgi 必录三件[女超龄年龄（周岁）/男超龄年龄（周岁）/最大年龄（周岁）] | field-zh.js aaa993:253/aaa994/aaa995＋旧 tdgi_dialog.js required |
+| 6 | tdgj [公积金账号] | 旧 tdgj_cont.js aaa033 必录 |
+| 7-11 | azaa 五件[单位编号/所在地区划/单位性质/经济类型/单位所在地] | 旧 azaa_dialog.js AB_REQUIRED |
+| 12 | azaa 门「输入不合法，请核查!」/「【单位编号】不能重复！」 | 旧 azaa_dialog.js doSave regex+唯一性 |
+| 13 | azaa 协议门「单位已经签订了有效的派遣协议,请至【单位基本信息变更】模块进行修改!」 | 旧 tdab_cont.js doCancel 同源文案 |
+| 14-15 | azab 门两件 | 旧 azab_dialog.js |
+| 16 | azba 五件[手机号/现户籍所在地/招工性质/用工性质/是否海外人员] | 旧 azba_cont.jsp widget detailValidate mbox(267 族谱) |
+| 17 | zz 门「该单位派遣协议下存在有效的派遣员工信息，不能进行终/中止操作…」 | 旧 tdab_cont.js doCancel :74-79 |
+| 18 | zz confirm「是否确定终/中止该单位的派遣协议信息。」 | 旧 tdab_cont.js :86-93 |
+| 19 | xq [是否代发工资]/[代发情况] 联动必录 | 旧 tdab_dialog_xinq.js doChangeAtb90y setRequired |
+| 20-26 | pass_1 查重「年终奖一年度只能发放一次!」/审核成功文案/atc93ad 断言面等 | 旧 salary_dialog_compute.js doPass1 :27-71 |
+
+(最终逐字以探针 run 输出为准·本表=S0 断言索引, 全 26 条 needle↔src 对应见 probe_ddcp271_repair.py S0 段注释)
+
+### 271.4 norm 三套复跑(271 改后·不回退实证)
+
+- **w3_norm 真跑**: VERDICT PASS 13/13 diffs=0(pg_after_w3.json 由 probe_write_W4.py 29/29 复跑刷新·atc93ad 服务端新值已入照)。**预期变化申报**: FILL_tc93.atc93ad 由 exempt(269 豁免册)转 **same(R5 等值)**=件③修复的直接对照实锚(ORA NVL 落 0 body:2738 ↔ 新 roster ZERO 等值)。
+- **w3_norm pg-only 镜像自测**: VERDICT PASS 独立落 w3_norm_verdict_pgonly.json。
+- **w1/w2_norm**: 本批注记编辑零回退(--pg-only 镜像自测 PASS 双双留痕)。
+- **搭车课(探针自备)**: W4 哨兵腿被件① azba 五件必录门拦(哨兵人 aac001=16654 五件全 NULL→保存零请求)→哨兵人五件幂等自备 UPDATE 入 probe_write_W4.py 恒行(测试行补值·边界放行)。
+
+### 271.5 探针真点(验收①②③④⑤实拍·probe_ddcp271_repair.py run10 钉板)
+
+**终 VERDICT PASS=55 FAIL=0**(49s·work/ddcp271/probe271_run.json·run1-10 十轮迭代全证据链 probe_run*.log)：
+
+- **验1 必录族逐键**: S3 tdgi[女超龄年龄（周岁）]全角括号逐字+aa99 零写·S4 tdgj[公积金账号]+aa03 4→4/有账号 3→3 零写·S5a-e azaa 四腿([所在地区划]数据不可为空=ds label 实文/「输入不合法，请核查！」半角叹号/【单位编号】不能重复！/协议门「单位已经签订了有效的派遣协议，请至【单位基本信息变更】模块进行修改！」零写)·S5f azab 两门·S6 azba[手机号]+存量行 aae00c 复核零写·S10 xq 三腿([是否代发工资]/[代发情况]联动必录+否 disabled 联动真点)·S8 zz atb90v[终/中止解除原因]门拦零写；
+- **验2 zz 门**: S7b 门拦文案逐字(该单位派遣协议下存在有效的派遣员工信息…)+dialog 不开+零写；confirm 文案真点在 S8；
+- **验3 atc93ad**: S2 roster 行 PG 实查 distinct=**"0.00"**(numeric(18,2) 落库 scale·旧 NVL(…,0) 同 scale)按值判=0——TdRosterCases:73 修复实证；
+- **验4 jsid_pass_1**: S11a v-if 次第='1' 显/'2' 隐真点·S11b 双夹具行在网·S11c 查重拦「年终奖一年度只能发放一次！」atc93p 恒'1,1' 零写·S11d 低值(atc93aa=500<80% 基线 1608)过审「审核通过保存成功！」+atc93p 翻'0'=**无 80% 拦实证**(doPass1 :27-71 有意行为·270 裁定二)；
+- **验5 服务级不加严**: S9 API 裸调空 atb90v→terminated.atb910=50000842 回填+atb90r='2'/atb90p='0'+tb91('14','2') 行+清场恢复(tb90 还原'3'/NULL/1+tb91 删+tc90 回'3')；
+- **验7**: S12 批尾清场(先清后断)UNIT5 六表全零+存量行复核(U0 aab00a/aab301/U1 aab00a/person aae00c/aa03 计数全恒)·S13 audit delta=1(仅 S9 API 直调 interaction 通道·门拦腿零请求零增量·如实申报)·Z pageerror 零=**wire 500 旁响零申报**。
+
+**实弹课六门**(run1-10 迭代·入探针注释): ①tb91.atb900=varchar 引号包裹(atb91z 反为 numeric·263 课④的 271 版)②row_to_json(非 row_to_jsonb)③ElMessage 3s 生命周期+腿间 <3s 三连坑(run3 残留命中/run4 差分快照晚于弹窗/run9 mark 计数被旧消息 detach 回落绕过 1→0→1 永不超)——终形=**计数+快照文本双条件**(count>mark 或 末条文本∉mark 时刻快照集·腿间文案互异前提)④numeric(18,2) 落库 scale 断言按值判⑤探针选值禁撞自夹具(20991299=夹具 ab01.aab00a→20991999)⑥批尾清场段必须有(夹具本体 DELETE 只在批始=滞留；S12 改先清后断)。

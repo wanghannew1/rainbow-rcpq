@@ -113,7 +113,14 @@ INPUT_DIFF = {
     # O 修改腿探针 UPDATE 预置 aae011(会话经办人·doQuery1 查询窗需要)而 S API 修改腿无章
     "aae011": "差异(R12 章/输入面·方向随族): S API 面盖 'jiaq' 或 NULL/O 预置或空——"
               "旧 PKG_IMP 全文 grep AAE211/AAE236/AAE011 零命中=过程不盖章·两侧值均系"
-              "各自通道输入面非过程写侧",
+              "各自通道输入面非过程写侧"
+              "·**271 件⑤翻案勘误(2026-12-09·DbAae211+DbSrc211 双证)**: 「旧不盖章」仅在"
+              " PKG_IMP/PKG_工资发放两包体取材面成立——写章者=独立过程 PRC_SALARYCOMPUTE_SH"
+              "(user_source 实文 :176-186: UPDATE TC93 SET ATC93P='0',AAE211=PRM_AAE011,"
+              "AAE217,AAE236=SYSDATE,AAE219/220/222 WHERE AAE001+ATB930·新 TdWageCases.kt"
+              ":148-152 逐列同构=忠实非增量)·.60 生产 TC93 1223649 行 aae211/236 非空率"
+              " 96.6% 运行时实证+user_source 全库含 AAE211 对象九件清单在册(scripts/db/"
+              "DbSrc211.java)。本条保留=各面输入面差异如实记·语义判读由「增量章」改判「忠实」",
     # bbb001 银行账号(O-only UI 形状: 旧端服务端元数据校验强制·S API 面无此件)
     "bbb001": "差异(O-only UI 保存形状): 旧端服务端元数据校验(-30050 LemisBusinessMgr.validate"
               " 扫非 pk 全 nullable=false)强制 bbb001 非空——生产实锚=2026-04~08 近行"
@@ -198,7 +205,9 @@ FILL95_EM.update({
     "aac002": "同 a9(S 头行列说明文字'公民身份证号码'·新引擎头行落地面)",
     "aae011": "差异(R12 写侧通道): S=API 面操作者章 'jiaq'/O=旧导入提交不盖 aae011"
               "(PKG_IMP 全文 AAE211/AAE236 同族零章面·框架章=unieap 层 InteractionParameterUtil"
-              ".java:73 盖 baz 族非 aae 族)",
+              ".java:73 盖 baz 族非 aae 族)·271 件⑤翻案: 旧侧章写点=独立过程 PRC_SALARYCOMPUTE_SH"
+              " user_source :176-186(非两包体内)·新 salaryComputeSh :148 忠实同款——本条=tc95"
+              " 上传族行面如实记·非增量章",
     "ace100": "差异(关联列发号域): 批次号各自侧——PG=批次 seq 10002693/O=探针显式夹具批 "
               "20990965·语义同构=同批名册",
     "atc937": "差异(输入面预置): O 预置次号 '1'·S 上传行 NULL(次号由过程参数域带非行内"
@@ -212,16 +221,10 @@ T95H_NOTE = "差异(通道面·头行文字列): S 侧 _h 行=Excel 模板首行
 import re as _re
 _T95H_PAT = _re.compile(r"^a\d+$")
 
-# FILL_tc93 初始化面: atc93ad 旧端 0 初始化 vs 新端 NULL(候裁项)
-FILL93_EM = {
-    "atc93ad": "差异(初始化面·候裁): O=旧 PRC_工资导入提交逐行 DELETE+INSERT 重建 tc93 且 "
-               "R_TC93.ATC93AD := NVL(R_GZ.ATC93AD, 0) 落 0(PKG_工资发放 body :2738+:2741-2742 "
-               "实文·UI 实挂 tddd_dialog_imp.js :33 PKG_工资发放.PRC_工资导入提交)/S=新 roster "
-               "INSERT 初始化集含 atc93aa 无 atc93ad(TdRosterCases.kt :57-86)→NULL·数值面等价"
-               "(全部消费面 NULL≡0: PKG_费用结算 body :141 NVL(SUM(ATC93AD),0)/TdFzJsCases.kt "
-               ":84 COALESCE(atc93ad,0))·显示面差 NULL vs 0·候裁=新 roster 初始化集补 "
-               "atc93ad=ZERO 对齐旧 NVL 语义",
-}
+# FILL_tc93 初始化面: atc93ad——269 波豁免在案(旧 PRC_工资导入提交 NVL 落 0 body :2738
+# vs 新 roster NULL); **271 修复批#2 已修**(270 裁定一: TdRosterCases 初始化集补 atc93ad=z)——
+# 豁免条目撤册, 复跑真 norm 应以 same 判(两侧=0)实证已修; 若复跑仍 DIFF=回退征兆报指导方。
+FILL93_EM = {}
 
 def split_tc95(d, label):
     v = d.pop("FILL_tc95", None)

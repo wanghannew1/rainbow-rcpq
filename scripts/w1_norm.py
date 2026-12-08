@@ -47,19 +47,23 @@ INPUT_DIFF = {
     "aaa996": "差异④ 同 aaa946(tdgh 996/997 必录)",
     "aaa997": "差异④ 同 aaa946",
     "aaa952": "差异⑤: 旧 tdgc dialog 无 aaa952 输入件(JSP 实锚·旧侧 NULL)·S 侧写'1'",
-    "aaa993": "差异⑥: 旧 UI 必录女超龄(aa99Store.ds.js aaa993 nullable=false 实锚·mbox [女超龄"
-              "年龄]校验未通过 wire 证)·S API NULL 无校验=新侧校验缺口登记(候裁)",
-    "aaa994": "差异⑥ 同 aaa993(男超龄·ds.js nullable=false)",
-    "aaa995": "差异⑥ 同 aaa993(退休提醒·ds.js nullable=false)",
+    "aaa993": "差异⑥: 旧 UI 必录女超龄(td/g/i aa99Store.ds.js nullable=false label「女超龄年龄"
+              "（周岁）」实文·文案=[label]校验未通过)·S API NULL 无校验=**已裁已修(271 修复批: "
+              "approval.js GRIDS.tdgi required+saveG UI 前置)**·API 直击面保留豁免=服务级不加严有意差异",
+    "aaa994": "差异⑥ 同 aaa993(男超龄·ds.js nullable=false·271 已修 UI 层)",
+    "aaa995": "差异⑥ 同 aaa993(退休提醒·ds.js nullable=false·271 已修 UI 层)",
     "aaa033": "差异⑦: 旧 aa03 行编辑必录公积金账号(aa03Store.ds.js nullable=false·mbox [公积金"
-              "账号]校验未通过 wire 证·夹具行原 NULL)·S API 空''直写无校验=新侧校验缺口登记(候裁)",
+              "账号]校验未通过 wire 证·夹具行原 NULL)·S API 空''直写无校验=**已裁已修(271: "
+              "GRIDS.tdgj required+saveG 前置)**·API 直击面保留豁免",
     "aab301": "差异⑪: 旧侧 POJODS validate 四列必录(ab01Store.ds.js nullable=false 实锚: 所在地区划/"
-              "单位性质/经济类型/地址·run17 NULL 即 -30050 实证)·O 保留 unit21 克隆真值·S ''空串",
-    "aab019": "差异⑪ 同 aab301(单位性质)",
-    "aab020": "差异⑪ 同 aab301(经济类型)",
-    "aae006": "差异⑪ 同 aab301(地址)",
+              "单位性质/经济类型/地址·run17 NULL 即 -30050 实证)·O 保留 unit21 克隆真值·S ''空串"
+              "·已裁已修(271: AB_REQUIRED+abRequiredCheck UI 前置·文案「[所在地区划]数据不可为空」照旧)·API 直击面保留豁免",
+    "aab019": "差异⑪ 同 aab301(单位性质·271 已修 UI 层)",
+    "aab020": "差异⑪ 同 aab301(经济类型·271 已修 UI 层)",
+    "aae006": "差异⑪ 同 aab301(地址·271 已修 UI 层)",
     "aab00a": "差异⑨: 旧侧 POJODS validate aab00a 单位编号必录(run10 wire -30050 [单位编号]数据"
-              "不可为空实锚)·探针填 20991299 数字标记(兼过旧 UI regex+唯一性 HQL)·S ''(PG 空串)",
+              "不可为空实锚)·探针填 20991299 数字标记(兼过旧 UI regex+唯一性 HQL)·S ''(PG 空串)"
+              "·已裁已修(271: 必录门+azaaAab00aGates regex/唯一性/协议门 UI 前置·azaa_cont.js :384-409 逐字)·API 直击面保留豁免",
     "id": "差异⑩: 旧侧 Update 服务端按树 id SELECT INTO(run11 wire -30032 ORA-01403 实锚)→克隆带"
           "树节点 id/ordernum(45 字 wcp263aznode 形状·parentid=unit21 父)·S 侧三列 NULL",
     "parentid": "差异⑩ 同 id",

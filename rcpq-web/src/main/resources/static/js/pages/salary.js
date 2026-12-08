@@ -161,6 +161,37 @@
       tddgLoad(tddg.page);
     } catch (e) { tddg.passLog = "审核失败: " + e.message; }
   }
+  // 271 修复批#2④: jsid_pass_1 键补齐(旧 tddg_dialog_tc93List.js doPass1 :27-71 逐字语义
+  // ——269 波真发现①: 旧侧无 80% 门, 指导方裁定=有意行为非校验缺口, 270 采认)。
+  // 与 doPass 三差异: ①js 层年终奖一年一度查重(旧 :36-40 nvl(sum(atc93k),0) 同年同
+  // atc900 排除自身行, year=DB 当前年 :6)先于提交 ②PRC_TC93_PASS 全 7 参(atc930 串/
+  // atc932/aae011/017/019/020/022=operAae) ③无 AA99 80% 基线门。按钮显隐 atc937=='1'
+  // (旧 :19-23 display block/none 同语义)。查重通道=tc93Store atc900 等值行集(零服务改动)。
+  async function tddgPass1() {
+    const rows = tddg.sel || [];
+    if (!rows.length) { ElMessage.warning("请至少选择一条工资名册信息！"); return; }
+    const year = api.YMD.slice(0, 4);
+    tddg.passLog = "";
+    try {
+      const keys = [];
+      for (const row of rows) {
+        if ((Number(row.atc93k) || 0) > 0) {
+          const r = await iquery("REQ-tddd_dialog_compute-tc93Store-Q",
+            { store: "tc93Store", atc900: String(row.atc900), page: "1", pageSize: "500" });
+          const old = (r.rows || []).filter(x => String(x.atc930) !== String(row.atc930)
+            && String(x.aae001).slice(0, 4) === year)
+            .reduce((s, x) => s + (Number(x.atc93k) || 0), 0);
+          if (old > 0) { ElMessage.error("年终奖一年度只能发放一次!"); return; }
+        }
+        keys.push(row.atc930);
+      }
+      const r = await api.proc(W + "PRC_TC93_PASS",
+        Object.assign({ atc930: keys.join(","), atc932: tddg.aae002 }, api.operAae()));
+      tddg.passLog = "审核通过(不校验最低工资限制)完成: " + JSON.stringify(r).slice(0, 120);
+      ElMessage.success("审核通过保存成功!");
+      tddgLoad(tddg.page);
+    } catch (e) { tddg.passLog = "审核失败: " + e.message; }
+  }
 
   // ── ④ 导出工资名册 (tddb) ──
   const tddb = reactive({ q: { aab004__like: "" }, rows: [], busy: false, sel: null,
@@ -387,8 +418,12 @@
         <wb-pager :page="tddg.page" :page-size="tddg.pageSize" :total="tddg.total" @change="(p, s) => tddgLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过"
-            note="PKG_工资发放.PRC_TC93_PASS(atc930 逗号串); 旧端两键=校验/不校验最低工资限制, 新侧单过程同门">
+            note="jsid_pass: doPass — AA99 80% 基线门(round(aaa992*0.8,2), 文件头 :5)+PRC_TC93_PASS 3 参面">
             <el-button type="success" @click="tddgPass">审核通过</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过(不校验最低工资限制)"
+            note="jsid_pass_1: doPass1 — js 层年终奖一年一度查重(:36-40)+PRC_TC93_PASS 全 7 参·无 80% 门(旧有意行为, 271 补键); atc937=='1' 显(旧 :19-23)">
+            <el-button v-if="String(tddg.atc937)==='1'" type="success" plain @click="tddgPass1">审核通过(不校验最低工资限制)</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_salarydetail" area="工资细项" btn="jsid_mod 细项调整"
             note="未接线: AA90 细项模板域无前端面(二阶段)">
@@ -526,7 +561,7 @@
     setup() {
       onMounted(onMountedAll);
       return { tab, salary, step, batchRows, onPick, run, stl, settleUnits, settleRun,
-        tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass,
+        tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
         tddb, tddbLoad, tddbDlg, tddbExport,
         tdix, tdixRun, tdixLoad,
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, api, zh: WB.zh };

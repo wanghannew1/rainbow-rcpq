@@ -62,7 +62,8 @@ INPUT_DIFF = {
     "aab321": "差异⑧ 同 atb907(区划 321)·探针补 220100000000·S NULL",
     "atb90aa": "差异⑧ 同 atb907(代发情况·doChangeAtb90y tdab_dialog_xq.js:202-214 实锚"
                " atb90y='1'→setRequired(true) widget 级 required≠ds 元数据 nullable=true)"
-               "·探针补'01'(tb90 真形状分布 559 行主流实查)·S NULL",
+               "·探针补'01'(tb90 真形状分布 559 行主流实查)·S NULL·**已裁已修(271: xq 弹窗补"
+               " atb90y/atb90aa 编辑件+联动禁用+tdbContinue 前置必录)**·探针 API 面载荷不变豁免保留",
     "atb90ab": "差异⑧ 同 atb907(工资发放日)·探针补 15·S NULL",
     "atb90ac": "差异⑧ 同 atb907(是否已签垫付协议)·探针补'02'(真形状行)·S NULL",
     "atb90ad": "差异⑧ 同 atb907(结算方式)·探针补'1'·S NULL",
@@ -90,25 +91,31 @@ INPUT_DIFF = {
               " 日期格式实锚)·新嵌完整时间戳'于2026-12-09T00:15:27'(approval.js 同名函数"
               " 用 atb90u ISO 串)·文案拼接格式差·业务语义同(单位+时点+终/中止派遣协议请审核)",
     # 夹具行 58202(xq_fix/zz_fix)
-    "atb90v": "差异⑥(校验缺口候裁): 旧 zz dialog atb90v 解除原因必录(tb90Store_zz.ds.js"
+    "atb90v": "差异⑥(已裁已修 271): 旧 zz dialog atb90v 解除原因必录(tb90Store_zz.ds.js"
               " nullable=false 4 列实锚+本波 O2c detailValidate 拒空实证)·探针补标记文案"
-              "·S API 空串直写无校验=新侧校验缺口登记(候裁#16 族 azba/zz 面)",
+              "·S API 空串直写无校验=**271 修复批 tdbTerminate 已前置必录门(文案"
+              "「[终/中止解除原因]校验未通过」照旧)**·探针 API 面载荷不变豁免保留=服务级不加严",
     # 框架章族(R12 写侧通道差异·260 口径)
     "bae036": "差异(R12 写侧通道): 旧框架层交互保存自动盖 bae036=DB 当日(bae 章第六件"
               "·tdad_dialog_xinqsh resetForm BAE 六件同源)·新 operBae 五件无 bae036"
-              "(api.js:74 实锚)·本波 O 清场已还原夹具行·AFTER 快照=保存时点章如实记",
+              "(api.js:74 实锚)·本波 O 清场已还原夹具行·AFTER 快照=保存时点章如实记"
+              "·**271 修复批账注(268 课采认): 本条列入 #15 盖章镜像账+#14 BAZ 账同族"
+              "(docs/ui-parity/05-writekey-census.md 271 节)——框架章=旧框架行为, 新侧"
+              " API 面操作者六件由载荷携带(operBae/nowLocal), 语义账注不改代码**",
     "baz001": "差异(R12 写侧通道·260 口径): 旧框架 SEQ_SYS_BAZ001 盖章(新行 INSERT 框架层)"
               "·新 API 无框架层不盖",
     "baz002": "差异(R12 写侧通道·260 口径): 旧框架 SEQ_SYS_BAZ002 盖章(每存必重盖)·新侧不盖;"
               "夹具行两侧存量值各自历史(PG='1'/ORA=10281xxx·非本波写侧)",
     # azba 面(AZBA_ac01)
-    "aae00c": "差异⑧(azba 必录墙): 旧 UI 手机号 aae00c 必录(azba_cont.jsp:127 desc 实锚"
+    "aae00c": "差异⑧(azba 必录墙·已裁已修 271): 旧 UI 手机号 aae00c 必录(azba_cont.jsp:127 desc 实锚"
               "·本波 detailValidate [手机号]校验未通过 mbox 实证)·探针补 14054 真形状值"
-              "·S API 单件 aae005 放行=新侧校验缺口候裁(⑥⑦⑨⑪ 族 azba 面)",
-    "cab299": "差异⑧ 同 aae00c(现户籍所在地 azba_cont.jsp:213 树件)·探针补 220100000000·S 不写",
-    "aac013": "差异⑧ 同 aae00c(招工性质 azba_cont.jsp:389 字典件)·探针补'2'(ac01 14054 实查)·S 不写",
-    "aae00p": "差异⑧ 同 aae00c(用工性质 azba_cont.jsp:395 字典件)·探针补'1'·S 不写",
-    "aae00r": "差异⑧ 同 aae00c(是否海外人员 azba_cont.jsp:401 字典件)·探针补'0'·S 不写",
+              "·S API 单件 aae005 放行=**271 修复批 query.js azbaSave 已前置五件必录门**"
+              "·探针 API 面载荷不变豁免保留=服务级不加严",
+    "cab299": "差异⑧ 同 aae00c(现户籍所在地 az/b/a ac01Store.ds.js :176 label 实文·271 文案表照旧"
+              "·探针补 220100000000·S 不写)",
+    "aac013": "差异⑧ 同 aae00c(招工性质 azba_cont.jsp:389 字典件·271 已修)·探针补'2'(ac01 14054 实查)·S 不写",
+    "aae00p": "差异⑧ 同 aae00c(用工性质 azba_cont.jsp:395 字典件·271 已修)·探针补'1'·S 不写",
+    "aae00r": "差异⑧ 同 aae00c(是否海外人员 azba_cont.jsp:401 字典件·271 已修)·探针补'0'·S 不写",
 }
 
 # tb90 新行镜面对锚对登记豁免(旧框架盖 aae 章·新侧 continueAgreement 不盖 bae=无框架层)

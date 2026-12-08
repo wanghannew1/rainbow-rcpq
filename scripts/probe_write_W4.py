@@ -649,6 +649,13 @@ with sync_playwright() as p:
     pb.fill("input[placeholder='前缀, 如: 张UAT']", "测试数据")
     pb.locator("form", has=pb.locator("input[placeholder='前缀, 如: 张UAT']")).locator("button:visible", has_text="查询").first.click()
     pb.wait_for_selector("input[placeholder='aae005']", timeout=15000)
+    # 271 课: 件① azba 五件必录门(件① aae00c/cab299/aac013/aae00p/aae00r)拦哨兵——
+    # 哨兵人五件曾全 NULL→门拦保存零请求(v1 读回原值 FAIL)。夹具自备幂等补齐(测试行)。
+    pg1("UPDATE ac01 SET aae00c=coalesce(nullif(aae00c,''),'13333333333'),"
+        " cab299=coalesce(nullif(cab299,''),'220100000000'),"
+        " aac013=coalesce(nullif(aac013,''),'2'),"
+        " aae00p=coalesce(nullif(aae00p,''),'1'),"
+        " aae00r=coalesce(nullif(aae00r,''),'0') WHERE aac001=16654")
     a7 = audit_cnt()
     pb.fill("input[placeholder='aae005']", "13300002470")
     pb.locator("button:visible", has_text="保存变更").first.click(); pb.wait_for_timeout(2000)

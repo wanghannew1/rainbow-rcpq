@@ -11,7 +11,7 @@
 (() => {
   const { ref, reactive, onMounted } = Vue;
   const { api } = WB;
-  const { ElMessage } = ElementPlus;
+  const { ElMessage, ElMessageBox } = ElementPlus;
 
   // ── 参数族 8 页配置(网格 store/Q/save/主键/显示列; 编辑列=显示列) ──
   const GRIDS = {
@@ -43,6 +43,8 @@
       note: "AA99 aaa991='2' 段(服务层存活页未实测卷 11)",
       g: { t: "AA99 超龄设置", store: "aa99Store", q: "REQ-3363f6add78f46d4b3c0841e02d82aa6",
         save: "REQ-0b844c5b381e4377baee5ef9aed16d97", pk: "aaa990", fixed: { aaa991: "2" },
+        // 271 修复批#2 ⑥: 旧 aa99Store.ds.js nullable=false 三件必录(UI 层前置·266 定谳口径)
+        required: ["aaa993", "aaa994", "aaa995"],
         cols: ["aaa992", "aaa993", "aaa994", "aaa995"] } },
     tdgf: { label: "个人信息更新", page: "td/g/f tdgf_cont", area: "员工个人编号信息列表", readOnly: true,
       note: "TC90 203 列选关键列只读; 导出列表/个人编号导入更新=无后端 tip(导入通道属 import 域)",
@@ -54,6 +56,9 @@
       // 无 @GeneratedValue+PG 无 seq_aa03=无发号通路); AA03 发号通路=改造清单候选(勿动实体/勿建 seq)
       g: { t: "AA03 险金户", store: "aa03Store", q: "REQ-b073b82638ac4c27b2a6906fa12155dd",
         save: "REQ-bbfe0e465bbb4b0c8b5f31b90529b2ce", pk: "aaa030",
+        // 271 修复批#2 ⑦: 旧 aa03Store.ds.js nullable=false 公积金账号必录(263 run7 旧 UI
+        // 「[公积金账号]校验未通过」mbox 实拍实锚)
+        required: ["aaa033"],
         cols: ["aaa031", "aaa032", "aaa033"] } },
   };
 
@@ -66,7 +71,7 @@
     azad: { q: { aab004: "" }, rows: [], busy: false },
     tdaa: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "11", atb912: "2", atb913: "" },
             tb93: { open: false, rows: [], sel: null, form: {}, busy: false } },
-    tdab: { rows: [], busy: false, sel: null,
+    tdab: { rows: [], busy: false, sel: null, q: { aab004__like: "" },
             xq: { open: false, row: null, form: {}, newForm: {}, busy: false },
             zz: { open: false, row: null, form: {}, busy: false },
             det: { open: false, row: null } },
@@ -119,6 +124,12 @@
     const cfg = gAt(k, idx);
     const g = GRIDS[k].dual ? GRIDS[k].dual[idx] : GRIDS[k].g;
     if (!g.save) return ElMessage.warning("该页无保存通道(只读)");
+    // 271 修复批#2(#16 必录族⑥⑦): UI 层前置必录校验——文案照抄旧 mbox 原文(266 定谳
+    // 口径: 按 ds.js/JSP nullable=false 逐字移植·服务级不加严=API 裸调仍放行)。
+    // ⑥ tdgi=「[女超龄年龄]校验未通过」族(263 run O5 wire 证)·⑦ tdgj=「[公积金账号]
+    // 校验未通过」(263 run7 旧 UI mbox 实拍)。空值即拦+不发请求=落库不发生。
+    const miss = (g.required || []).filter(c => cfg.form[c] == null || String(cfg.form[c]).trim() === "");
+    if (miss.length) return ElMessage.error(`[${WB.zh(miss[0])}]校验未通过`);
     const row = Object.assign({}, cfg.sel || {}, cfg.form);
     if (cfg.isNew) { row.__isNew = true; if (row[g.pk] === "") row[g.pk] = null; } // 249 件1 双保险: 空串主键剔为 null
     try {
@@ -147,7 +158,38 @@
   }
 
   // ── 单位族 ──
-  const AZCOLS = ["aab004", "aab00a", "aab019", "aab013", "aab014", "aae005", "aae006", "aab998", "aab301"];
+  // 271 修复批#2 ⑪: aab020(经济类型)补入编辑面——旧 ab01Store.ds.js nullable=false 四列
+  // (aab301/aab019/aab020/aae006)之一, 旧面行集含此列(POJODS -30050 拦截域), 新面原缺件。
+  const AZCOLS = ["aab004", "aab00a", "aab019", "aab020", "aab013", "aab014", "aae005", "aae006", "aab998", "aab301"];
+  // #16 ⑨⑪: azaa/azab 保存前置必录五列(旧 ab01Store.ds.js nullable=false+POJODS validate
+  // wire 实文: -30050「[单位编号]数据不可为空」run10/「四列 NULL 即 -30050」run17)。UI 层
+  // 前置弹同文案+不发请求; 服务级不加严=API 裸调仍放行(266 定谳口径)。
+  const AB_REQUIRED = ["aab00a", "aab301", "aab019", "aab020", "aae006"];
+  // 文案权威=旧 az/a/{a,b}/ab01Store.ds.js label 实文(非 field-zh 典值——aab301 旧 label
+  // =「所在地区划」非「参保所属地[代码]」, 铁律 10 以 ds 实文为准); 拦截层=POJODS validate
+  // -30050(「[label]数据不可为空」, run10/run17 wire 实文)。
+  const AB_ZH = { aab00a: "单位编号", aab301: "所在地区划", aab019: "单位性质",
+    aab020: "经济类型", aae006: "地址" };
+  function abRequiredCheck(form) {
+    const miss = AB_REQUIRED.filter(c => form[c] == null || String(form[c]).trim() === "");
+    if (miss.length) { ElMessage.error(`[${AB_ZH[miss[0]]}]数据不可为空`); return false; }
+    return true;
+  }
+  // 271 修复批#2 ⑨附加门(旧 azaa_cont.js doSave :391-409 / azab_cont.js :67-86 逐字):
+  // aab00a 全数字→唯一性(排除自身)→「【单位编号】不能重复！」; 非数字→「输入不合法，请核查!」
+  // (半角叹号照旧)。通道=ab01Store aab00a 等值行集(零服务改动)。
+  async function azaaAab00aGates(form, selfAab001) {
+    const aab00a = form.aab00a != null ? String(form.aab00a).trim() : "";
+    if (aab00a) {
+      if (/^[0-9]*$/.test(aab00a)) {
+        const r = await iquery("REQ-azaa_cont-ab01Store-query",
+          { store: "ab01Store", aab00a, page: "1", pageSize: "50" });
+        const dup = (r.rows || []).some(x => String(x.aab001) !== String(selfAab001));
+        if (dup) { ElMessage.error("【单位编号】不能重复！"); return false; }
+      } else { ElMessage.error("输入不合法，请核查!"); return false; }
+    }
+    return true;
+  }
   async function loadAz(page, size) {
     st.az.busy = true; st.az.page = page || 1;
     st.az.pageSize = size || st.az.pageSize || 10;
@@ -163,6 +205,21 @@
     AZCOLS.forEach(c => { st.az.form[c] = row[c] != null ? String(row[c]) : ""; });
   }
   async function saveAz() {
+    if (!abRequiredCheck(st.az.form)) return; // 271 #16 ⑨⑪
+    // 旧 azaa_cont.js doSave :384-388 附加门①: 有效协议门(checkIsHave "select count(*) from
+    // TB90 where atb90r='3' and aab001=X"; aab001 有值才查——新增树节点无 aab001 跳过, 同旧)。
+    // 文案半角逗号/叹号照旧 :386。
+    const selfAab001 = st.az.sel ? st.az.sel.aab001 : null;
+    if (selfAab001) {
+      const ra = await iquery("REQ-tdab_cont-tb90Store-Q",
+        { store: "v_ab01_tb90Store_1", aab001: String(selfAab001), atb90r: "3",
+          page: "1", pageSize: "1" });
+      if ((ra.totalCount || 0) > 0) {
+        ElMessage.error("单位已经签订了有效的派遣协议,请至【单位基本信息变更】模块进行修改!");
+        return;
+      }
+    }
+    if (!(await azaaAab00aGates(st.az.form, selfAab001))) return; // 附加门②
     try {
       const r = await api.interaction("REQ-azaa_cont-ab01Store-Update",
         { rows: [Object.assign({}, st.az.sel, st.az.form)], aae011: api.store.oper.aae011 });
@@ -203,6 +260,9 @@
     AZCOLS.forEach(c => { st.azab.form[c] = row[c] != null ? String(row[c]) : ""; });
   }
   async function saveAzab() {
+    if (!abRequiredCheck(st.azab.form)) return; // 271 #16 ⑨⑪
+    // 旧 azab_cont.js doSave :67-86: 仅 aab00a regex/唯一性门(无协议门——变更页旧源无此查)。
+    if (!(await azaaAab00aGates(st.azab.form, st.azab.sel && st.azab.sel.aab001))) return;
     try {
       const r = await api.interaction("REQ-azab_cont-ab01Store-save",
         { rows: [Object.assign({}, st.azab.sel, st.azab.form)], aae011: api.store.oper.aae011 });
@@ -330,6 +390,16 @@
   }
   async function tdbContinue() {
     const row = st.tdab.xq.row;
+    // 271 修复批#2②''(#16 ⑧'): atb90y/atb90aa 联动件——旧 tb90Store_xq.ds.js atb90y
+    // nullable=false label「是否代发工资」(:428-430)/atb90aa label「代发情况」(:460-462)+
+    // tdbb dialog doChangeAtb90y :202-214: atb90y=='1'→atb90aa setRequired(true)+启用;
+    // else→setValue(null)+setDisabled(true)+setRequired(false)。xq 面校验层=ds.js
+    // isModifiedAndValidate 文案「[label]校验未通过」。模板联动禁用同语义(见 dialog)。
+    const f = Object.assign({}, st.tdab.xq.base, st.tdab.xq.form);
+    if (f.atb90y == null || String(f.atb90y).trim() === "")
+      return ElMessage.error("[是否代发工资]校验未通过");
+    if (String(f.atb90y) === "1" && (f.atb90aa == null || String(f.atb90aa).trim() === ""))
+      return ElMessage.error("[代发情况]校验未通过");
     try {
       const b = st.tdab.xq.ab01 || {};
       const r = await api.interaction("REQ-tdab_dialog_xq-tb90Store-Update",
@@ -348,6 +418,28 @@
     } catch (e) { ElMessage.error("失败: " + e.message); }
   }
   async function openZz(row) {
+    // 271 修复批#2②: zz HQL 门(旧 tdab_cont.js doCancel :72-86 实文)——
+    // "select count(*) from TC90 tc90,TB93 tb93 where tc90.atb930=tb93.atb930 and
+    //  tc90.atb90r = '3' and tb93.atb900 = X"; count!=0 拦(文案 :77 逐字)。
+    // 新端零服务改动等价两步: tb93 by atb900 收 atb930 集 → tc90Store atb930__in+atb90r='3'
+    // totalCount(QueryExecutor __in 同语义通道, audit.js atb911__in 先例)。
+    try {
+      const r93 = await iquery("REQ-tdaa_dialog_tb93-tb93Store-query",
+        { store: "tb93Store", atb900: String(row.atb900), page: "1", pageSize: "500" });
+      const units = (r93.rows || []).map(x => String(x.atb930)).filter(Boolean);
+      if (units.length) {
+        const r90 = await iquery("REQ-tdca_cont-tc90Store-Q",
+          { store: "tc90Store", atb930__in: units.join(","), atb90r: "3",
+            page: "1", pageSize: "1" });
+        if ((r90.totalCount || 0) > 0) {
+          ElMessage.error("该单位派遣协议下存在有效的派遣员工信息，不能进行终/中止操作，请先将所有有效的派遣员工调转单位后再进行终/中止操作。");
+          return;
+        }
+      }
+    } catch (e) { ElMessage.error("有效性检查失败: " + e.message); return; }
+    // 旧 :86-93 过门后 MessageBox.confirm 确认框(实文逐字)。
+    try { await ElMessageBox.confirm("是否确定终/中止该单位的派遣协议信息。", "提示信息", { type: "warning" }); }
+    catch (e) { return; }
     // 桥单 155/T1 载入腿（旧 tdab_dialog_zz.js doQuery :43-49 亲读）：载入即置
     // atb90u=当前时间/atb90r='2'/bae 五要素(bae011/017/022/019/020)/bae036；atb913
     // 文案（旧 :19-25 doChangeAtb913）随 atb90u 联动拼好。
@@ -366,6 +458,13 @@
     // +atb90p='0'（:72）+atb90r='2'（载入腿 :44）；终态 atb91z=atb900+TB90.atb910=atb910。
     // 直落 atb90r='4' 的旧缺陷已废（154 验收 T1）。
     const row = st.tdab.zz.row;
+    // 271 修复批#2②': atb90v(终/中止解除原因)必录——旧 tb90Store_zz.ds.js atb90v
+    // nullable=false + zz doConfirm isModifiedAndValidate([form_1,form_2])(Util.js :567
+    // label 拼「[...]校验未通过」)→「[终/中止解除原因]校验未通过」。atb90u 同 false 但
+    // openZz 载入即自动置当前时间(旧同款), 不复拦。服务级不加严=API 裸调仍放行。
+    if (st.tdab.zz.form.atb90v == null || String(st.tdab.zz.form.atb90v).trim() === "") {
+      return ElMessage.error(`[${WB.zh("atb90v")}]校验未通过`);
+    }
     try {
       const r = await api.interaction("REQ-tdab_dialog_zz-tb90Store-Save",
         { tb90: Object.assign({}, row, st.tdab.zz.form),
@@ -634,6 +733,13 @@
         </el-tab-pane>
 
         <el-tab-pane name="tdab" label="协议续签/中止">
+          <el-form inline size="small">
+            <el-form-item label="单位名称"><el-input v-model="st.tdab.q.aab004__like" style="width:140px" @keyup.enter="loadTdab()"/></el-form-item>
+            <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_cont" area="单位派遣协议信息" btn="查询"
+              note="GET REQ-tdab_cont-tb90Store-Q (atb90p='1' and atb90r='3' 预置 verbatim, 271 补条件行)">
+              <el-button type="primary" :loading="st.tdab.busy" @click="loadTdab()">查询</el-button>
+            </wb-dsf-tip>
+          </el-form>
           <el-table :data="st.tdab.rows" size="small" border :height="tH(340)" highlight-current-row>
             <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" :label="c" min-width="90">
               <template #default="{row}">
@@ -647,7 +753,7 @@
                   <el-button size="small" type="primary" plain @click="openXq(row)">续签申请</el-button>
                 </wb-dsf-tip>
                 <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_cont" area="单位派遣协议信息" btn="终/中止申请"
-                  note="弹窗 zz: tb90Store-Save update(atb90r='4')">
+                  note="doCancel HQL 门(TC90⋈TB93 atb90r='3' count!=0 拦, 271)+confirm→弹窗 zz: tb90Store-Save update(atb90r='2', 154 勘正)">
                   <el-button size="small" type="warning" plain @click="openZz(row)">终/中止</el-button>
                 </wb-dsf-tip>
               </template>
@@ -658,6 +764,18 @@
             <el-form inline size="small">
               <el-form-item v-for="c in ['atb903','atb904','atb905','atb906','atb907','atb90a','atb90w']" :key="c" :label="c">
                 <el-input v-model="st.tdab.xq.form[c]" style="width:110px"/></el-form-item>
+              <!-- 271 #16 ⑧': atb90y/atb90aa 联动件(旧 tdbb dialog doChangeAtb90y :202-214:
+                   atb90y=='1'→atb90aa 启用必录; else→置空+禁用) -->
+              <el-form-item label="atb90y 是否代发工资">
+                <el-select v-model="st.tdab.xq.form.atb90y" style="width:110px" :teleported="false"
+                  @change="v=>{ if(String(v)!=='1') st.tdab.xq.form.atb90aa=''; }">
+                  <el-option label="是" value="1"/><el-option label="否" value="0"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="atb90aa 代发情况">
+                <el-input v-model="st.tdab.xq.form.atb90aa" style="width:110px"
+                  :disabled="String(st.tdab.xq.form.atb90y||'')!=='1'"/>
+              </el-form-item>
               <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_dialog_xq" area="协议信息" btn="提交到审核"
                 note="REQ-tdab_dialog_xq-tb90Store-Update→tdabService.doContinue">
                 <el-button type="primary" @click="tdbContinue">提交到审核</el-button>

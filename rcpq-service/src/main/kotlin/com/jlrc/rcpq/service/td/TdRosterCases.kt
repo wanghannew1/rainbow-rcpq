@@ -69,7 +69,7 @@ class TdRosterCases(private val s: TdSettleSupport) {
                     "atc93k" to z, "atc93l" to z, "atc93m" to z, "atc93y" to z,
                     "atc938" to z, "atc939" to z, "atc93a" to z, "atc93b" to z,
                     "atc93h" to z, "atc93i" to z, "atc93j" to z, "atc93z" to z,
-                    "atc93aa" to z,
+                    "atc93aa" to z, "atc93ad" to z, // 271 裁定一: 旧 PRC_工资导入提交 NVL(R_GZ.ATC93AD,0) 落 0(PKG_工资发放 body :2738+:2741-2742 DELETE+INSERT 重建实文)——init 默认值对齐非校验加严(服务侧唯一允许小改)
                     "aae013" to "导出名册生成",
                     "aae002" to nAae002.toLong(),
                     "atc93u" to (if (s.str(dw["atb90ac"]) == "01") "2" else null),
