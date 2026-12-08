@@ -41,6 +41,28 @@ def step(name, ok, detail):
         json.dump(out, open(W + "/probe_write_W4.json", "w"), ensure_ascii=False, indent=1)
         raise SystemExit(f"FAIL-FAST @ {name}")
 
+# ── R-W3 AFTER 快照钩子(269 五步法③: cleanup 前 row_to_json 全列·O 侧 ora_after_w3 镜像配对) ──
+AFTER = {}
+def dump_after(tag, table, where, order=None):
+    """全列单行 json(row_to_json 自描述列名·probe_write_W2 dump_after 同款+order 定行)"""
+    q = f"SELECT * FROM {table} WHERE {where}" + (f" ORDER BY {order}" if order else "") + " LIMIT 1"
+    r = subprocess.run(PGC[:-1] + ["-c", f"SELECT row_to_json(t)::text FROM ({q}) t"],
+                       capture_output=True, text=True,
+                       env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
+    if r.returncode != 0:
+        raise RuntimeError("PG FAIL: " + r.stderr[:300])
+    AFTER[tag] = json.loads(r.stdout.strip()) if r.stdout.strip() else None
+
+def dump_after_many(tag, table, where, order="id"):
+    """多行族(tc95 表头+数据双行·O 侧 ora_after expect=2 镜像)"""
+    r = subprocess.run(PGC[:-1] + ["-c",
+        f"SELECT coalesce(json_agg(t)::text,'[]') FROM (SELECT * FROM {table} WHERE {where} ORDER BY {order}) t"],
+        capture_output=True, text=True,
+        env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
+    if r.returncode != 0:
+        raise RuntimeError("PG FAIL: " + r.stderr[:300])
+    AFTER[tag] = json.loads(r.stdout.strip()) if r.stdout.strip() else []
+
 def reqs_of(pg):
     return pg.evaluate("JSON.stringify((window.__reqs||[]).slice(-80))")
 
@@ -245,6 +267,8 @@ with sync_playwright() as p:
           "audit": pg1("SELECT action FROM wb_audit_log ORDER BY id DESC LIMIT 1"),
           "verdict": "一键编制三步链(salary-setup→PRC_CHECK_TC93→PRC_COMMIT_TC93): TC93 新行(atc930 发号>1e7·atc93aa=6800 高值过 80% 门)+atc93p='0'+批次 ace10a '3'→'1'(已提交面·commitTc93Import 实文)+audit 三条(wb:salary-setup+两 proc)"})
     shot(pg, "S03_setup")
+    dump_after("CHECK_HIGH_tc93", "tc93", f"atc900={t9a}::numeric AND atc931={YM_C}::numeric AND atc930>10000000")
+    dump_after("CHECK_HIGH_bp1", "tc93_bp1", f"aac003='{NA}' AND atc930>10000000", order="id desc")
 
     # 结算确认: 单元下拉→20991445·月→209905 (form 定位=h4 兄弟轴·filter(has=button) 零命中之课)
     a1 = audit_cnt()
@@ -262,6 +286,7 @@ with sync_playwright() as p:
           "audit": pg1("SELECT action FROM wb_audit_log ORDER BY id DESC LIMIT 1"),
           "verdict": "结算确认腿(PRC_费用结算 活跃键·桥单144 改接): atc93g='1'+联动侧写+audit (§9 在册 appCode=1 同过程·UI 面首测)"})
     shot(pg, "S04_settle")
+    dump_after("SETTLE_tc93", "tc93", f"atc930={t930}")
 
     # 撤销门双态·态1: aae214='1' 已确认 → 拦截
     pg1(f"UPDATE tc93 SET aae214='1' WHERE atc930={t930}")
@@ -309,6 +334,8 @@ with sync_playwright() as p:
          and minw != "" and float(minw.split("/")[0]) > 500,
          {"log": log2[:200], "bp_ace10a_b": bp2, "atc93p": c93_g, "minwage80": minw,
           "verdict": "80% 最低工资门态2(atc93aa=500<"+(minw.split('/')[0] if minw else '?')+")=COMMIT 行级拒绝 ace10a='0'+ace10b'小于最低工资的80%'+atc93p 保持 setup 值'1'(salaryComputeSh 未跑) — 门在 COMMIT 内非 CHECK(commitTc93Import 实文 :2558-2585)"})
+    dump_after("CHECK_LOW_tc93", "tc93", f"atc900={t9a}::numeric AND atc931={YM_G}::numeric")
+    dump_after("CHECK_LOW_bp1", "tc93_bp1", f"aac003='{NA}' AND ace10a='0'", order="id desc")
 
     # 80% 门·态1(高值过)已在 S03 兑现(6800 过门→salaryComputeSh+atc93p='0'+mark '1') — 门双态闭合
     step("S08_gate_dual_state", bp1 == "1" and bp2.startswith("0/"),
@@ -377,6 +404,8 @@ with sync_playwright() as p:
          {"log": clog[:160], "ace10a": marked, "fill": fillx, "ymC_rows": roster_rows,
           "verdict": "提交腿(PRC_工资导入提交): tc95 表头/数据 ace10a='1,1'+花名册委托 roster 先造/重建当月全员工行(预置 TC93_B 行被重建变号=roster 重建模式实拍·TdWageCases :271)+B 数据行 DELETE+INSERT 灌值(基本工资5000/年终奖1000/津贴300→atc93w12·:285-305 实文) (bc62 §3 在册同过程·UI 面首测)"})
     shot(pg, "S12_commit")
+    dump_after("FILL_tc93", "tc93", f"aac003='{NB}' AND atb930={UNIT4}::numeric AND atc931={YM_C}::numeric")
+    dump_after_many("FILL_tc95", "tc95_bp", f"ace100={ace95}")
 
     # 审核通过: 网格勾选 B 行→审核通过 (PASS 七列审计面)
     pg.wait_for_timeout(1500)
@@ -397,6 +426,7 @@ with sync_playwright() as p:
           "audit": pg1("SELECT action FROM wb_audit_log ORDER BY id DESC LIMIT 1"),
           "verdict": "审核通过腿(PRC_TC93_PASS atc930 单键): atc93p='0'+aae211 经办+aae236 当日 (bc62 §1 七列审计面在册·UI 腿只传 3 参=服务端缺省面如实记)"})
     shot(pg, "S13_pass")
+    dump_after("PASS_tc93", "tc93", f"aac003='{NB}' AND atb930={UNIT4}::numeric AND atc931={YM_C}::numeric")
 
     # tddg 清场 (上传批次域+209906 月域全行=S03 编制+roster 重建+B 灌值; 月族 209901-3 留 tdix/补偿金)
     pg1(f"DELETE FROM tc95_bp WHERE ace100={ace95}")
@@ -478,6 +508,7 @@ with sync_playwright() as p:
     step("S19_TDIX_lb1", pjgz1 != "" and pjgz1.split("/")[0] != "N",
          {"row": pjgz1,
           "verdict": "按应发腿(lb=1 PRC_按单位计算平均工资): tc93_pjgz 行落库 (月族 3 行 aa=3000/3100/3200·绝对值算式 bc62 在册已绿探针断一致性)"})
+    dump_after("PJGZ_lb1", "tc93_pjgz", f"atb930={UNIT4}::numeric AND aac003='{NA}'", order="id desc")
     pane_x.locator("button:visible", has_text="按实发工资").first.click()
     pg.wait_for_timeout(5000)
     pjgz2 = pg1(f"SELECT coalesce(gzze::text,'N')||'/'||gzys||'/'||pjgz||'/'||aac003 FROM tc93_pjgz WHERE atb930={UNIT4} AND aac003='{NA}' ORDER BY id DESC LIMIT 1")
@@ -490,6 +521,7 @@ with sync_playwright() as p:
     step("S20_TDIX_lb2", ok2,
          {"row": pjgz2, "expect": "gzze=8700/gzys=3/pjgz=2900 (x=aa-200 族)",
           "verdict": "按实发腿(lb=2): tc93_pjgz 行+内部一致性 gzze=gzys*pjgz (月族 atc93x=2800/2900/3000)"})
+    dump_after("PJGZ_lb2", "tc93_pjgz", f"atb930={UNIT4}::numeric AND aac003='{NA}'", order="id desc")
     pane_x.locator("button:visible", has_text="刷新结果").first.click()
     pg.wait_for_timeout(2000)
     grid_x = pane_x.locator(".el-table").first
@@ -555,6 +587,8 @@ with sync_playwright() as p:
                      "+generatedPks 透传且=PG 实发 pk (bcf0780 根修面·UI 无 insert 入口=API 层验证如实申报)"})
     pk_ins = ins_row.split("/")[0] if ins_row else "0"
     shot(pg, "S24_insert")
+    if gpk0.isdigit():
+        dump_after("TD04_INSERT", "td04", f"atd040={int(gpk0)}")
 
     # 门②半·td04 网格翻页+夹具行修改保持 (网格列无 atd040→按 aac002=IDA 定位;
     # S24 门①行即验即清防双生行串位·253 同课: 夹具行与 insert 行同合同同人近同值)
@@ -593,6 +627,7 @@ with sync_playwright() as p:
          {"pre": pre43, "post": v43, "req_hits": len(hit_save),
           "audit": pg1("SELECT action FROM wb_audit_log ORDER BY id DESC LIMIT 1"),
           "verdict": "tddx 修改腿(REQ-f779089b verbatim rows 整行·Object.assign(sel,form) 镜像): form 21060→改 21061→PG 落值+audit (W2 件2 GRIDS saveG 同款·修改腿不重选行)"})
+    dump_after("TD04_CONFIRM", "td04", f"atd040={TD04K}")
     pg1(f"DELETE FROM td04 WHERE atd040={TD04K}")
     pg1(f"DELETE FROM td04 WHERE atc900={t9a}::numeric AND atd040>{floor}")
     pg1(f"DELETE FROM tc93 WHERE atb930={UNIT4}::numeric")   # 月族(补偿金/tdix 已用毕)
@@ -655,4 +690,6 @@ step("S29_final_whitelist",
      all(v == 0 for k, v in final.items() if k not in ("pgerr",)) and not final["pgerr"],
      dict(final, verdict="批尾白名单: UNIT4 域八表+tc95 批次域+td04 域全零+零 pageerror"))
 json.dump(out, open(W + "/probe_write_W4.json", "w"), ensure_ascii=False, indent=1)
+json.dump(AFTER, open(W + "/ddcp269/pg_after_w3.json", "w"), ensure_ascii=False, indent=1)
+print("AFTER faces:", sorted(AFTER.keys()), "-> work/ddcp269/pg_after_w3.json")
 print("VERDICT:", "PASS" if all(s["ok"] for s in out["steps"]) else "FAIL")
