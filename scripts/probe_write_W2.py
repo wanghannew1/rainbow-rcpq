@@ -238,21 +238,15 @@ with sync_playwright() as p:
          {"msg": msg, "pre": v032_pre, "v": v032, "req": hit[-1] if hit else None,
           "verdict": "tdgj 修改腿: REQ-bbfe0e46 update 通道 PG 行差+audit(aaa030=4 汪清户头·批尾还原)"})
     shot(pg, "TDGJ_modify")
-    # 新增腿照打(soft=记录实际形态不作判定·旧端无此功能无基线)
-    formj.locator("button:visible", has_text="新增").first.click(); pg.wait_for_timeout(400)
-    insj.nth(0).fill("wcp251tdgjnew")
-    grid_save(pg, formj); pg.wait_for_timeout(2500)
-    msg2 = msg_last(pg)
-    cnt_after = int(pg1("SELECT count(*) FROM aa03"))
-    newj = pg1("SELECT count(*) FROM aa03 WHERE aaa031='wcp251tdgjnew'")
-    step("TDGJ_add_probe", True,
-         {"msg": msg2, "pg_new_rows": newj, "cnt": cnt_after,
-          "verdict": "tdgj 新增腿照打记录(soft): 旧端无新增键=新端 GRIDS 统一框架扩展面; AA03 实体无 @GeneratedValue+PG 无 seq_aa03 系列列=无发号通路; 实际形态见 detail·候裁申报(指导单 251 验收 2 扩展面如实记)"},
+    # 新增键摘除哨兵(253 裁定 G1 落地后形态·回执 252 候裁→253 §三.1): 旧端无新增键=按钮不在
+    addbtn_j = formj.locator("button:visible", has_text="新增")
+    step("TDGJ_add_absent", addbtn_j.count() == 0,
+         {"add_btn_count": addbtn_j.count(),
+          "verdict": "tdgj 新增键摘除哨兵(253 G1): 旧端无新增键=按钮不在(251 期扩展面 500 已随摘键消解·AA03 发号通路=改造清单候选)"},
          soft=True)
-    shot(pg, "TDGJ_add_probe")
-    # 修改腿还原+新增腿清场(若有行落库)
+    shot(pg, "TDGJ_add_absent")
+    # 修改腿还原
     pg1("UPDATE aa03 SET aaa032=%s WHERE aaa030=4" % ("'"+v032_pre.replace("'", "''")+"'" if v032_pre != "<NULL>" else "NULL"))
-    pg1("DELETE FROM aa03 WHERE aaa031='wcp251tdgjnew'")
     step("TDGJ_cleanup", pg1("SELECT coalesce(aaa032,'<NULL>') FROM aa03 WHERE aaa030=4") == v032_pre
          and int(pg1("SELECT count(*) FROM aa03 WHERE aaa031='wcp251tdgjnew'")) == 0,
          {"restored": v032_pre})
@@ -321,7 +315,13 @@ with sync_playwright() as p:
           "verdict": "azab 修改腿门开: azabService.update→PRC_单位基本信息变更(PG 行差+audit 为准·半成功口径照单§二)"})
     shot(pg, "AZAB_modify")
     pg1("UPDATE ab01 SET aab998='998备注' WHERE aab001=20991201")
-    step("AZAB_restore", pg1("SELECT coalesce(aab998,'<NULL>') FROM ab01 WHERE aab001=20991201") == "998备注", {"restored": "998备注"})
+    # 还原+自管清场: ab01 还原+本批自产 AB06 审计行 DELETE(发号域>1e7·254 晨复核课:
+    # azab 通道写 AB06 审计行=探针自产面, restore 只还原 ab01 不够, final 断言已加 ab06_res=0)
+    pg1("UPDATE ab01 SET aab998='998备注' WHERE aab001=20991201")
+    pg1("DELETE FROM ab06 WHERE id>10000000")
+    step("AZAB_restore", pg1("SELECT coalesce(aab998,'<NULL>') FROM ab01 WHERE aab001=20991201") == "998备注"
+         and int(pg1("SELECT count(*) FROM ab06 WHERE id>10000000")) == 0,
+         {"restored": "998备注", "ab06_res": 0})
     ctx.close()
 
     # ══ AZBA 哨兵腿(每批照带·247 形制双向可逆) ══
@@ -364,6 +364,9 @@ final = {
     "mark_cnt": int(pg1("SELECT (SELECT count(*) FROM aa94 WHERE aaa941='wcp251tdgb')+(SELECT count(*) FROM aa95 WHERE aaa101='wcp251tdgc')+(SELECT count(*) FROM aa98 WHERE aaa981='wcp251tdgg')+(SELECT count(*) FROM aa99 WHERE aae013='wcp251tdgh' OR (aaa991='2' AND aaa992=251123))+(SELECT count(*) FROM aa03 WHERE aaa031='wcp251tdgjnew')")),
     "aa03_4": pg1("SELECT coalesce(aaa032,'<NULL>') FROM aa03 WHERE aaa030=4"),
     "az998": pg1("SELECT coalesce(aab998,'<NULL>') FROM ab01 WHERE aab001=20991201"),
+    # ab06 残留面(254 晨复核课: run8 AZAB 审计行 id=10000001 残留曾漏查——AB06=azab 通道审计
+    # 落点, 发号域>1e7 恒行口径; aa95 存量在 99e6 段, 残留阈值按表分域勿用 1e7 一刀切)
+    "ab06_res": int(pg1("SELECT count(*) FROM ab06 WHERE id>10000000")),
     "ac01_final": pg1("SELECT coalesce(aae005,'<NULL>')||'|'||coalesce(aac010,'<NULL>')||'|'||coalesce(aac009,'<NULL>') FROM ac01 WHERE aac001=16654"),
     "pgerr": errs,
 }
@@ -372,6 +375,7 @@ step("final_whitelist_accounting",
      final["mark_cnt"] == 0 and final["aa94"] == base["aa94"] and final["aa95"] == base["aa95"]
      and final["aa98"] == base["aa98"] and final["aa99"] == base["aa99"]
      and final["aa03_4"] == base["aa03_4"] and final["az998"] == "998备注"
+     and final["ab06_res"] == 0
      and final["ac01_final"] == "13333333333|<NULL>|11" and not final["pgerr"],
      final)
 json.dump(out, open(W + "/probe_write_W2.json", "w"), ensure_ascii=False, indent=1)

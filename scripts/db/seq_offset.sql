@@ -197,6 +197,8 @@ SELECT setval('seq_aa99_aaa990', GREATEST((SELECT COALESCE(last_value,0) FROM se
 -- 只抬越存量 max, 不设 1e7 地板; 发号域上限 999 系旧列域固有, 忠实保留。
 -- 重置口径(可重复执行): 直接 setval 3+is_called=false——先前误抬 1e7 的 last_value 须显式
 -- 压回(GREATEST 口径会被污染 last 顶住), 重置后 nextval=3 越存量 '1'/'2'。
+-- G2 备案结案(253 §三.2·回执 252 候裁): varchar(3) 列域忠实保持现状, 扩域=改造清单候选
+-- 待用户裁决(I022-tdgj.md §⑬ 同日补记)。
 SELECT setval('seq_aa92_aaa921', 3, false);
 -- ab06 发号地板(2026-12-08 251 波同日补): azab 修改腿 auditAb06 改 JPA @GeneratedValue 发号
 -- (手工 nextSeq 预置 id→Hibernate6 判 detached persist 炸, 已根除)后, PG seq_ab06_id 落后

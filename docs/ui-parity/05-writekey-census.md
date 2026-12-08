@@ -243,8 +243,7 @@
 | 批 | 页族 | 活键规模 | 范围 | 框架 |
 |---|---|---|---|---|
 | W1 | approval.js GRIDS 族＋azaa/azab 专用路由 | 22 | **✅实弹全通(251 波·probe_write_W2.py 29 步 VERDICT PASS·commit 167ec88)**: tdgb/gc/gg/gh/gi/gj 新增/改存全通(发号 10000012-10000028·发号 pk 回填·批尾自管清场零残留)+azaa 门双态/saveUnitTree 修改腿+azab 门双态/PRC 变更修改腿(auditAb06 发号根修后)+TDGJ_add_probe 扩展面 soft 记录(AA03 无发号通路·候裁)+azba 哨兵双向可逆+回归双绿 21/21+107/107 | probe_write_W2.py |
-| W2 | hz.js 合同域＋query.js 写键 | 26 | **候启(252 回执后指导方裁)** | probe_write_W3.py |
-| W2 | hz.js 合同域＋query.js 写键 | 26 | 续签/终/中止申请腿(openXq/openZz)＋hz 推送族 23 键 | probe_write_W3.py |
+| W2 | hz.js 合同域＋query.js 写键 | 26 | **✅A 层实弹全通(253 波·probe_write_W3.py 14 步 VERDICT PASS)**: tdab 续签腿 openXq/tdbContinue 全链(真发现第10根修后·新协议 >1e7 发号+atb903 月段序号生成+原协议 atb90p='0'+TB91 atb911='12' atb900 关联)+tdab 终/中止腿 openZz/tdbTerminate(TB91 atb91z 关联=运行时证据 19/19+atb913 文案预拼+atb90p='0'/atb90r='2')+hz pass(atc90p NULL→'0')+hz next(aaa201 202608→202609 数值断言)+hz push 门 disabled 态实拍(当月有 atc9w8='4' 行·enabled 态=代码语义 :283)+query/ip 深链接哨兵(第8真发现回归钉)+azba 哨兵+回归双绿 21/21+107/107。**余量**: hz 深流程族(回盘链 check/commit/公积金 fc/yy/省医保工伤 bj/gs/gzb)23 键=TC93 当月 0 行数据面不支持候批如实记; query.js ip save=onSave 零调用点 UI 缺(真发现候选候裁) | probe_write_W3.py |
 | W3 | salary.js 工资域 | 16 | tddx 保存(REQ-f779089b)/tddg 审核/tddb 导出名册弹窗/tdix | probe_write_W4.py |
 | W4 | audit.js 审核域 | 11 | tdbd 批量审核通过/不通过/撤销合同终止/错误数据删除＋tdae/tdad | probe_write_W5.py |
 | W5 | jishu.js 基数统计域＋yue.js 市医保 | 16 | 12 键基数族＋yue tj06 生成明细线 | probe_write_W6.py |

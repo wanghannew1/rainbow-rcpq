@@ -50,6 +50,8 @@
         cols: ["atc900", "aac003", "aac002", "atc904", "atc90a", "aae100", "aab004"] } },
     tdgj: { label: "险金户信息", page: "td/g/j tdgj_cont", area: "险金户头信息",
       note: "AA03 四列(户头名/社保账号/公积金账号), 保存=REQ update; 卷 27 实测",
+      noAdd: true, // 253 裁定(G1·回执 252 候裁): 旧端无新增键=摘新增按钮对齐旧端行为(AA03 实体
+      // 无 @GeneratedValue+PG 无 seq_aa03=无发号通路); AA03 发号通路=改造清单候选(勿动实体/勿建 seq)
       g: { t: "AA03 险金户", store: "aa03Store", q: "REQ-b073b82638ac4c27b2a6906fa12155dd",
         save: "REQ-bbfe0e465bbb4b0c8b5f31b90529b2ce", pk: "aaa030",
         cols: ["aaa031", "aaa032", "aaa033"] } },
@@ -238,6 +240,7 @@
   async function tdaaSave(kind) {
     const tb90 = Object.assign({}, st.tdaa.sel || {}, st.tdaa.form);
     const tb91 = { atb911: st.tdaa.au.atb911, atb912: st.tdaa.au.atb912, atb913: st.tdaa.au.atb913,
+                   aae036: api.nowLocal(),  // aae036=旧 TB91 addRow 必带字段(253 W2 同族补)
                    ...api.operBae() };
     try {
       const r = kind === "save"
@@ -293,19 +296,52 @@
     } catch (e) { ElMessage.error(e.message); }
     st.tdab.busy = false;
   }
+  // 253 W2 实弹真发现第10根修: 旧 tdab_dialog_xq.js doQuery :321-339 new 行构造= addRow
+  // 空行(9 预置字段)+copyByArray 34 字段白名单(:334-339 verbatim, 不含 atb900/atb903/atb910/
+  // atb90p)——主键留空由后端 continueAgreement persist 发号(TdaProtocolCases.kt :151 null 分支)。
+  // 前缺陷 Object.assign(base 全行) 继承 atb900→后端 merge 覆盖旧协议行自身(:148 置 '0' 被
+  // 回冲)+零新行+TB93 迁移零行=整链 noop 而前端报成功(探针 TDAB_xq_continue 逮住)。
+  const XQ_COPY = ["aab001","aab004","atb904","atb908","atb909","atb90a","atb90b","atb90c",
+    "atb90d","atb90e","atb90f","atb90g","atb90h","atb90i","atb90j","aab301","aaa021",
+    "atb90k","atb90l","atb90m","atb90n","atb90o","atb90s","atb90y","atb90z","aab00a",
+    "atb90aa","atb90ab","atb90ac","atb90ad","aab311","aaa121","aab321","aaa221"];
   async function openXq(row) {
     st.tdab.xq.open = true; st.tdab.xq.row = row; st.tdab.xq.form = {};
     try {
       const r = await iquery("REQ-tdab_dialog_xq-tb90Store-Q", { store: "tb90Store_xq", atb900: row.atb900 });
-      st.tdab.xq.base = (r.rows || [])[0] || {};
+      const old = (r.rows || [])[0] || {};
+      // 旧 doQuery :302-307 ab01Store 载入腿(tb91 提交腿 aab00e/aab004 出处 :375-376)
+      let ab01 = {};
+      try {
+        const ra = await iquery("REQ-tdab_dialog_xq-tb90Store-Q", { store: "ab01Store", aab001: row.aab001 });
+        ab01 = (ra.rows || [])[0] || {};
+      } catch (e2) { /* 单位信息腿失败不阻塞弹窗(独立 store) */ }
+      // 旧 :313-332 addRow 预置 verbatim: atb906=上次协议终止日(atb907)+1 天可修改(:316-320)
+      const atb907 = old.atb907;
+      const atb906 = atb907
+        ? new Date(new Date(atb907).getTime() + 86400000).toISOString().slice(0, 10)
+        : api.nowLocal();
+      const nw = { atb90p: "1", aae100: "0", atb905: api.nowLocal(), atb906,
+        atb90t: "2", atb90r: "1", aae019: api.store.oper.aae019, aae020: api.store.oper.aae020,
+        aae036: api.nowLocal() };
+      for (const k of XQ_COPY) if (old[k] !== undefined && old[k] !== null) nw[k] = old[k];
+      st.tdab.xq.base = nw; st.tdab.xq.ab01 = ab01;
     } catch (e) { st.tdab.xq.base = {}; }
   }
   async function tdbContinue() {
     const row = st.tdab.xq.row;
     try {
+      const b = st.tdab.xq.ab01 || {};
       const r = await api.interaction("REQ-tdab_dialog_xq-tb90Store-Update",
         { new: Object.assign({}, st.tdab.xq.base, st.tdab.xq.form),
-          tmp: row, tb91: { atb911: "12", atb912: "2", ...api.operBae() },
+          tmp: row,
+          // tb91 行=旧 :352-359 addRow(atb911='12' atb912='2' aae019/020 aae036 atb913 文案
+          // :350 aab004+于+atb905+续签派遣协议，请审核)+doConfirm :375-376 aab00e/aab004
+          tb91: { atb911: "12", atb912: "2",
+                  atb913: (b.aab004 && st.tdab.xq.base.atb905)
+                    ? `${b.aab004}于${String(st.tdab.xq.base.atb905).slice(0,10)}续签派遣协议，请审核` : "",
+                  aab00e: b.aab00e, aab004: b.aab004, aae036: api.nowLocal(),
+                  ...api.operBae() },
           atb90w: st.tdab.xq.form.atb90w });
       ElMessage.success("续签已提交 (doContinue)");
       st.tdab.xq.open = false; loadTdab();
@@ -333,7 +369,8 @@
     try {
       const r = await api.interaction("REQ-tdab_dialog_zz-tb90Store-Save",
         { tb90: Object.assign({}, row, st.tdab.zz.form),
-          tb91: { atb911: "14", atb912: "2", atb913: st.tdab.zz.form.atb913, ...api.operBae() },
+          tb91: { atb911: "14", atb912: "2", atb913: st.tdab.zz.form.atb913,
+                  aae036: api.nowLocal(), ...api.operBae() },  // aae036=旧 zz.js addRow 必带(253 补)
           aae011: api.store.oper.aae011 });
       ElMessage.success(`终/中止已提交到审核 (流水号 ${r.terminated ? r.terminated.atb910 : "?"})`);
       st.tdab.zz.open = false; loadTdab();
@@ -441,7 +478,7 @@
                 note="GET REQ-Q→QueryExecutor 等值+前缀(10 行/页)">
                 <el-button type="primary" :loading="st.grids[k][p.idx].busy" @click="loadG(k, null, null, p.idx)">查询</el-button>
               </wb-dsf-tip>
-              <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="新增"
+              <wb-dsf-tip v-if="!cfg.noAdd" :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="新增"
                 note="旧端新增键映射 Q(开夹具表单); 249 件1 修后主键留空保存=序列发号 insert(原空串提交 detached persist 必 500)">
                 <el-button @click="newG(k, p.idx)">新增</el-button>
               </wb-dsf-tip>
