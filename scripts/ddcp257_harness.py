@@ -96,11 +96,13 @@ def pair_rows(a_rows, b_rows, spec):
 
 
 def domain_ok(spec, side, val):
-    lo, hi = spec.get("pk_domain_" + side, [None, None])
+    bands = spec.get("pk_domain_" + side)
     v = N.norm_num(val)
-    if v is None or lo is None:
+    if v is None or not bands:
         return True  # 未登记域=不断言
-    return lo <= v <= hi
+    if not isinstance(bands[0], (list, tuple)):
+        bands = [bands]  # 向后兼容: 单区间 [lo,hi]
+    return any(lo <= v <= hi for lo, hi in bands)  # 多段域(夹具段+发号段并存)
 
 
 def compare_table(spec, run_dir):
