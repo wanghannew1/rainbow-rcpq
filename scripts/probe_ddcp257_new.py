@@ -60,6 +60,9 @@ pg1(f"DELETE FROM tb90 WHERE atb900 BETWEEN 10000001 AND 19999999")  # 续签腿
 pg1(f"DELETE FROM tb91 WHERE atb900='{FIX90}' AND atb911='12' AND aae036::date=CURRENT_DATE")
 pg1(f"UPDATE tb93 SET atb900={FIX90} WHERE atb900_1={FIX90} AND atb900<>{FIX90}")  # TB93 回迁
 pg1(f"UPDATE tb90 SET atb90p='1', atb910=NULL WHERE atb900={FIX90}")  # 夹具行冻结位还原
+# 输入面拉平(R8 默认值缺失 6 处在册缺陷候选的输入侧补齐): 旧 DDL ATB90C DEFAULT 0 使旧夹具行='0',
+# 新侧无默认值→NULL, 不拉平则 AFTER 逐列实比被源差异污染(2026-12-08, realpoint_after.json b_laep_note)
+pg1(f"UPDATE tb90 SET atb90c='0' WHERE atb900={FIX90}")
 pg1(f"UPDATE td04 SET atd043=21060 WHERE atd040={FIX050}")            # 修改腿基值还原
 base = {
     "tb90_fix": pg1(f"SELECT atb90p||'|'||atb90r||'|'||coalesce(atb903,'-') FROM tb90 WHERE atb900={FIX90}"),
@@ -145,6 +148,30 @@ with sync_playwright() as p:
           "pg_row": pg_row, "errs": errs[:2]})
 
     # ══ S04 键① tdab 续签腿 ══
+    # B 方案拉平(2026-12-08): 旧 dialog 23 必填列族由真实用户填写(旧侧 O01d 实测入库值),
+    # 新 dialog 无这些输入件(能力差异) → route 拦截 REQ-tdab POST 并入 body.new=同输入;
+    # atb906 新侧行已是 2027-11-30 无需补。值源=旧侧新行 atb903=2026129002 实测(Oracle)
+    LAEP = {"atb907": "2028-11-30", "atb90aa": "01", "atb90ab": 10, "atb90c": "0",
+            "atb90j": "0", "atb90d": "0", "atb90e": "0", "atb90f": "0",
+            "atb90g": "0", "atb90h": "0", "atb90i": "0",
+            "aab301": "220100000000", "aaa021": "吉林省长春市",
+            "aab311": "220100000000", "aaa121": "吉林省长春市",
+            "aab321": "220100000000", "aaa221": "吉林省长春市"}
+    def _patch_tdab(route):
+        rq = route.request
+        if rq.method == "POST" and rq.post_data and "REQ-tdab" in rq.url:
+            try:
+                bd = json.loads(rq.post_data)
+                if isinstance(bd, dict) and isinstance(bd.get("new"), dict):
+                    bd["new"].update(LAEP)
+                    route.continue_(url=rq.url, method=rq.method,
+                                    headers=rq.headers,
+                                    post_data=json.dumps(bd, ensure_ascii=False))
+                    return
+            except Exception:
+                pass
+        route.continue_()
+    ctx.route("**/interaction/REQ-tdab_dialog_xq-tb90Store-Update", _patch_tdab)
     pg.goto(NEW + "/?tab=approval&sub=tdab", wait_until="networkidle", timeout=45000)
     pg.wait_for_selector("#pane-tdab", state="visible", timeout=20000)
     pg.wait_for_timeout(2000)
@@ -178,7 +205,7 @@ with sync_playwright() as p:
          and fix_p == "0" and bool(tb91_new) and tb93_mig.split("|")[0] == new90.split("|")[0]
          and tb93_mig.split("|")[1] == str(FIX90) and bool(save_reqs) and not errs,
          {"msg": msg4, "new_tb90": new90, "fix_atb90p": fix_p, "tb91_12": tb91_new,
-          "tb93_migrated": tb93_mig,
+          "tb93_migrated": tb93_mig, "b_laep": "applied:" + str(len(LAEP)) + "cols",
           "save_url": save_reqs[0]["url"] if save_reqs else None,
           "save_body": save_reqs[0]["post"][:500] if save_reqs else None,
           "errs": errs[:2]})
