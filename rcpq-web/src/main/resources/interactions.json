@@ -1664,19 +1664,7 @@
    "v_tc90_tc90listStore"
   ]
  },
- {
-  "code": "REQ-tdbc_cont-tc92Store-Save",
-  "page": "tdbc_cont.jsp",
-  "type": "M",
-  "bean": "LemisBusinessMgrPoJo",
-  "method": "update",
-  "metadataValidate": true,
-  "stores": [
-   "tc90Store_Q",
-   "tc90_listStore",
-   "v_tc90_tc90listStore"
-  ]
- },
+
  {
   "code": "REQ-fad2557f56dc406fa8e9424a92b7b8a8",
   "page": "tdbc_dialog_htbg.jsp",
