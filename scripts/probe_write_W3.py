@@ -49,6 +49,19 @@ def msg_last(pg):
 def shot(pg, name):
     pg.screenshot(path=f"{W}/pW3_{name}.png")
 
+# ══ 267 R-W2·五步法③ S 侧 AFTER 快照(266 probe_write_W2 同形 dump_after) ══
+# 清场前逐腿 dump 全列→work/ddcp267/pg_after_w2.json; ORA 侧 O 链(probe_ddcp267_old.py)
+# 同列清单 TSV 拼接后 w2_norm.py 归一比对。
+W267 = "/home/ubuntu/github/rainbow-rcpq/work/ddcp267"
+AFTER = {}
+def dump_after(tag, table, where):
+    r = subprocess.run(PGC[:-1] + ["-c",
+        f"SELECT row_to_json(t)::text FROM (SELECT * FROM {table} WHERE {where} LIMIT 1) t"],
+        capture_output=True, text=True, env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
+    if r.returncode != 0:
+        raise RuntimeError("PG DUMP FAIL: " + r.stderr[:300])
+    AFTER[tag] = json.loads(r.stdout.strip()) if r.stdout.strip() else None
+
 FIX = "58202"  # tdab 夹具协议号(atb90p='1' atb90r='3'·TB93 关联 1 行·批尾全还原)
 
 with sync_playwright() as p:
@@ -67,6 +80,9 @@ with sync_playwright() as p:
     pg.on("pageerror", lambda e: errs.append(str(e)[:150]))
 
     # ══ 批始基线+清场重入(发号域·自管) ══
+    # 267 课: 批始删 tb90>1e7 前先回迁 tb93 挂接(上轮 crash 残留态=tb93.atb900 指向将删新协议
+    # 行·回迁后 58202 关联才恢复; 无此步 crash 复跑=tb93 断链且 baseline 挂)
+    pg1("UPDATE tb93 SET atb900=58202 WHERE atb900 IN (SELECT atb900 FROM tb90 WHERE atb900>10000000)")
     pg1("DELETE FROM tb90 WHERE atb900>10000000")           # 续签腿自产新协议行
     # 分腿清场('12' 续签关联=tb91.atb900 夹具号; '14' 终中止关联=tb91.atb91z 夹具号——
     # 运行时证据: 存量 '14' 行 atb900 全 NULL(19/19), 探针首版按 atb900 删漏自产行)
@@ -124,6 +140,11 @@ with sync_playwright() as p:
           "req": hit[-1] if hit else None, "audit": audit_last(),
           "verdict": "tdab 续签腿: doContinue 全链(新协议>1e7 发号落库+原协议 atb90p='0' 冻结位+TB91 atb911='12' 新旧关联)+audit verbatim"})
     shot(pg, "TDAB_xq")
+    # 267·AFTER 快照×3: 新协议行(发号 pk)/tb91 '12' 自产行(atb910 发号)/夹具行(翻转态)
+    dump_after("TDAB_xq_new_tb90", "tb90", f"atb900={new900}")
+    tb910_xq = tb91_new.split("|")[0]
+    dump_after("TDAB_xq_tb91", "tb91", f"atb910={tb910_xq}")
+    dump_after("TDAB_xq_fix", "tb90", "atb900=58202")
 
     # 续签清场: 删新 TB90(发号域)+TB93 回迁+删 TB91 自产行+夹具行 p 还原 '1'
     pg1("UPDATE tb93 SET atb900=58202 WHERE atb900=%s" % new900) if new900 else None
@@ -162,11 +183,18 @@ with sync_playwright() as p:
           "pre_atb90u": pre_u[:16], "pre_atb913": pre_913[:80], "audit": audit_last(),
           "verdict": "tdab 终/中止腿: TB91 atb911='14'+atb913 文案预拼(openZz 载入腿)+tb90 atb90p='0'/atb90r='2'+audit"})
     shot(pg, "TDAB_zz")
+    # 267·AFTER 快照×2: tb91 '14' 自产行(atb910 发号)+夹具行(终/中止态 p=0 r=2 atb910 回填)
+    tb910_zz = pg1("SELECT atb910 FROM tb91 WHERE atb91z=58202 AND atb911='14' AND aae036::date=CURRENT_DATE LIMIT 1")
+    dump_after("TDAB_zz_tb91", "tb91", f"atb910={tb910_zz}")
+    dump_after("TDAB_zz_fix", "tb90", "atb900=58202")
 
     # 终/中止清场: 删 TB91 自产行(atb91z 关联键)+夹具行 p/r/atb910 还原(tdbTerminate 置
     # atb90p='0'+atb90r='2'+atb910=atb910 回填 TdaProtocolCases.kt :225——首版漏清 atb910)
     pg1("DELETE FROM tb91 WHERE atb91z=58202 AND atb911='14' AND aae036::date=CURRENT_DATE")
-    pg1("UPDATE tb90 SET atb90p='1', atb90r='3', atb910=NULL, atb90u=NULL WHERE atb900=58202")
+    # 267 课: openZz 置 operBae() bae 五件(bae011/17/19/20/22·api.js:74 实锚)+atb90u/v——
+    # 253 版清场漏还原(本波 58202 bae 残留实锚·已手工清)·补还原防复跑残留
+    pg1("UPDATE tb90 SET atb90p='1', atb90r='3', atb910=NULL, atb90u=NULL, atb90v=NULL, "
+        "bae011=NULL, bae017=NULL, bae019=NULL, bae020=NULL, bae022=NULL WHERE atb900=58202")
     step("TDAB_zz_cleanup",
          int(pg1("SELECT count(*) FROM tb91 WHERE atb91z=58202 AND atb911='14' AND aae036::date=CURRENT_DATE")) == 0
          and pg1("SELECT atb90p||'|'||atb90r||'|'||coalesce(atb910::text,'N') FROM tb90 WHERE atb900=58202") == "1|3|N",
@@ -200,6 +228,7 @@ with sync_playwright() as p:
           "req": hit3[-1] if hit3 else None, "audit": audit_last(),
           "verdict": "hz 审核通过腿: doAjax(tc90.atc90p='0' 翻转 NULL→'0')+audit wb:hz/pass·msg 半成功口径 PG 行差为准"})
     shot(pg, "HZ_pass")
+    dump_after("HZ_tc90_pass", "tc90", "atc900=68694")
 
     # next 腿: 同行→延续至下月→aaa201 202608→202609(pass 成功回调 loadRoster 清勾选→重勾)
     hz_tbl.locator(".el-table__row", has_text="赵丽娜").first.locator(".el-checkbox").first.click()
@@ -216,6 +245,7 @@ with sync_playwright() as p:
           "req": hit4[-1] if hit4 else None, "audit": audit_last(),
           "verdict": "hz 延续腿: doAjax bz 模式(tc90.aaa201 社保参保年月+1·202608→202609 数值断言)+audit wb:hz/next"})
     shot(pg, "HZ_next")
+    dump_after("HZ_tc90_next", "tc90", "atc900=68694")
 
     # pass/next 还原: PK 定位回写批始快照(恒行: 主键+原值, 非业务值匹配)
     pg1("UPDATE tc90 SET atc90p=NULL, aaa201=202608 WHERE atc900=68694")
@@ -246,6 +276,7 @@ with sync_playwright() as p:
     pb.fill("input[placeholder='aae005']", "13300002470")
     pb.locator("button:visible", has_text="保存变更").first.click(); pb.wait_for_timeout(2000)
     v1 = pg1("SELECT aae005 FROM ac01 WHERE aac001=16654")
+    dump_after("AZBA_ac01", "ac01", "aac001=16654")  # 267·改态(还原前)快照
     pb.fill("input[placeholder='aae005']", "13333333333")
     pb.locator("button:visible", has_text="保存变更").first.click(); pb.wait_for_timeout(2000)
     v2 = pg1("SELECT aae005 FROM ac01 WHERE aac001=16654")
@@ -258,6 +289,7 @@ with sync_playwright() as p:
 final = {
     "tb90_new": int(pg1("SELECT count(*) FROM tb90 WHERE atb900>10000000")),
     "fix_final": pg1("SELECT atb90p||'|'||atb90r||'|'||coalesce(atb910::text,'N') FROM tb90 WHERE atb900=58202"),
+    "fix_bae": pg1("SELECT coalesce(bae011,'N')||'|'||coalesce(atb90u::text,'N')||'|'||coalesce(atb90v,'N') FROM tb90 WHERE atb900=58202"),
     "tb91_1214_58202_today": int(pg1("SELECT count(*) FROM tb91 WHERE (atb900='58202' AND atb911='12' OR atb91z=58202 AND atb911='14') AND aae036::date=CURRENT_DATE")),
     "tb93_58202": int(pg1("SELECT count(*) FROM tb93 WHERE atb900=58202")),
     "ab06_res": int(pg1("SELECT count(*) FROM ab06 WHERE id>10000000")),
@@ -265,8 +297,13 @@ final = {
 }
 out["final"] = final
 step("final_whitelist_accounting",
-     final["tb90_new"] == 0 and final["fix_final"] == "1|3|N" and final["tb91_1214_58202_today"] == 0
+     final["tb90_new"] == 0 and final["fix_final"] == "1|3|N" and final["fix_bae"] == "N|N|N"
+     and final["tb91_1214_58202_today"] == 0
      and final["tb93_58202"] == base["tb93_58202"] and final["ab06_res"] == 0 and not final["pgerr"],
      final)
 json.dump(out, open(W + "/probe_write_W3.json", "w"), ensure_ascii=False, indent=1)
+import os as _os
+_os.makedirs(W267, exist_ok=True)
+json.dump(AFTER, open(W267 + "/pg_after_w2.json", "w"), ensure_ascii=False, indent=1, default=str)
+print("AFTER faces:", sorted(AFTER.keys()), "-> work/ddcp267/pg_after_w2.json")
 print("VERDICT:", "PASS" if all(s["ok"] for s in out["steps"]) else "FAIL")
