@@ -48,7 +48,8 @@ class UpdateExecutor(
         map
     }
 
-    data class UpdateResult(var inserted: Int = 0, var updated: Int = 0, var deleted: Int = 0)
+    data class UpdateResult(var inserted: Int = 0, var updated: Int = 0, var deleted: Int = 0,
+                            val generatedPks: MutableList<String> = mutableListOf())
 
     /** rollbackFor=Exception(桥单 20261204-127 T1 事务边界根修, 2026-12-04 E1 实测定谳):
      *  updateValue 撞型抛 InvalidFormatException——checked IOException(Jackson JsonProcessingException 族),
@@ -83,6 +84,15 @@ class UpdateExecutor(
                     assignGeneratedStringPk(entityClass, fields)
                     val entity = objectMapper.convertValue(fields, entityClass)
                     em.persist(entity)
+                    // 251 真发现(第7): 网关 insert 只回计数不带 pk——前端保存后无法定位新行,
+                    // 靠「重查后 pk 差集」定位在稳定排序+跨页场景必然落空且可被重渲染期
+                    // programmatic current-change 劫持(tdgb 实弹: 差集错认存量行 354→续改
+                    // 静默改写生产行)。改由后端回传发号 pk(SEQUENCE 组态 persist 即发号),
+                    // 前端按 pk 精确回填——旧端「保存后行在客户端可连续改」的等价机制。
+                    idFieldOf(entityClass)?.let { f ->
+                        f.isAccessible = true
+                        (f.get(entity))?.let { result.generatedPks.add(it.toString()) }
+                    }
                     result.inserted++
                 }
                 "modified" -> {
@@ -108,8 +118,11 @@ class UpdateExecutor(
         return result
     }
 
-    /** 从行数据中提取主键值（单主键直接取；复合主键转实体 @IdClass，按元数据顺序） */
-    private fun pkValue(entityClass: Class<*>, fields: Map<String, Any?>, pkNames: List<String>): Any? {
+    /** @Id 字段反射句柄（251 第7真发现: 发号 pk 回传前端用） */
+    private fun idFieldOf(entityClass: Class<*>): java.lang.reflect.Field? =
+        entityClass.declaredFields.firstOrNull { it.isAnnotationPresent(Id::class.java) }
+
+    /** 从行数据中提取主键值（单主键直接取；复合主键转实体 @IdClass，按元数据顺序） */    private fun pkValue(entityClass: Class<*>, fields: Map<String, Any?>, pkNames: List<String>): Any? {
         if (pkNames.isEmpty()) return null
         val vals = pkNames.mapNotNull { fields[it] }
         if (vals.size != pkNames.size) return null
@@ -121,10 +134,12 @@ class UpdateExecutor(
     }
 
     /**
-     * 249 件1 第二障碍根修（2026-12-08，回执 250 申报）：String @Id + @GeneratedValue(SEQUENCE)
+     * 249 件1 第二障碍根修（2026-12-08，回执 250 申报·252 勘误注）：String @Id + @GeneratedValue(SEQUENCE)
      * 实体 Hibernate 6 不支持自动发号（persist 抛 IdentifierGenerationException
-     * "Unknown integral data type for ids : java.lang.String"——app249.log:25515 实锤，
-     * 序列 nextval 已消耗但落库回滚零行）。等价旧端机制移植：显式 nextval→toString 填主键
+     * "Unknown integral data type for ids : java.lang.String"——障碍期栈未归档〔多轮重启同名
+     * 覆盖·全 work/ grep=0 定谳·251 勘误批〕，障碍叙事系过程申报；终态修复以三证独立成立：
+     * seq_aa92_aaa921 last=9 非 NULL＋probe_write_249 A92_insert_fixed＋p249_A92_insert_fixed.png）。
+     * 等价旧端机制移植：显式 nextval→toString 填主键
      * （旧端实文=rainbowpq src/main/java/com/neusoft/lemis/apps/lemis/xa/a/XaaService.java:67-77
      * "select seq_ca11_aca110.nextval from dual"→get(0).toString()→String 填入；
      * 落库形态同证=PG aa92.aaa921 存量同步行 "1"/"2" varchar 纯数字字符串）。

@@ -94,33 +94,37 @@ with sync_playwright() as p:
     cnt = int(pg1("SELECT count(*) FROM aa92"))
     newrow = pg1("SELECT aaa921||'|'||aaa922||'|'||coalesce(aae019,'-') FROM aa92 WHERE aaa922=249.00")
     seq_last = pg1("SELECT coalesce(last_value::text,'NULL') FROM pg_sequences WHERE sequencename='seq_aa92_aaa921'")
-    # form 回填复查(UI): 新增态修后回填=用户所填 savedForm(主键留空显示, 序列号在网格真值行;
-    # PG 侧 aae019 系 DC 审计回填覆盖=登录人姓名, 249 探针课如实记)
+    # form 回填复查(UI·251 勘误): saveG 差集找回后 form=新发号真行回填(pk=序列号·各列镜像 PG 行值;
+    # 249 期断言「form_pk 留空+memo 留用户所填」系旧中间形态语义已勘误)。PG 侧 aae019 系 DC 审计
+    # 回填覆盖=登录人姓名, 故 form_memo 断言=PG 行值镜像而非用户输入(249 探针课如实记)
     form_pk = ins92.nth(0).input_value()
     form_memo = ins92.nth(2).input_value()
     pg.wait_for_timeout(800)
     grid_has = pg.evaluate("document.querySelectorAll('.el-table__row').length>0 && [...document.querySelectorAll('.el-table__row')].some(r=>r.innerText.includes('249'))")
+    new_pk = newrow.split("|")[0]
+    pg_memo = newrow.split("|")[2]
     step("A92_insert_fixed",
          "已保存" in msg and "保存失败" not in msg and cnt == 3 and bool(hit) and newrow != "" and seq_last != "NULL"
-         and form_pk == "" and form_memo == "wcp249" and grid_has
+         and form_pk == new_pk and form_memo == pg_memo and grid_has
          and audit_cnt() == a0 + 1 and audit_last() == "interaction:REQ-tdga_cont-aa92Store-Save",
          {"msg": msg, "req": hit[-1] if hit else None, "cnt": cnt, "newrow": newrow,
           "seq_last": seq_last, "form_pk": form_pk, "form_memo": form_memo, "grid_has_249": grid_has,
           "audit": audit_last(),
-          "verdict": "件1 复验: 新增腿 200+PG 新行(aaa921 序列发号)+last 非 NULL+UI 重查在网+audit verbatim"})
+          "verdict": "件1 复验: 新增腿 200+PG 新行(aaa921 序列发号)+last 非 NULL+saveG 按后端发号 pk 回填真行值(251 第7真发现根修)+audit verbatim"})
     shot(pg, "A92_insert_fixed")
 
-    # 防重复 insert 断言: 新增成功后 isNew 已重置→再保存=modified 空主键→「修改行不存在」业务错
-    # (pkValue 空串 id→em.find 无行)不插新行=防重复语义闭合
+    # 防重复 insert 断言(251 勘误: 语义升级)——新增态保存后 saveG 差集找回新行回填 sel/form
+    # (含真 pk)→再保存=modified 带 pk=幂等 update 同行(改 1 增 0)不插新行; 249 期断言
+    # 「保存失败:修改行缺少主键」系新增态 form.pk=null 中间形态, 251 saveG 补找回后不再出现
     a1 = audit_cnt()
     form92.locator("button:visible", has_text="保存").first.click()
     pg.wait_for_timeout(2500)
     msg2 = pg.locator(".el-message").last.inner_text()
     cnt2 = int(pg1("SELECT count(*) FROM aa92"))
     step("A92_reinsert_guard",
-         cnt2 == 3 and "保存失败" in msg2 and audit_cnt() == a1 + 1,
+         cnt2 == 3 and "已保存" in msg2 and "增 0" in msg2 and audit_cnt() == a1 + 1,
          {"msg": msg2, "cnt_still": cnt2,
-          "verdict": "保存后再保存=modified 空主键业务错不插新行(isNew 重置生效·248 #1-③ 闭合)"})
+          "verdict": "保存后再保存=幂等 update 同行不插新行(251 saveG 发号 pk 回填语义·防重复 insert 恒真)"})
     shot(pg, "A92_reinsert_guard")
 
     # ══ 件2 复验: 连续改存两轮不再重选行 ══

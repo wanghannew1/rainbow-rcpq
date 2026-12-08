@@ -323,7 +323,9 @@ class AzCases(
         e.aab001 = aab001
         setField(e, "baz001", nextSeq("seq_sys_baz001"))
         setField(e, "baz002", nextSeq("seq_sys_baz002"))
-        setField(e, "id", nextSeq("seq_ab06_id"))
+        // id 不预置: AB06 @Id @GeneratedValue(SEQUENCE, SEQ_AB06_ID) JPA persist 即 nextval 发号
+        // (251 W2 实弹: 手工 nextSeq 预置 id→Hibernate6 判 detached persist 炸
+        //  PersistentObjectException, 同文件 auditAc06Field/azba 哨兵路径即留空范式)
         // 原过程 PRC_单位基本信息变更: aae0b1=字段名, aae0b2=列中文注释, aae0b3=旧值, aae0b4=新值
         setField(e, "aae0b1", col)
         setField(e, "aae0b2", label)

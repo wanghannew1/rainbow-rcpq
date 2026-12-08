@@ -177,3 +177,31 @@ SELECT setval('seq_tb98_atb980', GREATEST((SELECT last_value FROM seq_tb98_atb98
 -- Oracle 活跃发号域重叠)——违 W7 "同步集合序列必须硬抬"条款, 对齐上方 seq_tb97_bp_id 先例
 -- 抬 1e7 段(2026-12-04 已跑: setval 1098→10000001, 纯前向修正无迁移):
 SELECT setval('seq_tb99_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tb99_bp), 10000001));
+
+-- 2026-12-08 251 波(W1 GRIDS 族实弹·第 5 真发现): GRIDS 参数表族六序列未抬段——249 件1
+-- 修复「发号通路」后立即暴露「发号起点」缺口: 序列 last_value=NULL/低位, 存量 pk=同步真实域
+-- (aa94 max=755/aa95 max=99000001/aa98 max=524), 首发 INSERT 即 pk 撞号(探针 TDGB duplicate
+-- pk_aa94 Key(aaa940)=(755) 实证; BC-11 seq_aa99 同病先例见上段)。抬段=新业务键 1e7 段起
+-- (全库先例); aa95 存量在 99e6 段 GREATEST 取 99000002。发号通路(249 件1)+发号起点(本段)
+-- 两半齐才成立; 249 复验 aaa921=9 侥幸越过存量 '1'/'2' 系障碍期消耗推动, 非设计保证。
+SELECT setval('seq_aa94_aaa940', GREATEST((SELECT COALESCE(last_value,0) FROM seq_aa94_aaa940),
+    (SELECT COALESCE(max(aaa940),0)::bigint+1 FROM aa94), 10000000::bigint));
+SELECT setval('seq_aa95_aaa950', GREATEST((SELECT COALESCE(last_value,0) FROM seq_aa95_aaa950),
+    (SELECT COALESCE(max(aaa950),0)::bigint+1 FROM aa95), 10000000::bigint));
+SELECT setval('seq_aa98_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_aa98_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM aa98), 10000000::bigint));
+SELECT setval('seq_aa99_aaa990', GREATEST((SELECT COALESCE(last_value,0) FROM seq_aa99_aaa990),
+    (SELECT COALESCE(max(aaa990),0)::bigint+1 FROM aa99), 10000001::bigint));
+-- aa92 特例(2026-12-08 251 波同日勘误): aaa921=varchar(3)=旧 Oracle NUMBER(3,0) 列域忠实
+-- (存量 '1'/'2'; 1e7 段发号 '10000001' 8 字超列域 value too long varchar(3) 实证)——
+-- 只抬越存量 max, 不设 1e7 地板; 发号域上限 999 系旧列域固有, 忠实保留。
+-- 重置口径(可重复执行): 直接 setval 3+is_called=false——先前误抬 1e7 的 last_value 须显式
+-- 压回(GREATEST 口径会被污染 last 顶住), 重置后 nextval=3 越存量 '1'/'2'。
+SELECT setval('seq_aa92_aaa921', 3, false);
+-- ab06 发号地板(2026-12-08 251 波同日补): azab 修改腿 auditAb06 改 JPA @GeneratedValue 发号
+-- (手工 nextSeq 预置 id→Hibernate6 判 detached persist 炸, 已根除)后, PG seq_ab06_id 落后
+-- max(id) 一步(11-26 旧行 4470/4471 系 nextSeq 助手发号未推序列)→nextval=4471 撞存量行
+-- (duplicate pk_ab06 Key(id)=(4471) 实证)。AB06 系 Oracle 同步表(旧 PRC 在旧库续写)→
+-- PG 侧新键 1e7 段起防两库撞号(全库惯例)。
+SELECT setval('seq_ab06_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ab06_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM ab06), 10000000::bigint));

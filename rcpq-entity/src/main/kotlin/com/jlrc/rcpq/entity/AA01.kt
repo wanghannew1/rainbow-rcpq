@@ -10,6 +10,7 @@ import java.time.LocalDateTime
 @Table(name = "AA01")
 open class AA01 {
     @Id
+    @GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "SEQ_AA01_AAA010")
     @SequenceGenerator(name = "SEQ_AA01_AAA010", sequenceName = "SEQ_AA01_AAA010", allocationSize = 1)
     @Column(name = "AAA010")
     var aaa010: Long? = null

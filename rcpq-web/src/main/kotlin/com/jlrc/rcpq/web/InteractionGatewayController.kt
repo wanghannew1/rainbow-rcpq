@@ -577,8 +577,12 @@ class InteractionGatewayController(
             // 登录上下文传递: 新增行审计回填(DC save 框架语义移植, 桥单 dc-audit-backfill)
             val r = updateExecutor.execute(store, translated,
                 body["aae011"]?.toString() ?: body["bae011"]?.toString())
-            mapOf("interaction" to code, "store" to store,
+            val base = mapOf("interaction" to code, "store" to store,
                 "inserted" to r.inserted, "updated" to r.updated, "deleted" to r.deleted)
+            // 251 第7真发现: insert 回传发号主键——前端按 pk 精确回填新行(替换可被重渲染
+            // 劫持的 pk 差集定位), 跨页场景续改不再断流; 老调用方忽略新增字段=加法兼容
+            if (r.generatedPks.isEmpty()) base
+            else base + mapOf("generatedPks" to r.generatedPks)
         } catch (e: IllegalArgumentException) {
             mapOf("error" to (e.message ?: "参数错误"), "code" to -30001)
         }

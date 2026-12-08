@@ -99,6 +99,8 @@
   }
   function pickG(k, row, gi, idx) {
     const cfg = gAt(k, idx); const g = GRIDS[k].dual ? GRIDS[k].dual[idx] : GRIDS[k].g;
+    if (!row) { cfg.sel = null; cfg.isNew = false; return; } // 251: 重载清高亮路径 emit(null) 不再炸半程清空 form(保留用户所填)
+    if (cfg._quiet) return; // 251: 保存后重渲染窗口期 programmatic current-change 不劫持 sel/form(tdgb 354 之祸)
     cfg.sel = row; cfg.isNew = false;
     cfg.form = {}; (g.cols || []).forEach(c => { cfg.form[c] = row[c] != null ? String(row[c]) : ""; });
   }
@@ -120,17 +122,25 @@
     try {
       const r = await api.interaction(g.save, { rows: [row], aae011: api.store.oper.aae011 });
       ElMessage.success(`已保存 (改 ${r.updated || 0} 增 ${r.inserted || 0})`);
-      // 249 件2(战役真发现 #2 根修): 保存后保持选中与表单对齐旧端「保存后可连续改」——
-      // 原直 loadG 重渲染触发 current-change(null)→pickG(null) 清 form+丢行选中, 二次保存
-      // 「修改行不存在」业务错; 现留存态→重查→按主键找回新行回填(修改态), 新增态保留用户
-      // 所填+sel 置空(isNew 已重置, 再保存走 modified 无主键=可读业务错, 防重复 insert)
+      // 249 件2(战役真发现 #2 根修)+251 第7真发现根修: 保存后保持选中与表单对齐旧端
+      // 「保存后可连续改」。定位一律按后端回传发号 pk(generatedPks)或行内 pk 精确匹配——
+      // 251 实弹证伪 pk 差集找回(旧机制): 稳定 pk 升序下新行必落末页, 第一页差集永远落空;
+      // 不稳定排序时差集可把漂入首页的存量行误认新行(tdgb 354 之祸: sel 被劫持→续改静默
+      // 改写生产行)。新行不在当前页时回退 savedForm+回填发号 pk(form 带 pk 即可跨页续改,
+      // UpdateExecutor 按 pk em.find 不依赖行在网)。_quiet 窗口期屏蔽重渲染期 programmatic
+      // current-change 对 sel/form 的劫持, 400ms 后恢复用户点击语义。
       const savedForm = Object.assign({}, cfg.form);
       const pkv = row[g.pk] != null ? String(row[g.pk]) : null;
+      const gen = Array.isArray(r.generatedPks) && r.generatedPks.length ? String(r.generatedPks[0]) : null;
+      const wasNew = cfg.isNew;
+      const wantPk = pkv != null ? pkv : (wasNew ? gen : null);
       cfg.isNew = false;
+      cfg._quiet = true;
       await loadG(k, null, null, idx);
-      const nr = pkv != null ? (cfg.rows || []).find(x => x[g.pk] != null && String(x[g.pk]) === pkv) : null;
+      let nr = wantPk != null ? (cfg.rows || []).find(x => x[g.pk] != null && String(x[g.pk]) === wantPk) : null;
       if (nr) { cfg.sel = nr; cfg.form = {}; (g.cols || []).forEach(c => { cfg.form[c] = nr[c] != null ? String(nr[c]) : ""; }); }
-      else { cfg.sel = null; cfg.form = savedForm; }
+      else { cfg.sel = null; cfg.form = savedForm; if (wantPk != null) cfg.form[g.pk] = wantPk; }
+      setTimeout(() => { cfg._quiet = false; }, 400);
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
 
@@ -388,7 +398,10 @@
 
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
-    if (q.get("sub")) st.tab = q.get("sub"); // ?tab=approval&sub=tdaa 深链接
+    const sub = q.get("sub");
+    if (sub) { st.tab = sub; onTab(sub); } // 251 W2 实弹: 深链接须直载页签数据——el-tabs tab-change
+    // 不随 v-model 编程式变更触发(probe: sub=tdgj/tdgb 均零请求零行, 手点页签才载), 原只设 tab
+    // 不装载=空网格; query.js 12c2fb2 同课, approval.js 漏修补齐。sub 无效名时 onTab 各分支全不中=安全 no-op
     loadG("tdga");
   }
   const onTab = (name) => {
