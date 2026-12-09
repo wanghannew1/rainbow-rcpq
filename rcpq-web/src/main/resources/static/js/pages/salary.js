@@ -13,6 +13,11 @@
    PRC_按单位计算平均工资(atb930+ksny+jsny+lb+nzj) → tc93_pjgz 结果网格;
    ⑥经济补偿金(tddx, td/d/x): td04 网格 + 重新计算补偿金=PKG_工资发放.PRC_计算补偿金
    (atc900+atb930+atd049) + 保存(REQ update rows); 确认/删除/打印=tip。
+   ⑦工资实发(tddae, td/d/ae·281 批 I033-tddae 池④整页补面): 生成工资发放数据=PKG_费用结算.
+   PRC_生成可结算单元 + 更新工资发放年月(PRC_更新工资发放年月, TC93 AAE001 连带改写) +
+   提交/取消提交财务=PKG_财务.PRC_工资提交_批量 flag'1'/'2'(五支全移植, '3'/'4'/'5'=I147-tdla
+   财务侧同池); 网格 12 列 TC8M+多选 atc8m0 串拼; 银行报盘/费用清单弹窗=报表池本批不派,
+   死条件三件不渲染(死件不继承)。考据册 docs/ui-parity/I033-tddae.md。
    端到端参照 e2e_business.py 步 5-7 / e2e_bc62_wage.py(后端六件已绿) / e2e_import_sys.py §9。 */
 (() => {
   const { reactive, ref, computed, onMounted } = Vue;
@@ -304,6 +309,67 @@
     tddx.busy2 = false;
   }
 
+  // ── ⑦ 工资实发 (tddae, td/d/ae·281 批 I033-tddae 池④整页补面) ──
+  // 旧蓝本 tddae_cont.js 374L+cont.jsp(148L): 主面 7 键本批 6 键活(银行报盘 P5=specialExport2
+  // 8 分支导出前后端双缺·报表池族本批不派随 I028 R2 窗族另批; 费用清单弹窗 P8=bdeb761c 报表
+  // 通道本批不派); 死条件三件(atc8m3 工资状态/aae136 确认可发放经办日期从/至 — 旧 JSP :63/:69/:75
+  // div 无 jsid=doQuery 消费面死, 死件不继承不渲染); 网格 12 列(JSP :92-105)+form_2 ATC8G7
+  // (JSP :125 默认当前 yyyyMM js:13)+多选 atc8m0 串拼通道(cont.js:317-319/:347-349 首行前导
+  // 空格+尾逗号逐字对齐 — atc8m0 numeric, 旧端隐转容忍空白, 新端 ::numeric 同构)逐字对齐。
+  // 查询=REQ-53084192008e4a22b86937ea404aa88c(cont.js:44 手工拼串)→新端 iquery 参数化
+  // (store=tc8mStore_1 元数据在册零新增后端); 旧缺陷族 atc931 可清空时 and 开头坏串
+  // (cont.js:36-38)=通道替换不复现(B10 先例有意差异登记勿修复); doCreate/doUpdate proName
+  // 前导空格(cont.js:73/:230)→新端注册名无空格(框架 trim 兜底同构)。
+  const tddae = reactive({ q: { atb930: null, atc931: _now(), atc937: "1" }, atc8g7: _now(),
+    rows: [], sel: [], page: 1, total: 0, pageSize: 10 });
+  const TDDAECOLS = ["atb931", "atc931", "atc8g7", "atc937", "bbb002", "atc8m1", "atc8m2",
+    "isempty", "aaa031", "atc8m3", "aae119", "aae136"];
+  const ATC8M3ZH = { "0": "待确认", "1": "确认可发放", "2": "已发放" }; // 02册 §14 状态链 :311
+  async function tddaeLoad(page, size) {
+    tddae.page = page || 1; tddae.pageSize = size || tddae.pageSize || 10;
+    try {
+      const r = await iquery("REQ-53084192008e4a22b86937ea404aa88c",
+        { store: "tc8mStore_1", atc931: tddae.q.atc931, atc937: tddae.q.atc937,
+          atb930: tddae.q.atb930, page: String(tddae.page), pageSize: String(tddae.pageSize) });
+      tddae.rows = r.rows || []; tddae.total = r.totalCount || 0;
+    } catch (e) { tddae.rows = []; ElMessage.error("查询失败: " + e.message); }
+  }
+  function tddaeReset() { // resetForm(旧 :53-63; store 错位怪癖不复刻=新端单店无脱钩面)
+    tddae.q = { atb930: null, atc931: _now(), atc937: "1" };
+    tddae.atc8g7 = _now(); tddae.sel = [];
+  }
+  async function tddaeCreate() { // doCreate(旧 :64-93, proName 前导空格 :73→注册名 trim 同构)
+    if (!tddae.q.atb930) { ElMessage.warning("请校验必录项!"); return; }
+    try {
+      await api.proc("PKG_费用结算.PRC_生成可结算单元",
+        { aae002: tddae.q.atc931, atb930: String(tddae.q.atb930), atc937: tddae.q.atc937,
+          atc8g7: tddae.atc8g7, aae011: api.store.oper.aae011 });
+      ElMessage.success("生成成功！");
+      tddaeLoad(tddae.page);
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  async function tddaeUpdate() { // doUpdate(旧 :216-250, form_2 门 :221-224)
+    if (!tddae.q.atb930) { ElMessage.warning("请校验必录项!"); return; }
+    if (!tddae.atc8g7) { ElMessage.warning("请填写工资发放年月!"); return; }
+    try {
+      await api.proc("PKG_费用结算.PRC_更新工资发放年月",
+        { aae002: tddae.q.atc931, atb930: String(tddae.q.atb930), atc937: tddae.q.atc937,
+          atc8g7: tddae.atc8g7, aae011: api.store.oper.aae011 });
+      ElMessage.success("更新成功！");
+      tddaeLoad(tddae.page);
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  async function tddaeProc(flag) { // doCom/doCancel(旧 :313-343/:344-374) atc8m0 串拼同形
+    if (!tddae.sel.length) { ElMessage.warning("请至少选择一条数据!"); return; }
+    const prmTkey = " " + tddae.sel.map(r => r.atc8m0).join(",") + ","; // 首行前导空格+尾逗号逐字
+    try {
+      await api.proc("PKG_财务.PRC_工资提交_批量", { prmTkey, prmFlag: flag,
+        aae011: api.store.oper.aae011 });
+      ElMessage.success("操作成功！");
+      tddaeLoad(tddae.page);
+    } catch (e) { ElMessage.error(e.message); }
+  }
+
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
     if (q.get("sub")) tab.tab = q.get("sub"); // ?tab=salary&sub=tddg 深链接
@@ -556,6 +622,63 @@
           </wb-dsf-tip>
         </el-form>
       </el-tab-pane>
+
+      <el-tab-pane name="tddae" label="工资实发">
+        <el-alert type="info" :closable="false" style="margin-bottom:10px"
+          title="工资实发(td/d/ae·281 批补面): 生成→核对状态(0 待确认→1 确认可发放→2 已发放)→提交财务。旧页死条件三件(工资状态/确认可发放经办日期从/至, div 无 jsid 消费面死)不渲染=死件不继承; 银行报盘+费用清单弹窗本批不派(报表池族随 I028 R2 窗族另批)。"/>
+        <el-form inline size="small">
+          <el-form-item label="结算单元名称">
+            <el-select v-model="tddae.q.atb930" filterable clearable placeholder="选结算单元" style="width:220px">
+              <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
+            </el-select></el-form-item>
+          <el-form-item label="工资所属年月"><el-input v-model="tddae.q.atc931" style="width:90px" placeholder="yyyyMM"/></el-form-item>
+          <el-form-item label="发放次数"><el-input v-model="tddae.q.atc937" style="width:60px"/></el-form-item>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询条件" btn="生成工资发放数据"
+            note="PKG_费用结算.PRC_生成可结算单元(aae002+atb930+atc937+atc8g7+aae011·旧 cont.js:64-93 proName 前导空格→注册名 trim 同构): 门两道(费用清单未确认/已提交财务)+银行同步+DELETE+银行前缀聚合 TC8M 重建">
+            <el-button type="primary" @click="tddaeCreate">生成工资发放数据</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询条件" btn="查询"
+            note="REQ-53084192008e4a22b86937ea404aa88c→tc8mStore_1(旧 cont.js:30-52 手工拼串; atc931 可空 and 开头坏串=通道替换不复现·B10 有意差异族)">
+            <el-button @click="tddaeLoad()">查询</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询条件" btn="重置"
+            note="resetForm(旧 :53-63; 旧 reset tc8mStore+addRow 与网格店 tc8mStore_1 脱钩怪癖=新端单店不复刻)">
+            <el-button @click="tddaeReset">重置</el-button>
+          </wb-dsf-tip>
+        </el-form>
+        <el-table :data="tddae.rows" size="small" border :height="tH(340)" @selection-change="r => tddae.sel = r">
+          <el-table-column type="selection" width="42"/>
+          <el-table-column v-for="c in TDDAECOLS" :key="c" :prop="c" min-width="90">
+            <template #header>
+              <div style="line-height:1.15;padding:1px 0">
+                <div>{{ zh(c) }}</div>
+                <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+              </div>
+            </template>
+            <template v-if="c === 'atc8m3'" #default="{ row }">{{ ATC8M3ZH[row.atc8m3] ?? row.atc8m3 }}</template>
+          </el-table-column>
+        </el-table>
+        <wb-pager :page="tddae.page" :page-size="tddae.pageSize" :total="tddae.total" @change="(p, s) => tddaeLoad(p, s)"/>
+        <el-form inline size="small" style="margin-top:6px">
+          <el-form-item label="工资发放年月"><el-input v-model="tddae.atc8g7" style="width:90px" placeholder="yyyyMM"/></el-form-item>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询结果" btn="更新工资发放年月"
+            note="PKG_费用结算.PRC_更新工资发放年月(旧 cont.js:216-250): TC93 AAE001 连带改写+TC8M ATC8G7(旧 form_2 门「请填写工资发放年月!」)">
+            <el-button type="warning" @click="tddaeUpdate">更新工资发放年月</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询结果" btn="银行报盘"
+            note="旧活键 doExpot(cont.js:125-215 specialExport2 8 分支直查 TC93·兜底分支 substr='04' 缺陷)前后端双缺=本批不派(报表池族随 I028 R2 窗族另批)">
+            <el-button disabled>银行报盘</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询结果" btn="提交财务确认"
+            note="PKG_财务.PRC_工资提交_批量 flag'1'(旧 cont.js:313-343): 勾选 atc8m0 串拼(首行前导空格+尾逗号逐字对齐)→逐行 ISEMPTY/ATC8M3>'1' 门→置'1'+经办六件; 查行失败行内块吞错跳行(旧 :1296-1298 行内块)">
+            <el-button type="success" @click="tddaeProc('1')">提交财务确认</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询结果" btn="取消提交财务"
+            note="同 proc flag'2'(旧 cont.js:344-374): ATC8M3>='2' 存在拒「财务已办理工资发放」→置'0'+经办六件; flag'3'/'4'/'5'=I147-tdla 财务侧同池">
+            <el-button type="danger" @click="tddaeProc('2')">取消提交财务</el-button>
+          </wb-dsf-tip>
+        </el-form>
+      </el-tab-pane>
       </el-tabs>
     </div>`,
     setup() {
@@ -564,7 +687,9 @@
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
         tddb, tddbLoad, tddbDlg, tddbExport,
         tdix, tdixRun, tdixLoad,
-        tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, api, zh: WB.zh };
+        tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS,
+        tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc, TDDAECOLS, ATC8M3ZH,
+        api, zh: WB.zh };
     },
   };
 })();

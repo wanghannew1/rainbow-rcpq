@@ -1,0 +1,18 @@
+PASS O00_session_user :: {"aae011": "jiaq", "verdict": "会话经办人 index.jsp 直抓(双侧同 U11=逐列对照前提)"}
+PASS SP0a_seq_floor :: {"floor_before": 10000000, "floor_after": 10000000, "tc8m_sync_max": 37690, "verdict": "seq_tc8m_atc8m0 37705<1e7 → RESTART 1e7(seq_offset 恒行·P1 生成行落保留域=可清场)"}
+PASS SP0b_clean :: {"verdict": "批始重入自清(1e9/1e7 保留域谓词禁业务值匹配·251 课)"}
+Traceback (most recent call last):
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281_p14.py", line 512, in <module>
+    main()
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281_p14.py", line 502, in main
+    pgst = s_chain(U11)
+           ^^^^^^^^^^^^
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281_p14.py", line 372, in s_chain
+    pg_fixtures()
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281_p14.py", line 268, in pg_fixtures
+    pg(f"""INSERT INTO ab01 SELECT (jsonb_populate_record(NULL::ab01, to_jsonb(t)||
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281_p14.py", line 117, in pg
+    raise RuntimeError("PG FAIL: " + ((r.stderr or "") + (r.stdout or ""))[:300])
+RuntimeError: PG FAIL: ERROR:  numeric field overflow
+DETAIL:  A field with precision 6, scale 0 must round to an absolute value less than 10^6.
+

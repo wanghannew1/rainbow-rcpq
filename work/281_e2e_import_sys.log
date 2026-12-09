@@ -1,0 +1,181 @@
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+/home/ubuntu/.local/lib/python3.12/site-packages/openpyxl/styles/stylesheet.py:237: UserWarning: Workbook contains no default style, apply openpyxl's default
+  warn("Workbook contains no default style, apply openpyxl's default")
+=== 通用导入通道 e2e: 身份证 220102199611050788 / 单位 151 协议 58332 结算 37312 / 费用年月 202701 ===
+
+=== 0. 模板下载(/import/sys/{id}/template) ===
+  PASS 模板 tc90_bp 可下载可解析(列头 54 个)
+  PASS 模板 tc90_bp2 可下载可解析(列头 15 个)
+  PASS 模板 tc90_bp3 可下载可解析(列头 9 个)
+  PASS 模板 tc90_bp4 可下载可解析(列头 13 个)
+
+=== 1. 新签 tc90_bp(员工合同及参保信息 54 列): 下载→填→传→校验→提交 ===
+  批次: 10003104  超长: 无  跳过列: 0
+  PASS 上传落批次(tc90_bp)  [rows=1]
+  PASS CE10 批次记录生成
+  PASS 透传列落行(aac009/aae005/atb930)  [10-城镇失业/13000000000/37312]
+  PASS 盖章四字段落行(桥单148 T1: 与 sys_org_user_unit 同源非空)  [4101/贾悫/吉林省彩虹人才开发咨询服务有限公司/410100000000]
+  PASS 新签校验全过(ace10a=3)  [ace10a=3 原因=]
+  PASS 提交生成 AC01
+  PASS TC90 待审(atb90r=2)
+  PASS TB91 审核流水(20/2)  [20/2]
+  PASS TC90_LIST 镜像
+
+=== 2. 审核通过(interaction doXinqCommit) ===
+  PASS 审核通过 atb90r=3
+
+=== 3. 更新 tc90_bp2: 下载→填→传→校验→提交 ===
+  PASS 更新上传落批次  [rows=1]
+  PASS 更新校验全过(3)  [ace10a=3 原因=]
+  PASS 更新落账 TC90.联系电话
+  PASS 更新同步 TC90_LIST
+
+=== 4. 续签 tc90_bp3: 下载→填→传→校验→提交 ===
+  PASS 续签上传落批次  [rows=1]
+  PASS 续签校验全过(3)  [ace10a=3 原因=]
+  PASS 续签写签订历史 TC90_QDLS
+  PASS 续签置 atc90f='2'
+  PASS 续签改终止日期
+
+=== 5. 新增保险 tc90_bp4: 下载→填→传→校验 ===
+  PASS 新增保险上传落批次  [rows=1]
+  新增保险校验后 ace10a=3 原因=
+  PASS 新增保险校验过程可执行(appCode=1)
+  PASS 新增保险提交过程结构化返回  [appCode=1 None]
+
+=== 6. 操作留痕(wb_audit_log) ===
+  PASS 导入动作已留痕  [count=1]
+  PASS 模板下载已留痕  [count=2528]
+
+=== 7. 专项五路(tc04/05/06/07/td04_bp): 模板→上传→校验 ===
+  PASS 专项 tc04_bp 上传落批次  [rows=1 msg=]
+  tc04_bp: appCode=1 ace10a=2 原因=未查询到派遣劳动合同
+  PASS 专项 tc04_bp 校验过程可执行(appCode=1)
+  PASS 专项 tc04_bp 提交过程结构化返回  [appCode=1 None]
+  PASS 专项 tc05_bp 上传落批次  [rows=1 msg=]
+  tc05_bp: appCode=1 ace10a=2 原因=根据保险合同编号未匹配到保险合同|
+  PASS 专项 tc05_bp 校验过程可执行(appCode=1)
+  PASS 专项 tc05_bp 提交过程结构化返回  [appCode=1 None]
+  PASS 专项 tc06_bp 上传落批次  [rows=1 msg=]
+  tc06_bp: appCode=1 ace10a=3 原因=
+  PASS 专项 tc06_bp 校验过程可执行(appCode=1)
+  PASS 专项 tc06_bp 提交过程结构化返回  [appCode=1 None]
+  PASS 专项 tc06_bp 提交全过批次 appCode=1  [{'appCode': 1, 'errMsg': None}]
+  PASS 专项 tc07_bp 上传落批次  [rows=1 msg=]
+  tc07_bp: appCode=1 ace10a=2 原因=未匹配到合同|
+  PASS 专项 tc07_bp 校验过程可执行(appCode=1)
+  PASS 专项 tc07_bp 提交过程结构化返回  [appCode=1 None]
+  PASS 专项 td04_bp 上传落批次  [rows=1 msg=]
+  td04_bp: appCode=1 ace10a=3 原因=
+  PASS 专项 td04_bp 校验过程可执行(appCode=1)
+  PASS 专项 td04_bp 提交过程结构化返回  [appCode=1 提交完成，共导入【1】条数据，其中【1】条数据成功，【0】条数据失败！]
+  PASS 专项 td04_bp 提交全过批次 appCode=1  [{'appCode': 1, 'errMsg': '提交完成，共导入【1】条数据，其中【1】条数据成功，【0】条数据失败！'}]
+
+=== 8. 三银行到账(tb97_bp/bp01/bp02): 模板→上传→校验→提交→TB97 ===
+  PASS tb97_bp 上传落批次  [rows=1 msg=]
+  tb97_bp: 校验后 ace10a=3 原因=
+  PASS tb97_bp 校验全过(3)  [ace10a=3]
+  PASS tb97_bp 提交落 TB97(+1)  [33499→33500]
+  PASS tb97_bp01 上传落批次  [rows=1 msg=]
+  tb97_bp01: 校验后 ace10a=3 原因=
+  PASS tb97_bp01 校验全过(3)  [ace10a=3]
+  PASS tb97_bp01 提交落 TB97(+1)  [33500→33501]
+  PASS tb97_bp02 上传落批次  [rows=1 msg=]
+  tb97_bp02: 校验后 ace10a=3 原因=
+  PASS tb97_bp02 校验全过(3)  [ace10a=3]
+  PASS tb97_bp02 提交落 TB97(+1)  [33501→33502]
+
+=== 9. 费用结算确认/取消(td/d/d 8b, 桥单144 活跃键) ===
+  PASS §9 TC93 未结算行就绪(atc93g='0')
+  PASS §9 结算确认 appCode=1(活跃键=旧 doConfirm :419)  [None]
+  PASS §9 本行落账 atc93g='1'  [{'appCode': 1, 'errMsg': None}]
+  PASS §9 旗组 atc93p='0'/aae114='1'/aae214='0'(finalUpdate 面)  [联动侧写缺失]
+  PASS §9 撤销=已确认门拦截(旧 doDel 守卫文案)  [月费用清单已确认，无法删除，请先撤销结算]
+  PASS §9 tb9a 清欠夹具就位(dstatus='1' AND atb9a2='2')
+  PASS §9 撤销=清欠门拦截(文案 verbatim)  [存在个人清欠记录，无法删除，请联系前台业务员取消清欠记录]
+  PASS §9 清欠门下目标行仍在(拦截即不删)  [清欠门未拦住]
+  PASS §9 撤销结算 appCode=1(过三守卫)  [None]
+  PASS §9 撤销后目标月行物理删(忠实行为)  [未删净]
+  PASS §9 探针单元清场零残留  [有残留]
+
+=== 10. 市医保应缴费(td/c/bj) ===
+  户头 2: appCode=1 rows=1 None
+  PASS §10 应缴费生成 appCode=1(户头 2)
+  PASS §10 /wb/yue/tj0c2 读面返回明细  [1 行]
+  TJ06 明细: 1 行
+
+=== 11. tc9w_bp04(市医保回盘): 克隆合同→统一引擎→校验→提交 ===
+  PASS §11 克隆源活体医保合同在册(新参保+非终止)  [src=70857]
+  PASS §11 克隆医保合同就绪(基数 5000 新参保)  [clone=209876031]
+  PASS §11 模板列头 17 列(第 0 行)
+  PASS §11 模板说明落第二 sheet
+  PASS §11 引擎上传 succeed=true  [{'succeed': True, 'ce10': [10003116], 'baz002': 50006831}]
+  PASS §11 暂存 2 行且整批共享上传级 baz002
+  PASS §11 id 来自 seq_tc9w_bp04_id 落 1e7 抬段
+  PASS §11 parameters 五键盖章(aae002/aaa030/aaa031/aaa020/aaa021)
+  PASS §11 CE10 批次记录(ace104=2 行数)
+  PASS §11 引擎审计留痕(本 run 新增)
+  PASS §11 校验 appCode=1  [{'appCode': 1, 'errMsg': None, 'rows': 2, 'pass': 2, 'reject': 0}]
+  PASS §11 校验 rows=2 pass=2 reject=0  [{'rows': 2, 'pass': 2, 'reject': 0}]
+  PASS §11 差异行: 告警仅 11(空大额列惰性)+合同匹配+TB93 单元
+  PASS §11 差异行: 基数对 5000→6000+大额参数未写(NULL 惰性钉)
+  PASS §11 差异行: 原因回写含申报基数
+  PASS §11 等值行: 仅大额 14(真 0 入支)+参数 100+无基数告警无原因回写
+  PASS §11 提交 appCode=1  [{'appCode': 1, 'errMsg': None, 'applied': 2, 'baseAdjusted': 1, 'stopApplied': 62}]
+  PASS §11 提交 applied=2 baseAdjusted=1 stopApplied=扫尾集  [{'applied': 2, 'baseAdjusted': 1, 'stopApplied': 62} sweep=62]
+  PASS §11 克隆合同落账(基数 6000/参保年月 209901/atc90pa='0')
+  PASS §11 AA97_BG 台账(基数不符 5000→6000)
+  PASS §11 暂存回写 ace10a='1'+经办盖章
+  PASS §11 停保扫尾集已回滚(真实域零残留)  [restored=62]
+
+=== 12. tb99_bp(发票导入实弹): 13 列夹具→校验→提交→乱序映射逐值 ===
+  PASS §12 模板列头 13 列(第 2 行, sys_import data_from=2)  [['发票抬头名称', '借发票/到账发票', '专票/普票']]
+  PASS §12 引擎上传 succeed=true  [{'succeed': True, 'ce10': [10003117], 'baz002': 50006832}]
+  PASS §12 暂存 1 行+透传参数盖章落行(aaa030/aaa031)
+  PASS §12 校验 appCode=1 且 errMsg 面板 导入1/符合1  [{'appCode': 1, 'errMsg': '校验完成，共导入【1】条数据，其中【1】条数据符合要求，【0】条数据不符合要求！'}]
+  PASS §12 落行 id 走 seq_tb99_id 1e7 抬段(桥单141: 同步域重叠纠错)  [bp id=10000069]
+  PASS §12 校验后 ace10a='3'
+  PASS §12 提交 appCode=1  [{'appCode': 1, 'errMsg': '提交完成，共导入【1】条数据，其中【1】条数据成功，【0】条数据失败！'}]
+  PASS §12 提交后 ace10a='1'
+  PASS §12 TB99 落行 1 行且 atb990 走 1e7 段  [atb990=10000139]
+  PASS §12 乱序映射逐值: ABP004→_1=100  [100/200/300/800/1400]
+  PASS §12 乱序映射逐值: ABP005→_2=200  [100/200/300/800/1400]
+  PASS §12 乱序映射逐值: ABP007→_3=300  [100/200/300/800/1400]
+  PASS §12 乱序映射逐值: ABP006→_8=800(乱序要点)  [100/200/300/800/1400]
+  PASS §12 合计 ATB994=1400  [100/200/300/800/1400]
+  PASS §12 ATB993 位串归纳='1,2,3,8'
+  PASS §12 五件: 991=1/992=1/99Z=1/DSTATUS=0
+  PASS §12 透传落 TB99: aaa030/aaa031+抬头 atb99y
+  PASS 带清备份先行 s12band.tb91(卫规③·删 0 行·备份 work/ddcp263_auto)
+  PASS 带清备份先行 s12band.tc92(卫规③·删 0 行·备份 work/ddcp263_auto)
+  PASS 带清备份先行 s12band.tc90_qdls(卫规③·删 0 行·备份 work/ddcp263_auto)
+  PASS §12 清场零残留(bp+tb99+人员链+2099 域·恒行③自证)
+  PASS §12 2099 带克隆族双族零残留(266 防复发)
+  [diag] tc900s=209876029 ID18=220102199611050788 ace=10003104 tb91_residue=8 seq_tc90_headroom_to_21000000=-188876031
+
+=== 结果: 111/111 PASS ===

@@ -1,0 +1,19 @@
+PASS O00_session_user :: {"aae011": "jiaq", "verdict": "会话经办人 index.jsp 直抓(双侧同 U11=逐列对照前提)"}
+PASS S00_clean_pg :: {"verdict": "批始重入自清(1e9 段谓词禁业务值匹配)"}
+PASS S00b_clean_pg_ok :: {"residue": 0}
+Traceback (most recent call last):
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281.py", line 461, in <module>
+    main()
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281.py", line 451, in main
+    pgdump = s_chain(U11)
+             ^^^^^^^^^^^^
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281.py", line 272, in s_chain
+    pg_seed()
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281.py", line 135, in pg_seed
+    pg(f"""INSERT INTO tc8m (atc8m0, baz002, atb930, atb931, aab001, aab004, aaa030, aaa031,
+  File "/home/ubuntu/github/rainbow-rcpq/scripts/probe_ddcp281.py", line 110, in pg
+    raise RuntimeError("PG FAIL: " + ((r.stderr or "") + (r.stdout or ""))[:300])
+RuntimeError: PG FAIL: ERROR:  column "bbb001" of relation "tc8m" does not exist
+LINE 2:             bbb002, bbb001, atc931, atc937, atc8g7, isempty,...
+                            ^
+

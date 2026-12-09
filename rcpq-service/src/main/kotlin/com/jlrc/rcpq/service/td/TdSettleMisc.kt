@@ -663,9 +663,80 @@ class TdSettleMisc(
             return fail(err, em1(e))
         }
     }
+
+    // ---------- PKG_财务.PRC_工资提交_批量 (user_source 体 :1251-:1376·281 批 I033-tddae P6/P7 底座) ----------
+    // 铁律1 双轨: PKG_财务 PACKAGE VALID+BODY INVALID 备份库实查(scripts/db/DbCaiwu281.java 281 双证);
+    // 运行时证据在案=081 双账定谳活 B 档(09册 :251)+TC8M 库内 ATC8M3 三态 24630 行状态机证据+
+    // I147-tdla flag'3' 消费面在册。五支 flag 全移植; tddae 主面消费 '1'/'2', '3'/'4'/'5' 财务侧
+    // tdla 对接面同池(互恰注记: 同一 proc 单一移植, 勿再造并行过程)。
+    // 语义要害(逐字对照 user_source; dump 行号仅线索勿引):
+    // - 头部先置 PRM_CODE:=DEF_OK; R_USER 查无→文案 RETURN(多行取首=有意差异备案 1 同款, I033 ③.2)
+    // - REGEXP_SUBSTR('[^,]+') BULK COLLECT 同构拆串: 段数=逗号数+1, 完全空段不进匹配(剔除),
+    //   纯空格段保留→' '::numeric 转换炸=ORA-01722 同构吞行
+    // - flag'1' 逐行行内块: SELECT..INTO 失败→RAISE E_EXCEPTION→WHEN E_EXCEPTION THEN
+    //   PRM_CODE:=DEF_OK=**跳行续下一行非中止**(实文 :1296-:1298 行内块; I033 册 ②.4 「外层 WHEN」
+    //   为措辞勘误候选); ISEMPTY>0/ATC8M3>'1'(字符串比较 NULL 不进)→文案 RETURN;
+    //   UPDATE 六件(aae136=SYSDATE→now())
+    // - flag'2' ATC8M3>='2' 存在→文案 RETURN; SET '0'+同六件
+    // - flag'3' atc8m4='1'+atc8m5+1; '4' SET '2'+发放六件 WHERE atc8m3='1'; '5' SET '1' WHERE '2'
+    // - 无 ELSE: flag 越界静默 no-op 成功(头部已置 DEF_OK)
+    // - **mid-loop 拒=旧端当次事务回滚**(281 实弹翻案: 8091 实拍 err 支→PojoAction 组包炸
+    //   setTitle(null)→HTTP 500→ProcedureService 层回滚当次=此前行 UPDATE 不落库+errMsg 文案
+    //   不可达用户(按钮静默无反应)——probe run7 变量隔离「A='1'」系先前单行成功残留非部分提交,
+    //   run8 干净序列 A='0' 实锤)→新端照 fail(err) 形制标 rollbackOnly=落库面同构;
+    //   回包面差异: 新端 appCode=-1+errMsg 透出(文案可见)=有意差异呈报
+    fun gongziTijiaoPiliang(params: Map<String, Any?>): Map<String, Any?> {
+        val tkey = params["prmTkey"]?.toString() ?: ""
+        val flag = params["prmFlag"]?.toString() ?: ""
+        val aae011 = params["aae011"]?.toString()
+        val user = jdbc.queryForList("SELECT * FROM sys_org_user_unit WHERE aae011=?", aae011).firstOrNull()
+            ?: return fail(err, "操作失败，原因为无法查询到经办人信息")
+        val keys = tkey.split(",").filter { it.isNotEmpty() }
+        when (flag) {
+            "1" -> for (k in keys) {
+                // 行内块吞错: 查行失败(无行→同构; 多行→备案 1 同款取首静默; 转换炸→ORA 同构)→跳行
+                val row = try {
+                    jdbc.queryForList("SELECT * FROM tc8m WHERE atc8m0=?::numeric", k).firstOrNull()
+                } catch (e: Exception) { null }
+                if (row != null) {
+                    if (n(row["isempty"]) > z)
+                        return fail(err, "操作失败，原因为选中记录中存在银行卡号不正确的人员")
+                    val m3 = row["atc8m3"]?.toString()
+                    if (m3 != null && m3 > "1")
+                        return fail(err, "操作失败，原因为选中记录中存在工资已发放记录")
+                    jdbc.update(
+                        """UPDATE tc8m SET atc8m3='1', aae111=?, aae117=?, aae136=now(),
+                           aae119=?, aae120=?, aae122=? WHERE atc8m0=?::numeric""",
+                        user["aae011"], user["aae017"], user["aae019"], user["aae020"], user["aae022"], k)
+                }
+            }
+            "2" -> for (k in keys) {
+                val cnt = jdbc.queryForObject(
+                    "SELECT COUNT(1) FROM tc8m WHERE atc8m3>='2' AND atc8m0=?::numeric",
+                    Long::class.java, k)!!
+                if (cnt > 0) return fail(err, "操作失败，原因为财务已办理工资发放")
+                jdbc.update(
+                    """UPDATE tc8m SET atc8m3='0', aae111=?, aae117=?, aae136=now(),
+                       aae119=?, aae120=?, aae122=? WHERE atc8m0=?::numeric""",
+                    user["aae011"], user["aae017"], user["aae019"], user["aae020"], user["aae022"], k)
+            }
+            "3" -> for (k in keys) jdbc.update(
+                "UPDATE tc8m SET atc8m4='1', atc8m5=COALESCE(atc8m5,0)+1 WHERE atc8m0=?::numeric", k)
+            "4" -> for (k in keys) jdbc.update(
+                """UPDATE tc8m SET atc8m3='2', aae211=?, aae217=?, aae236=now(),
+                   aae219=?, aae220=?, aae222=? WHERE atc8m3='1' AND atc8m0=?::numeric""",
+                user["aae011"], user["aae017"], user["aae019"], user["aae020"], user["aae022"], k)
+            "5" -> for (k in keys) jdbc.update(
+                """UPDATE tc8m SET atc8m3='1', aae211=?, aae217=?, aae236=now(),
+                   aae219=?, aae220=?, aae222=? WHERE atc8m3='2' AND atc8m0=?::numeric""",
+                user["aae011"], user["aae017"], user["aae019"], user["aae020"], user["aae022"], k)
+            // 无 ELSE: flag 越界静默 no-op(旧端无 ELSE 分支)
+        }
+        return fail(ok, null)
+    }
 }
 
-/** 六个 /proc 注册面(PKG_费用结算) */
+/** 七个 /proc 注册面(PKG_费用结算 六件+PKG_财务 一件) */
 @Component
 class TdSettleDanbiProc(private val c: TdSettleMisc) : ProcHandler {
     override fun procName() = "PKG_费用结算.PRC_单笔重新结算"
@@ -706,4 +777,12 @@ class TdSettleBuyubutuiProc(private val c: TdSettleMisc) : ProcHandler {
     override fun procName() = "PKG_费用结算.PRC_批量不予补退"
     @Transactional
     override fun handle(params: Map<String, Any?>) = c.piliangBuyubuitui(params)
+}
+
+/** PKG_财务.PRC_工资提交_批量(281 批 I033-tddae P6/P7 底座; flag'3'/'4'/'5'=I147-tdla 财务侧同池对接) */
+@Component
+class TdCaiwuGongziTijiaoProc(private val c: TdSettleMisc) : ProcHandler {
+    override fun procName() = "PKG_财务.PRC_工资提交_批量"
+    @Transactional
+    override fun handle(params: Map<String, Any?>) = c.gongziTijiaoPiliang(params)
 }

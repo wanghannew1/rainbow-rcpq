@@ -1,0 +1,20 @@
+PASS O00_session_user :: {"aae011": "jiaq", "verdict": "会话经办人 index.jsp 直抓(双侧同 U11=逐列对照前提)"}
+PASS SP0a_seq_floor :: {"floor_before": 10000002, "floor_after": 10000002, "tc8m_max": 37690, "verdict": "seq_tc8m_atc8m0 37705<1e7 → RESTART 1e7(seq_offset 恒行·P1 生成行落保留域=可清场)"}
+PASS SP0b_clean :: {"verdict": "批始重入自清(1e9/1e7 保留域谓词禁业务值匹配·251 课)"}
+PASS SP0c_fixtures :: {"tc93_confirmed": 2, "tc8m_pre": 1, "verdict": "夹具族: ab01+tb93+tc90(bbb002=FT1000/bbb001=000)+tc93×2(初始 ZZ9000/999·atc93c=100.5/200.25)+tc8m PRE(ZZ000)"}
+PASS SP1_gate1_reject :: {"resp": {"appCode": -1, "errMsg": "该月费用清单未确认，无法实发工资"}, "verdict": "user_source :3213-:3224 门1 拒同形(appCode=-1·文案透出)"}
+PASS SP2_p1_generate :: {"resp": {"appCode": 1, "errMsg": null}, "gen": {"atb930": "109920001", "atb931": "281P14探针单元", "aab001": "109920001", "aab004": "281P14探针单元", "aaa030": "209951", "aaa031": "281P14探针单元", "bbb002": "FT000", "atc8m1": "2", "atc8m2": "300.75", "isempty": "2", "atc931": "209912", "atc937": "1", "atc8g7": "209912", "atc8m3": "0", "atc8m4": "0", "atc8m5": "0", "aae011": "jiaq", "aae017": "4101", "aae019": "贾悫", "aae020": "
+PASS SP3_gate2_reject :: {"resp": {"appCode": -1, "errMsg": "该月已提交财务，无法重新生成"}, "verdict": "user_source :3225-:3236 门2 拒同形(ATC8M3>='1' 字符串比较)"}
+PASS SP4_p4_update :: {"resp": {"appCode": 1}, "tc93_aae001": ["209913", "209913"], "tc8m_atc8g7": "209913", "verdict": "user_source :3361-:3373 两 UPDATE 同形(TC93 AAE001 连带改写+TC8M ATC8G7·无门)"}
+PASS SP5_audit_delta :: {"audit_delta": 4, "verdict": "proc 网关逐调留痕(SP1-SP4=4 次调用·拒支亦留痕)"}
+PASS OP0a_clean_baseline :: {"tc93": 0, "tc90": 0, "tb93": 0, "ab01": 0, "tc8m": 0, "verdict": "夹具域生产行零钉板(批始重入自清后)"}
+PASS OP0b_fixtures :: {"tc93_confirmed": 2, "tc8m_pre": 1, "verdict": "O 侧夹具族同构(insert_copy 抄真行)"}
+PASS OP1_gate1_reject :: {"resp": {"status": 500, "appCode": null, "errMsg": null, "RAW": "<!doctype html><html lang=\"zh\"><head><title>HTTP状态 500 - 内部服务器错误</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {fon"}, "verdict": "旧 err 支回包=A54 同族(500 文案不可达)或 JSON -1·两态判据兼容"}
+PASS OP2_p1_generate :: {"resp": {"status": null, "appCode": "1", "errMsg": ""}, "gen": {"atb930": "109920001", "atb931": "281P14探针单元", "aab001": "109920001", "aab004": "281P14探针单元", "aaa030": "209951", "aaa031": "281P14探针单元", "bbb002": "FT000", "atc8m1": "2", "atc8m2": "300.75", "isempty": "2", "atc931": "209912", "atc937": "1", "atc8g7": "209912", "atc8m3": "0", "atc8m4": "0", "atc8m5": "0", "aae011": "jiaq", "aae017": "4101", "aae019": "
+PASS OP3_gate2_reject :: {"resp": {"status": 500, "appCode": null, "errMsg": null, "RAW": "<!doctype html><html lang=\"zh\"><head><title>HTTP状态 500 - 内部服务器错误</title><style type=\"text/css\">body {font-family:Tahoma,Arial,sans-serif;} h1, h2, h3, b {color:white;background-color:#525D76;} h1 {fon"}, "verdict": "旧门2 拒回包两态判据兼容"}
+PASS OP4_p4_update :: {"resp": {"status": null, "appCode": "1"}, "tc93_aae001": ["209913", "209913"], "tc8m_atc8g7": "209913", "verdict": "旧 P4 两 UPDATE 实拍(TC93 AAE001 连带改写+TC8M ATC8G7)"}
+PASS T1_tc8m_gen :: {"rows": 1, "cols": 21, "verdicts": [{"col": "aae017", "verdict": "exempt", "rule": "R6", "detail": "审计列族(镜面对未形成·回退)"}, {"col": "aae019", "verdict": "exempt", "rule": "R6", "detail": "审计列族(镜面对未形成·回退)"}, {"col": "aae020", "verdict": "exempt", "rule": "R6", "detail": "审计列族(镜面对未形成·回退)"}, {"col": "aae022", "verdict": "exempt", "rule": "R6", "detail": "审计列族(镜面对未形成·回退)"}]}
+PASS T1_tc93_a :: {"rows": 1, "cols": 13, "verdicts": []}
+PASS T1_tc93_b :: {"rows": 1, "cols": 13, "verdicts": []}
+PASS Z0_final_clean :: {"pg_residue": 0, "ora_residue": 0}
+VERDICT PASS

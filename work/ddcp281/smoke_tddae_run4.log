@@ -1,0 +1,22 @@
+[PASS] M0_no_pageerror  
+[PASS] M1_deeplink_tab_active  active=工资实发
+[PASS] M2_alert_note  工资实发(td/d/ae·281 批补面): 生成→核对状态(0 待确认→1 确认可发放→2 已发放)→提交财务。旧页死
+[PASS] M3_btn_生成工资发放数据  n=1 disabled=False want_disabled=False
+[PASS] M3_btn_查询  n=1 disabled=False want_disabled=False
+[PASS] M3_btn_重置  n=1 disabled=False want_disabled=False
+[PASS] M3_btn_更新工资发放年月  n=1 disabled=False want_disabled=False
+[PASS] M3_btn_提交财务确认  n=1 disabled=False want_disabled=False
+[PASS] M3_btn_取消提交财务  n=1 disabled=False want_disabled=False
+[PASS] M3_btn_银行报盘  n=1 disabled=True want_disabled=True
+[PASS] M4a_tpl_tip_count  tddae-slice tips=7 (生成/查询/重置/更新/银行报盘/提交/取消)
+[PASS] M4b_tip_hover_live  东软系统对应位置 菜单/模块：人才派遣管理›派遣费用管理›工资实发 页面：td/d/ae tddae_cont 板块：查询条件 按键：生成工资发放数据 PKG_费用结算.PRC_生成可结算单元(aae002+atb930+atc937+at
+[PASS] M5_grid_headers  missing=[] th~24
+[PASS] M6_pager_present  tddae-slice wb-pager=1
+[PASS] M7_form2_yearmonth  form_item x1
+[PASS] M8_iquery_fired  interaction urls=1
+[PASS] M9_no_query_fail_toast  
+[PASS] M10_grid_renders  empty='' rows=10
+[PASS] M10b_pager_dom_after_query  el-pagination x1 rows=10 (v-if=total>0)
+[PASS] M11_wire500  
+
+SMOKE 20 PASS / 0 FAIL

@@ -57,7 +57,7 @@
 **PRC_更新工资发放年月**（body :57463-57495；spec :6340）：FOR TC93（AAE214='1'+三键）逐行 `UPDATE TC93 SET AAE001=PRM_ATC8G7`（**连带改写清单年月**，02册 :255 已标）+`UPDATE TC8M SET ATC8G7`；外层 OTHERS→「更新工资发放年月出错…」(:57493)；R_TC8M/R_USER/N_CNT 三变量声明未用（死变量）。
 
 **PRC_工资提交_批量**（PKG_财务，body :96118-96246；spec :13610）：R_USER SELECT-INTO OTHERS→「操作失败，原因为无法查询到经办人信息」(:96139)；REGEXP_SUBSTR 逗号拆 TKEY；**五支 flag**：
-- '1' 提交财务确认：逐行 SELECT-INTO TC8M（OTHERS→RAISE E_EXCEPTION→**外层 WHEN E_EXCEPTION THEN PRM_CODE:=DEF_OK＝行丢失静默吞行**）；ISEMPTY>0→「…存在银行卡号不正确的人员」(:96161) RETURN；ATC8M3>'1'→「…存在工资已发放记录」RETURN；UPDATE SET ATC8M3='1'+AAE111/117/136/119/120/122。
+- '1' 提交财务确认：逐行 SELECT-INTO TC8M（OTHERS→RAISE E_EXCEPTION→**外层 WHEN E_EXCEPTION THEN PRM_CODE:=DEF_OK＝行丢失静默吞行**；**【281 勘误·原位补记】**「外层」勘正为**行内块**——user_source 实位 PKG_财务 body :1296-:1298（WHEN 在 FOR 逐行块内）＝失败行跳行**续行**非整批中止；8091 实弹 run14/15 F 行（不存在键）吞行后其余行照常处理+appCode=1 实锚。判词「行丢失静默吞行」对失败行本身仍成立；行号口径并记：本册 ：96118-96246=pkg_all dump 编录位（线索），user_source 实位 body :1251-:1376+spec :68-:72=回源实文锚（铁律 10））；ISEMPTY>0→「…存在银行卡号不正确的人员」(:96161) RETURN；ATC8M3>'1'→「…存在工资已发放记录」RETURN；UPDATE SET ATC8M3='1'+AAE111/117/136/119/120/122。
 - '2' 取消提交财务确认：ATC8M3>='2'→「…财务已办理工资发放」RETURN；UPDATE SET ATC8M3='0'（同经办字段）。
 - '3' 工资导出报盘：ATC8M4='1'+ATC8M5+1（本页未用）。
 - '4' 财务发放确认：ATC8M3='2'（WHERE ATC8M3='1'，本页未用）。
@@ -88,7 +88,19 @@
 **①0／②0／③0／④12（真缺口申报）／⑤0／⑥3 组（死件不继承）**＝整页未接形态（tddy 同构：①②③⑤全空）。
 - ④ 12：主面 7 键（P1 create_gz·proc 已移植候对接／P2 query·REQ 通道／P3 reset／P4 update·proc 已移植候对接／P5 exp_bank 8 分支导出·前后端双缺／P6 com·proc 未移植双缺／P7 cancel·proc 未移植双缺）＋费用清单弹窗报表通道 1（P8）＋条件面 6 件（P9·3 活 3 死并记）＋网格 12 列（P10）＋form_2 ATC8G7（P11）＋多选 atc8m0 串拼通道（P12）。
 - ⑥ 3 组：doCom/doCancel 旧版注释残块（PRC_工资提交确认 双重死）／doExpot 注释残块第一份／弹窗死传参五键+死变量三件。
-- 双向闭合自查：旧活面 7 键+条件 6+网格 12+form_2+弹窗 全部落于 ④ 无遗漏 ✓；①②③⑤=0 与「新前端 grep 全零」互证 ✓。
+- 双向闭合自查：旧活面 7 键+条件 6+网格 12+form_2+弹窗 全落于 ④ 无遗漏 ✓；①②③⑤=0 与「新前端 grep 全零」互证 ✓。
+
+### ③.9a 281 批整页补面落定（2026-12-09，回执 282）——④12 真缺口 → 10 接+2 报表池族不派
+
+- **P1 生成工资发放数据＝对接完成**：salary.js tddaeCreate（api.proc PKG_费用结算.PRC_生成可结算单元 5 参 aae002/atb930/atc937/atc8g7/aae011·成功「生成成功！」+重查）↔旧 cont.js doCreate :64-93（proName 前导空格 ：73＝注册名 trim 同构·②.3-8 有意差异备案）。
+- **P2 查询＝对接完成（查询腿零后端改动）**：REQ-53084192008e4a22b86937ea404aa88c 新端 interactions.json 在册（:2496·stores tc8mStore/tc8mStore_1）+tc8mStore_1 元数据 xa-metadata.json 39 列 table=TC8M→前端 iquery 直挂（store: tc8mStore_1·atc931/atc937/atb930 参数化+分页）。atc931 可空 and 开头旧缺陷（②.3-1）＝通道替换不复现，B10 有意差异族登记不修复。
+- **P3 重置＝对接完成**：tddaeReset↔旧 resetForm :53-63；store 错位怪癖（②.3-6）不复刻＝新端单店无脱钩面（有意差异备案）。
+- **P4 更新工资发放年月＝对接完成**：tddaeUpdate（form_2 门「请填写工资发放年月！」+proc 在册 TdSettleMisc.gengxinFafangNianyue·TC93 AAE001 连带改写）↔旧 doUpdate :216-250。
+- **P6/P7 提交/取消提交财务＝移植+对接完成（本批核心后端件）**：PKG_财务.PRC_工资提交_批量 五支 flag 全移植（TdSettleMisc.gongziTijiaoPiliang+TdCaiwuGongziTijiaoProc 注册·/proc 面 213 在册）；铁律 1 双轨照 081 形制（INVALID 在册+运行时证据=081 双账活 B 档 09册 ：251+TC8M 库内三态）；前端 tddaeProc('1'/'2') 多选 atc8m0 串拼（首行前导空格+尾逗号逐字 ：317-319/:347-349）。**同池口径互恰**：flag'3'/'4'/'5'=I147-tdla 财务侧同 proc 单过程五支在册，勿再造并行状态字段（§四-4 兑现）；tdla 册如涉本 proc 引注本批移植位。
+- **P9-P12＝对接完成（3 活 3 死并记）**：活三件（结算单元下拉 settleUnits/工资所属年月/发放次数）+死三件不渲染（div 无 jsid 消费面死＝死件不继承·②.1）；网格 12 列（tH 双行表头 zh 字典+atc8m3 值映射 0 待确认/1 确认可发放/2 已发放＝02册 §14 :311）+多选通道；form_2 ATC8G7 默认当前 yyyyMM；P12 atc8m0 串拼=P6/P7 载体。
+- **P5/P8＝报表池族本批不派**（银行报盘 specialExport2 8 分支直查 TC93+费用清单弹窗 iframe 报表通道·随 I028 R2 窗族另批）：键位照渲染 disabled+wb-dsf-tip 注记（消费面可见不静默失踪·7 tip 在册：生成/查询/重置/更新/银行报盘/提交/取消）。
+- **真发现申报（有意差异·回包面）**：旧端 err 拒支（任何拒文案）→PojoAction setTitle(null) 组包炸（net.sf.json JSONException null object·8091 catalina.out 实锚 DataCenter.setTitle:158）→恒 HTTP 500+errMsg 文案不可达用户（按钮静默无反应）+ProcedureService 层回滚当次＝**落库面当次回滚零落**（run7 变量隔离误判「部分提交」→run8 干净序列 A='0' 实锤勘正）；新端 fail(err,msg) 形制标 rollbackOnly＝落库面同构，回包 appCode=-1+errMsg 透出（文案可见）＝回包面有意差异呈报。
+- **实弹与冒烟**：probe_ddcp281 run14/15 幂等双跑 VERDICT PASS（29 PASS/0 FAIL·S 链回滚/拒/吞行/五支 flag+空白段幂等重写+O 链 8091 重放对称+T1 双侧 7 行 17 列 CMP-OK（豁免=aae136/aae236 时间+atc8m0/baz002 夹具域序列）+Z0 双侧零残留）；norm281 真跑+pg-only 镜像自测双 PASS（8/8·ddcp257_norm 血统·判据列 17=proc 写侧）；UI 冒烟 smoke_tddae_281 run4 20/20（深链接 sub=tddae 直载/6 活键+银行报盘 disabled/7 tip 悬漂浮注/12 列头/查询腿 iquery 200 无失败 toast/wire500=0）。
 
 ## §四 判定
 
@@ -96,10 +108,12 @@
 2. **后端半接态**（本批甄别新增口径，与 tddy 全零、tdix 已接成三档梯度）：2/3 proc 已移植在册候对接，1/3（工资提交_批量）未移植。
 3. 银行报盘导出（specialExport2 8 分支）前后端双缺；费用清单弹窗报表通道无新对应。
 4. 02册 TOP9 :325 移植主线遵-running：TC8M 三态（0/1/2+ISEMPTY 闸+ATC8M4/5 痕迹）＝发放唯一真相，补面批须「保留单过程多分支或拆状态机，勿再造并行字段」。
+5. **【281 补记】**1-3 项全数落定：整页补面完成（③.9a·10 接+2 报表池族不派随 I028 R2 另批），半接态消解（3/3 proc 在册）；「保留单过程多分支」兑现＝五支 flag 单 proc 移植零并行字段。
 
 ## §五 隔离月实测批候选
 
 PRC_生成可结算单元/PRC_更新工资发放年月 实弹（写键，候隔离窗）；工资提交_批量 移植后五支 flag 对拍；银行报盘 8 分支导出文件对拍（8 家银行×标题/列形）；弹窗报表通道 bdeb761c 新侧对应物裁决。
+**【281 补记】**五支 flag 对拍已落（run14/15 双跑 VERDICT PASS·③.9a）；生成/更新两 proc 实弹未单独立弹（本批经 P1/P4 前端通道+隔离月夹具域同套约束，候后续波补）；银行报盘 8 分支对拍+弹窗通道裁决随 I028 R2 窗族另批（P5/P8 不派维持）。
 
 ## §六 复测指引
 

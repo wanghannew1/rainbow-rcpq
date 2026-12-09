@@ -1,0 +1,56 @@
+
+== 1. 社保异动回盘 校验+提交(hz 页同参)
+  [PASS] 社保回盘校验 appCode=1 {'appCode': 1, 'errMsg': None, 'rows': 112, 'pass': 8, 'reject': 104}
+  [PASS] 社保回盘校验 契约字段(pass/reject) pass=8 reject=104
+  [PASS] 社保回盘提交 appCode=1 {'appCode': 1, 'errMsg': None, 'stopApplied': 161, 'successApplied': 0, 'objectionApplied': 8}
+  [PASS] 社保回盘提交 契约字段(success/objection/stop) 成功=0 异议=8 停保=161
+
+== 2. 市医保异动回盘 隔离月夹具(2行) 导入+校验+提交
+  [PASS] 夹具: 两份克隆合同+两行名册就绪 
+  [PASS] 市医保回盘导入 imported=2 unmatched=0 {'appCode': 1, 'imported': 2, 'unmatched': 0, 'rosterRows': 2, 'rejects': [], 'matched': 2, 'msg': '导入完成：成功 2 行'}
+  [PASS] 市医保回盘校验 appCode=1 rows=2 pass=2 reject=0 {'appCode': 1, 'errMsg': None, 'rows': 2, 'pass': 2, 'reject': 0}
+  [PASS] 差异行旗标仅 11 / 等值行无旗标(空大额列惰性钉) 
+  [PASS] 市医保回盘提交 appCode=1 applied=2 baseAdjusted=1 stopApplied=扫尾集 {'appCode': 1, 'errMsg': None, 'applied': 2, 'baseAdjusted': 1, 'stopApplied': 62}
+  [PASS] 克隆合同1 落账 基数 6000+暂存回写 '1' 
+  [PASS] 停保扫尾集已回滚(真实域零残留) restored=62
+
+== 3. 社保补缴明细(重建 TC9W_BP05) + /wb/hz/bj
+  [PASS] 社保补缴明细 appCode=1 {'appCode': 1, 'errMsg': None, 'contracts': 18, 'rows': 18}
+  [PASS] 社保补缴明细 契约字段(contracts) contracts=18
+  [PASS] /wb/hz/bj 返回清单 18 行
+
+== 4. 缴费基数核对/确认 ×4(社保/医保/公积金/工伤)
+  [PASS] 社保核对 appCode=1 {'appCode': 1, 'errMsg': None, 'rows': 0, 'marked': 0, 'skipped': '已确认年度不重新核对'}
+  [PASS] 社保核对 契约字段(rows/marked) rows=0 marked=0
+  [PASS] 社保确认 appCode=1 {'appCode': 1, 'errMsg': None, 'confirmed': 0}
+  [PASS] 社保确认 契约字段(confirmed) confirmed=0
+  [PASS] 医保核对 appCode=1 {'appCode': 1, 'errMsg': None, 'rows': 0, 'marked': 0, 'skipped': '已确认年度不重新核对'}
+  [PASS] 医保核对 契约字段(rows/marked) rows=0 marked=0
+  [PASS] 医保确认 appCode=1 {'appCode': 1, 'errMsg': None, 'confirmed': 0}
+  [PASS] 医保确认 契约字段(confirmed) confirmed=0
+  [PASS] 公积金核对 appCode=1 {'appCode': 1, 'errMsg': None, 'rows': 0, 'marked': 0, 'skipped': '已确认年度不重新核对'}
+  [PASS] 公积金核对 契约字段(rows/marked) rows=0 marked=0
+  [PASS] 公积金确认 appCode=1 {'appCode': 1, 'errMsg': None, 'confirmed': 0}
+  [PASS] 公积金确认 契约字段(confirmed) confirmed=0
+  [PASS] 工伤核对 appCode=1 {'appCode': 1, 'errMsg': None, 'rows': 0, 'marked': 0, 'skipped': '已确认年度不重新核对'}
+  [PASS] 工伤核对 契约字段(rows/marked) rows=0 marked=0
+  [PASS] 工伤确认 appCode=1 {'appCode': 1, 'errMsg': None, 'confirmed': 0}
+  [PASS] 工伤确认 契约字段(confirmed) confirmed=0
+
+== 5. 月垫付情况(慢编排, APICOV_SLOW=1 启用) + /wb/yue/df
+  [PASS] 月垫付情况(慢编排)默认跳过(APICOV_SLOW=1 启用) 逐行编排器实测>900s, 根治=二阶段批量化(20261126-001)
+  [PASS] /wb/yue/df 返回清单 500 行
+  [PASS] /wb/yue/df 返回清单 500 行
+
+== 6. 保险补差确认(xz=2 医保)
+  [PASS] 保险补差确认 置位 appCode=1 {'appCode': 1, 'errMsg': None}
+  [PASS] 保险补差确认 取消 appCode=1 {'appCode': 1, 'errMsg': None}
+
+== 7. 保险当月补缴(补退费引擎直调)
+  [PASS] 保险当月补缴 结构化返回(1 或带 errMsg 的 -1) {'appCode': 1, 'errMsg': None, 'skip': False, 'aaa301': 0, 'aaa302': 0, 'aaa308': 0, 'aaa304': 0, 'aaa305': 0, 'aaa306': 0, 'atb90k': 0, 'at
+  [PASS] 带清备份先行 apicov2end.tc90(卫规③·删 2 行) 20261209_132406_apicov2end_tc90.tsv
+  [PASS] 克隆族零残留(266·2099 带+证号族+夹具名三条件) 0
+  [PASS] 隔离月工件零残留(209902) 
+
+==== API 覆盖补齐 e2e 总结 ====
+全部 PASS

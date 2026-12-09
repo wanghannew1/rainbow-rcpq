@@ -292,3 +292,9 @@ SELECT setval('seq_tc08_atc080', GREATEST((SELECT COALESCE(last_value,0) FROM se
     (SELECT COALESCE(max(atc080),0)::bigint FROM tc08)), true);
 SELECT setval('seq_tc09_atc090', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc09_atc090),
     (SELECT COALESCE(max(atc090),0)::bigint FROM tc09)), true);
+
+-- 20261209 281批(P1 生成可结算单元实弹·probe_ddcp281_p14 SP0a preflight): seq_tc8m_atc8m0
+-- 原值 37705(旧段) 未抬·TC8M 同步 max 37690——P1 生成行落旧段不可清场, 抬 1e7 保留域
+-- (255 preflight 自愈范式·探针已实测执行 RESTART, 此处补册=重建库后重跑脚本同效)。
+SELECT setval('seq_tc8m_atc8m0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc8m_atc8m0),
+    (SELECT COALESCE(max(atc8m0),0)::bigint FROM tc8m), 10000001), true);
