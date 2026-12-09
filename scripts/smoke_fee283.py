@@ -1,13 +1,15 @@
 #!/usr/bin/env python3
-"""283 批初版+287 批接线扩展·费用清单窗族+银行报盘 前端只读冒烟(浏览器级·playwright·零写操作)。
+"""283 批初版+287/289 批接线扩展·费用清单窗族+银行报盘+efe54027 支 前端只读冒烟(浏览器级·playwright·零写操作)。
 断言面: ②check 页签 费用清单键(P12 入口)+无单元拒「请选择一条数据。」verbatim(旧 doView1 :78)/
 选单元开窗=ElDialog 费用清单+**287 接线=M22 通道实挂**(code 呈报=/wb/report-pilot/static 参数串
 reportId=bdeb761c+aab004_1=(1,2)+iframe data-wb=feelist-frame 实调 static 路由 200+渲染行数与
 单元 tc93 数据一致)+写面三键(确认/撤销/说明维护)+说明维护子窗双页签(通用配置/单位个性化·P15
 入口·iquery 只读)/⑦tddae 银行报盘 P5 活键+费用清单 P8 键活+两键无选择拒 verbatim/wb-dsf-tip
-两页签计数(7+8)/查询腿 iquery 200/wire500=0/无 pageerror。
+两页签计数(7+8)/查询腿 iquery 200/wire500=0/无 pageerror/
+**289 efe54027 支**(O1-O6·池① 第二支)=路由直驱数据驱动行数对 td04 实数+分发形
+(unknown=400·缺 aae002=400·bdeb 缺省 200 兼容)+⑥tddx 页签零改动回归(tips=5·P25 死面维持)。
 零写: 不点 确认/撤销/保存(写面=探针 S/O 链已实弹)。
-输出: EXIT 0=全过。日志重定向 work/ddcp287/smoke_fee287_runN.log。"""
+输出: EXIT 0=全过。日志重定向 work/ddcp289/smoke_fee289_runN.log。"""
 import sys, re, subprocess, os
 from playwright.sync_api import sync_playwright
 
@@ -191,6 +193,47 @@ with sync_playwright() as p:
 
     step("N7_wire500_zero", len(wire5) == 0, "; ".join(wire5[:3]))
     step("N8_no_pageerror_final", len(errors) == 0, "; ".join(errors[:3]))
+
+    # ══ 289 批 efe54027 支(池① 第二支·路由级接线·CMP 双单元三层全绿另档) ══
+    # 页面宿主 tddy 整页=池④真缺口候波未建(I031 ③.1 前端 17 页无 tddy 入口)·tddx 打印键
+    # =死键 I030 P25 结案不复活→本批断言面=路由直驱(数据驱动取有数单元)+⑥tddx 页签零改动回归。
+    EFE = ("/wb/report-pilot/static?reportId=efe54027-32fb-4df1-9af0-cd2e6c779d4d")
+    sel = _q("SELECT atb930, aae002, count(*) FROM td04 WHERE aae114='1' "
+             "GROUP BY atb930, aae002 ORDER BY atb930, aae002 LIMIT 1")
+    ok_o1, detail_o1 = False, f"td04 无有数单元({sel!r})"
+    if sel and "|" in sel:
+        u930, uym, ucnt = sel.split("|")
+        r = pg.request.get(NEW + EFE + f"&atb930={u930}&aae002={uym}")
+        body = r.text()
+        data = 0
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", body, re.S):
+            tds = re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S)
+            txt = [re.sub(r"<[^>]+>", "", t).strip() for t in tds]
+            if len(txt) >= 6 and txt[0].isdigit():
+                data += 1
+        ok_o1 = (r.status == 200 and data == int(ucnt)
+                 and "员工经济补偿金清单" in body and "单位：" in body)
+        detail_o1 = f"单元 {u930}/{uym} 路由 {r.status}·渲染数据行={data} vs td04 实数={ucnt}·标题/单位名面在册"
+    step("O1_efe_route_rows_match", ok_o1, detail_o1)
+    r_unk = pg.request.get(NEW + "/wb/report-pilot/static?reportId=deadbeef-0000&atb930=1&aae002=202604")
+    r_noym = pg.request.get(NEW + EFE + "&atb930=39093")
+    r_bde = pg.request.get(NEW + "/wb/report-pilot/static?atb930=39737&atc931=202711&atc937=1&atc932=202711")
+    step("O2_dispatch_shapes",
+         r_unk.status == 400 and r_noym.status == 400 and r_bde.status == 200,
+         f"unknown reportId={r_unk.status}(400)·efe 缺 aae002={r_noym.status}(400)·bdeb 无 reportId 缺省={r_bde.status}(200=287 接线兼容)")
+    pg.goto(NEW + "/?tab=salary&sub=tddx", wait_until="networkidle", timeout=60000)
+    pg.wait_for_timeout(2500)
+    actx = pg.locator(".el-tabs__item.is-active").first.inner_text().strip()
+    step("O3_deeplink_tddx_active", actx == "经济补偿金", f"active={actx}")
+    bx = pg.locator(".el-tab-pane:visible").last
+    tips_x = pg.evaluate(
+        "() => WB.pages.salary.template.split('<el-tab-pane name=\"tddx\"')[1]"
+        ".split('</el-tab-pane>')[0].match(/<wb-dsf-tip/g).length")
+    step("O4_tddx_tips_unchanged_5", tips_x == 5, f"tddx-slice tips={tips_x}(289 零改动=5)")
+    compound = bx.locator("button", has_text="确认/删除/打印").first
+    step("O5_tddx_deadface_unchanged", compound.count() >= 1 and compound.is_disabled(),
+         "P25 死面维持(确认/删除/打印 复合键仍 disabled=不复活)")
+    step("O6_wire500_zero_final", len(wire5) == 0, "; ".join(wire5[:3]))
 
     b.close()
 
