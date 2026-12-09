@@ -21,16 +21,22 @@
   const TABS = [
     { key: "hb", label: "公积金基数上下限", page: "公积金上下限 tdhb_cont", note: "TC0A 基数上下限调整记录", sort: "aae036",
       q: "REQ-1c36fc32ec824b039886c2e3063a1ca5" },
-    { key: "hc", label: "工资查询", page: "派遣工资 tdhc_cont", note: "TC93 工资行查询(SERVICE)", sort: "aae036",
-      q: "REQ-271a67cf883f44e9977fdb56562f1b25" },
+    { key: "hc", label: "工资查询", page: "派遣工资 tdhc_cont", sort: "aae036",
+      note: "TC93 工资行查询(SERVICE); 默认列族 7 列=旧 grid_1 verbatim(305 批 I051 P4 列族漂移收敛: fixed aac003/atb931+header atc931/aae002/atc937/atc93z1/atc93c·旧 tdhc_cont.jsp :94-:106 亲读); store 显式 pin tc93Store_grid=旧网格 binding 同名(:94)——候选序首 tc93Store_form 系 form store(候选序错位族甄别件·双 store 同实体 TC93 无 orderby=行同源·pin 后 filterable 白名单 135→179 列=TC93 全列超集如实申报); hc 排序维持新默认 aae036 desc(旧双 store XML 无 orderby=自然序·排序形变非 I051 授权面不动)",
+      q: "REQ-271a67cf883f44e9977fdb56562f1b25", store: "tc93Store_grid",
+      cols: ["aac003", "atb931", "atc931", "aae002", "atc937", "atc93z1", "atc93c"] },
     { key: "hcc", label: "费用垫付查询", page: "财务管理 tdhcc_cont", sort: "aae002",
       note: "V_TB98 垫付视图(SERVICE); dstatus='1' 表单预填与旧同款(299 池② I043 P3: 旧 js:7 页初始化 setValue('1') 用户可清); 旧 doQuery 的 leader 分支 zzz011 条件被其后无条件二次 setCondition 覆盖=死过滤(旧 tdhcc_cont.js:9-13 实文·299 考据), 故无 zzz011 过滤=忠实; 排序 aae036 desc=旧 setOrder 同款",
       q: "REQ-273ac97ffe6c4f8c9f734dac951954a9", preset: { col: "dstatus", val: "1" } },
     { key: "hdd", label: "发票信息查询", page: "发票管理 tdhdd_cont", note: "V_TB99 发票视图; money.js 已有导入面, 此为查询面; dstatus='1' 预置与旧网格同款默认(152, 用户可清)", sort: "aae036",
       q: "REQ-85546e723be7485b84358807e9b5b820", preset: { col: "dstatus", val: "1" } },
     { key: "hff", label: "提交审核信息查询", page: "审批 tdhff_cont", sort: "aae036",
-      note: "V_TC90_TB91 提交面; audit.js 审核族配套; 固定过滤=旧 :61 硬拼逐字(atb911 in('20','21','23','25','26','27') and aae011=本经办人·leader 分支已注释 :52-60=无条件, 299 池② I046 P4 落地, __fx 绑参; 既有『零过滤=有意差异』裁决由本实现翻案候裁; 排序维持新默认 aae036 desc, 旧 order by atc900=排序形变 ⑤1 已单独判)",
+      note: "V_TC90_TB91 提交面; audit.js 审核族配套; 固定过滤=旧 :61 硬拼逐字(atb911 in('20','21','23','25','26','27') and aae011=本经办人·leader 分支已注释 :52-60=无条件, 299 池② I046 P4 落地, __fx 绑参; 既有『零过滤=有意差异』裁决由本实现翻案候裁; 排序维持新默认 aae036 desc, 旧 order by atc900=排序形变 ⑤1 已单独判); 默认列族 32 列=旧 grid_1 verbatim(305 批 I046 P4 列族漂移收敛: fixed atb911/atb912+header 30 列·旧 tdhff_cont.jsp :121-:157 亲读·码表转译列 atb911/atb912/aac012/atc90l 显示原值=296 先例族; 旧 toolbar export=1 导出腿非 cols 族=导出域挂账维持)",
       q: "REQ-6f9ea6c45f0c4375ae983c5dfe3afa6a",
+      cols: ["atb911", "atb912", "aac002", "aac003", "aac012", "aac009", "atb931", "aaa031", "zynum", "jynum",
+        "atc905", "atc90c", "atc90d", "aaa201", "aaa101", "aaa301", "aaa501", "aaa121", "atb90s", "aaa303",
+        "aaa601", "aaa111", "aaa302", "atc90l", "atb913", "aae013", "aae019", "aae020", "aae036",
+        "bae019", "bae020", "bae036"],
       fixed: [{ c: "atb911", o: "in", v: "20,21,23,25,26,27" }, { c: "aae011", o: "eq", oper: true }] },
     { key: "hm", label: "员工信息查询", page: "员工信息查询 tdhm_cont", sort: "aae036",
       note: "V_TC90_DZH2 员工合同宽视图(旧 tdhm 主网格同款 REQ-tdhm_cont-Q; 原 V_AC10_TC90 系旧页 7 类子信息弹窗之一, 误作主面已修 20261204-112——待审合同亦可见=旧系统同款); 非 leader 固定过滤 zzz011=本经办人(299 池② I038 P4: 旧 :287-290 con_2 活过滤→__fx 绑参, leader 时不挂=旧 isLeader() 分支同款; jiaq 面行数≈5903)",
@@ -59,7 +65,7 @@
       note: "TC90 工资账号(SERVICE); 固定过滤 aae100='1'(299 池② I032 P4: 旧 qs_1 员工弹窗 configId=tc90 无条件 setBindingVars aae100='1'——旧 QuickSearchConfig.xml tc90 节 @value 注入点实锚, 旧面只见在册员工 48,887 vs 新全量 53,017; 新侧工作台化=弹窗语义落网格面过滤, 形态改铸如实注记)",
       q: "REQ-470083e72d86488fb7a69019c3361af1",
       fixed: [{ c: "aae100", o: "eq", v: "1" }] },
-    { key: "df", label: "工资细项模板维护", page: "派遣工资 tddf_cont", note: "AA80 模板(SERVICE; doSaveAa80/81 路由在册)", sort: "aae036",
+    { key: "df", label: "工资细项模板维护", page: "派遣工资 tddf_cont", note: "AA80 模板(SERVICE; doSaveAa80/81 路由在册); 明细域+模板弹窗+4 写键整腿=305 批 I023 P3(「通路备而 UI 缺」翻案·旧 tddf_cont.js 亲读): 行点击带出明细(aa81Store 显式传=301 候选序恒行·旧 doCheckSelect :187-:194 同构)+明细 6 列行内编辑承载形变(旧 jsp :49 rowEdit singleClickEdit)+保存/新增细项/删除细项/新增模板 4 键门链 verbatim+模板弹窗(修改支=旧 dialogData{} 唯一入口恒空不可达·REQ-tddf_dialog_addAa80-Q 死路径如实记); 主网格排序勘正 aae036→aaa802 desc=旧服务端 aa80Store_L.datastore.xml :123 orderby「aaa802 desc,aae036 desc」首键(305 考据·I023册 ⑤1「旧 ds 无排序键」系客户端层观察勘正·次键 aae036 QueryExecutor 单列形制不达=形制申报)", sort: "aaa802",
       q: "REQ-tddf_cont-Q" },
     { key: "dc", label: "导入工资信息维护", page: "派遣工资 tddc_cont", note: "V_AB01_TB90_TB93 单位宽视图(旧 tddc 主网格 v_ab01_tb90_tb93Store_L 同款, 152 pin); /import/tddc 等价表单路线在册", sort: "aae036",
       q: "REQ-tddc_cont-tb90Store-Q", store: "v_ab01_tb90_tb93Store_L" },
@@ -424,6 +430,167 @@
     } catch (e) { ElMessage.error(e.message); }
     fy96.busy = false;
   }
+  // ── I023 P3(305 批): df 明细域+模板弹窗+4 写键整腿(旧 tddf_cont.js/tddf_dialog_addAa80 亲读) ──
+  // 旧形=主网格(AA80 aa80Store_L pageSize1000·服务端 orderby aaa802 desc,aae036 desc
+  // =applicationContext-aa80Store_L.datastore.xml:123·I023册 ⑤1「无排序键」勘正实锚)+
+  // 明细网格 jsid_grid_aa81(aa81Store·jsp :49 edit rowEdit singleClickEdit·6 列 fixed
+  // aaa901/aaa902+header acb208/aae019/020/036)+4 写键(新增模板 jsid_add/新增工资细项
+  // jsid_add_aa81/保存 jsid_save/删除工资细项 jsid_del)+QS 弹窗。unieap Status 常量
+  // (Row.js:4-8/unieap-all.js 双证): NEWMODIFIED=1/NOTMODIFIED=2/DATAMODIFIED=3——
+  // 旧 doCheckSelectAa81 :94「status==2(未改行)且 grid.isModified」=有未存改动时不许
+  // 换行编辑; 旧 doSave :133-:135 全行 2→3 重标=全行重合并(服务端 merge 同值零写=净态
+  // 等价·新侧仅脏行 delta 如实申报)。
+  // 通道五码(registry :2521-:2580): REQ-tddf_cont-Q(查询·stores 候选序首 aa80Store_L,
+  // 明细显式传 aa81Store)/REQ-tddf_cont-U(doSaveAa81 SERVICE·rows+aae011 网关 :310-:315
+  // 契约·新行 INSERT+AA90 按(atb900,atb930)组克隆=TddCases.kt:161-:200)/REQ-ca7139469
+  // (update 通用·__state:deleted 按主键)/REQ-tddf_dialog_addAa80-Q(弹窗修改支回显·旧
+  // dialogData{} 唯一入口恒空=不可达死路径如实记)/REQ-tddf_dialog_addAa80-U(doSaveAa80
+  // SERVICE·{aa80,aae011} 契约网关 :303-:308·aaa802='1' 新支清其余默认+修改支=旧 HQL
+  // bug 忠实报错 TddCases.kt:135-:156)。删除关联门=模板级 count(AA90 by aaa800)(旧
+  // :26 checkIsHave)→REQ-tdda_dialog_mod-aa90Store-Q 同实体查询码承接(跨页直用先例族·fy96/lxv 同款)。码表下拉不复刻(296 先例族): aaa901 自由码值输入(现网在用值域
+  // 1-12=PG 实拍 2026-12-10)/acb208·aaa802 收敛 {0,1}(运行时实拍 616:1/396:1·'1'=默认
+  // 模板=doSaveAa80 切换支实锚)。
+  const dfd = reactive({ rows: [], sel: null, edit: null, editOrig: null, busy: false,
+    page: 1, total: 0, pageSize: 10 }); // 明细域(旧 jsid_grid_aa81 承载); edit=当前编辑行(singleClickEdit 同构·editOrig=脏判基线)
+  const dfDlg = reactive({ open: false, busy: false, row: {} }); // 工资模板维护弹窗(仅新增支可达=旧同款)
+  function dfdDirty() { // grid.isModified 同构: 编辑行有未存改动(新行恒脏=NEWMODIFIED)
+    if (!dfd.edit) return false;
+    if (dfd.edit.__state === "new") return true;
+    const strip = r => { const o = Object.assign({}, r); delete o.__state; return JSON.stringify(o); };
+    return strip(dfd.edit) !== strip(dfd.editOrig);
+  }
+  function dfdOnMaster(row) { // 旧 doCheckSelect :187-:194: 主行点击带出(无脏门=未存明细随主行切换丢失=旧同款)
+    dfd.edit = null; dfd.editOrig = null; dfd.sel = null;
+    dfd.rows = []; dfd.total = 0; dfd.page = 1;
+    if (row && row.aaa800 != null) dfdLoad(1);
+  }
+  async function dfdLoad(page, size) { // 旧 :188-:193 setCondition aaa800+REQ-tddf_cont-Q
+    const sel = st.grids.df.sel;
+    if (!sel || sel.aaa800 == null) return;
+    dfd.page = page || 1; if (size) dfd.pageSize = size;
+    dfd.busy = true;
+    try {
+      const r = await api.iquery("REQ-tddf_cont-Q", { store: "aa81Store",
+        aaa800: String(sel.aaa800), sort: "aaa901", order: "asc",
+        page: String(dfd.page), pageSize: String(dfd.pageSize) }); // 排序=旧 aa81Store datastore orderby「aaa901,aae036」首键升序(次键单列形制不达=形制申报)
+      dfd.rows = r.rows || []; dfd.total = r.totalCount || 0;
+    } catch (e) { ElMessage.error(e.message); }
+    dfd.busy = false;
+  }
+  function dfdRowClick(row) { // 行点击=选行+进编辑(singleClickEdit 同构); 旧 doCheckSelectAa81 :93-:102 门
+    dfd.sel = row;
+    if (dfd.edit && row !== dfd.edit && dfdDirty()) {
+      ElMessage.error("请先保存再修改!"); // 旧 :96 verbatim
+      return;
+    }
+    dfd.edit = row; dfd.editOrig = Object.assign({}, row); // edit=行实例(模板编辑态判 ===s.row·305 勘A 自勘: 拷贝致编辑态永不激活)
+  }
+  function dfdAdd() { // 旧 doAddAa81 :150-:172
+    const g = st.grids.df;
+    if (!g.sel) { ElMessage.error("请先选择工资模板信息!"); return; } // 旧 :153 verbatim
+    if (dfdDirty()) { ElMessage.error("请先保存再新增!"); return; } // 旧 :157 verbatim
+    const u = api.store.oper || {};
+    const row = { __state: "new", aaa800: g.sel.aaa800, aaa901: "", aaa902: "", acb208: "",
+      aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: new Date() }; // 旧 :161-:166 模板 verbatim(aaa901/902/acb208 旧 addRow 不预填=编辑器留空待填)
+    dfd.rows.push(row); dfd.edit = row; dfd.editOrig = Object.assign({}, row); // edit=实例(勘A 同上)
+    dfd.sel = dfd.rows[dfd.rows.length - 1];
+  }
+  async function dfdAaa902(v) { // 旧 doAaa902 :53-:90(el-input @change=编辑器提交时·unieap onChange 同拍)
+    const fixed = String(v == null ? "" : v).replace(/,/g, "，"); // 旧 :55 半角逗号转全角
+    if (fixed !== v) dfd.edit.aaa902 = fixed;
+    const val = fixed;
+    if (!val) return;
+    try {
+      const r = await api.iquery("REQ-tddf_cont-Q", { store: "aa81Store",
+        aaa800: String(dfd.edit.aaa800), aaa902: val, page: "1", pageSize: "50" });
+      const rowsDb = r.rows || [];
+      const srvCount = dfd.edit.__state === "new" ? (r.totalCount || 0)
+        : rowsDb.filter(x => String(x.aaa810) !== String(dfd.editOrig.aaa810)).length; // 旧 :62-:64 修改支排自身 aaa810
+      const inGrid = dfd.rows.filter(x => x.aaa902 === val && x !== dfd.sel).length + 1; // 旧 :76-:89 行内 countValue(含自身>1=他人重名)
+      if (srvCount > 0 || inGrid > 1) {
+        ElMessage.error("该细项名称已经存在，不允许重复。"); // 旧 :66-:73/:83-:89 verbatim(alert→toast 形制)
+        dfd.edit.aaa902 = ""; // 旧 :71/:87 编辑器清值
+      }
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  async function dfdSave() { // 旧 doSave :130-:148
+    if (!dfdDirty()) return; // 旧 :131 isModifiedAndValidate 无修改静默(303 dab 同款先例)
+    const e = dfd.edit;
+    const miss = [["aaa901", "工资项目"], ["aaa902", "工资细项名称"], ["acb208", "冻结标记"]]
+      .find(([c]) => e[c] == null || String(e[c]).trim() === "");
+    if (miss) { ElMessage.error("[" + miss[1] + "]校验未通过"); return; } // 必录校验形制(271 azba 五件同款·label=aa81Store.ds.js metaData verbatim)
+    dfd.busy = true;
+    try {
+      await api.interaction("REQ-tddf_cont-U",
+        { rows: [Object.assign({}, e)], aae011: api.store.oper.aae011 }); // SERVICE 契约 {rows,aae011}=网关 :310-:315(非通用信封·304 形制判例适用面=update 通道)
+      ElMessage.success("保存成功!"); // 旧 :139 verbatim
+      dfd.edit = null; dfd.editOrig = null;
+      dfdLoad(1); // 旧 :140-:145 存后按主网格选中 aaa800 重查
+    } catch (err) { ElMessage.error(err.message); }
+    dfd.busy = false;
+  }
+  async function dfdDel() { // 旧 doDel :18-:51
+    if (!dfd.sel) { ElMessage.error("请先选择一条工资细项信息!"); return; } // 旧 :21 verbatim
+    const sel = dfd.sel;
+    dfd.busy = true;
+    try {
+      const r = await api.iquery("REQ-tdda_dialog_mod-aa90Store-Q", { store: "aa90Store",
+        aaa800: String(sel.aaa800), page: "1", pageSize: "1" }); // 旧 :26 checkIsHave: AA90 关联门=模板级(aaa800)
+      if ((r.totalCount || 0) > 0) {
+        ElMessage.error("已经与结算单位关联，不能删除!"); // 旧 :27 verbatim
+        dfd.busy = false; return;
+      }
+      const ok = await ElementPlus.ElMessageBox.confirm("是否确定删除该工资明细项目？", "提示",
+        { type: "warning" }).then(() => true).catch(() => false); // 旧 :31 verbatim(MessageBox.confirm→ElMessageBox 先例)
+      if (!ok) { dfd.busy = false; return; }
+      await api.interaction("REQ-ca7139469c57400aa99fc390fb578490", { store: "aa81Store",
+        rows: [{ __state: "deleted", aaa810: sel.aaa810 }], aae011: api.store.oper.aae011 }); // update 通道物理删同款(铁律 8 改造清单候选·忠实不顺手改)
+      ElMessage.success("保存成功!"); // 旧 :37 verbatim
+      if (dfd.edit === sel || (dfd.edit && String(dfd.edit.aaa810) === String(sel.aaa810))) { dfd.edit = null; dfd.editOrig = null; }
+      dfd.sel = null;
+      dfdLoad(dfd.page); // 旧 :38-:42 删后重查
+    } catch (e) { ElMessage.error(e.message); }
+    dfd.busy = false;
+  }
+  function dfDlgOpen() { // 旧 doAddAa80 :115-:128(修改支不可达=dialogData{} 唯一入口恒空·仅新增支)
+    const u = api.store.oper || {};
+    dfDlg.row = { aaa801: "", aaa802: "", aae013: "", aae019: u.aae019 || "",
+      aae020: u.aae020 || "", aae036: new Date() }; // 旧 dialog initPage :42-:48 addRow 模板 verbatim
+    dfDlg.open = true;
+  }
+  function dfDlgClosed() { // 旧父 onComplete resetForm(:124-:126)=弹窗关闭时主网格重查+明细 reset
+    load("df");
+    dfd.edit = null; dfd.editOrig = null; dfd.sel = null; dfd.rows = []; dfd.total = 0; dfd.page = 1;
+  }
+  async function dfDlgSave() { // 旧 dialog doSave :9-:28(新增支·aaa800 恒空)
+    const r0 = dfDlg.row;
+    if (r0.aaa801 == null || String(r0.aaa801).trim() === "") { ElMessage.error("[模板名称]校验未通过"); return; } // label=aa80Store.ds.js metaData verbatim
+    if (r0.aaa802 == null || String(r0.aaa802).trim() === "") { ElMessage.error("[是否默认模板]校验未通过"); return; }
+    dfDlg.busy = true;
+    try {
+      const q = await api.iquery("REQ-tddf_dialog_addAa80-Q", { store: "aa80Store",
+        aaa801: String(r0.aaa801), page: "1", pageSize: "1" }); // 旧 :15 HQL 重名门(新增支不排自身)
+      if ((q.totalCount || 0) > 0) {
+        ElMessage.error("【模板名称】不能重复!"); // 旧 :18 verbatim
+        dfDlg.busy = false; return;
+      }
+      await api.interaction("REQ-tddf_dialog_addAa80-U",
+        { aa80: Object.assign({}, r0), aae011: api.store.oper.aae011 }); // SERVICE 契约 {aa80,aae011}=网关 :303-:308; aaa802='1' 新支清其余默认(TddCases :144-:151; 修改支忠实报错=不可达)
+      ElMessage.success("保存成功!"); // 旧 :23 verbatim(弹窗不关=旧 save 回调同款·关时父刷新 dfDlgClosed)
+    } catch (e) { ElMessage.error(e.message); }
+    dfDlg.busy = false;
+  }
+  function dfFmt(v) { // 经办日期 Date→串显示(dabShow 同款)
+    if (v instanceof Date) {
+      const p = n => String(n).padStart(2, "0");
+      return v.getFullYear() + "-" + p(v.getMonth() + 1) + "-" + p(v.getDate()) + " " + p(v.getHours()) + ":" + p(v.getMinutes()) + ":" + p(v.getSeconds());
+    }
+    return v == null ? "" : String(v);
+  }
+  function onGridSel(k, r) { // 主网格选行(原内联箭头改函数: df 页签挂明细带出钩·其余页签行为不变)
+    st.grids[k].sel = r;
+    if (k === "df") dfdOnMaster(r);
+  }
   function onSave(k, row) {
     const t = TABS.find(x => x.key === k);
     if (!t.save) return;
@@ -587,7 +754,7 @@
             </wb-dsf-tip>
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px"
-            highlight-current-row @current-change="r => st.grids[t.key].sel = r">
+            highlight-current-row @current-change="r => onGridSel(t.key, r)">
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -600,6 +767,65 @@
           <wb-pager :page="st.grids[t.key].page" :page-size="st.grids[t.key].pageSize" :total="st.grids[t.key].total"
             :hint="t.sort ? '按' + zh(t.sort) + '倒序, 最新在前 — 用条件定位最快' : '主键升序同旧系统, 新提交行在尾页 — 用条件定位最快'"
             @change="(p, s) => load(t.key, p, s)"/>
+          <!-- df 明细域(305 批 I023 P3: 旧 jsid_grid_aa81 承载形变=el-table 行内编辑·TitlePane「工资细项信息」) -->
+          <div v-if="t.key === 'df'" style="margin-top:8px">
+            <div class="kv">工资细项信息 — 选中模板: {{ st.grids.df.sel ? (st.grids.df.sel.aaa801 + '(aaa800=' + st.grids.df.sel.aaa800 + ')') : '(点击上方模板行带出明细)' }}</div>
+            <el-form inline size="small" style="margin:4px 0">
+              <wb-dsf-tip menu="人才派遣管理(派遣费用管理)" :page="t.page" area="工具栏" btn="新增模板"
+                note="旧 jsid_add→doAddAa80(tddf_cont.js:115-128): DialogUtil 弹 tddf_dialog_addAa80.jsp「工资模板维护」800×500(dialogData{} 唯一入口=修改支旧不可达·REQ-tddf_dialog_addAa80-Q 回显码死路径如实记); 弹窗新增支 addRow 模板{aae019/020=本经办人, aae036=当前时间}(dialog initPage :42-:48)">
+                <el-button size="small" type="primary" @click="dfDlgOpen">新增模板</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(派遣费用管理)" :page="t.page" area="工具栏" btn="新增工资细项"
+                note="旧 jsid_add_aa81→doAddAa81(tddf_cont.js:150-172): 门「请先选择工资模板信息!」(:153)+「请先保存再新增!」(:157)+addRow{aaa800=选中模板, aae019/020=本经办人, aae036=当前DB时间}(:161-:166)+setEdit 行内编辑; 新=尾行追加编辑态(承载形变)">
+                <el-button size="small" type="primary" @click="dfdAdd">新增工资细项</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(派遣费用管理)" :page="t.page" area="工具栏" btn="保存"
+                note="旧 jsid_save→doSave(tddf_cont.js:130-148): isModifiedAndValidate 无修改静默+必录校验「[工资项目/工资细项名称/冻结标记]校验未通过」形制(271 azba 先例·label=aa81Store.ds.js metaData)→REQ-tddf_cont-U→doSaveAa81(SERVICE 契约 {rows,aae011}=网关 :310-315·新行 INSERT+AA90 按(atb900,atb930)组克隆=TddCases.kt:161-200)→「保存成功!」+按选中 aaa800 重查; 旧存前全行 2→3 重标=全行重合并(服务端同值零写=净态等价·新=仅脏行 delta 如实申报)">
+                <el-button size="small" type="success" :loading="dfd.busy" @click="dfdSave">保存</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(派遣费用管理)" :page="t.page" area="工具栏" btn="删除工资细项"
+                note="旧 jsid_del→doDel(tddf_cont.js:18-51): 门「请先选择一条工资细项信息!」(:21)+AA90 关联门(模板级 count AA90 by aaa800, :26 checkIsHave→REQ-tdda_dialog_mod-aa90Store-Q 同实体查询码承接)「已经与结算单位关联，不能删除!」(:27)+confirm「是否确定删除该工资明细项目？」(:31)+REQ-ca7139469 update 通道(__state:deleted 按主键·物理删同款=铁律 8 改造清单候选忠实不顺手改)→「保存成功!」+删后重查">
+                <el-button size="small" type="danger" @click="dfdDel">删除工资细项</el-button>
+              </wb-dsf-tip>
+            </el-form>
+            <el-table :data="dfd.rows" v-loading="dfd.busy" size="small" border height="220"
+              highlight-current-row @row-click="dfdRowClick" @current-change="r => dfd.sel = r"
+              style="margin-top:2px">
+              <el-table-column prop="aaa901" min-width="100">
+                <template #header><div>{{ zh('aaa901') }}<div v-if="zh('aaa901') !== 'aaa901'" style="font-size:11px;color:#909399;font-weight:400">aaa901</div></div></template>
+                <template #default="s">
+                  <el-input v-if="dfd.edit && dfd.edit === s.row" v-model="dfd.edit.aaa901" size="small" placeholder="码值(1-12)"/>
+                  <span v-else>{{ s.row.aaa901 }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="aaa902" min-width="160">
+                <template #header><div>{{ zh('aaa902') }}<div v-if="zh('aaa902') !== 'aaa902'" style="font-size:11px;color:#909399;font-weight:400">aaa902</div></div></template>
+                <template #default="s">
+                  <el-input v-if="dfd.edit && dfd.edit === s.row" v-model="dfd.edit.aaa902" size="small"
+                    placeholder="细项名称" @change="v => dfdAaa902(v)"/>
+                  <span v-else>{{ s.row.aaa902 }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="acb208" min-width="100">
+                <template #header><div>{{ zh('acb208') }}<div v-if="zh('acb208') !== 'acb208'" style="font-size:11px;color:#909399;font-weight:400">acb208</div></div></template>
+                <template #default="s">
+                  <el-select v-if="dfd.edit && dfd.edit === s.row" v-model="dfd.edit.acb208" size="small" style="width:80px">
+                    <el-option value="0" label="0"/><el-option value="1" label="1"/>
+                  </el-select>
+                  <span v-else>{{ s.row.acb208 }}</span>
+                </template>
+              </el-table-column>
+              <el-table-column prop="aae019" :label="zh('aae019') + '(aae019)'" min-width="100" show-overflow-tooltip/>
+              <el-table-column prop="aae020" :label="zh('aae020') + '(aae020)'" min-width="110" show-overflow-tooltip/>
+              <el-table-column prop="aae036" min-width="150" show-overflow-tooltip>
+                <template #header><div>{{ zh('aae036') }}<div v-if="zh('aae036') !== 'aae036'" style="font-size:11px;color:#909399;font-weight:400">aae036</div></div></template>
+                <template #default="s"><span>{{ dfFmt(s.row.aae036) }}</span></template>
+              </el-table-column>
+            </el-table>
+            <wb-pager :page="dfd.page" :page-size="dfd.pageSize" :total="dfd.total"
+              hint="明细按 aaa901 升序=旧 aa81Store datastore orderby 首键(次键 aae036 单列形制不达=形制申报)"
+              @change="(p, s) => dfdLoad(p, s)"/>
+          </div>
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>
           <!-- lx 历史开票记录弹窗(299 池② I142 P6: 旧 tdlx_dialog_view1 整面·view1.jsp 结构) -->
           <el-dialog v-if="t.key === 'lx'" v-model="lxv.open" title="历史开票记录" width="92%" top="4vh" destroy-on-close>
@@ -697,6 +923,32 @@
               <el-button size="small" @click="fy96.open = false">关闭</el-button>
             </div>
           </el-dialog>
+          <!-- df 工资模板维护弹窗(305 批 I023 P3: 旧 tddf_dialog_addAa80.jsp 800×500 整面·仅新增支可达) -->
+          <el-dialog v-if="t.key === 'df'" v-model="dfDlg.open" title="工资模板维护" width="800px" top="6vh" destroy-on-close @closed="dfDlgClosed">
+            <el-form label-width="150px" size="small" style="max-width:640px">
+              <el-form-item label="模板名称(aaa801)">
+                <el-input v-model="dfDlg.row.aaa801" maxlength="50" placeholder="模板名称"/>
+              </el-form-item>
+              <el-form-item label="是否默认模板(aaa802)">
+                <el-select v-model="dfDlg.row.aaa802" style="width:120px" placeholder="0/1">
+                  <el-option value="1" label="1"/><el-option value="0" label="0"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="备注(aae013)">
+                <el-input v-model="dfDlg.row.aae013" type="textarea" :rows="2" maxlength="100"/>
+              </el-form-item>
+              <el-form-item label="经办人(aae019)"><el-input :model-value="dfFmt(dfDlg.row.aae019)" disabled/></el-form-item>
+              <el-form-item label="经办机构(aae020)"><el-input :model-value="dfFmt(dfDlg.row.aae020)" disabled/></el-form-item>
+              <el-form-item label="经办日期(aae036)"><el-input :model-value="dfFmt(dfDlg.row.aae036)" disabled/></el-form-item>
+            </el-form>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <wb-dsf-tip menu="人才派遣管理(派遣费用管理)" :page="t.page" area="工资模板维护弹窗" btn="保存"
+                note="旧 dialog doSave(tddf_dialog_addAa80.js:9-28): isModifiedAndValidate 必录校验(label=aa80Store.ds.js metaData·「[模板名称]/[是否默认模板]校验未通过」形制)+模板名称重名门(:15 HQL count 新增支不排自身→REQ-tddf_dialog_addAa80-Q store=aa80Store 单支)「【模板名称】不能重复!」(:18)+REQ-tddf_dialog_addAa80-U→doSaveAa80(SERVICE 契约 {aa80,aae011}=网关 :303-:308·aaa802='1' 新支清其余默认=默认模板互斥 TddCases :144-:151·重放战役 49 册 WZ-01 旧侧实弹在案)→「保存成功!」(:23·弹窗不关=旧 save 回调同款, 关闭时父 onComplete resetForm=旧 :124-:126 同拍 dfDlgClosed)">
+                <el-button type="primary" size="small" :loading="dfDlg.busy" @click="dfDlgSave">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="dfDlg.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
         </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
           <div class="kv">azba/azbb/azbd 同族一次表单化(桥单 104): 个人基本信息变更 changeJbxx→AC01/TC90/TC90_LIST 留痕; 查询后编辑三个常用字段保存</div>
@@ -737,7 +989,9 @@
       onMounted(onMountedAll);
       return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, OPS, onSave, api, zh: WB.zh,
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
-        fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load };
+        fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,
+        dfd, dfDlg, dfdLoad, dfdRowClick, dfdAdd, dfdSave, dfdDel, dfdAaa902, dfdDirty,
+        dfDlgOpen, dfDlgSave, dfDlgClosed, dfFmt, onGridSel };
     },
   };
 })();

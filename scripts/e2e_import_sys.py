@@ -721,6 +721,14 @@ sql(f"DELETE FROM tc90 WHERE aac002='{ID18}'")
 _t90b = sql("SELECT COALESCE(string_agg(atc900::text,','),'0') FROM tc90 "
             "WHERE atc900>=20990000 AND atc900<21000000 "
             "AND aac002 LIKE '22010219961105%' AND aac003='回盘验证员'")
+# §11 aa97_bg 台账清场(305批勘A防复发): BG 行键=克隆 atc900, tc90 删后成孤儿且历轮滞留;
+# 同键重用(序列倒退事故, seq_offset.sql:15 旧形已修)即双行假红——须在 tc90 删除前按键集清。
+# 键集=夹具人 ID18B 全部合同+2099 带族(与 §12 tc90 清场同域), tname 绑 TC9W_BP04 防误伤。
+_bgk = sql(f"SELECT COALESCE(string_agg(atc900::text,','),'0') FROM tc90 "
+           f"WHERE aac002='{ID18B}' OR (atc900>=20990000 AND atc900<21000000 "
+           f"AND aac002 LIKE '22010219961105%' AND aac003='回盘验证员')")
+if _bgk != "0":
+    sql(f"DELETE FROM aa97_bg WHERE tname='TC9W_BP04' AND atc900 IN ({_bgk})")
 if _t90b != "0":
     band_backup_delete("tc90", f"atc900 IN ({_t90b})", "s12id18b")
 else:
@@ -752,6 +760,8 @@ check("§12 2099 带克隆族双族零残留(266 防复发)", sql(
     "||'/'||(SELECT COUNT(*) FROM tc90 WHERE atc900>=20990000 AND atc900<21000000 "
     "AND aac002 LIKE '22010219961106%' AND aac003='回盘验证乙')") == "0/0")
 _seq_head = sql("SELECT 21000000-last_value FROM pg_sequences WHERE sequencename='seq_tc90_atc900'")
+check("§12 aa97_bg 台账零残留(305 防复发·_bgk 键集)", sql(
+    f"SELECT COUNT(*) FROM aa97_bg WHERE tname='TC9W_BP04' AND atc900 IN ({_bgk})") == "0")
 print(f"  [diag] tc900s={_t90s} ID18={ID18} ace={ace} "
       f"tb91_residue={sql('SELECT count(*) FROM tb91 WHERE atb910>50000600')} "
       f"seq_tc90_headroom_to_21000000={_seq_head}")

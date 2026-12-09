@@ -12,30 +12,54 @@
 --   SELECT setval('seq_tc90_atc900', GREATEST((SELECT COALESCE(max(atc900),0)+1 FROM tc90), 10000001));
 --   ... 逐序列套用, 执行前先跑右侧 SELECT max 核对当前值
 -- 2026-11-12 开发库执行记录: 见 git 提交说明(逐条已跑)
-SELECT setval('seq_tc90_atc900',   GREATEST((SELECT COALESCE(max(atc900),0)::bigint+1 FROM tc90), 10000001));
-SELECT setval('seq_ac01_aac001',   GREATEST((SELECT COALESCE(max(aac001),0)::bigint+1 FROM ac01), 10000001));
-SELECT setval('seq_tb90_atb900',   GREATEST((SELECT COALESCE(max(atb900),0)::bigint+1 FROM tb90), 10000001));
-SELECT setval('seq_tb91_atb910',   GREATEST((SELECT COALESCE(max(atb910),0)::bigint+1 FROM tb91), 10000001));
-SELECT setval('seq_tb93_atb930',   GREATEST((SELECT COALESCE(max(atb930),0)::bigint+1 FROM tb93), 10000001));
-SELECT setval('seq_tc93_atc930',   GREATEST((SELECT COALESCE(max(atc930),0)::bigint+1 FROM tc93), 10000001));
-SELECT setval('seq_tb97_atb970',   GREATEST((SELECT COALESCE(max(atb970),0)::bigint+1 FROM tb97), 10000001));
-SELECT setval('seq_tb99_atb990',   GREATEST((SELECT COALESCE(max(atb990),0)::bigint+1 FROM tb99), 10000001));
-SELECT setval('seq_ab01_aab001',   GREATEST((SELECT COALESCE(max(aab001),0)::bigint+1 FROM ab01), 10000001));
-SELECT setval('seq_tc06_atc060',   GREATEST((SELECT COALESCE(max(atc060),0)::bigint+1 FROM tc06), 10000001));
-SELECT setval('seq_tc92_atc920',   GREATEST((SELECT COALESCE(max(atc920),0)::bigint+1 FROM tc92), 10000001));
-SELECT setval('seq_ce10_ace100',   GREATEST((SELECT COALESCE(max(ace100),0)::bigint+1 FROM ce10), 10000001));
-SELECT setval('seq_tc90_yy_tc90yyid', GREATEST((SELECT COALESCE(max(tc90yyid),0)::bigint+1 FROM tc90_yy), 10000001));
+-- 20261210 单305批勘A(倒退事故归因): 本块旧形 GREATEST(max+1, 地板) 缺 last_value 保险——
+-- 序列现值超表内 max(克隆夹具清场删行+PRC 自耗段)时整文件重跑=序列倒退。实证: 20261210
+-- 05:xx 重跑本文件, seq_tc90_atc900 209876124→209876119 倒退, 两轮 e2e_import_sys 同耗
+-- 209876123/124, aa97_bg 同键双行=§11 台账断言假红。全文件统一改 :76 不回落教义形
+-- (GREATEST(last_value, max+1, 地板), 幂等重跑不倒退)。
+SELECT setval('seq_tc90_atc900',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_atc900),
+    (SELECT COALESCE(max(atc900),0)::bigint+1 FROM tc90), 10000001), true);
+SELECT setval('seq_ac01_aac001',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac01_aac001),
+    (SELECT COALESCE(max(aac001),0)::bigint+1 FROM ac01), 10000001), true);
+SELECT setval('seq_tb90_atb900',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb90_atb900),
+    (SELECT COALESCE(max(atb900),0)::bigint+1 FROM tb90), 10000001), true);
+SELECT setval('seq_tb91_atb910',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb91_atb910),
+    (SELECT COALESCE(max(atb910),0)::bigint+1 FROM tb91), 10000001), true);
+SELECT setval('seq_tb93_atb930',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb93_atb930),
+    (SELECT COALESCE(max(atb930),0)::bigint+1 FROM tb93), 10000001), true);
+SELECT setval('seq_tc93_atc930',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc93_atc930),
+    (SELECT COALESCE(max(atc930),0)::bigint+1 FROM tc93), 10000001), true);
+SELECT setval('seq_tb97_atb970',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb97_atb970),
+    (SELECT COALESCE(max(atb970),0)::bigint+1 FROM tb97), 10000001), true);
+SELECT setval('seq_tb99_atb990',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb99_atb990),
+    (SELECT COALESCE(max(atb990),0)::bigint+1 FROM tb99), 10000001), true);
+SELECT setval('seq_ab01_aab001',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_ab01_aab001),
+    (SELECT COALESCE(max(aab001),0)::bigint+1 FROM ab01), 10000001), true);
+SELECT setval('seq_tc06_atc060',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc06_atc060),
+    (SELECT COALESCE(max(atc060),0)::bigint+1 FROM tc06), 10000001), true);
+SELECT setval('seq_tc92_atc920',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc92_atc920),
+    (SELECT COALESCE(max(atc920),0)::bigint+1 FROM tc92), 10000001), true);
+SELECT setval('seq_ce10_ace100',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_ce10_ace100),
+    (SELECT COALESCE(max(ace100),0)::bigint+1 FROM ce10), 10000001), true);
+SELECT setval('seq_tc90_yy_tc90yyid', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_yy_tc90yyid),
+    (SELECT COALESCE(max(tc90yyid),0)::bigint+1 FROM tc90_yy), 10000001), true);
 -- 2026-11-18 W5b: seq_aa97_aaa970 首次启用(基数导入提交发号), 由 V16__aa97_uk_w5b.sql 自动抬段
 --   (aa97 不在同步集合无覆盖风险, 抬段仅为键空间可解释; aa97_bp.id 由导入面显式指定不走序列)
 -- 2026-11-21 W7: 通用导入通道(/import/sys)接入时发现 bp 族批次表序列漏抬——
 -- 六序列全停在迁移数据段内(seq_tc90_id=174407 撞 tc90_bp 迁移行, bp2 序列 51119 < 表内 max 51222),
 -- 首次 Excel 上传即主键冲突。bp 批次表 id 为 varchar, 需 ::bigint 转。逐条已跑(2026-11-21):
-SELECT setval('seq_tc90_id',     GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp),  10000001));
-SELECT setval('seq_tc90_bp1_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp1), 10000001));
-SELECT setval('seq_tc90_bp2_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp2), 10000001));
-SELECT setval('seq_tc90_bp3_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp3), 10000001));
-SELECT setval('seq_tc90_bp4_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp4), 10000001));
-SELECT setval('seq_ac01_gx_id',  GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM ac01_gx),  10000001));
+SELECT setval('seq_tc90_id',     GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp), 10000001), true);
+SELECT setval('seq_tc90_bp1_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_bp1_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp1), 10000001), true);
+SELECT setval('seq_tc90_bp2_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_bp2_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp2), 10000001), true);
+SELECT setval('seq_tc90_bp3_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_bp3_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp3), 10000001), true);
+SELECT setval('seq_tc90_bp4_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_bp4_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_bp4), 10000001), true);
+SELECT setval('seq_ac01_gx_id',  GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac01_gx_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM ac01_gx), 10000001), true);
 -- 同坑未接: tc90_imp 模板(→TC90_IMP 表)无 ID 序列配置, 导入报"未配置目标表ID序列"(见 import-channel.md)
 -- 2026-11-21 W7 重大修正: seq_tb91_atb910 抬段窗口失效——tb91 在每日同步集合, Oracle 侧键
 -- 已发到 27,152,330(远超 2026-11-12 设想的"5 万级"), PG 从 1e7 发号直接撞同步行
@@ -43,23 +67,33 @@ SELECT setval('seq_ac01_gx_id',  GREATEST((SELECT COALESCE(max(id),0)::bigint+1 
 -- 修正: PG 键段抬到 5e7(Oracle 27M 之上的不相交段, Oracle ~1.5 万/日, 余量数年)。
 -- 其余 11 序列复核(2026-11-21): 表内 max 全部 ≤1e7+82(PG 自发号), 无同病。
 -- 教训: 凡在同步集合的表, 抬段前必查 Oracle 侧实际键域(备份库 max), 不能按 1e7 一刀切。
-SELECT setval('seq_tb91_atb910', 50000001);
+SELECT setval('seq_tb91_atb910', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb91_atb910),
+    (SELECT COALESCE(max(atb910),0)::bigint+1 FROM tb91), 50000001), true); -- 305批勘A: 绝对 setval→不回落(下方 :119 同序列后段再抬一次, 尾段为准)
 -- 2026-11-21 W7 续: seq_tc90_qdls_id 同病(续签提交写 TC90_QDLS 主键撞迁移行, appCode=-1
 -- "记录合同签订历史出错" 实证), 抬段同规则。逐条已跑(2026-11-21):
-SELECT setval('seq_tc90_qdls_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_qdls), 10000001));
+SELECT setval('seq_tc90_qdls_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_qdls_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc90_qdls), 10000001), true);
 -- 2026-11-21 W7 专项五套批次表序列接入(/import/sys tc04/05/06/07/td04_bp, hbm 权威=SEQ_TC0x_ID):
 -- seq_tc05_id(34317<max34360 落后)/seq_tc06_id(从未调用, next=1 撞 max102)/seq_tc07_id(65663<max70638)
 -- 三例同病, 统一抬段(逐条已跑):
-SELECT setval('seq_tc04_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc04_bp), 10000001));
-SELECT setval('seq_tc05_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc05_bp), 10000001));
-SELECT setval('seq_tc06_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc06_bp), 10000001));
-SELECT setval('seq_tc07_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tc07_bp), 10000001));
-SELECT setval('seq_td04_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM td04_bp), 10000001));
+SELECT setval('seq_tc04_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc04_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc04_bp), 10000001), true);
+SELECT setval('seq_tc05_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc05_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc05_bp), 10000001), true);
+SELECT setval('seq_tc06_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc06_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc06_bp), 10000001), true);
+SELECT setval('seq_tc07_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc07_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc07_bp), 10000001), true);
+SELECT setval('seq_td04_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_td04_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM td04_bp), 10000001), true);
 -- 2026-11-21 W7 三银行到账批次表接入(/import/sys tb97_bp/bp01/bp02, hbm 权威=SEQ_TB97_BP*_ID):
 -- bp 4824<max4843 / bp01 33142<max33429 均落后(撞迁移行), bp02 恰好齐平。统一抬段(已跑):
-SELECT setval('seq_tb97_bp_id',   GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tb97_bp),  10000001));
-SELECT setval('seq_tb97_bp01_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tb97_bp01), 10000001));
-SELECT setval('seq_tb97_bp02_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tb97_bp02), 10000001));
+SELECT setval('seq_tb97_bp_id',   GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb97_bp_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tb97_bp), 10000001), true);
+SELECT setval('seq_tb97_bp01_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb97_bp01_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tb97_bp01), 10000001), true);
+SELECT setval('seq_tb97_bp02_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb97_bp02_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tb97_bp02), 10000001), true);
 -- 2026-11-26 §5.1 tc9w_bp04 市医保回盘线接入(/import/sys tc9w_bp04 统一引擎 + /wb/hz/import-bp
 -- 定制通道, 两通道共用同一对序列, 都是 nextval)。两序列停在 Oracle 同步行段内:
 --   seq_tc9w_bp04_id=965239 < 表内 max(id) 971840, seq_sys_baz002=9761839 < tc9w 族 baz002
@@ -157,8 +191,10 @@ SELECT setval('seq_ce10_ace100', GREATEST((SELECT last_value FROM seq_ce10_ace10
 
 -- ===== 桥单 20261130-060 B6-2 工资域: 序列抬段(表 max 实扫, e2e 撞号修复) =====
 SELECT setval('seq_tc93_check_checkid', GREATEST(
+  (SELECT COALESCE(last_value,0) FROM seq_tc93_check_checkid),
   (SELECT COALESCE(MAX(checkid),0) FROM tc93_check), 166608::bigint)+10);
 SELECT setval('seq_tc93_pjgz_id', GREATEST(
+  (SELECT COALESCE(last_value,0) FROM seq_tc93_pjgz_id),
   (SELECT COALESCE(MAX(id),0) FROM tc93_pjgz), 1)+10);
 SELECT setval('seq_tc8m_atc8m0', GREATEST(
   (SELECT last_value FROM seq_tc8m_atc8m0),
@@ -176,7 +212,8 @@ SELECT setval('seq_tb98_atb980', GREATEST((SELECT last_value FROM seq_tb98_atb98
 -- 补缺=seq_tb99_id, 回执 140 §二-1), 该序列停在同步域(last=1098, tb99_bp id 域 1..1092 与
 -- Oracle 活跃发号域重叠)——违 W7 "同步集合序列必须硬抬"条款, 对齐上方 seq_tb97_bp_id 先例
 -- 抬 1e7 段(2026-12-04 已跑: setval 1098→10000001, 纯前向修正无迁移):
-SELECT setval('seq_tb99_id', GREATEST((SELECT COALESCE(max(id),0)::bigint+1 FROM tb99_bp), 10000001));
+SELECT setval('seq_tb99_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tb99_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tb99_bp), 10000001), true); -- 305批勘A: max+1 形→不回落
 
 -- 2026-12-08 251 波(W1 GRIDS 族实弹·第 5 真发现): GRIDS 参数表族六序列未抬段——249 件1
 -- 修复「发号通路」后立即暴露「发号起点」缺口: 序列 last_value=NULL/低位, 存量 pk=同步真实域
@@ -306,3 +343,13 @@ SELECT setval('seq_tc8m_atc8m0', GREATEST((SELECT COALESCE(last_value,0) FROM se
 -- 不回落式抬段(幂等)。
 SELECT setval('seq_tc93_bz_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc93_bz_id),
     (SELECT COALESCE(max(id),0)::bigint+1 FROM tc93_bz), 10000001), true);
+
+-- 20261210 单305批(T1 I023 P3 df 明细域+弹窗 4 写键实弹前自勘): seq_aa80_aaa800=1081/
+-- seq_aa81_aaa810=1441 落旧段未抬(Oracle 侧 49 册 2026-11-25 实配号 1054·PG 侧迁移种子
+-- 后两库并行各自耗段=撞号风险)——AA80 模板/AA81 细项新增键(REQ-tddf_dialog_addAa80-U/
+-- REQ-tddf_cont-U SERVICE INSERT)首插即入旧段不可清场, 抬 1e7 保留域(255 preflight
+-- 自愈范式·301 seq_tc93_bz_id 同款)。不回落式抬段(幂等)。
+SELECT setval('seq_aa80_aaa800', GREATEST((SELECT COALESCE(last_value,0) FROM seq_aa80_aaa800),
+    (SELECT COALESCE(max(aaa800),0)::bigint FROM aa80), 10000001), true);
+SELECT setval('seq_aa81_aaa810', GREATEST((SELECT COALESCE(last_value,0) FROM seq_aa81_aaa810),
+    (SELECT COALESCE(max(aaa810),0)::bigint FROM aa81), 10000001), true);
