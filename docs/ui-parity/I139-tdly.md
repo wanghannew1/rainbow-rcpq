@@ -118,7 +118,7 @@ diff -rq **exit=0 IDENTICAL**（186 批精化改引可复现仓内路径；原�
 | P20 | 查询条件件 | form_1 aae036_b/e＋aab004 rlike［JSP:42/:48/:54］ | 无条件面 | ④旧有新无 | aab004/aae036 条件缺口申报候二阶段（A45 查询面批次同族）＝(b)＋缺口申报 |
 | P21 | 弹窗 tab1 导入数据网格 | jsid_grid_1［impgh.jsp:27-40，7 列 ace10a 分格 doQuery check/commit］ | /wb/batch/{ace100} 单网格＋标签［money.js:62-63］ | ②通路替换 | 一致（展示形状差异：双网格→单网格+标签，R083/R097）＝(b) |
 | P22 | 弹窗 tab2 失败数据网格 | jsid_grid_2［impgh.jsp:48-62］ | 同上（标签分格） | ②通路替换 | 同 P21 |
-| P23 | tab2 export=1 导出工具栏 | impgh.jsp:61（toolbar export="1" 仅 tab2 有） | 无批次导出面 | ④旧有新无 | 小件缺口申报候二阶段（随 A45/导出面批次）＝(b)＋缺口申报 |
+| P23 | tab2 export=1 导出工具栏 | impgh.jsp:61（toolbar export="1" 仅 tab2 有；impjh/impjlyh 三 JSP :61 同行号同族） | money.js 三银行批量区「导出」键〔bankExport :114·模板 :315-316〕一件承接三弹窗族＝批次行全载客户端 Blob（api.csvDownload）；两支合并形状差如实申报（295 批回执 296） | ④旧有新无→**已实施候验**（295 批摘池） | 小件缺口→已实施（同族承接件=导出族·回执 296） |
 | P24 | 工行单笔表单 | 无对应面（旧只有弹窗 Excel 入口） | arriveRun→/wb/arrival-batch［money.js:210-228］ | ⑤新有旧无 | 有意差异备案（册05 发现2：与 04 册发现 4 salary-setup 造批同型）＝(b) |
 
 **类型合计**：①直映 7（P3/P8/P10/P12/P14/P16/P18）｜②通路替换 7（P1/P7/P11/P15/P19/P21/P22）｜

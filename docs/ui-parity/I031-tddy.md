@@ -73,7 +73,7 @@
 | # | 类 | 旧键位 | 新落点 | 判据 |
 |---|---|---|---|---|
 | P1 | ④缺口 | jsid_query 查询（REQ-2d62dd84/V_TD04_TB93 5 列聚合） | 新侧无 | 真缺口申报（整页） |
-| P2 | ④缺口 | jsid_print_1 发放明细（specialExport1/tddy_export/服务端 object2ExcelTd04 自组） | 新侧无 | 真缺口申报（含后端导出通道） |
+| P2 | ④缺口→**已实施候验**（295 批·活面先行） | jsid_print_1 发放明细（specialExport1/tddy_export/服务端 object2ExcelTd04 自组） | special.js td04 页签「导出发放明细」键〔exportTd04 :198·模板 :260〕→GET /wb/report-pilot/static-export-td04（285 样例端点·旧 SQL verbatim·xls 8 列）·单选拦「请选择结算单元。」verbatim（tddy_cont.js doExp）·文件名旧 bug 后值如实照抄（285 T3 判例）；实弹 37312/202612→7680B OLE xls 24 数据行＝td04 JOIN tc90 实数〔count 35−11 atc900 孤儿掉行＝SQL 内联语义忠实·如实申报〕 | 已实施候验（295 批摘池·tddy 整页＝池④候波未建＝活面先行行位维持·回执 296） |
 | P3 | ④缺口 | jsid_print_2 经济补偿金清单（→费用清单弹窗） | 新侧无 | 真缺口申报 |
 | P4 | ④缺口 | 弹窗 iframe 报表 efe54027（与 tddx 死键 doExport 同 ID 的活用点） | 新侧无报表后端 | 真缺口申报 |
 | P5 | ④缺口 | jsid_comfirm 费用清单确认（PRC_CONFIRM_TD04→UPDATE TD04 ATC9P4='1'＋INSERT TC8U/TC8UMX） | 新侧无（PG 四对象在册可对接） | 真缺口申报（含后端过程移植） |

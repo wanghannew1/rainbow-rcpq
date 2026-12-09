@@ -83,11 +83,11 @@
   const OPS = { eq: "等于", ne: "不等于", like: "前缀", gt: "大于", ge: "大于等于", lt: "小于", le: "小于等于" };
 
   // page 参数接 QueryExecutor 原生分页(10 行/页, 主键升序); wb-pager 标准件翻页
-  function load(k, page, size) {
+  // 条件装配抽件(295 T3): 查询与导出共用同条件(导出=同 store 同条件→同结果行语义)
+  function buildQ(k) {
     const t = TABS.find(x => x.key === k);
-    const g = st.grids[k]; g.page = page || 1;
-    if (size || !g.pageSize) g.pageSize = size || 10; g.busy = true;
-    const q = { page: String(g.page), pageSize: String(g.pageSize) };
+    const g = st.grids[k];
+    const q = {};
     if (g.f.col && g.f.val) q[g.f.mode === "like" ? g.f.col + "__like" : g.f.col] = g.f.val;
     // 时间倒序默认(用户口径'查询按时间倒序最新在前'); 无时间列页签(hq/dag)保持主键升序
     if (t.sort && (!g.allCols.length || g.allCols.includes(t.sort))) { q.sort = t.sort; q.order = "desc"; }
@@ -98,6 +98,13 @@
     // 旧页主网格 store 直通: interactions.json 候选序=JSP ds.js include 序, 多 store 页会
     // 命中未用 store(bo/bl/lx/tdhaa 四页甄别实证 2026-12-04), 页签显式 pin 旧网格实体
     if (t.store) q.store = t.store;
+    return q;
+  }
+  function load(k, page, size) {
+    const t = TABS.find(x => x.key === k);
+    const g = st.grids[k]; g.page = page || 1;
+    if (size || !g.pageSize) g.pageSize = size || 10; g.busy = true;
+    const q = Object.assign(buildQ(k), { page: String(g.page), pageSize: String(g.pageSize) });
     api.iquery(t.q, q).then(r => {
       g.rows = r.rows || [];
       g.total = r.totalCount || 0;
@@ -112,6 +119,23 @@
     }).catch(e => { ElMessage.error(e.message); g.busy = false; });
   }
   function clearF(k) { const g = st.grids[k]; g.f = { col: "", val: "", mode: "eq" }; load(k); }
+  // ── 数据导出两件(295 T3·W8-#6 族: 旧主网格 toolbar export=1→unieap ExportManager
+  // →lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV) ──
+  // 空数据门前端拦(lemis/rpc.js:767-773 文案逐字); 服务端=后端分页拉全, 客户端=当前页已载行
+  const EXPORT_EMPTY = "无可导出数据，请重新设置查询条件后再导出";
+  function expCols(k) { return st.grids[k].allCols.slice(); }
+  function expServer(k) {
+    const t = TABS.find(x => x.key === k), g = st.grids[k];
+    if (!g.total) { ElementPlus.ElMessage.warning(EXPORT_EMPTY); return; }
+    const cols = expCols(k);
+    api.exportCsv(t.q, buildQ(k), cols, cols.map(c => WB.zh(c)));
+  }
+  function expClient(k) {
+    const g = st.grids[k];
+    if (!g.rows.length) { ElementPlus.ElMessage.warning(EXPORT_EMPTY); return; }
+    const cols = expCols(k);
+    api.csvDownload(g.rows, cols, cols.map(c => WB.zh(c)));
+  }
   // 字段配置: 勾选即存 localStorage(wb.qcols.<页签>), 下次进入保持
   function saveCols(k) { localStorage.setItem("wb.qcols." + k, JSON.stringify(st.grids[k].show)); }
   function pickAll(k) { const g = st.grids[k]; g.show = [...g.allCols]; saveCols(k); }
@@ -287,6 +311,19 @@
                 暂无条件行 — 加一行后按组合查询; 组合与上方快捷条件同时生效(且关系外层)。比较类(大于/小于)对日期数字列生效。
               </div>
             </el-popover>
+            <wb-dsf-tip :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="导出"
+              note="东软: 主网格[导出]工具栏, 下拉两件 客户端导出/服务端导出(tdbp_cont.jsp:119 export=1 族·toolbar.js:278)→lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV; 新: 服务端=/interaction/export-csv 全量 CSV(编码 GBK→UTF-8 BOM 有意差异·文件名 verbatim export.csv), 客户端=当前页 Blob">
+              <el-dropdown split-button size="small" type="success" style="margin-left:8px"
+                @click="expServer(t.key)" @command="c => c === 'c' ? expClient(t.key) : expServer(t.key)">
+                导出
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="s">服务端导出(全量)</el-dropdown-item>
+                    <el-dropdown-item command="c">客户端导出(当前页)</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </wb-dsf-tip>
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px">
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
@@ -340,7 +377,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, OPS, onSave, api, zh: WB.zh };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, OPS, onSave, api, zh: WB.zh };
     },
   };
 })();

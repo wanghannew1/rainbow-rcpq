@@ -98,7 +98,60 @@ WB.ui = WB.ui || {};
   /** ISO 串 → 日期部分 */
   function fmtD(s) { return s ? String(s).slice(0, 10) : ""; }
 
+  // ── 读面数据导出 CSV(295 批 T3·导出族读面 toolbar 键承接) ──
+  // 形状=旧 LemisGridExportMgr.doServerExport 逐支同形(cp33src :80-179 亲读·295 T2 考据):
+  // 表头=列名/中文·NULL→""·数值/带毫秒日期串→="..."(防 Excel 丢格式)·逗号/换行→引号包裹
+  // ·行内 \r\n→\r·行尾 \r\n·文件名 verbatim=export.csv(PojoAction.jasm:436)。
+  // 编码=UTF-8+BOM(有意差异申报: 旧 GBK/gb2312→新平台统一 UTF-8, BOM 保 Excel 中文)。
+  const CSV_NUM_RE = /(\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\..*\d.*|-?\d*\.?\d*|-?\d+\.?\d*|\.\d+)/;
+  function csvCell(v) {
+    if (v == null) return '""';
+    let s = String(v);
+    if (s.indexOf(",") > -1 || s.indexOf("\n") > -1) s = '"' + s + '"';
+    else if (CSV_NUM_RE.test(s)) s = '="' + s + '"';
+    return s.replace(/\r\n/g, "\r").replace(/\n/g, "\r");
+  }
+  /** rows[{col:val}] → CSV 文本(含表头行; titles 缺省=物理列名, 传 WB.zh 译名数组须与 cols 等长;
+   *  每行尾含 \r\n 含末行=旧 outputColumns 循环内 write("\r\n") 同形
+   *  (LemisGridExportMgr.java:226-253 客户端与 :160/:177 服务端一致)) */
+  function csvText(rows, cols, titles) {
+    const head = (titles && titles.length === cols.length ? titles : cols).join(",");
+    return [head].concat((rows || []).map(r => cols.map(c => csvCell(r[c])).join(","))).join("\r\n") + "\r\n";
+  }
+  function downloadBlob(blob, name) {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = name;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  }
+  /** 客户端导出: 当前已载行 → CSV Blob(旧 doClientExport=上送已载数据 同语义) */
+  function csvDownload(rows, cols, titles, name) {
+    downloadBlob(new Blob(["\ufeff" + csvText(rows, cols, titles)], { type: "text/csv;charset=utf-8" }),
+      name || "export.csv");
+  }
+  /** 服务端导出: GET /interaction/export-csv 后端按同条件分页拉全(旧 doServerExport 全量 同语义);
+   *  空数据门前端拦(lemis/rpc.js:767-773 文案逐字, 由调用方判 total/rows 后调) */
+  async function exportCsv(code, params, cols, titles) {
+    const u = new URLSearchParams();
+    for (const [k, v] of Object.entries(params || {})) if (v !== "" && v != null) u.set(k, v);
+    u.set("code", code);
+    if (cols && cols.length) u.set("cols", cols.join(","));
+    if (titles && cols && titles.length === cols.length) u.set("titles", titles.join("|"));
+    u.set("__exp_aae011", store.oper.aae011 || "");
+    // POST 形(旧侧服务端导出=dc.setInteraction POST 交互非 GET; 全列+标题串可超 GET URL 8K 上限);
+    // 审计键用 __exp_aae011(直接名 aae011 在含该列的 store 会泄漏成 WHERE 过滤·hm 实拍 5659/52701)
+    const resp = await fetch("/interaction/export-csv", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+      body: u.toString()
+    });
+    if (!resp.ok) throw new Error("导出失败: " + resp.status);
+    downloadBlob(await resp.blob(), "export.csv");
+  }
+
   WB.api = { store, post, get, proc, wb, interaction, iquery, codes, loadOpers, operBae, operAae,
     batchLabel, batchType, contractState, contractStateType, nowLocal, fmtDT, fmtD,
+    csvText, csvDownload, downloadBlob, exportCsv,
     YMD: new Date().toISOString().slice(0, 10) };
 })();

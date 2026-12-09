@@ -107,6 +107,19 @@
     } catch (e) { ElementPlus.ElMessage.error("模板下载失败: " + e.message); }
   }
 
+  // ── 批次表导出(295 T3·I139 P23 族: 旧三银行弹窗 tab2 批次表 toolbar export=1,
+  // impgh/impjh/impjlyh 三 JSP :61 同行号实锚) → lemis 定制 rpc→LemisGridExportMgr CSV;
+  // 批次行全量在内存, 导出一件=全量(两件合并=形状差申报回执 296), 列=行全字段, 文件名
+  // verbatim export.csv, 编码 UTF-8 BOM(有意差异申报) ──
+  function bankExport() {
+    if (!(bk.rows || []).length) {
+      ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); // lemis/rpc.js:767-773 逐字
+      return;
+    }
+    const cols = Object.keys(bk.rows[0]);
+    api.csvDownload(bk.rows, cols, cols.map(c => WB.zh(c)));
+  }
+
   async function loadLists() {
     try {
       // 桥单136 T4 /arrivals + 桥单138 T1 /invoices: 双双收敛旧端 aae011=会话经办人(缺=不见数)
@@ -299,6 +312,10 @@
             :note="curBank().commit + ' — 批次行落 TB97(atc900=-1 待核销哨兵), 之后在下方到账认领选员工确认'">
             <el-button size="small" type="danger" plain :disabled="!bk.ace || bk.busy" @click="commitBank">提交</el-button>
           </wb-dsf-tip>
+          <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="批次表" btn="导出"
+            note="东软: 三银行弹窗 tab2 批次表[导出]工具栏(impgh/impjh/impjlyh 三 JSP :61 export=1 同族)→lemis 定制 rpc→LemisGridExportMgr CSV; 新: 批次行全量在内存, 导出一件=全量 CSV(UTF-8 BOM 有意差异·文件名 verbatim export.csv·列=批次行全字段)">
+            <el-button size="small" type="success" plain @click="bankExport">导出</el-button>
+          </wb-dsf-tip>
           <span style="margin-left:8px" v-if="bk.file">{{ bk.file.name }}</span>
         </el-form-item>
       </el-form>
@@ -427,7 +444,7 @@
       onMounted(() => { loadLists(); loadClaim(); });
       return { arr, inv, arrRows, invRows, arrivals, invoices, arriveRun, invoiceRun,
         bk, banks: BANKS, curBank, onBankFile, pickBankFile,
-        uploadBank, checkBank, commitBank, downloadBankTemplate, api,
+        uploadBank, checkBank, commitBank, downloadBankTemplate, bankExport, api,
         cl, claimPool, claimed, searchEmp, claimConfirm, claimUnconfirm, arrivalDelete,
         invoicesSel, invoiceDelete, onInvoiceSel,
         onPoolSel, onClaimedSel, onArrivalSel };

@@ -77,7 +77,7 @@
 | ④真缺口 | P16 | btn_excel「导出全部工资名册」整链（隐藏但连接活双证齐：connect :21＋display:none :20＋doExcel :157-305；flag='1' 全量；8 列 tc90 联查 :181） | 无 | 真缺口（隐藏键双证申报；池① 候） |
 | ④真缺口 | P17 | id_choose「勾选导出名册」整链（隐藏但连接活双证齐：connect :23＋display:none :39＋doChoose :311-354；prc_工资名册勾选保存 8 司未移植；alert :335 调试残留） | 无（勾选交互形态被新侧弹窗 checkbox 吸收，proc 未接） | 真缺口（隐藏键双证申报；池① 候） |
 | ④真缺口 | P18 | jsid_all「显示全部」＋jsid_quick 快查（:37-38 connect；quick 同喂 :74-75） | 无 | 真缺口 |
-| ④真缺口 | P19 | 主面 grid toolbar export="1" print="0"（tddb_cont.jsp :136，读面导出工具栏） | 无 | 真缺口（导出族） |
+| ④真缺口→**已实施候验**（295 批） | P19 | 主面 grid toolbar export="1" print="0"（tddb_cont.jsp :136，读面导出工具栏） | salary.js tddb 页签「导出」split-button 双支〔tddbExpServer :404＋tddbExpClient :411·TDDB_COLS 7 列 :402·模板 :753-759〕→POST /interaction/export-csv（REQ-tddb_cont-tb90Store-Q·tb90Store）全量 CSV＋客户端当前页 Blob；实弹 tb90 929 行形状逐支验证〔BOM/表头/="58202"/"" NULL/前导零="01"/日期 2019/08/08/文件名 verbatim export.csv/audit 留痕〕 | 已实施候验（295 批摘池·清册 P19 行随动·导出族承接件同族共用） |
 | ④真缺口（附件级） | P20 | 弹窗 foot 提示行「如果发上个月的工资…」:164＋jsid_form_tb93 只读带出 15 字段＋js_titlepane 动态标题 :73 | 无（log 面板代偿展示） | 附件级缺口 |
 | ⑤新增 | P21 | — | 工作台化形态（atc931/atc932 默认 _now＋atc937 1-9 手输＋log 面板＋wb-pager＋wb-dsf-tip 标注） | 形态新增（无旧对应） |
 | ⑥死 | P22 | 死件组：doChangeAtc931/doChangeAtc932 死函数（connect :24-25 注释态）＋死 DS×2（tc93/tc94Store_save JSP :21-22）＋死 REQ（tc93Store-Q XML :48 无挂）＋注释死块 4 段（:129-133/:135-141/:179-188/dialog :191-223+:227-298） | 无（零复活） | 死面结案 |

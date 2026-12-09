@@ -21,6 +21,7 @@ import com.jlrc.rcpq.service.td.TdckCases
 import com.jlrc.rcpq.service.xa.XabUnitCases
 import com.jlrc.rcpq.service.xa.XadCodeCases
 import com.jlrc.rcpq.service.MetadataValidator
+import jakarta.servlet.http.HttpServletResponse
 import org.springframework.web.bind.annotation.*
 
 /**
@@ -101,6 +102,86 @@ class InteractionGatewayController(
                 )
             }
         }
+    }
+
+    /**
+     * 读面数据导出 CSV（295 批 T3·导出族读面 toolbar 键 W8-#6/I025 P19/I115 P14 族承接）。
+     * 旧通道五级锚（295 批 T2 考据定谳）：toolbar.js:278-304（「导出」下拉两件，主键默认
+     * 服务端）→ExportManager.js:106-155→lemis/rpc.js:35 RIA_EXPORT_URL=/ria_pojo.do?method=export
+     * （空数据门 :767-773 前端拦）→lemis-config.xml:27 PojoAction→LemisGridExportMgr.
+     * doServerExport（cp33.jar 内自带源码 :80-179 亲读）：表头=列 title、NULL→""、
+     * Date→yyyy/MM/dd、数值/带毫秒日期串→="..."（防 Excel 丢格式）、含逗号/换行→引号包裹、
+     * 行内 \r\n→\r、行尾 \r\n、服务端分批（batchsize=5120）全量。
+     * 新形：同 store 同条件服务端分页拉全（200/页×N，同「服务端跑查询分批」语义）→CSV 下载。
+     * 有意差异申报（回执 296 对照表）：①编码 GBK→UTF-8+BOM（新平台统一 UTF-8，BOM 保
+     * Excel 中文识别）；②lemis_codelist_<列> 码表转译不复刻（导出=行原值）。
+     * 文件名 verbatim=export.csv（PojoAction.jasm:436）。行上限 1048576=旧 maxsize=1MB
+     * （pos+=batchsize 累计行数口径，LemisGridExportMgr.java:172）。
+     * 用法：POST /interaction/export-csv（application/x-www-form-urlencoded，参数同查询腿：
+     *       code=REQ-…[store=…][cols=a,b][titles=x|y][__exp_aae011=经办人（审计留痕键·不入查询腿，
+     *       兼容旧名 aae011）][条件同 GET /{code} 查询腿]）。
+     *       通道=POST 形（旧侧服务端导出走 dc.setInteraction("REQ-SysCommon-Export") POST 交互
+     *       （lemis/rpc.js:788 实锚）非 GET；全列+中文标题串 hm 页签实测 12285 字节超 Tomcat
+     *       maxHttpHeaderSize 8190→GET 连接器级 400（probe_fekeys_295_run2.log 实拍），POST 体无此限）
+     */
+    @PostMapping("/export-csv")
+    fun exportCsv(@RequestParam params: Map<String, String>, response: HttpServletResponse) {
+        val code = params["code"] ?: throw WbReject("缺 code 参数")
+        val spec = registry.resolve(code) ?: throw WbReject("未知交互码: $code")
+        val hit = storeCandidates(code, spec, params["store"]).firstOrNull { metadataRegistry.meta(it) != null }
+            ?: throw WbReject("无store元数据: ${storeCandidates(code, spec, params["store"]).joinToString(",")}")
+        val meta = metadataRegistry.meta(hit)!!
+        // 保留键剥离(295 批实弹课: aae011 既是审计上下文又是 v_tc90_dzh2 物理列, 不剥离会
+        // 泄漏成查询过滤 WHERE aae011=操作员→hm 实拍 5659/52701(probe run3+audit rows/total 在档);
+        // FE 审计键=__exp_aae011(兼容旧 aae011 名), 一并剥离不入查询腿)
+        val qparams = params - setOf("code", "store", "cols", "titles", "aae011", "__exp_aae011")
+        // 列序：显式 cols（元数据白名单校验）> 元数据物理列序（SELECT * 同序，旧 store 全列口径）
+        val valid = meta.columns.associateBy { it.name }
+        val cols = (params["cols"]?.split(",")?.map { it.trim() }?.filter { it.isNotEmpty() }
+            ?.takeIf { list -> list.isNotEmpty() && list.all { valid.containsKey(it) } }
+            ?: meta.columns.map { it.name })
+        val titleList = params["titles"]?.split("|")?.takeIf { it.size == cols.size }
+        // 分页拉全（5120/页=旧 batchsize verbatim(LemisGridExportMgr.java:23「5120」·
+        // pageSizeCap 出口仅本端点用，交互面 MAX_PAGE_SIZE=200 恒不变）；旧=Hibernate 分批同 5120）
+        val cap = 1048576L // 旧 maxsize=1MB 累计行数口径
+        val all = mutableListOf<Map<String, Any?>>()
+        var page = 1
+        var total = 0L
+        while (true) {
+            val r = queryExecutor.query(meta.table, meta.columns, pksOf(meta),
+                qparams + mapOf("page" to page.toString(), "pageSize" to "5120"), pageSizeCap = 5120)
+            total = r.totalCount
+            all += r.rows
+            if (all.size >= total || all.size >= cap || r.rows.isEmpty()) break
+            page++
+        }
+        // CSV 形状=LemisGridExportMgr.doServerExport 逐支同形（:112/:116/:146-154/:156-157）
+        val numRe = Regex("""\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}\..*\d.*|-?\d*\.?\d*|-?\d+\.?\d*|\.\d+""")
+        val sb = StringBuilder()
+        sb.append((titleList ?: cols).joinToString(",")).append("\r\n")
+        for (row in all) {
+            for ((i, c) in cols.withIndex()) {
+                val v = row[c]
+                var s = when (v) {
+                    null -> "\"\""
+                    else -> {
+                        var t = if (v is java.util.Date) java.text.SimpleDateFormat("yyyy/MM/dd").format(v) else v.toString()
+                        if (t.indexOf(',') > -1 || t.indexOf('\n') > -1) t = "\"$t\""
+                        else if (numRe.matches(t)) t = "=\"$t\""
+                        t = t.replace("\r\n", "\r").replace("\n", "\r")
+                        t
+                    }
+                }
+                sb.append(s)
+                if (i != cols.size - 1) sb.append(',')
+            }
+            sb.append("\r\n") // 行尾=每行后(LemisGridExportMgr.java:160/:177 同形)
+        }
+        audit.log(params["__exp_aae011"] ?: params["aae011"], "export:interaction-csv", "$code/$hit",
+            mapOf("rows" to all.size, "total" to total, "cols" to cols))
+        response.contentType = "text/csv;charset=UTF-8"
+        response.setHeader("Content-Disposition", "attachment; filename=\"export.csv\"")
+        response.outputStream.use { it.write(byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte()) + sb.toString().toByteArray(Charsets.UTF_8)) }
     }
 
     /** 交互码 REQ-<page>-<store>-<action> → store 名（注意 3 段式 REQ-<page>-<action> 的中段是页面名，非 store） */

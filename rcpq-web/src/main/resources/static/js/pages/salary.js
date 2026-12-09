@@ -395,6 +395,24 @@
     } catch (e) { tddb.log = "导出失败: " + e.message; }
   }
 
+  // ── 主面数据导出两件(295 T3·I025 P19: tddb_cont.jsp:136 主网格 toolbar export=1) ──
+  // 通道=unieap ExportManager→lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr
+  // CSV(GBK); 新: 服务端=/interaction/export-csv 全量(UTF-8 BOM 有意差异), 客户端=当前页。
+  // 空数据门=lemis/rpc.js:767-773 文案逐字; 导出列=网格 7 列(与旧 tb90Store 网格同列面)。
+  const TDDB_COLS = ["atb900", "atb903", "atb904", "atb905", "atb907", "atb90r", "aae100"];
+  const EXPORT_EMPTY = "无可导出数据，请重新设置查询条件后再导出";
+  function tddbExpServer() {
+    if (!tddb.total) { ElMessage.warning(EXPORT_EMPTY); return; }
+    const q = {};
+    if (tddb.q.aab004__like) q.aab004__like = tddb.q.aab004__like;
+    q.store = "tb90Store";
+    api.exportCsv("REQ-tddb_cont-tb90Store-Q", q, TDDB_COLS, TDDB_COLS.map(c => WB.zh(c)));
+  }
+  function tddbExpClient() {
+    if (!tddb.rows.length) { ElMessage.warning(EXPORT_EMPTY); return; }
+    api.csvDownload(tddb.rows, TDDB_COLS, TDDB_COLS.map(c => WB.zh(c)));
+  }
+
   // ── ⑤ 平均工资 (tdix) ──
   const tdix = reactive({ atb930: null, ksnyV: "", jsnyV: "", nzj: "0",
     rows: [], busy: false, log: "", page: 1, total: 0, pageSize: 10 });
@@ -731,6 +749,19 @@
             note="GET REQ-tddb_cont-tb90Store-Q (tb90)">
             <el-button type="primary" :loading="tddb.busy" @click="tddbLoad()">查询</el-button>
           </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_cont" area="主网格" btn="导出"
+            note="东软: 主网格[导出]工具栏(tddb_cont.jsp:136 export=1), 下拉两件 客户端/服务端导出→lemis 定制 rpc→LemisGridExportMgr CSV; 新: 服务端=/interaction/export-csv 全量 CSV(UTF-8 BOM 有意差异), 客户端=当前页 Blob; 文件名 verbatim export.csv">
+            <el-dropdown split-button size="small" type="success" style="margin-left:8px"
+              @click="tddbExpServer" @command="c => c === 'c' ? tddbExpClient() : tddbExpServer()">
+              导出
+              <template #dropdown>
+                <el-dropdown-menu>
+                  <el-dropdown-item command="s">服务端导出(全量)</el-dropdown-item>
+                  <el-dropdown-item command="c">客户端导出(当前页)</el-dropdown-item>
+                </el-dropdown-menu>
+              </template>
+            </el-dropdown>
+          </wb-dsf-tip>
         </el-form>
         <el-table :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>tddb.sel=r">
           <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" min-width="90">
@@ -915,7 +946,7 @@
         fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
-        tddb, tddbLoad, tddbDlg, tddbExport,
+        tddb, tddbLoad, tddbDlg, tddbExport, tddbExpServer, tddbExpClient,
         tdix, tdixRun, tdixLoad,
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,

@@ -145,7 +145,7 @@ diff -rq **exit=0 IDENTICAL**（本批复验）。
 | P11 | doQuery·commit 分格 | grid1='1'/grid2 in('0','2')［dialog_import.js:124-137］ | 同上 | ②通路替换 | 同 P10 |
 | P12 | tab1 网格七列 | jsid_grid_1［dialog jsp:29-42，fixed ace10a/ace10b＋header aac003/aae002/aae013/atc041/atc042］ | special.js 批次预览表（ace10a/ace10b 在列） | ②通路替换 | 一致（列组以 /wb/batch 白名单为准，WBC.kt:178 族）＝(b) |
 | P13 | tab2 网格十列（失败数据） | jsid_grid_2［dialog jsp:51-67，+ace100/aaa005/无名空列］ | 同上 | ②通路替换 | 同 P12（tab2 特有 ace100/aaa005 列已含于批次白名单面）＝(b) |
-| P14 | tab2 export=1 导出工具栏 | dialog jsp:66（仅 tab2 有） | 无批次导出面 | ④旧有新无 | 小件缺口申报候二阶段（随 A45/导出面批次）＝(b)＋缺口申报 |
+| P14 | tab2 export=1 导出工具栏 | dialog jsp:66（仅 tab2 有） | special.js tc04 页签「导出」键〔batchExport :184·模板 :241〕＝批次行全载客户端 Blob（api.csvDownload·列=行全字段）；无分页面客户端导出＝全量语义·两支合并形状差如实申报（295 批回执 296） | ④旧有新无→**已实施候验**（295 批摘池） | 小件缺口→已实施（同族承接件=导出族·回执 296） |
 | P15 | 主面条件件 3 | aac003 like/aac002/aae002［cont jsp:41-56，form_1 binding tc04Store_query］ | 随 P1（query.js tdis 条件面） | ③合并 | 列组差异随 I059 批核对（本批不越界）＝(b) |
 | P16 | 主面网格九列 | grid_1［cont jsp:75-90：fixed aac003/aac002＋header aae002/atc041/atc042/aae013/aae019/aae036/无名空列］ | 随 P1（tdis 网格列组） | ③合并 | 同 P15＝(b) |
 | P17 | 主面 toolbar paging=1/export=1 | cont jsp:89 | 随 P1（query.js wb-pager 标准＋条件导出） | ③合并 | 同 P15＝(b) |
@@ -158,7 +158,8 @@ diff -rq **exit=0 IDENTICAL**（本批复验）。
 
 **类型合计**：①直映 4（P5/P7/P8/P9）｜②通路替换 6（P4/P10/P11/P12/P13/P22）｜
 ③合并 5（P1/P2/P15/P16/P17）｜④旧有新无 3（P3/P6/P14，其中**真缺口 1＝P3 删除键**、
-结构性吸收 1＝P6、小件缺口 1＝P14）｜⑤新有旧无 1（P23）｜⑥旧死新无 4（P18/P19/P20/P21）。
+结构性吸收 1＝P6、小件缺口 1＝P14）｜⑤新有旧无 1（P23）｜⑥旧死新无 4（P18/P19/P20/P21）
+〔295 批勘正随记：P14 已实施候验摘池（special.js tc04 页签导出键·客户端 Blob 全量语义·回执 296）——④行计数口径以上表行面为准·小结为历史记录〕。
 
 **双向闭合自查**：旧键全集 7（主面 3＋弹窗 4）逐键恰好一次（P1/P2/P3＋P4/P5/P6/P7）＋
 非键件逐件恰好一次（条件件 P15/主网格 P16/主 toolbar P17/tab1 网格 P12/tab2 网格 P13/

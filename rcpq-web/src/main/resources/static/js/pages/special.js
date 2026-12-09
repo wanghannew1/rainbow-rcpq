@@ -14,34 +14,34 @@
     { key: "tc04", id: "tc04_bp", label: "生育补贴", sheet: "生育津贴回盘",
       cols: 7, head: 5, check: "PRC_生育补贴校验", commit: "PRC_生育补贴提交",
       gate: ["3"], gmsg: "无可提交数据!",
-      page: "td/c/bf 生育补贴(22)",
+      page: "td/c/bf 生育补贴(22)", exp: true, // 旧弹窗 tab2 批次表 export=1(tdcbf_dialog_import.jsp:66)
       note: "按医保个人编号匹配合同+费款所属期查重; 列头在第 5 行" },
     { key: "tc05", id: "tc05_bp", label: "意外险", sheet: "意外险",
       cols: 9, head: 1, check: "PRC_意外险导入校验", commit: "PRC_意外险导入提交",
       gate: ["3"], gmsg: "无可提交数据!",
-      page: "td/c/bi 意外险(23)",
+      page: "td/c/bi 意外险(23)", exp: true, // tdcbi_dialog_import.jsp:75 同款导出工具栏
       note: "按结算单元名称+保单号(TB9B)匹配, 已结算月份拒绝; 列头在第 1 行" },
     { key: "tc06", id: "tc06_bp", label: "特殊情况", sheet: "特殊情况说明报盘",
       cols: 22, head: 1, check: "PRC_特殊情况导入校验", commit: "PRC_特殊情况导入提交",
       gate: ["3"], gmsg: "没有符合条件的数据!",
-      page: "td/c/aw 特殊情况(21)",
+      page: "td/c/aw 特殊情况(21)", exp: true, // tdcaw_dialog_import.jsp:132 同款
       note: "六险种异动情况登记(异动原因/截止年月/调整后基数); 当月社保/医保/公积金已回盘确认则冻结",
       needYm: true, uploadYm: true },
     { key: "tc07", id: "tc07_bp", label: "个人补退", sheet: "个人补退",
       cols: 4, head: 1, check: "PRC_保险补贴导入校验", commit: "PRC_保险补贴导入提交",
       gate: ["3"], gmsg: "无可提交数据!",
-      page: "td/d/af 个人补退(28)",
+      page: "td/d/af 个人补退(28)", exp: true, // tddaf_dialog_import.jsp:69 同款
       note: "单位/个人险金合计两列; 同人已有手补行则整行覆盖(补充数据源 datasource='10'); 校验按 结算单元+姓名+身份证 匹配合同, 结算单元必选",
       uploadYm: true, needMatch: true },
     { key: "td04", id: "td04_bp", label: "补偿金", sheet: "经济补偿金回盘",
       cols: 10, head: 1, check: "PRC_补偿金导入校验", commit: "PRC_补偿金导入提交",
       gate: ["3"], gmsg: "无可提交数据!",
-      page: "td/d/x 经济补偿金(27)",
+      page: "td/d/x 经济补偿金(27)", // tddx_dialog_imp.jsp export=0 命中——旧侧无批次导出, 不挂
       note: "近12个月收入×补偿月数, 合计自动生成中文大写; 含待通知金; 结算单元必选(落行必填)",
       needSettle: true },
   ];
 
-  const st = reactive({ tab: "tc04", baseErr: "", ym: "", atb930: null });   // ym=异动/补退年月; atb930=补偿金结算单元
+  const st = reactive({ tab: "tc04", baseErr: "", ym: "", atb930: null, expYm: "" });   // ym=异动/补退年月; atb930=补偿金结算单元; expYm=发放明细导出年月(I031 P2)
   const settleUnits = ref([]);
   const runs = reactive({});
   TABS.forEach(t => { runs[t.key] = reactive({ file: null, ace: null, log: "", rows: [], table: "", busy: false }); });
@@ -173,7 +173,38 @@
 
   async function loadBase() {
     st.ym = new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0");
+    st.expYm = st.ym;
     try { settleUnits.value = (await api.wb("/settle-units")) || []; } catch (e) { /* 保底手选 */ }
+  }
+
+  // ── 批次表导出(295 T3·I115 P14 族: 旧弹窗 tab2 批次表 toolbar export=1, 四弹窗同族
+  // tdcbf:66/tdcbi:75/tdcaw:132/tddaf:69 实锚; tddx_dialog_imp export=0 旧侧无故 td04 不挂) ──
+  // 通道同族=lemis 定制 rpc→LemisGridExportMgr CSV; 批次行全量在内存, 导出一件=全量
+  // (旧服务端导出=批次 store 全量, 数据面同; 两件合并=形状差申报回执 296)。列=行全字段。
+  function batchExport(t) {
+    const r = runs[t.key];
+    if (!(r.rows || []).length) {
+      ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); // lemis/rpc.js:767-773 逐字
+      return;
+    }
+    const cols = Object.keys(r.rows[0]);
+    api.csvDownload(r.rows, cols, cols.map(c => WB.zh(c)));
+  }
+
+  // ── 发放明细导出(295 T3·I031 P2: tddy jsid_print_1 doExp :38-55→specialExport1/module=
+  // tddy_export→IOUtilTxt.object2ExcelTd04; 新=285 批 /wb/report-pilot/static-export-td04
+  // 样例端点(旧 SQL verbatim·xls 8 列·文件名旧 bug 后值 atb931+aae002+经济补偿金 照抄)。
+  // tddy 整页=池④候波未建, 本键面挂补偿金页签=活面先行(行位维持申报)。单选拦文案逐字。 ──
+  async function exportTd04() {
+    if (!st.atb930) { ElementPlus.ElMessage.warning("请选择结算单元。"); return; }
+    if (!/^\d{6}$/.test(st.expYm)) { ElementPlus.ElMessage.warning("先填导出年月(6 位, 如 202611)"); return; }
+    const resp = await fetch("/wb/report-pilot/static-export-td04?atb930=" + st.atb930 +
+      "&aae002=" + st.expYm + "&aae011=" + encodeURIComponent(api.store.oper.aae011 || ""));
+    if (!resp.ok) { ElementPlus.ElMessage.error("导出失败: " + resp.status); return; }
+    const m = (resp.headers.get("Content-Disposition") || "").match(/filename\*=UTF-8''([^;]+)/);
+    const name = m ? decodeURIComponent(m[1]) : null;
+    api.downloadBlob(await resp.blob(), name || "export.xls");
+    ElementPlus.ElMessage.success("发放明细已导出");
   }
 
   WB.pages.special = {
@@ -205,6 +236,10 @@
               <el-button size="small" type="danger" plain :disabled="!runs[t.key].ace || runs[t.key].busy"
                          @click="commit(t)">提交</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.exp" :menu="'专项(按需)'" :page="t.page" area="批次表" btn="导出"
+              note="东软: 弹窗 tab2 批次表[导出]工具栏(本弹窗 JSP export=1; 下拉两件→lemis 定制 rpc→LemisGridExportMgr CSV)→GBK CSV; 新: 批次行全量在内存, 导出一件=全量 CSV(UTF-8 BOM 有意差异·文件名 verbatim export.csv·列=批次行全字段)">
+              <el-button size="small" type="success" plain @click="batchExport(t)">导出</el-button>
+            </wb-dsf-tip>
             <span style="margin-left:8px" v-if="runs[t.key].file">{{ runs[t.key].file.name }}</span>
           </div>
           <el-form inline v-if="t.needYm || t.uploadYm || t.needSettle" label-width="110px">
@@ -217,6 +252,13 @@
                 <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930"
                            :label="s.atb930 + ' ' + s.atb931"/>
               </el-select>
+            </el-form-item>
+            <el-form-item v-if="t.needSettle" label="发放明细导出">
+              <el-input v-model="st.expYm" placeholder="导出年月 6 位" style="width:120px"/>
+              <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金清单/发放表" page="td/d/y tddy_cont" area="主面按钮" btn="发放明细"
+                note="东软: tddy jsid_print_1 doExport→specialExport1(module=tddy_export)→IOUtilTxt.object2ExcelTd04(atb930+aae002, 单选拦「请选择结算单元。」·文件名旧 bug 后值 atb931+aae002+经济补偿金); 新=285 批 /wb/report-pilot/static-export-td04 样例端点(旧 SQL verbatim·xls), tddy 整页=池④候波未建, 本键面先行挂补偿金页签(行位维持)">
+                <el-button size="small" type="success" plain @click="exportTd04">导出发放明细</el-button>
+              </wb-dsf-tip>
             </el-form-item>
           </el-form>
           <div class="kv">{{ t.note }}</div>
@@ -240,7 +282,7 @@
     setup() {
       onMounted(loadBase);
       return { st, runs, tabs: TABS, cur, settleUnits,
-        onFile, pickFile, upload, check, commit, downloadTemplate, api };
+        onFile, pickFile, upload, check, commit, downloadTemplate, batchExport, exportTd04, api };
     },
   };
 })();

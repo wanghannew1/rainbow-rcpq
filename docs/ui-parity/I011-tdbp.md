@@ -110,11 +110,13 @@ ACE10A；提交段=「确认提交」→checkIsHave 数 ace10a→「XX提交」�
 | 3 | aae019 经办人 [cont.js:60-63 readonly] | 条件列可选（非预置、非只读）——新侧按需加行 | 承接 ✓（readonly 预置不复制＝②形状差） |
 | 4 | qs_atb930 结算单元选择 [JSP:71; cont.js:33-34] | 条件列下拉（filterable=store 元数据白名单 :82，防缺列静默空转） | 承接 ✓（弹选器→条件行，②形状差） |
 | 5 | atb90r 审核标志 [cont.js:74-77] | 条件列可选（同上白名单） | 承接 ✓ |
-| 6 | id_grid 导出 toolbar export="1" [JSP:119] | **query.js 无网格数据导出件**——仅条件导出/导入 JSON（condExport :124-136，文件名 查询条件_<页签>_<日期>.json）＝条件面非数据面 | **缺口 (a) 残余**→随回执申报（数据导出＝Excel 落地面，归报表引擎池候裁与 M15/M22 同批） |
+| 6 | id_grid 导出 toolbar export="1" [JSP:119] | **已承接（295 批回执 296）**：query.js hm 页签「导出」split-button 双支〔主键服务端全量 expServer :127＋下拉客户端当前页 expClient :133·模板 :316-322〕→POST /interaction/export-csv＝lemis 定制 rpc.js:788 REQ-SysCommon-Export POST 传输形同构→LemisGridExportMgr CSV 规则逐支同形〔NULL→""/Date yyyy/MM/dd/数值="..."/行尾 \r\n 含末行〕·有意差异 GBK→UTF-8+BOM＋码表转译不复刻·实弹 hm 52701/52701 守恒 73.4MB＋客户端 fe_client_hb.csv 页全行（恒行(③.9b)：数据导出＝CSV 落地面·旧 toolbar.js:278-304 下拉两件两支齐承接） | **已实施候验**（295 批摘池·清册 W8-#6 行随动） |
 
 对拍小结：6 件中 5 件承接（1 件逐键、4 件形状差在②备案语义内）、1 件缺口（数据导出）＝W8
 候裁备案的 (a) 残余部分，178 验收「缺件转(a)残余」判语落地。W8 行末列「grid 导出 toolbar
 由查询页导出件承接」表述随本表勘正：查询页导出件＝条件导出，**数据导出未承接**。
+〔295 批勘正随记：#6 数据导出缺口已承接＝双支键（服务端全量/客户端当前页）+POST
+/interaction/export-csv 通道·对拍小结「数据导出未承接」表述自此点起为历史记录。〕
 
 ## ④ 判定（完整句）
 

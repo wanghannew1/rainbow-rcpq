@@ -35,7 +35,8 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
 
     data class QueryResult(val rows: List<Map<String, Any?>>, val totalCount: Long, val page: Int, val pageSize: Int)
 
-    fun query(table: String, columns: List<ColumnMeta>, pks: List<String>, params: Map<String, String>): QueryResult {
+    fun query(table: String, columns: List<ColumnMeta>, pks: List<String>, params: Map<String, String>,
+              pageSizeCap: Int = MAX_PAGE_SIZE): QueryResult {
         val validCols = columns.associateBy { it.name }
         val where = mutableListOf<String>()
         val args = mutableListOf<Any>()
@@ -49,7 +50,7 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
         for ((key, value) in params) {
             when {
                 key == "page" -> page = value.toIntOrNull()?.coerceAtLeast(1) ?: 1
-                key == "pageSize" -> pageSize = value.toIntOrNull()?.coerceIn(1, MAX_PAGE_SIZE) ?: DEFAULT_PAGE_SIZE
+                key == "pageSize" -> pageSize = value.toIntOrNull()?.coerceIn(1, pageSizeCap) ?: DEFAULT_PAGE_SIZE
                 key == "sort" -> sortCol = value.takeIf { validCols.containsKey(it) }
                 key == "order" -> orderDesc = !value.equals("asc", ignoreCase = true)
                 key == "__join" -> joinOr = value.equals("or", ignoreCase = true)

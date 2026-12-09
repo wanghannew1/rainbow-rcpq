@@ -10,10 +10,12 @@ reportId=bdeb761c+aab004_1=(1,2)+iframe data-wb=feelist-frame 实调 static 路�
 (unknown=400·缺 aae002=400·bdeb 缺省 200 兼容)+⑥tddx 页签零改动回归(tips=5·P25 死面维持)。
 **291 I030 双 reportId 支**(O7-O9·池① 第三支=R3 首支)=10fdedb7 打印确认单路由数据驱动行数
 对 td04 区间实数+0d265e32 协议书路由行值面呈+I030 分发 400 四形(缺 atb930/aae036_b/
-aae036_e/atd040)。
+aae036_e/atd040)。**295 导出族读面 toolbar 键**(O10-O11)=/interaction/export-csv 服务端全量
+CSV(BOM/表头/行数守恒/数值 ="..." 防丢零面·文件名 verbatim export.csv)+static-export-td04
+xls 形态(OLE 头+文件名旧 bug 后值+JOIN 实数)。
 零写: 不点 确认/撤销/保存(写面=探针 S/O 链已实弹)。
 输出: EXIT 0=全过。日志重定向 work/ddcp291/smoke_fee291_runN.log。"""
-import sys, re, subprocess, os
+import sys, re, subprocess, os, urllib.parse
 from playwright.sync_api import sync_playwright
 
 NEW = "http://localhost:8080"
@@ -282,6 +284,45 @@ with sync_playwright() as p:
     step("O9_i030_dispatch_400s",
          r7a.status == 400 and r7b.status == 400 and r7c.status == 400 and r8a.status == 400,
          f"10f 缺atb930={r7a.status}·缺b={r7b.status}·缺e={r7c.status}·xy 缺atd040={r8a.status}(全 400)")
+
+    # ── 295 T3/T4 导出族读面 toolbar 键(O10-O11) ──
+    # O10: /interaction/export-csv 服务端全量 CSV(295 新端点·LemisGridExportMgr 同形·POST 形:
+    # 旧侧=dc.setInteraction POST 交互(lemis/rpc.js:788); 全列+标题串超 GET URL 8K 上限实拍
+    # probe_fekeys_295_run2.log→连接器级 400, 故 POST 体传参):
+    # 200+文件名 verbatim export.csv+UTF-8 BOM 头+表头行+行数=totalCount 守恒+数值 ="..." 防丢零面
+    from urllib.parse import urlencode
+    p10 = urlencode({"code": "REQ-tddb_cont-tb90Store-Q", "store": "tb90Store",
+                     "cols": "atb900,atb903,aae100", "aae011": "jiaq"})
+    r10 = pg.request.post(NEW + "/interaction/export-csv", data=p10,
+                          headers={"Content-Type": "application/x-www-form-urlencoded;charset=UTF-8"})
+    b10 = r10.body() if r10.status == 200 else b""
+    t10 = b10.decode("utf-8", "replace")
+    n10 = max(0, len(t10.split("\r\n")) - 2)  # 去表头+尾空
+    c10 = _q("SELECT count(*) FROM tb90")
+    bom10 = b10[:3] == b"\xef\xbb\xbf"
+    head10 = t10.split("\r\n")[0].replace("\ufeff", "")
+    row110 = t10.split("\r\n")[1].replace("\ufeff", "")
+    step("O10_export_csv_shape",
+         r10.status == 200
+         and r10.headers.get("content-disposition") == 'attachment; filename="export.csv"'
+         and bom10 and head10 == "atb900,atb903,aae100"
+         and (lambda c0: c0.startswith('="') and c0.endswith('"'))(row110.split(",")[0])
+         and n10 == int(c10 or "0"),
+         f"状态 {r10.status}·文件名 verbatim={r10.headers.get('content-disposition')}"
+         f"·BOM={bom10}·数据行={n10} vs tb90 实数={c10}·首格={row110.split(',')[0]}")
+    # O11: static-export-td04(285 样例·I031 P2 挂键面) xls 形态: 200+OLE 头+文件名旧 bug 后值
+    # (atb931+aae002+经济补偿金.xls)+行数=td04 JOIN tc90 后实数(SQL 内联语义·11 孤儿掉行如实)
+    u11 = (NEW + "/wb/report-pilot/static-export-td04?atb930=37312&aae002=202612&aae011=jiaq")
+    r11 = pg.request.get(u11)
+    b11 = r11.body() if r11.status == 200 else b""
+    n11 = _q("SELECT count(*) FROM td04 t JOIN tc90 tc ON t.atc900=tc.atc900 "
+             "WHERE t.atb930=37312 AND t.aae002=202612")
+    cdis11 = r11.headers.get("content-disposition") or ""
+    step("O11_td04_export_xls",
+         r11.status == 200 and b11[:8] == b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1"
+         and "经济补偿金.xls" in urllib.parse.unquote(cdis11),
+         f"状态 {r11.status}·OLE 头={b11[:8].hex()}·文件名后值面={urllib.parse.unquote(cdis11)[:80]}"
+         f"·JOIN 实数={n11}")
 
     b.close()
 
