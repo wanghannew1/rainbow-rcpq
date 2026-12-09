@@ -152,6 +152,15 @@ P7×1＋P8×1＋P9×1＋P10×1＋P11×1＋P12×1＋P16×1＋P17×1＋P18×1＋P1
 本表）＝逐键恰好一次 ✓。②键数=旧实文 grep 闭合：cont.jsp=4↔P1-P3＋compute.jsp=18（16键＋2 非键件）
 ↔表 16 行＋imp=4（活2＋死1＋网格件）↔P9＋dialog=5（3键＋2 非键件）↔P13-P15 ✓。
 
+### ③.9a 283 批费用清单窗族落定（2026-12-09，回执 284）——P12-P15 缺口清池·窗面+三写面+通道候裁
+
+- **P12 窗面＝落定**：salary.js ②b 窗族（:98-108 注记+feelistOpen :110-124+feelistChannel :125-128）：无选拒「请选择一条数据。」（旧 doView1 :78 verbatim）＋atc93p='1' 门「有未审核通关的工资信息,不能导出费用清单。」（:88-94 verbatim·GET /wb/feelist-gate＝WorkbenchController.kt :784-808 notpass_cnt 通道替换）→ElDialog「费用清单」窗（写面三键＋关 闭＋通道参数串 code 呈报区逐字 reportId=`bdeb761c-8e76-42c0-801f-53fa79b0fcac`&atb930&atc931&atc937&atc932&aae002＋**aab004_1=(1,2)**（tddd_dialog.js :111 逐字·tddae 侧无 ：21 两窗分叉面））。**iframe 通道可达性＝R2 报表引擎候裁呈报**：R2 裁决未下前窗内通道区＝占位呈现（候选 M15 代理转发/M22 静态复刻·禁静默失踪兑现——281「通道备 UI 活+候选呈报」形制）。
+- **P13 费用清单确认＝写面落定**：feelistConfirm（salary.js :130-141·confirm 文案「确认后将不能再变更结算数据,是否继续?」旧 ：79 verbatim 红线）→PRC_生成费用清单 **lb="1" 第4参=atc931**（旧 ：84 逐字·TdGenFeeListProc 在册 TdSettleLegs.kt:327）→「确认成功!」（:93 verbatim）。**proc 面 283 忠实化修复（真发现③）**：TB96 三金额列 NULL 传播——旧 body **:9567 `SELECT SUM(ATC93BF) INTO R_TB96.ATB965` 裸 SUM 无 NVL**→夹具 atc93bf 全 NULL 时 SUM=NULL→atb965/964/961 链式 NULL（ROUND(NULL·x)=NULL·:9580 961:=965+964·else 支 ：9582 961:=965）；新端原 `COALESCE(SUM(atc93bf),0)`＝加严面→TdSettleLegs.kt genFeeList 忠实化（:145-157 atb965 nullable·**:9575 `R_TB96.ATB963 := R_AA01.AAA005` 直赋无 NVL** 同步 s.num·38147 特例 0.07·961/964 nullable）；T1a CMP 驱动（pg='0.00' vs ora=None 定谳）。另 A54 族扩及本 proc 拒支（O03/O06 实锚 8091 恒 500 文案不可达+tb96 计数佐证落库面同构·已裁维持新端）。
+- **P14 撤销确认＝写面落定**：feelistCancel（:142-157·**双门前置**＝feelist-gate aae314_cnt（旧 ：37-39 过月门→「已经过月,不能撤销清单确认!」:38 verbatim）＋tc8v_cnt（旧 ：42-44 TC8V 冲减门→「当月费用已经发生冲减,不能撤销!」:43 verbatim））→**lb="2" 第4参=aae002**（旧 ：48 与 compute 支 atc931 不同·②.3 表实文同）→「撤销成功!」（:57 verbatim）。三态对拍（过月拒/冲减拒/撤销成）探针 S 链在案。
+- **P15 清单说明维护＝写面落定**：smOpen/smLoadCommon/smSaveCommon/smPickUnit/smSaveUnit（salary.js :158-214·「维护费用清单说明」双页签 通用配置/单位个性化↔旧 tddd_dialog_sm）：查询腿＝REQ-322f3f603e634e8db988208b4ce28fde iquery 直挂（aa04Store type='1' 通用 ：167-175/aa04Store_1 atb930+aae001 单位 ：188-199）；写面＝REQ-fea6979ce1c94df8bb7c167c6967751b save __state:new/modified（smSaveCommon :176-187 type='1'·smSaveUnit :200-214 type='2'+atb930+aae001·旧 sm.js doSave :72-83/doSaveDw :63-71 同形）「保存成功。」；db_ym＝/wb/feelist-gate db_ym（旧 sm.js :42 getDateByHql to_char(sysdate,'yyyymm') 同源）。
+- **P8（I033 键位）消费面随动**：见 I033 ③.9b——②⑦两侧复用同一 feelistOpen（side=tddd/tddae 分叉仅 aab004_1＋atb930 取数源）。
+- **实弹**：probe_ddcp283 run15/16 幂等双跑 VERDICT PASS（48 PASS+12 CMP-OK：S 链 P13 确认态 TB96 头+TC93 六件套九行+TC05 联动双侧 CMP/P14 双门三态/P15 AA04 双页签写读/O 链 8091 重放对称含 O08 P5 恒死实拍 8 支）；norm283 真跑+pg-only 双 PASS 4/4（ddcp257_norm 血统）；smoke_fee283 run4 33/33；三绿 284 前缀全鲜（work/284_e2e_*.log）。
+
 ## ④ 判定（完整句，每句回指③.9）
 
 1. 旧主面「查询/清空条件」两键在新侧收窄为结算单元下拉（P1）——通道通路替换，59 列单元网格浏览
@@ -168,6 +177,9 @@ P7×1＋P8×1＋P9×1＋P10×1＋P11×1＋P12×1＋P16×1＋P17×1＋P18×1＋P1
    文档风险清单同判，双锚（静态＋运行时/零引用）在案。
 6. 有意差异存量：PRC_生成费用清单 第4参 compute 支=atc931 而 dialog 撤销支=aae002（②.3 实文），
    两支均以 lb 区分，新侧同名 proc（TdSettleLegs.kt:327）保持参数形状——无改写。
+7. **【283 补记】**P12-P15 窗族清池（③.9a）：窗面+三写面全落定（前端 salary.js ②b＋通道
+   /wb/feelist-gate＋genFeeList 忠实化），iframe 报表通道 R2 候裁呈报（占位呈现）——④类
+   15 行中 P12-P15 四行出池，余 11 行（P2/P6/P7/P10/P11/P16/P17/P18/P19/P20 及 P1 缺口半）不动。
 
 ## ⑤ 测试数据（隔离铁律）
 

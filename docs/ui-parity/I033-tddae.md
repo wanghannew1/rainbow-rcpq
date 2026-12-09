@@ -102,6 +102,13 @@
 - **真发现申报（有意差异·回包面）**：旧端 err 拒支（任何拒文案）→PojoAction setTitle(null) 组包炸（net.sf.json JSONException null object·8091 catalina.out 实锚 DataCenter.setTitle:158）→恒 HTTP 500+errMsg 文案不可达用户（按钮静默无反应）+ProcedureService 层回滚当次＝**落库面当次回滚零落**（run7 变量隔离误判「部分提交」→run8 干净序列 A='0' 实锤勘正）；新端 fail(err,msg) 形制标 rollbackOnly＝落库面同构，回包 appCode=-1+errMsg 透出（文案可见）＝回包面有意差异呈报。
 - **实弹与冒烟**：probe_ddcp281 run14/15 幂等双跑 VERDICT PASS（29 PASS/0 FAIL·S 链回滚/拒/吞行/五支 flag+空白段幂等重写+O 链 8091 重放对称+T1 双侧 7 行 17 列 CMP-OK（豁免=aae136/aae236 时间+atc8m0/baz002 夹具域序列）+Z0 双侧零残留）；norm281 真跑+pg-only 镜像自测双 PASS（8/8·ddcp257_norm 血统·判据列 17=proc 写侧）；UI 冒烟 smoke_tddae_281 run4 20/20（深链接 sub=tddae 直载/6 活键+银行报盘 disabled/7 tip 悬漂浮注/12 列头/查询腿 iquery 200 无失败 toast/wire500=0）。
 
+### ③.9b 283 批 P5/P8 落定（2026-12-09，回执 284）——报表池族清池·P5 可用重建+P8 只读窗
+
+- **P5 银行报盘＝可用重建腿落定（铁律 1 双轨·旧恒死如实入档候裁）**：salary.js tddaeExport（:218-241·前置三门逐字：「请选择结算单元」:128 verbatim/「含有没有银行账号的人员，无法导出」:138/「发放银行未填写，请先在结算单元中维护发放银行」:142+bbb002.substr(0,2) :136 同形）→ GET /wb/tddae-bank-export（WorkbenchController.kt :820-877）：8 分支 SEL 列序逐支对拍表入回执 284（'01' 吉林 3 列头 5 列含行名｜'02' 建设 9 列头 4 列｜'03''07''06''08''05' 五家 9 列头 6 列｜else 工商兜底 3 列头 3 列——**兜底 hql 硬编码 substr(bbb002,1,2)='04' 如实照抄不修**（②.3-2 同款·'04' 本身=工商正挂·其余前缀零行=照实）；直查 TC93 非 TC8M（②.3-3 旧同）；F_GET_AAA103 内联化 aa10 活字典（055 题二裁定 TdStatCases.a103 同形）；rownum→ROW_NUMBER() OVER(ORDER BY atc930)（277 先例显式定序）；xls=audit-baopan-export 同款 IOUtil 泛用形）+wb_audit_log 留痕（铁律 8·旧 specialExport2 通道无留痕＝通道差异随替换备案）。
+- **旧端恒死四证（283 批真发现①·探针 run12-13 破案→run15/16 O08 恒死实拍形制定案）**：①源级＝cp33.jar `com.neusoft.lemis.cp33.hibernate.HibernateSessionFactory` 纯静态字段容器**无 static 块**（javap 定谳 work/ddcp283/servlet2_javap.txt）+全源树/部署树**零赋值点**（grep 双树）→factory 恒 null→getQueryList→factory.openSession() 必 NPE；②运行时＝8091 access log 全史 FileDownLoadServlet2 参数齐请求 **6/6 恒 500·0 成功**（4×200 全是参数缺提前 return 路径）；③catalina.out 裸 NPE×101（**JIT OmitStackTraceInFastThrow** 热路径丢栈故无栈帧）；④线序之谜＝servlet **finally 里 os.close() 先提交空 200**→容器 sendError(500) 晚于提交→**线上 200 空 body＋access log 记 500 双象**（run12 200 空档案即此形，非成功）。NPE→LemisBusinessException(-30032)→re-throw＝旧链全史不可用。处置＝新端可用重建（探针 S04b-j 8 支全绿）＋旧恒死入档候裁。
+- **P8 费用清单（tddae 侧）＝只读窗落定**：tddaeFeelist（salary.js :242-246·无选拒「请选择结算单元」:128 verbatim——旧 openDialog 行点击蓝链无门＝键形新门呈报）→ feelistOpen("tddae") 与 I028 ②b 窗复用（para 无 aab004_1＝tddae_dialog.js :21 逐字·窗内无三键＝旧纯 iframe 只读同构·iframe 通道同 R2 候裁呈报见 I028 ③.9a）；281 disabled 注记摘除（salary.js :19-20/:464-465/:845 随动·tip 7→8 枚补「费用清单」注记）。
+- **实弹与冒烟**：probe_ddcp283 run15/16 幂等双跑 VERDICT PASS（48 PASS+12 CMP-OK·S 链含 S04b-j 8 支全绿/O 链 O08 恒死实拍 8 支 200 空 body+tc93 计数零写/T1 双侧 TB96 头+TC93 九行多重集 CMP）；norm283 真跑+pg-only 双 PASS（4/4·ddcp257_norm 血统·tb96 判据 25 列/tc93 多重集 12 列/tc05 3 列/aa04 both-absent·豁免册＝三发号器 atb960/baz001/baz002＋aae036/aae236 时间＋aaa040）；smoke_fee283 run4 33/33（M0-M13 ②窗族+N0-N8 ⑦活键 8/8·tips 7+8/wire500=0）；三绿 284 前缀复跑全鲜（24/24+111/111+api_coverage 全 PASS·work/284_e2e_*.log）。
+
 ## §四 判定
 
 1. **真·未接整页**成立：新前端零面（grep 全零，字典非面）。
@@ -109,11 +116,13 @@
 3. 银行报盘导出（specialExport2 8 分支）前后端双缺；费用清单弹窗报表通道无新对应。
 4. 02册 TOP9 :325 移植主线遵-running：TC8M 三态（0/1/2+ISEMPTY 闸+ATC8M4/5 痕迹）＝发放唯一真相，补面批须「保留单过程多分支或拆状态机，勿再造并行字段」。
 5. **【281 补记】**1-3 项全数落定：整页补面完成（③.9a·10 接+2 报表池族不派随 I028 R2 另批），半接态消解（3/3 proc 在册）；「保留单过程多分支」兑现＝五支 flag 单 proc 移植零并行字段。
+6. **【283 补记】**报表池族清池（③.9b）：P5 银行报盘可用重建落定（8 分支逐支对拍在案·旧端 FileDownLoadServlet2 恒死四证入档候裁——**裁决前旧链不可复现＝忠实体感差异呈报**）；P8 只读窗落定（通道 iframe R2 候裁呈报随 I028 ③.9a·占位呈现禁静默失踪）。键位 ④2 清池＝P5/P8 双双出池。
 
 ## §五 隔离月实测批候选
 
 PRC_生成可结算单元/PRC_更新工资发放年月 实弹（写键，候隔离窗）；工资提交_批量 移植后五支 flag 对拍；银行报盘 8 分支导出文件对拍（8 家银行×标题/列形）；弹窗报表通道 bdeb761c 新侧对应物裁决。
 **【281 补记】**五支 flag 对拍已落（run14/15 双跑 VERDICT PASS·③.9a）；生成/更新两 proc 实弹未单独立弹（本批经 P1/P4 前端通道+隔离月夹具域同套约束，候后续波补）；银行报盘 8 分支对拍+弹窗通道裁决随 I028 R2 窗族另批（P5/P8 不派维持）。
+**【283 补记】**8 分支对拍已落（run15/16 O08 旧端恒死实拍 8 支+S04b-j 新端 8 支全绿+逐支对拍表入回执 284）；弹窗通道＝窗面落定+iframe 通道可达性 R2 报表引擎候裁呈报（占位区候选 M15 代理转发/M22 静态复刻·裁决未下不接线）。
 
 ## §六 复测指引
 

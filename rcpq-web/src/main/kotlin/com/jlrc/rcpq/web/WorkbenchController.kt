@@ -769,4 +769,98 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         sendFile(response, "$title.xls",
             "application/vnd.ms-excel", baos.toByteArray())
     }
+
+    // ---------- 费用清单窗族(283 批 T2/T3·I028 P12-P15)+银行报盘 8 分支(T4 P5) ----------
+
+    /** 费用清单窗族门计数(283 批; 旧 tddd_dialog_compute.js doView1 :88-91 atc93p 门
+     *  「有未审核通关的工资信息,不能导出费用清单。」+ tddd_dialog.js doCancle :37/:42 双门
+ *  checkIsHave HQL「已经过月,不能撤销清单确认!」/「当月费用已经发生冲减,不能撤销!」):
+     *  - notpass_cnt: TC93 atc93p='1' 计数(P12 打开门·域 atc931+atc937+atb930 旧 :89 同);
+     *  - aae314_cnt: TC93 aae314='1' 计数(P14 门1·旧 :37 域同·不带 aae002);
+     *  - tc8v_cnt: TC8V 冲减记录计数(P14 门2·旧 :42 域 atc931+atc937+aae002+atb930);
+     *  - aae002s: 结算年月候选(TC93 DISTINCT·行上下文反提——旧 doView1 :95 从选中 TC93 行取
+     *    aae002, 新端 ②标签无 TC93 网格面, 以单元+月+次第反提给 P13/P14 第 4 参)。
+     *  只读无审计(铁律 8 面向写操作)。 */
+    @GetMapping("/feelist-gate")
+    fun feelistGate(@RequestParam atb930: Long, @RequestParam atc931: String,
+                    @RequestParam atc937: String,
+                    @RequestParam(required = false) aae002: String?): Map<String, Any?> {
+        val notpass = jdbcTemplate.queryForObject(
+            "SELECT count(1) FROM tc93 WHERE atc93p='1' AND atc931=?::numeric AND atc937=? AND atb930=?",
+            Long::class.java, atc931.toBigDecimal(), atc937, atb930) ?: 0L
+        val aae314 = jdbcTemplate.queryForObject(
+            "SELECT count(1) FROM tc93 WHERE aae314='1' AND atc931=?::numeric AND atc937=? AND atb930=?",
+            Long::class.java, atc931.toBigDecimal(), atc937, atb930) ?: 0L
+        val tc8v = if (aae002 == null) 0L else jdbcTemplate.queryForObject(
+            "SELECT count(1) FROM tc8v WHERE atc931=?::numeric AND atc937=? AND aae002=?::numeric AND atb930=?",
+            Long::class.java, atc931.toBigDecimal(), atc937, aae002.toBigDecimal(), atb930) ?: 0L
+        val yms = jdbcTemplate.queryForList(
+            "SELECT DISTINCT to_char(aae002) FROM tc93 WHERE atb930=? AND atc931=?::numeric AND atc937=? " +
+                "AND aae002 IS NOT NULL ORDER BY 1 DESC", String::class.java, atb930,
+            atc931.toBigDecimal(), atc937)
+        return mapOf("notpass_cnt" to notpass, "aae314_cnt" to aae314,
+            "tc8v_cnt" to tc8v, "aae002s" to yms,
+            // sm 窗单位页 aae001(当前月)取 DB 面(旧 sm.js :42 getDateByHql to_char(sysdate,'yyyymm') 同源)
+            "db_ym" to jdbcTemplate.queryForObject("SELECT to_char(now(),'yyyyMM')", String::class.java))
+    }
+
+    /** 银行报盘导出 8 分支(283 批 T4 P5; 旧 tddae_cont.js doExpot :125-215 specialExport2→
+     *  FileDownLoadServlet2): 前置双门=isempty>0 拒/!bbb002 拒(旧前端 :137-144·新端前端同形),
+     *  本端点按 bbb2(=前端 bbb002.substr(0,2) 产物)选支, 分支表(user 实文 :178-:210 逐字):
+     *  '01' 吉林银行 3 列头·5 列(bbb001,aac003,atc93c,1,F_GET_AAA103('BBB002',bbb002));
+     *  '02' 建设银行 9 列头·4 列(rownum,bbb001,aac003,atc93c);
+     *  '03'/'07'/'06'/'08'/'05' 五家 9 列头·6 列(rownum,bbb001,aac003,atc93c,1,F_GET_AAA103);
+     *  else 工商银行兜底 3 列头·3 列——**hql 硬编码 substr(bbb002,1,2)='04'**(旧端如实:
+     *  前缀∈{01,02,03,05,06,07,08} 之外者查 '04' 行, '04' 本身=工商正挂·其余前缀零行=照实不修);
+     *  公共 where=aae214='1' and atc937 and atc931 and atb930(直查 TC93 非 TC8M·旧同)。
+     *  F_GET_AAA103 内联化 per 055 题二裁定(TdStatCases.a103 同形: aa10 查名·查无→NULL·PG
+     *  不补建); rownum→ROW_NUMBER() OVER (ORDER BY atc930)(277 先例: 显式定序保复算确定性);
+     *  xls 形制=audit-baopan-export 同款 IOUtil 泛用支(row0=列头行·数据行 String.valueOf
+     *  (null→'') 文本单元格·IOUtil.java:891-920)。 */
+    @GetMapping("/tddae-bank-export")
+    fun tddaeBankExport(@RequestParam atb930: Long, @RequestParam atc931: String,
+                        @RequestParam atc937: String, @RequestParam bbb2: String,
+                        @RequestParam atb931: String, @RequestParam aae011: String,
+                        response: jakarta.servlet.http.HttpServletResponse) {
+        val bank = when (bbb2) {
+            "01" -> "吉林银行"; "02" -> "建设银行"; "03" -> "交通银行"
+            "07" -> "春城农商行"; "06" -> "农业银行"; "08" -> "九台农商行"
+            "05" -> "中国银行"; else -> "工商银行"
+        }
+        val title = "$atc931-$bank-$atb931"
+        val dictExpr = "(SELECT aaa103 FROM aa10 WHERE aaa100='BBB002' AND aaa102=t.bbb002)"
+        // (headers, select 列形)——8 分支逐支对拍表见回执 284
+        val (headers, sql) = when (bbb2) {
+            "01" -> listOf("收款人账户", "收款人姓名", "金额") to
+                """SELECT t.bbb001, t.aac003, t.atc93c, 1, $dictExpr FROM tc93 t
+                   WHERE substr(t.bbb002,1,2)='01' AND t.aae214='1' AND t.atc937=? AND t.atc931=?::numeric AND t.atb930=?"""
+            "02" -> "序号,账户,户名,金额,跨行标识,行名,联行行号,摘要,备注".split(",") to
+                """SELECT ROW_NUMBER() OVER (ORDER BY t.atc930), t.bbb001, t.aac003, t.atc93c FROM tc93 t
+                   WHERE substr(t.bbb002,1,2)='02' AND t.aae214='1' AND t.atc937=? AND t.atc931=?::numeric AND t.atb930=?"""
+            "03", "07", "06", "08", "05" -> "序号,账户,户名,金额,跨行标识,行名,联行行号,摘要,备注".split(",") to
+                """SELECT ROW_NUMBER() OVER (ORDER BY t.atc930), t.bbb001, t.aac003, t.atc93c, 1, $dictExpr FROM tc93 t
+                   WHERE substr(t.bbb002,1,2)='$bbb2' AND t.aae214='1' AND t.atc937=? AND t.atc931=?::numeric AND t.atb930=?"""
+            else -> listOf("银行卡号", "员工姓名", "实发金额") to
+                """SELECT t.bbb001, t.aac003, t.atc93c FROM tc93 t
+                   WHERE substr(t.bbb002,1,2)='04' AND t.aae214='1' AND t.atc937=? AND t.atc931=?::numeric AND t.atb930=?"""
+        }
+        val rows = jdbcTemplate.queryForList(sql, atc937, atc931.toBigDecimal(), atb930)
+        audit.log(aae011, "export:tddae-bank", "atb930=$atb930 atc931=$atc931 bbb2=$bbb2",
+            mapOf("bank" to bank, "count" to rows.size, "title" to title))
+        val wb = org.apache.poi.hssf.usermodel.HSSFWorkbook()
+        val sheet = wb.createSheet("sheet1")
+        val hr = sheet.createRow(0)
+        headers.forEachIndexed { i, h -> hr.createCell(i).setCellValue(h) }
+        rows.forEachIndexed { r, row ->
+            val dr = sheet.createRow(r + 1)
+            for (j in 0 until row.size) {
+                val v = row.values.toList()[j]  // queryForList 保序 LinkedHashMap
+                dr.createCell(j).setCellValue(if (v == null) "" else v.toString())
+            }
+        }
+        val baos = java.io.ByteArrayOutputStream()
+        wb.write(baos)
+        wb.close()
+        sendFile(response, "$title.xls", "application/vnd.ms-excel", baos.toByteArray())
+    }
 }

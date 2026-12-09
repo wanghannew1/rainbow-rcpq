@@ -142,18 +142,25 @@ class TdSettleLegs(
                        AND c.atb930=?""",
                     atb930.toLong()).singleOrNull()
                     ?: return mapOf("appCode" to -1, "errMsg" to "费用清单确认出错，错误原因结算单元信息选择错误")
-                val atb965 = s.jdbc.queryForObject(
-                    "SELECT COALESCE(SUM(atc93bf),0) FROM tc93 WHERE aae214='1' AND atc937=? AND atc931=?::numeric AND atb930=?",
+                // ATB965=SUM(ATC93BF) 旧源 :9567 裸 SUM 无 NVL——atc93bf 全 NULL 时 NULL 传播
+                // (run14 T1a 实锚: ORA atb961/964/965=NULL vs 新端 COALESCE 后 '0.00' 三列差;
+                // 283 批回源 PKG_费用结算 body :9567-:9583 定谳后忠实化。旧算术 NULL 语义:
+                // ROUND(NULL·x)=NULL·NULL+NULL=NULL·else 支 961:=965——Kotlin 同构)
+                val atb965: BigDecimal? = s.jdbc.queryForObject(
+                    "SELECT SUM(atc93bf) FROM tc93 WHERE aae214='1' AND atc937=? AND atc931=?::numeric AND atb930=?",
                     BigDecimal::class.java, atc937, atc931.toBigDecimal(), atb930.toLong())
                 val atb96z = "1"
-                var atb963 = BigDecimal.ZERO
-                var atb964 = BigDecimal.ZERO
-                var atb961 = atb965
+                var atb963: BigDecimal? = BigDecimal.ZERO                  // :9564 直赋 0
+                var atb964: BigDecimal? = BigDecimal.ZERO                  // :9565 直赋 0
+                var atb961: BigDecimal? = null                             // :9580/:9582 分支内赋值
                 if (s.str(head["atb90ae"]) == "04") {
-                    atb963 = s.nvl(aa01["aaa005"])
-                    if (s.long(head["atb930"]) == 38147L) atb963 = BigDecimal("0.07")
-                    atb964 = atb965.multiply(atb963).setScale(2, java.math.RoundingMode.HALF_UP)
-                    atb961 = atb965.add(atb964)
+                    atb963 = s.num(aa01["aaa005"])                         // :9575 直赋(旧无 NVL·PG 侧 numeric 经 queryForList 可回 String→num 归一)
+                    if (s.long(head["atb930"]) == 38147L) atb963 = BigDecimal("0.07")  // :9576-9578
+                    atb964 = if (atb965 == null || atb963 == null) null    // ROUND(NULL·x)=NULL
+                             else atb965.multiply(atb963).setScale(2, java.math.RoundingMode.HALF_UP)
+                    atb961 = if (atb964 == null) null else atb965!!.add(atb964)        // :9580
+                } else {
+                    atb961 = atb965                                        // :9582
                 }
                 try {
                     s.jdbc.update(

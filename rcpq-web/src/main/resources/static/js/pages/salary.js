@@ -16,8 +16,9 @@
    ⑦工资实发(tddae, td/d/ae·281 批 I033-tddae 池④整页补面): 生成工资发放数据=PKG_费用结算.
    PRC_生成可结算单元 + 更新工资发放年月(PRC_更新工资发放年月, TC93 AAE001 连带改写) +
    提交/取消提交财务=PKG_财务.PRC_工资提交_批量 flag'1'/'2'(五支全移植, '3'/'4'/'5'=I147-tdla
-   财务侧同池); 网格 12 列 TC8M+多选 atc8m0 串拼; 银行报盘/费用清单弹窗=报表池本批不派,
-   死条件三件不渲染(死件不继承)。考据册 docs/ui-parity/I033-tddae.md。
+   财务侧同池); 网格 12 列 TC8M+多选 atc8m0 串拼; 银行报盘 P5+费用清单 P8=283 批 T4 落定
+   (8 分支导出+只读窗·见 I033 ④2), ②面费用清单窗族 P12-P15=283 批 T2/T3 落定,
+   死条件三件不渲染(死件不继承)。考据册 docs/ui-parity/I033-tddae.md+I028-tddd.md。
    端到端参照 e2e_business.py 步 5-7 / e2e_bc62_wage.py(后端六件已绿) / e2e_import_sys.py §9。 */
 (() => {
   const { reactive, ref, computed, onMounted } = Vue;
@@ -92,6 +93,156 @@
   }
   async function loadSettleBase() {
     try { settleUnits.value = (await api.wb("/settle-units")) || []; } catch (e) { /* 保底 */ }
+  }
+
+  // ── ②b 费用清单窗族 (283 批 T2/T3·I028 P12-P15+I033 P8; 旧链=tddd 主面「月费用结算」→
+  //    弹窗A(tddd_dialog_compute)btn_view1「费用清单」(:24/:75-134)→tddd_dialog「费用清单」窗:
+  //    三键 jsid_comfirm「费用清单确认」(:44)/jsid_cancle「撤销确认」(:40)/id_qd「费用清单说明
+  //    维护」(:51)+iframe 报表 reportId=bdeb761c(:113); I033 P8=tddae 行点击蓝链 openDialog
+  //    (:98-124)→tddae_dialog 纯只读窗(:17-27 无三键)。R2 报表引擎未裁: 通道备 UI 活
+  //    (参数串实组装展示+候选方案呈报候裁)=可达性不缺失禁静默失踪(183 验收 §三池候选口径)。 ──
+  const fl = reactive({ dlg: false, side: "tddd", unit: null, atc931: "", atc932: "", atc937: "1",
+    aae002: "", aae002s: [], dbYm: "", busy: false });
+  const flSm = reactive({ dlg: false, tab: "common", unit: null,
+    common: { aaa040: null, aaa041: "", aaa042: "" },
+    urow: { aaa040: null, aaa041: "", aaa042: "", atb930: null, aae001: "" } });
+
+  async function feelistOpen(side, row) {
+    const atb930 = side === "tddd" ? stl.atb930 : row && row.atb930;
+    const atc931 = side === "tddd" ? stl.atc931 : row && row.atc931;
+    const atc937 = String(side === "tddd" ? stl.atc937 : (row && row.atc937));
+    if (!atb930) { ElMessage.warning("请选择一条数据。"); return; }  // 旧 doView1 :78 verbatim
+    try {
+      const g = await api.wb(`/feelist-gate?atb930=${atb930}&atc931=${atc931}&atc937=${encodeURIComponent(atc937)}`);
+      if (Number(g.notpass_cnt) > 0) {  // 旧 doView1 :88-91 atc93p='1' 门 verbatim
+        ElMessage.warning("有未审核通关的工资信息,不能导出费用清单。"); return; }
+      fl.side = side; fl.unit = atb930; fl.atc931 = atc931; fl.atc932 = atc931; fl.atc937 = atc937;
+      fl.aae002s = g.aae002s || []; fl.dbYm = g.db_ym || "";
+      fl.aae002 = fl.aae002s[0] || atc931;  // 行上下文反提(旧 doView1 :95 行 aae002→dialogData)
+      fl.dlg = true;
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  function feelistChannel() {  // 旧 iframe 通道参数串(tddd_dialog.js :111/tddae_dialog.js :21)
+    const base = "/Report-ResultAction.do?reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac" +
+      `&atb930=${fl.unit}&atc931=${fl.atc931}&atc937=${fl.atc937}&atc932=${fl.atc932}&aae002=${fl.aae002}`;
+    return fl.side === "tddd" ? base + "&aab004_1=(1,2)" : base;  // tddd 侧多 aab004_1(:111·tddae :21 无)
+  }
+  async function feelistConfirm() {  // P13 旧 doConfirm :64-100(玻璃文案 :79)
+    try { await ElMessageBox.confirm("确认后将不能再变更结算数据,是否继续?", "提示信息"); }
+    catch (e) { return; }
+    fl.busy = true;
+    try {
+      await api.proc("PKG_费用结算.PRC_生成费用清单",
+        { atb930: String(fl.unit), atc931: fl.atc931, atc937: fl.atc937,
+          aae002: fl.atc931, lb: "1", aae011: api.store.oper.aae011 });  // 旧 :84 第4参=atc931 逐字
+      ElMessage.success("确认成功!");  // :93 verbatim
+    } catch (e) { ElMessage.error(e.message); }  // A54 族(已裁维持新端): appCode=-1 errMsg 透出
+    fl.busy = false;
+  }
+  async function feelistCancel() {  // P14 旧 doCancle :35-62
+    fl.busy = true;
+    try {
+      const g = await api.wb(`/feelist-gate?atb930=${fl.unit}&atc931=${fl.atc931}` +
+        `&atc937=${encodeURIComponent(fl.atc937)}&aae002=${fl.aae002}`);
+      if (Number(g.aae314_cnt) > 0) {  // 旧 :37-39 门1
+        ElMessage.warning("已经过月,不能撤销清单确认!"); return; }  // :38 verbatim
+      if (Number(g.tc8v_cnt) > 0) {  // 旧 :42-44 门2
+        ElMessage.warning("当月费用已经发生冲减,不能撤销!"); return; }  // :43 verbatim
+      await api.proc("PKG_费用结算.PRC_生成费用清单",
+        { atb930: String(fl.unit), atc931: fl.atc931, atc937: fl.atc937,
+          aae002: fl.aae002, lb: "2", aae011: api.store.oper.aae011 });  // 旧 :48 第4参=aae002
+      ElMessage.success("撤销成功!");  // :57 verbatim
+    } catch (e) { ElMessage.error(e.message); }
+    fl.busy = false;
+  }
+  async function smOpen() {  // P15 旧 doQdwh :24-34「维护费用清单说明」(tddd_dialog_sm 窗)
+    flSm.tab = "common"; flSm.unit = null;
+    flSm.common = { aaa040: null, aaa041: "", aaa042: "" };
+    flSm.urow = { aaa040: null, aaa041: "", aaa042: "", atb930: null, aae001: "" };
+    flSm.dlg = true;
+    try { const g = await api.wb("/feelist-gate?atb930=0&atc931=0&atc937=0"); flSm.dbYm = g.db_ym; }
+    catch (e) { flSm.dbYm = _now(); }
+    await smLoadCommon();
+  }
+  async function smLoadCommon() {  // 旧 sm.js doQuery :84-90: aa04Store type='1' 首行绑 form
+    try {
+      const r = await iquery("REQ-322f3f603e634e8db988208b4ce28fde",
+        { store: "aa04Store", type: "1", page: "1", pageSize: "1" });
+      const row = (r.rows || [])[0];
+      flSm.common = row ? { aaa040: row.aaa040, aaa041: row.aaa041 || "", aaa042: row.aaa042 || "" }
+                        : { aaa040: null, aaa041: "", aaa042: "" };
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  async function smSaveCommon() {  // 旧 doSave :72-83(REQ-fea6979c·成功「保存成功。」)
+    try {
+      const row = flSm.common.aaa040 != null
+        ? { __state: "modified", aaa040: flSm.common.aaa040,
+            aaa041: flSm.common.aaa041, aaa042: flSm.common.aaa042, type: "1" }
+        : { __state: "new", aaa041: flSm.common.aaa041, aaa042: flSm.common.aaa042, type: "1" };
+      await api.interaction("REQ-fea6979ce1c94df8bb7c167c6967751b",
+        { rows: [row], aae011: api.store.oper.aae011 });
+      ElMessage.success("保存成功。");
+      await smLoadCommon();
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  async function smPickUnit(u) {  // 旧 Jsdy :41-62: 选单元→查当月 aa04 type='2' 行·无则补空形
+    flSm.unit = u;
+    const ym = flSm.dbYm || _now();
+    try {
+      const r = await iquery("REQ-322f3f603e634e8db988208b4ce28fde",
+        { store: "aa04Store_1", atb930: String(u.atb930), aae001: ym, page: "1", pageSize: "1" });
+      const row = (r.rows || [])[0];
+      flSm.urow = row
+        ? { aaa040: row.aaa040, aaa041: row.aaa041 || "", aaa042: row.aaa042 || "",
+            atb930: row.atb930, aae001: row.aae001 }
+        : { aaa040: null, aaa041: "", aaa042: "", atb930: u.atb930, aae001: ym };  // 旧 addRow :54-58
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  async function smSaveUnit() {  // 旧 doSaveDw :63-71
+    try {
+      const u = flSm.urow;
+      const row = u.aaa040 != null
+        ? { __state: "modified", aaa040: u.aaa040, aaa041: u.aaa041, aaa042: u.aaa042,
+            type: "2", atb930: u.atb930, aae001: u.aae001 }
+        : { __state: "new", aaa041: u.aaa041, aaa042: u.aaa042,
+            type: "2", atb930: u.atb930, aae001: u.aae001 };
+      await api.interaction("REQ-fea6979ce1c94df8bb7c167c6967751b",
+        { rows: [row], aae011: api.store.oper.aae011 });
+      ElMessage.success("保存成功。");
+      if (flSm.unit) await smPickUnit(flSm.unit);
+    } catch (e) { ElMessage.error(e.message); }
+  }
+
+  // ── ⑦b 工资实发 P5 银行报盘+P8 费用清单消费面 (283 批 T4; 旧 tddae_cont.js
+  //    doExpot :125-215/openDialog :98-124) ──
+  async function tddaeExport() {  // P5 旧 doExpot :125-215: 前置双门+8 分支 FileDownLoadServlet2
+    if (!tddae.sel.length) { ElMessage.warning("请选择结算单元"); return; }  // :128 verbatim
+    const row = tddae.sel[0];
+    if (Number(row.isempty) > 0) { ElMessage.warning("含有没有银行账号的人员，无法导出"); return; }  // :138
+    const bbb002 = String(row.bbb002 || "").substr(0, 2);  // 旧 :136 substr(0,2)
+    if (!bbb002) { ElMessage.warning("发放银行未填写，请先在结算单元中维护发放银行"); return; }  // :142
+    const u = (settleUnits.value || []).find(s => String(s.atb930) === String(row.atb930));
+    const atb931 = row.atb931 || (u && u.atb931) || "";
+    try {
+      const b = await fetch(`/wb/tddae-bank-export?atb930=${row.atb930}&atc931=${row.atc931}` +
+        `&atc937=${encodeURIComponent(String(row.atc937))}&bbb2=${encodeURIComponent(bbb002)}` +
+        `&atb931=${encodeURIComponent(atb931)}&aae011=${api.store.oper.aae011}`);
+      if (!b.ok) throw new Error("HTTP " + b.status);
+      const bl = await b.blob();
+      const cd = b.headers.get("Content-Disposition") || "";
+      const fn = decodeURIComponent((cd.match(/filename\*=UTF-8''([^;]+)/) || [])[1] ||
+        `${row.atc931}-银行报盘.xls`);
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(bl);
+      a.download = fn;
+      a.click(); URL.revokeObjectURL(a.href);
+      ElMessage.success("银行报盘已下载: " + fn);
+    } catch (e) { ElMessage.error("银行报盘导出失败: " + e.message); }
+  }
+  function tddaeFeelist() {  // P8 旧 openDialog :98-124(行点击蓝链→只读窗·无三键)
+    if (!tddae.sel.length) { ElMessage.warning("请选择结算单元"); return; }
+    const row = tddae.sel[0];
+    feelistOpen("tddae", { atb930: row.atb930, atc931: row.atc931, atc937: row.atc937 });
   }
 
   // ── ③ 导入工资审核 (tddg) ──
@@ -310,9 +461,9 @@
   }
 
   // ── ⑦ 工资实发 (tddae, td/d/ae·281 批 I033-tddae 池④整页补面) ──
-  // 旧蓝本 tddae_cont.js 374L+cont.jsp(148L): 主面 7 键本批 6 键活(银行报盘 P5=specialExport2
-  // 8 分支导出前后端双缺·报表池族本批不派随 I028 R2 窗族另批; 费用清单弹窗 P8=bdeb761c 报表
-  // 通道本批不派); 死条件三件(atc8m3 工资状态/aae136 确认可发放经办日期从/至 — 旧 JSP :63/:69/:75
+  // 旧蓝本 tddae_cont.js 374L+cont.jsp(148L): 主面 7 键全活(283 批 T4: 银行报盘 P5=8 分支
+  // /wb/tddae-bank-export·旧端 FileDownLoadServlet2 恒死四证见探针 run13; 费用清单 P8=只读窗
+  // R2 通道占位区候裁); 死条件三件(atc8m3 工资状态/aae136 确认可发放经办日期从/至 — 旧 JSP :63/:69/:75
   // div 无 jsid=doQuery 消费面死, 死件不继承不渲染); 网格 12 列(JSP :92-105)+form_2 ATC8G7
   // (JSP :125 默认当前 yyyyMM js:13)+多选 atc8m0 串拼通道(cont.js:317-319/:347-349 首行前导
   // 空格+尾逗号逐字对齐 — atc8m0 numeric, 旧端隐转容忍空白, 新端 ::numeric 同构)逐字对齐。
@@ -443,10 +594,76 @@
               note="PKG_费用结算.PRC_撤销结算 — 旧弹窗 doDel(tddd_dialog_compute.js:232): 已确认门+个人清欠门, 过则物理删目标月 TC93 行(桥单144 改接)">
               <el-button type="warning" plain :loading="stl.busy" @click="settleRun(true)">取消结算</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认(弹窗)" area="结算工作流" btn="费用清单"
+              note="旧弹窗 btn_view1(tddd_dialog_compute.js:24 connect/:75-134 doView1): 双门(atc93p 未通关拒+未选行拒)→tddd_dialog 费用清单窗(iframe 报表 bdeb761c+三键 确认/撤销/说明维护)(283 批 P12)">
+              <el-button type="primary" plain @click="feelistOpen('tddd', null)">费用清单</el-button>
+            </wb-dsf-tip>
           </el-form-item>
         </el-form>
         <pre class="log" v-if="stl.log">{{ stl.log }}</pre>
         <div class="kv">核对提交只置 atc93p='0'(已核对), 结算确认才置 atc93g='1'(已结算落账+折子扣款)</div>
+
+        <!-- ②b 费用清单窗 (283 批 T2/T3·旧 tddd_dialog: iframe 报表 bdeb761c + 三键) -->
+        <el-dialog v-model="fl.dlg" :title="fl.side === 'tddd' ? '费用清单' : '费用清单(只读)'" width="960px" top="4vh">
+          <div style="margin-bottom:8px;color:#909399;font-size:12px">
+            单元 {{ fl.unit }} · 费用年月 {{ fl.atc931 }} · 次第 {{ fl.atc937 }} · 结算月 {{ fl.aae002 }}
+            <span v-if="fl.side === 'tddd'">(写面三键)</span><span v-else>(tddae 只读·旧 tddae_dialog 无三键)</span>
+          </div>
+          <!-- R2 报表通道候裁占位区(183 验收 §三池候选口径·禁静默失踪): iframe 实挂待 R2 报表引擎裁决,
+               参数串先实组装展示=通道可达性候选方案呈报 -->
+          <div style="border:1px dashed #dcdfe6;padding:8px;background:#fafafa">
+            <div style="font-size:12px;color:#909399;margin-bottom:4px">报表通道(R2 候裁·参数串实组装): <code>{{ feelistChannel() }}</code></div>
+            <div style="font-size:12px;color:#909399">reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac · 候选: M15 服务端渲染直出 / M22 报表引擎桥接(183 验收 §三)</div>
+          </div>
+          <template #footer>
+            <template v-if="fl.side === 'tddd'">
+              <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用清单(弹窗)" area="费用清单窗" btn="费用清单确认"
+                note="旧 jsid_comfirm(tddd_dialog.js:44/:64-100 doConfirm): confirm 文案「确认后将不能再变更结算数据,是否继续?」→PRC_生成费用清单 lb='1'(第4参=atc931): TC93 六件套 aae214='1'+TB96 头+atc937='1' 联动 tc05/td04/ac10/tc07+个人清欠 tb97/tb9a">
+                <el-button type="primary" :loading="fl.busy" @click="feelistConfirm">费用清单确认</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用清单(弹窗)" area="费用清单窗" btn="撤销确认"
+                note="旧 jsid_cancle(tddd_dialog.js:40/:35-62 doCancle): 前端双门 aae314 过月拒+TC8V 冲减拒→PRC_生成费用清单 lb='2'(第4参=aae002): tb96 无行拒/tb98 垫付拒/tb9a 清欠拒→DELETE tb96+TC93 回'0'+联动复位">
+                <el-button type="warning" plain :loading="fl.busy" @click="feelistCancel">撤销确认</el-button>
+              </wb-dsf-tip>
+            </template>
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用清单(弹窗)" area="费用清单窗" btn="费用清单说明维护"
+              note="旧 id_qd(tddd_dialog.js:51/:24-34 doQdwh)→tddd_dialog_sm「维护费用清单说明」窗: 双页签 通用配置(AA04 type='1')+单位个性化(type='2' 选单元当月行·无则补空形)">
+              <el-button @click="smOpen">费用清单说明维护</el-button>
+            </wb-dsf-tip>
+            <el-button @click="fl.dlg = false">关 闭</el-button>
+          </template>
+        </el-dialog>
+
+        <!-- ②c 维护费用清单说明窗 (283 批 P15·旧 tddd_dialog_sm.jsp+sm.js: 双页签 AA04 写面) -->
+        <el-dialog v-model="flSm.dlg" title="维护费用清单说明" width="640px">
+          <el-tabs v-model="flSm.tab">
+            <el-tab-pane label="通用配置" name="common">
+              <el-form label-width="110px" size="small">
+                <el-form-item label="清单说明一"><el-input v-model="flSm.common.aaa041" style="width:70px"/></el-form-item>
+                <el-form-item label="清单说明二"><el-input v-model="flSm.common.aaa042" style="width:70px"/></el-form-item>
+                <el-form-item>
+                  <el-button type="primary" @click="smSaveCommon">保 存</el-button>
+                </el-form-item>
+              </el-form>
+            </el-tab-pane>
+            <el-tab-pane label="单位个性化" name="unit">
+              <el-form inline size="small">
+                <el-form-item label="结算单元">
+                  <el-select v-model="flSm.unit" filterable value-key="atb930" placeholder="选结算单元" style="width:220px" @change="smPickUnit">
+                    <el-option v-for="s in settleUnits" :key="s.atb930" :value="s" :label="s.atb930 + ' ' + s.atb931"/>
+                  </el-select></el-form-item>
+              </el-form>
+              <el-form v-if="flSm.unit" label-width="110px" size="small">
+                <el-form-item label="费用年月"><el-input v-model="flSm.urow.aae001" style="width:90px" disabled/></el-form-item>
+                <el-form-item label="清单说明一"><el-input v-model="flSm.urow.aaa041" style="width:70px"/></el-form-item>
+                <el-form-item label="清单说明二"><el-input v-model="flSm.urow.aaa042" style="width:70px"/></el-form-item>
+                <el-form-item>
+                  <el-button type="primary" @click="smSaveUnit">保 存</el-button>
+                </el-form-item>
+              </el-form>
+            </el-tab-pane>
+          </el-tabs>
+        </el-dialog>
       </el-tab-pane>
 
       <el-tab-pane name="tddg" label="导入工资审核">
@@ -625,7 +842,7 @@
 
       <el-tab-pane name="tddae" label="工资实发">
         <el-alert type="info" :closable="false" style="margin-bottom:10px"
-          title="工资实发(td/d/ae·281 批补面): 生成→核对状态(0 待确认→1 确认可发放→2 已发放)→提交财务。旧页死条件三件(工资状态/确认可发放经办日期从/至, div 无 jsid 消费面死)不渲染=死件不继承; 银行报盘+费用清单弹窗本批不派(报表池族随 I028 R2 窗族另批)。"/>
+          title="工资实发(td/d/ae·281 批补面+283 批 P5/P8 落定): 生成→核对状态(0 待确认→1 确认可发放→2 已发放)→提交财务→银行报盘/费用清单。旧页死条件三件(工资状态/确认可发放经办日期从/至, div 无 jsid 消费面死)不渲染=死件不继承。"/>
         <el-form inline size="small">
           <el-form-item label="结算单元名称">
             <el-select v-model="tddae.q.atb930" filterable clearable placeholder="选结算单元" style="width:220px">
@@ -666,8 +883,12 @@
             <el-button type="warning" @click="tddaeUpdate">更新工资发放年月</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询结果" btn="银行报盘"
-            note="旧活键 doExpot(cont.js:125-215 specialExport2 8 分支直查 TC93·兜底分支 substr='04' 缺陷)前后端双缺=本批不派(报表池族随 I028 R2 窗族另批)">
-            <el-button disabled>银行报盘</el-button>
+            note="旧活键 doExpot(cont.js:125-215): 三门(未选行/isempty>0 无银行账号/发放银行空)→specialExport2 8 分支(吉林3列/建设4列/交行·春城·农行·九台·中行6列/兜底工商3列硬编码 substr='04' 忠实)/FileDownLoadServlet2→HSSF xls; 新端 /wb/tddae-bank-export 同 8 分支+audit 留痕(283 批 T4 P5 落定)">
+            <el-button type="primary" plain @click="tddaeExport">银行报盘</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_dialog" area="查询结果" btn="费用清单"
+            note="旧行点击蓝链 openDialog(cont.js:98-124)→tddae_dialog 只读窗(:17-27 无三键·para 无 aab004_1): iframe 报表 bdeb761c 同 tddd 窗族; 新端键形=勾选行取首行开只读窗(283 批 T4 P8 落定·键形差异=装配面申报)">
+            <el-button plain @click="tddaeFeelist">费用清单</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询结果" btn="提交财务确认"
             note="PKG_财务.PRC_工资提交_批量 flag'1'(旧 cont.js:313-343): 勾选 atc8m0 串拼(首行前导空格+尾逗号逐字对齐)→逐行 ISEMPTY/ATC8M3>'1' 门→置'1'+经办六件; 查行失败行内块吞错跳行(旧 :1296-1298 行内块)">
@@ -684,11 +905,14 @@
     setup() {
       onMounted(onMountedAll);
       return { tab, salary, step, batchRows, onPick, run, stl, settleUnits, settleRun,
+        fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
+        smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
         tddb, tddbLoad, tddbDlg, tddbExport,
         tdix, tdixRun, tdixLoad,
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS,
-        tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc, TDDAECOLS, ATC8M3ZH,
+        tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,
+        tddaeExport, tddaeFeelist, TDDAECOLS, ATC8M3ZH,
         api, zh: WB.zh };
     },
   };

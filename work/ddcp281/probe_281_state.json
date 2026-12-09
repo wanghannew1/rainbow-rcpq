@@ -266,7 +266,8 @@
    "ok": true,
    "detail": {
     "pg_residue": 0,
-    "ora_residue": 0
+    "ora_residue": 0,
+    "verdict": "谓词=域段∪标签 atb931 LIKE '281%'(282 验收 Z0 课升格·指导方宽谓词复扫同形)"
    }
   }
  ],

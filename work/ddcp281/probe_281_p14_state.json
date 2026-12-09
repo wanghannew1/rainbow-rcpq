@@ -12,8 +12,8 @@
    "step": "SP0a_seq_floor",
    "ok": true,
    "detail": {
-    "floor_before": 10000002,
-    "floor_after": 10000002,
+    "floor_before": 10000004,
+    "floor_after": 10000004,
     "tc8m_max": 37690,
     "verdict": "seq_tc8m_atc8m0 37705<1e7 → RESTART 1e7(seq_offset 恒行·P1 生成行落保留域=可清场)"
    }
@@ -76,7 +76,7 @@
      "aae020": "吉林省彩虹人才开发咨询服务有限公司",
      "aae022": "410100000000"
     },
-    "gen_atc8m0": "10000003",
+    "gen_atc8m0": "10000005",
     "pre_gone": 0,
     "tc93_sync": [
      "FT1000/000",
@@ -185,7 +185,7 @@
      "aae020": "吉林省彩虹人才开发咨询服务有限公司",
      "aae022": "410100000000"
     },
-    "gen_atc8m0": "37550",
+    "gen_atc8m0": "37552",
     "pre_gone": 0,
     "tc93_sync": [
      "FT1000/000",
