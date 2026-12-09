@@ -65,7 +65,7 @@
       note: "TC90 工资账号(SERVICE); 固定过滤 aae100='1'(299 池② I032 P4: 旧 qs_1 员工弹窗 configId=tc90 无条件 setBindingVars aae100='1'——旧 QuickSearchConfig.xml tc90 节 @value 注入点实锚, 旧面只见在册员工 48,887 vs 新全量 53,017; 新侧工作台化=弹窗语义落网格面过滤, 形态改铸如实注记)",
       q: "REQ-470083e72d86488fb7a69019c3361af1",
       fixed: [{ c: "aae100", o: "eq", v: "1" }] },
-    { key: "df", label: "工资细项模板维护", page: "派遣工资 tddf_cont", note: "AA80 模板(SERVICE; doSaveAa80/81 路由在册); 明细域+模板弹窗+4 写键整腿=305 批 I023 P3(「通路备而 UI 缺」翻案·旧 tddf_cont.js 亲读): 行点击带出明细(aa81Store 显式传=301 候选序恒行·旧 doCheckSelect :187-:194 同构)+明细 6 列行内编辑承载形变(旧 jsp :49 rowEdit singleClickEdit)+保存/新增细项/删除细项/新增模板 4 键门链 verbatim+模板弹窗(修改支=旧 dialogData{} 唯一入口恒空不可达·REQ-tddf_dialog_addAa80-Q 死路径如实记); 主网格排序勘正 aae036→aaa802 desc=旧服务端 aa80Store_L.datastore.xml :123 orderby「aaa802 desc,aae036 desc」首键(305 考据·I023册 ⑤1「旧 ds 无排序键」系客户端层观察勘正·次键 aae036 QueryExecutor 单列形制不达=形制申报)", sort: "aaa802",
+    { key: "df", label: "工资细项模板维护", page: "派遣工资 tddf_cont", note: "AA80 模板(SERVICE; doSaveAa80/81 路由在册); 明细域+模板弹窗+4 写键整腿=305 批 I023 P3(「通路备而 UI 缺」翻案·旧 tddf_cont.js 亲读): 行点击带出明细(aa81Store 显式传=301 候选序恒行·旧 doCheckSelect :187-:194 同构)+明细 6 列行内编辑承载形变(旧 jsp :49 rowEdit singleClickEdit)+保存/新增细项/删除细项/新增模板 4 键门链 verbatim+模板弹窗(修改支=旧 dialogData{} 唯一入口恒空不可达·REQ-tddf_dialog_addAa80-Q 死路径如实记); 主网格排序勘正 aae036→aaa802 desc=旧服务端 aa80Store_L.datastore.xml :123 orderby「aaa802 desc,aae036 desc」首键(305 考据·I023册 ⑤1「旧 ds 无排序键」系客户端层观察勘正·次键 aae036 QueryExecutor 单列形制不达=形制申报〔单311 引擎多键扩形后**双键真形收编**=sort「aaa802,aae036」order「desc,desc」verbatim=旧 :123 形〕)", sort: "aaa802,aae036", order: "desc,desc",
       q: "REQ-tddf_cont-Q" },
     { key: "dc", label: "导入工资信息维护", page: "派遣工资 tddc_cont", note: "V_AB01_TB90_TB93 单位宽视图(旧 tddc 主网格 v_ab01_tb90_tb93Store_L 同款, 152 pin); /import/tddc 等价表单路线在册", sort: "aae036",
       q: "REQ-tddc_cont-tb90Store-Q", store: "v_ab01_tb90_tb93Store_L" },
@@ -147,7 +147,11 @@
     const q = {};
     if (g.f.col && g.f.val) q[g.f.mode === "like" ? g.f.col + "__like" : g.f.col] = g.f.val;
     // 时间倒序默认(用户口径'查询按时间倒序最新在前'); 无时间列页签(hq/dag)保持主键升序
-    if (t.sort && (!g.allCols.length || g.allCols.includes(t.sort))) { q.sort = t.sort; q.order = "desc"; }
+    // 单311 多键真形收编: t.sort 逗号分键逐键过列元数据(全键在册才下发·单键行为不变); t.order 逐位方向缺省 "desc"
+    if (t.sort) {
+      const ks = t.sort.split(",").map(s => s.trim()).filter(Boolean);
+      if (!g.allCols.length || ks.every(c => g.allCols.includes(c))) { q.sort = t.sort; q.order = t.order || "desc"; }
+    }
     // 高级组合条件 __f{i}c/o/v + __join(后端括号成组, 与快捷条件 AND 外层结合)
     const adv = g.adv.rows.filter(r => r.c && r.v !== "");
     adv.forEach((r, i) => { q["__f" + i + "c"] = r.c; q["__f" + i + "o"] = r.o; q["__f" + i + "v"] = r.v; });
@@ -471,8 +475,8 @@
     dfd.busy = true;
     try {
       const r = await api.iquery("REQ-tddf_cont-Q", { store: "aa81Store",
-        aaa800: String(sel.aaa800), sort: "aaa901", order: "asc",
-        page: String(dfd.page), pageSize: String(dfd.pageSize) }); // 排序=旧 aa81Store datastore orderby「aaa901,aae036」首键升序(次键单列形制不达=形制申报)
+        aaa800: String(sel.aaa800), sort: "aaa901,aae036", order: "asc,asc",
+        page: String(dfd.page), pageSize: String(dfd.pageSize) }); // 排序=旧 aa81Store datastore orderby「aaa901,aae036」双升 verbatim(applicationContext-aa81Store.datastore.xml:131·单311 引擎多键扩形后双键真形收编·306「次键单列形制不达」申报升格销账)
       dfd.rows = r.rows || []; dfd.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     dfd.busy = false;
@@ -823,7 +827,7 @@
               </el-table-column>
             </el-table>
             <wb-pager :page="dfd.page" :page-size="dfd.pageSize" :total="dfd.total"
-              hint="明细按 aaa901 升序=旧 aa81Store datastore orderby 首键(次键 aae036 单列形制不达=形制申报)"
+              hint="明细按 aaa901,aae036 双键升序=旧 aa81Store datastore orderby「aaa901,aae036」verbatim(单311 双键真形收编)"
               @change="(p, s) => dfdLoad(p, s)"/>
           </div>
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>

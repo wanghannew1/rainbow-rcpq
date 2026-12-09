@@ -29,6 +29,17 @@ import org.springframework.stereotype.Component
  *   { "sort": "aae036", "order": "desc" } → 排序列(白名单校验)+方向(缺省 desc, 用户口径
  *                                          '查询按时间倒序最新在前'); 主键升序作次序垫底
  *                                          (同刻度行跨页不重不漏)
+ *   { "sort": "aaa802,aae036",            → 多键排序(单311 引擎扩形·306 裁②既立候单): 逗号
+ *     "order": "desc,desc" }                分键逐键白名单校验(任一键非法=该键静默丢弃·沿用
+ *                                          单键非法列静默丢弃保守面·全非法回退主键序), 方向
+ *                                          逐位对应 order 逗号分向(缺位缺省 desc 同现口径·
+ *                                          order 单值=广播全键);
+ *                                          NULLS LAST 逐键施加(desc 键显式 NULLS LAST·asc
+ *                                          键 PG 缺省即 NULLS LAST 同向)=单键形逐键推广;
+ *                                          旧源真形=服务端 datastore.xml 非 pages ds.js
+ *                                          (306 排序勘正·多键仅 aa80Store_L :123
+ *                                          「aaa802 desc,aae036 desc」+aa81Store :131
+ *                                          「aaa901,aae036」双升两件); 主键垫底仍缀末
  *   { "__f{i}c/__f{i}o/__f{i}v": ... }    → 组合条件第 i 行(列/操作/值), i 从 0;
  *   { "__join": "and"|"or" }              → 组合条件行间关系(缺省 and), 整组括号后与
  *                                          快捷条件按 AND 外层结合
@@ -56,6 +67,9 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
         var pageSize = DEFAULT_PAGE_SIZE
         var sortCol: String? = null
         var orderDesc = true
+        // 单311 多键扩形: 逗号分键列表(逐键白名单)+逐位方向表(true=desc)
+        var sortKeys: List<String>? = null
+        var orderDirs: List<Boolean>? = null
         var joinOr = false
         val advParts = mutableMapOf<Int, MutableMap<String, String>>()
         val fxParts = mutableListOf<Pair<String, List<Any>>>()
@@ -64,8 +78,21 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
             when {
                 key == "page" -> page = value.toIntOrNull()?.coerceAtLeast(1) ?: 1
                 key == "pageSize" -> pageSize = value.toIntOrNull()?.coerceIn(1, pageSizeCap) ?: DEFAULT_PAGE_SIZE
-                key == "sort" -> sortCol = value.takeIf { validCols.containsKey(it) }
-                key == "order" -> orderDesc = !value.equals("asc", ignoreCase = true)
+                key == "sort" -> {
+                    // 单311 多键扩形(306 裁②): 逗号分键逐键白名单(非法键静默丢弃=单键同保守面
+                    // ·全非法 takeIf 空→null 回退主键序); 单键形收敛原路径(兼容硬约束=行为逐字不变)
+                    sortKeys = value.split(",").map { it.trim() }.filter { it.isNotEmpty() }
+                        .take(MAX_SORT_KEYS).filter { validCols.containsKey(it) }.takeIf { it.isNotEmpty() }
+                    sortCol = sortKeys?.singleOrNull()
+                }
+                key == "order" -> {
+                    orderDesc = !value.equals("asc", ignoreCase = true)
+                    // 方向表: 有逗号逐位对应 sort 键序; 单值广播全键(order="asc" 多键=全升·旧
+                    // datastore 双升真形第二表达通道); 未传 order 保持 null=逐键缺省 desc(现口径
+                    // ·多键分支 getOrNull ?: true 同兜); 单键路径仍走 orderDesc(=orderDirs[0] 恒等
+                    // ·兼容硬约束)
+                    orderDirs = value.split(",").map { !it.trim().equals("asc", ignoreCase = true) }
+                }
                 key == "__join" -> joinOr = value.equals("or", ignoreCase = true)
                 key == "__fx" -> parseFx(value, validCols, fxParts)
                 ADV_RE.matchEntire(key) != null -> {
@@ -137,6 +164,20 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
 
         val whereSql = if (where.isEmpty()) "" else " WHERE " + where.joinToString(" AND ")
         val orderSql = when {
+            // 多键形(单311): 逐键方向(缺位缺省 desc)+NULLS LAST 逐键施加(desc 显式·asc PG 缺省
+            // 同向 NULLS LAST)=单键形逐键推广; 主键垫底仍缀末(跨页不重不漏)
+            sortKeys != null && sortKeys!!.size > 1 -> " ORDER BY " + sortKeys!!.mapIndexed { i, c ->
+                val dirs = orderDirs
+                // 方向三态: 未传=null→逐键缺省 desc(现口径)/单值=广播全键(order="asc" 多键=全升·
+                // 旧双升真形第二表达通道)/逗号多位=逐位对应(缺位缺省 desc)。run1 实证: 单值形若
+                // 走 getOrNull(i) 键 1 起即落缺省 desc=广播失效(probe311 R7 逮住·已修)
+                val desc = when {
+                    dirs == null -> true
+                    dirs.size == 1 -> dirs[0]
+                    else -> dirs.getOrNull(i) ?: true
+                }
+                "$c ${if (desc) "DESC NULLS LAST" else "ASC"}"
+            }.joinToString(", ") + (if (pks.isNotEmpty()) ", " + pks.joinToString(", ") else "")
             sortCol != null -> " ORDER BY $sortCol ${if (orderDesc) "DESC NULLS LAST" else "ASC"}" +
                 (if (pks.isNotEmpty()) ", " + pks.joinToString(", ") else "")
             pks.isNotEmpty() -> " ORDER BY " + pks.joinToString(", ")
@@ -165,6 +206,9 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
 
         /** __in/__nin 值域上限(防滥用) */
         const val MAX_IN_VALUES = 50
+
+        /** 多键排序键数上限(单311 防滥用·白名单已防注入, 上限防 ORDER BY 恶意膨胀) */
+        const val MAX_SORT_KEYS = 8
 
         /** __fx 固定过滤组 JSON 解析([{c,o,v} 行]; 恶形整组丢弃=与快捷条件静默丢弃同保守面) */
         private val FX_JSON = com.fasterxml.jackson.databind.ObjectMapper()
