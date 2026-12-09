@@ -27,9 +27,13 @@
       g: { t: "AA94 社保参数", store: "aa94Store", q: "REQ-tdgb_cont-aa94Store-Q", save: "REQ-tdgb_cont-aa94Store-Save",
         pk: "aaa940", cols: ["aaa941", "aaa100", "aaa942", "aaa943", "aaa944", "aaa945", "aaa946", "aaa947"] } },
     tdgc: { label: "报减异动期", page: "td/g/c tdgc_cont", area: "(页首)",
-      note: "AA95 属地异动截止日(1 社保/2 费用); 网格+表单双 store 同源(旧端 aa95Store_grid/form)",
-      g: { t: "AA95 异动期", store: "aa95Store_grid", q: "REQ-tdgc_cont-aa95Store-Q", save: "REQ-tdgc_cont-aa95Store-Save",
-        pk: "aaa950", cols: ["aaa100", "aaa101", "aaa951", "aaa952"] } },
+      note: "AA95 属地异动截止日(1 社保/2 费用); 双页签分段活过滤=旧 doQuery :67/:73 双 store 分段 aaa952='1'/'2'(299 池② I017 P4: 原 GRIDS 无 fixed 致分段语义丢失·行数碰巧同 3 系全表小表; 与 tdgh/tdgi aaa991 fixed 已随迁相反如实分记→dual 两实例 fixed 绑参承接; 网格+表单双 store 同源旧端 aa95Store_grid/form)",
+      dual: [
+        { t: "AA95 社保段(aaa952='1')", store: "aa95Store_grid", q: "REQ-tdgc_cont-aa95Store-Q", save: "REQ-tdgc_cont-aa95Store-Save",
+          pk: "aaa950", fixed: { aaa952: "1" }, cols: ["aaa100", "aaa101", "aaa951", "aaa952"] },
+        { t: "AA95 费用段(aaa952='2')", store: "aa95Store_grid", q: "REQ-tdgc_cont-aa95Store-Q", save: "REQ-tdgc_cont-aa95Store-Save",
+          pk: "aaa950", fixed: { aaa952: "2" }, cols: ["aaa100", "aaa101", "aaa951", "aaa952"] },
+      ] },
     tdgg: { label: "平均工资基数", page: "td/g/g tdgg_cont", area: "结果列表",
       note: "AA98 类别(社保/省公积金/市公积金/省医保/市医保/省工伤/市工伤); 9 新增键=旧端映射 Q(同夹具表单), 卷 49 实测",
       g: { t: "AA98 基数区间", store: "aa98Store_list", q: "REQ-tdgg_cont-query", save: "REQ-tdgg_cont-update",
@@ -274,8 +278,11 @@
     st.azad.busy = true; st.azad.page = page || 1;
     st.azad.pageSize = size || st.azad.pageSize || 10;
     try {
+      // 299 池② I067 P4: 旧 doQuery 硬拼 parentid<>'$$$$$$$'(azad_cont.js doQuery 实文:
+      // createCondition("root_1_1","parentid<>'$$$$$$$')")→__fx 绑参组(根单位行不显示=旧同款)
       const r = await iquery("REQ-azad_cont-ab01Store-Query",
-        Object.assign({ store: "ab01Store_QueryList", page: String(st.azad.page), pageSize: String(st.azad.pageSize) }, st.azad.q));
+        Object.assign({ store: "ab01Store_QueryList", page: String(st.azad.page), pageSize: String(st.azad.pageSize),
+          __fx: JSON.stringify([{ c: "parentid", o: "ne", v: "$$$$$$$" }]) }, st.azad.q));
       st.azad.rows = r.rows || []; st.azad.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.azad.busy = false;
@@ -287,12 +294,30 @@
     st.tdaa.busy = true; st.tdaa.page = page || 1;
     st.tdaa.pageSize = size || st.tdaa.pageSize || 10;
     try {
-      const r = await iquery("REQ-tdaa_cont-tb90Store-Q", { store: "tb90Store", page: String(st.tdaa.page), pageSize: String(st.tdaa.pageSize) });
+      // 299 池② I081 P3: 旧 page_init :35-36 qs_1 硬拼「atb90r = '1' and atb90t='1' and
+      // atb90p <> '0'」(暂存协议域=picker 可选集)→工作台网格面 __fx 绑参(形态改铸如实注记:
+      // 旧面无主网格, picker 语义落网格=旧面只见暂存行的语义保持)
+      const r = await iquery("REQ-tdaa_cont-tb90Store-Q", { store: "tb90Store", page: String(st.tdaa.page), pageSize: String(st.tdaa.pageSize),
+        __fx: JSON.stringify([{ c: "atb90r", o: "eq", v: "1" }, { c: "atb90t", o: "eq", v: "1" }, { c: "atb90p", o: "ne", v: "0" }]) });
       st.tdaa.rows = r.rows || []; st.tdaa.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.tdaa.busy = false;
   }
+  // 299 池② I081 P4: qsSelect 四分支状态守卫(旧 tdaa_cont.js :56-96 实文逐字)——
+  // '1'/'暂存' 之外的行按四文案拦截不载表单(与 P3 过滤互补: 过滤防漏选, 守卫防误选)
+  const TDAA_GUARDS = [
+    { m: r => r.atb90r == "2" || r.atb90r == "提交审核",
+      t: "该单位派遣协议信息已经提交待审核，不能进行修改。" },
+    { m: r => (r.atb90r == "3" || r.atb90r == "审核通过（生效）") && r.atb90p == "0",
+      t: "该单位派遣协议续签提交审核中，不能进行修改。" },
+    { m: r => r.atb90r == "3" || r.atb90r == "审核通过（生效）",
+      t: "该单位派遣协议信息已经审核通过，不能进行修改，如需修改请到协议信息变更模块操作。" },
+    { m: r => r.atb90r == "4" || r.atb90r == "审核不通过（打回）",
+      t: "该单位派遣协议信息已被打回，请到审核信息处理模块操作。" },
+  ];
   function pickTdaa(row) {
+    const gd = TDAA_GUARDS.find(g => g.m(row));
+    if (gd) { ElMessage.error(gd.t); return; }
     st.tdaa.sel = row; st.tdaa.form = {};
     TB90COLS.forEach(c => { st.tdaa.form[c] = row[c] != null ? String(row[c]) : ""; });
   }
@@ -525,8 +550,12 @@
   async function tdacQueryDlg() {
     st.tdac.qq.open = true; st.tdac.qq.busy = true;
     try {
+      // 299 池② I083 P4: 旧 page_init :16 qs_1 预置过滤 verbatim「atb90r <> '5' and
+      // atb90p <> '0' and aae100='1'」→查询弹窗 __fx 绑参(probe213d 936 全量恰证之缺补齐)
       const r = await iquery("REQ-tdac_dialog_query-tb90Store-Q",
-        Object.assign({ store: "tb90Store_query" }, st.tdac.qq.q));
+        Object.assign({ store: "tb90Store_query",
+          __fx: JSON.stringify([{ c: "atb90r", o: "ne", v: "5" }, { c: "atb90p", o: "ne", v: "0" }, { c: "aae100", o: "eq", v: "1" }]) },
+          st.tdac.qq.q));
       st.tdac.qq.rows = r.rows || [];
     } catch (e) { st.tdac.qq.rows = []; }
     st.tdac.qq.busy = false;

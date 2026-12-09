@@ -132,8 +132,8 @@
 | P15 | 清单说明维护 | id_qd→sm［dialog.js:51/:24-34；sm.js:16/:19/:20-21, AA04］ | 无（随 P12） | ④旧有新无 | 缺口随 P12 |
 | P16 | 备注 | 备注 btn_bz→bz［compute.js:39/:304-317；bz.js:37/:54-75, TC93 备注列］ | 无 | ④旧有新无 | **缺口申报候二阶段** |
 | P17 | 保险补差明细（含批量不予补退） | jsid_bxmx→view2［compute.js:40/:332-345；view2.js 8 connect＋PRC_批量不予补退 ×3 :38/:60/:82＋REQ-9c9aa523 :110/:127, AC10］ | 无前端（/proc 在册 TdSettleMisc.kt:706） | ④旧有新无 | **缺口申报候二阶段** |
-| P18 | 保险补缴明细（只读） | jsid_bxbjmx→view3［:41/:346-359, REQ-a21339fb］ | 无 | ④旧有新无 | 查询面缺口（A45 批次同族） |
-| P19 | 扣税明细（只读） | jsid_ksmx→view4［:42/:360-373, REQ-0f4468ee］ | 无 | ④旧有新无 | 查询面缺口（A45 同族） |
+| P18 | 保险补缴明细（只读） | jsid_bxbjmx→view3［:41/:346-359, REQ-a21339fb］ | salary.js tddb 页签 bxbjmx 弹窗（REQ-a21339fb 同号只读明细） | ④旧有新无→**已实施候验**（299 批） | 已实施候验（299 批摘池·清册 P18 行随动） |
+| P19 | 扣税明细（只读） | jsid_ksmx→view4［:42/:360-373, REQ-0f4468ee］ | salary.js tddb 页签 ksmx 弹窗（REQ-0f4468ee 同号只读明细） | ④旧有新无→**已实施候验**（299 批） | 已实施候验（299 批摘池·清册 P19 行随动） |
 | P20 | 合计条 | 查询合计 sum(atc93bf/atc93z1)［compute.js:528-530］ | 无 | ④旧有新无 | 展示件缺口（随 P6-P8 批次） |
 | P21 | 保险差异说明 | jsid_bxsm［connect :37 活但 js:36 display='none' 隐藏］ | 无 | ⑥旧死新无 | **(c) 死面结案**（静态 js:36＋运行时探针 hidden_confirmed 双证） |
 | P22 | 结算信息维护 | jsid_mod［compute.jsp 零元素＋connect :38 注释死］ | 无 | ⑥旧死新无 | **(c) 死面结案**（双锚＋运行时 absent_confirmed） |
@@ -162,6 +162,7 @@ P7×1＋P8×1＋P9×1＋P10×1＋P11×1＋P12×1＋P16×1＋P17×1＋P18×1＋P1
 - **实弹**：probe_ddcp283 run15/16 幂等双跑 VERDICT PASS（48 PASS+12 CMP-OK：S 链 P13 确认态 TB96 头+TC93 六件套九行+TC05 联动双侧 CMP/P14 双门三态/P15 AA04 双页签写读/O 链 8091 重放对称含 O08 P5 恒死实拍 8 支）；norm283 真跑+pg-only 双 PASS 4/4（ddcp257_norm 血统）；smoke_fee283 run4 33/33；三绿 284 前缀全鲜（work/284_e2e_*.log）。
 
 ## ④ 判定（完整句，每句回指③.9）
+- 〔299 批回执 300：②P18/P19 已实施摘池＝2 行（bxbjmx/ksmx 只读明细弹窗）〕
 
 1. 旧主面「查询/清空条件」两键在新侧收窄为结算单元下拉（P1）——通道通路替换，59 列单元网格浏览
    面暂缺，随 A45 查询面批次候二阶段；「导出应发花名册」的下载面（tddd_export_hmc）暂缺（P2），

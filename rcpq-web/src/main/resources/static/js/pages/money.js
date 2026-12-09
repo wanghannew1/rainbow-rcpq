@@ -129,6 +129,38 @@
     } catch (e) { /* 列表失败不阻断导入 */ }
   }
 
+  // ── tdly 主面查询条件件 (单299 池② I139 P20·旧 tdly_cont.js doQuery :21-36 亲读) ──
+  // REQ-376802645ecf424583ec804a52ef92f6+tb97Store_1 同号直用; 固定 aae011=经办(:23 硬拼
+  // verbatim→__fx 绑参·桥单136 收敛面同语义); 条件: aae036_b ge(:11 进页预填当前日)·
+  // aae036_e lt+(JSP :54 meta sqlopera'<+'→DataStore.js:203-205 vts+86400000 再'<'=
+  // 客户端 +1day 同义转译)·aab004 rlike(STR 'v%' 前缀·DataStore.js:166-170 → __like 同形);
+  // order atb970 asc(:26 verbatim→sort/order)。旧重置=page_init :9-12 双日期回填当前日。
+  const aq = reactive({ d1: "", d2: "", aab004: "", rows: [], busy: false,
+    page: 1, total: 0, pageSize: 10 });
+  const _dstr = (d) => d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")
+    + "-" + String(d.getDate()).padStart(2, "0");
+  function arrPreset() { // 旧 page_init :10/:18 双日期预填当前日(重置同形)
+    aq.d1 = _dstr(new Date()); aq.d2 = _dstr(new Date());
+  }
+  arrPreset();
+  async function arrLoad(page, size) {
+    aq.busy = true; aq.page = page || 1; aq.pageSize = size || aq.pageSize || 10;
+    const fx = [{ c: "aae011", o: "eq", v: api.store.oper.aae011 || "" }];
+    if (aq.d1) fx.push({ c: "aae036", o: "ge", v: aq.d1 });
+    if (aq.d2) { const e = new Date(aq.d2); e.setDate(e.getDate() + 1);
+      fx.push({ c: "aae036", o: "lt", v: _dstr(e) }); } // '<+' 同义转译(↑)
+    try {
+      const r = await api.iquery("REQ-376802645ecf424583ec804a52ef92f6", Object.assign({
+        store: "tb97Store_1", sort: "atb970", order: "asc",
+        __fx: JSON.stringify(fx), aab004__like: aq.aab004,
+        page: String(aq.page), pageSize: String(aq.pageSize) }));
+      aq.rows = r.rows || []; aq.total = r.totalCount || 0;
+      arrivals.value = aq.rows; // 认领池/删除键共用行源(与 /wb/arrivals 面同消费)
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+    aq.busy = false;
+  }
+  function arrReset() { arrPreset(); aq.aab004 = ""; arrLoad(1); }
+
   // ===== 到账认领(桥单136: 旧 td/l/d 到账(个人转账确认) 工作台化) =====
   const cl = reactive({ kw: "", emp: null, log: "", busy: false });
   const claimPool = ref([]); const claimed = ref([]);
@@ -404,16 +436,28 @@
       </el-table>
       <pre class="log" v-if="cl.log">{{ cl.log }}</pre>
 
-      <h4>最近到账 (TB97 前 50, 本经办人)</h4>
-      <el-form inline>
+      <h4>最近到账 (TB97·本经办人·I139 P20 条件件)</h4>
+      <el-form inline size="small">
+        <!-- 单299 池② I139 P20: tdly doQuery 条件件(aae036_b/aae036_e/aab004 rlike 前缀) -->
+        <el-form-item label="经办日期从"><el-date-picker v-model="aq.d1" type="date" value-format="YYYY-MM-DD" style="width:120px"/></el-form-item>
+        <el-form-item label="至"><el-date-picker v-model="aq.d2" type="date" value-format="YYYY-MM-DD" style="width:120px"/></el-form-item>
+        <el-form-item label="派遣单位名称"><el-input v-model="aq.aab004" style="width:160px"/></el-form-item>
         <el-form-item>
+          <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="查询条件" btn="查询"
+            note="doQuery(tdly_cont.js:21-36): REQ-376802645 同号直用·aae011=经办固定(__fx 绑参)·aae036 区间('<+'→+1day 同义转译)·aab004 前缀 like(rlike STR 'v%' 同形)·atb970 asc">
+            <el-button type="primary" :loading="aq.busy" @click="arrLoad(1)">查询</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="查询条件" btn="重置"
+            note="旧 page_init :9-12 重置形=双日期回填当前日(:10/:18 setValue verbatim)">
+            <el-button @click="arrReset">重置</el-button>
+          </wb-dsf-tip>
           <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="网格1" btn="删除"
             note="旧 doDel: 守卫 atb972>0 已核销不可删(无 dstatus 限定)→DSTATUS='-1' 逻辑删; 报『有的已核销欠费，无法批量删除!』">
             <el-button size="small" type="danger" plain :disabled="cl.busy" @click="arrivalDelete">删除选中</el-button>
           </wb-dsf-tip>
         </el-form-item>
       </el-form>
-      <el-table :data="arrivals" size="small" border :height="tH(300)" @selection-change="onArrivalSel">
+      <el-table :data="arrivals" size="small" border :height="tH(300)" @selection-change="onArrivalSel" v-loading="aq.busy">
         <el-table-column type="selection" width="42"/>
         <el-table-column prop="atb970" label="到账号" width="90"/>
         <el-table-column label="日期" width="100">
@@ -425,6 +469,7 @@
         <el-table-column prop="atb972" label="个人缴" width="90"/>
         <el-table-column prop="atb973" label="合计" width="90"/>
       </el-table>
+      <wb-pager :page="aq.page" :page-size="aq.pageSize" :total="aq.total" @change="(p, s) => arrLoad(p, s)"/>
       <h4>最近发票 (TB99 前 50)
         <wb-dsf-tip menu="收款(到账核销)" page="td/l/b 发票管理" area="已开发票列表" btn="删除"
           note="旧 tdlb_cont.js doDel(:66-101): confirm「请确认是否删除此发票信息?」逐字→逐行 count dstatus='1' 已开票拦「被选中的发票信息有的已开具发票，无法批量删除!」(整批不落库)→dstatus='-1' 逻辑删→REQ-38a9f80e 保存「保存成功!」; 新=服务端守卫前置+IN 批量逻辑删(通路形状有意差异备案, 179/P3)">
@@ -443,6 +488,7 @@
     setup() {
       onMounted(() => { loadLists(); loadClaim(); });
       return { arr, inv, arrRows, invRows, arrivals, invoices, arriveRun, invoiceRun,
+        aq, arrLoad, arrReset, // I139 P20 tdly 主面查询条件件(单299 池②)
         bk, banks: BANKS, curBank, onBankFile, pickBankFile,
         uploadBank, checkBank, commitBank, downloadBankTemplate, bankExport, api,
         cl, claimPool, claimed, searchEmp, claimConfirm, claimUnconfirm, arrivalDelete,

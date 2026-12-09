@@ -25,6 +25,7 @@
 
   const rp = reactive({ ym: "202611", kind: "social", aab001: null, aaa030: null, bqOnly: false,
     aaa020: "", log: "", busy: false,
+    tjf: { aac002: "", aac003: "" },   // 299 批 I107 P3: tj06 行级过滤域(姓名/身份证, 旧 form_1 五条件之二)
     dfRows: [], dfBusy: false, dfLog: "" });
   const units = ref([]); const heads = ref([]); const heads2 = ref([]);
   const headsMaster = ref([]);   // 户头主档案兜底(hz/heads 未推送月时合并源)
@@ -64,7 +65,10 @@
     if (cur().tj06) {
       if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("先选户头与参保属地"); return; }
       try {
-        detailRows.value = (await api.wb(`/yue/tj0c2?ym=${rp.ym}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}`)) || [];
+        const f = rp.tjf;   // I107 P3: 姓名/身份证条件随查询(空=省略, 端点绑参)
+        detailRows.value = (await api.wb(`/yue/tj0c2?ym=${rp.ym}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}` +
+          (f.aac002 ? `&aac002=${encodeURIComponent(f.aac002)}` : "") +
+          (f.aac003 ? `&aac003=${encodeURIComponent(f.aac003)}` : ""))) || [];
         rows.value = [];
         rp.log = `应缴费明细 ${detailRows.value.length} 行(生成走【重建】)`;
       } catch (e) { ElementPlus.ElMessage.error(e.message); }
@@ -136,6 +140,36 @@
     } catch (e) { ElementPlus.ElMessage.error(e.message); }
   }
 
+  // ---- 299 池② I093 P4: 保险差异说明查询面(旧 tdcba tab1·doQuerySb tdcba_cont.js :135-167) ----
+  // store=tc07_listStore + REQ-c8cef43ed596431c83ede5d7aa96d0b7 同号直用; grid_1 六 cells
+  // (JSP :77-84 verbatim: atb931/aac002/aac003 + aaa111/aaa031/comm_2 900px)。
+  // form_1.validate() 门不可达(JSP :44-59 无 required 实锚, tdcbi/tddaf 同族照抄无门);
+  // 条件件与主面共用 rp.ym/rp.aaa030/rp.aaa020(旧 form_1 即 tab1/tab2 共用同一形态)。
+  const SB_COLS = ["atb931", "aac002", "aac003", "aaa111", "aaa031", "comm_2"];
+  const sb = reactive({ rows: [], busy: false, page: 1, total: 0, pageSize: 10 });
+  function sbQuery(page, size) {
+    sb.page = page || sb.page || 1; if (size) sb.pageSize = size;
+    const conds = [
+      { c: "comm_2", o: "nn" },                              // :147 直拼 " comm_2 is not null " → __fx nn 无值谓词(299 A45 架构件)
+      { c: "aae003", o: "eq", v: String(rp.ym || "") },      // :148-150 业务年月值错位写 aae003 列(label≠列 照抄+勘正候裁)
+      { c: "aaa030", o: "eq", v: rp.aaa030 == null ? "" : String(rp.aaa030) },  // :151-153
+      { c: "aaa110", o: "eq", v: String(rp.aaa020 || "") },  // :154-156 区划值错位写 aaa110 列(照抄+勘正候裁)
+    ].filter(x => x.o === "nn" || (x.v !== "" && x.v != null));
+    const p = { store: "tc07_listStore", page: String(sb.page), pageSize: String(sb.pageSize),
+      sort: "atc900", order: "asc" };                        // :157 "order by atc900" 同形(pk 垫底=引擎增强)
+    if (conds.length) p.__fx = JSON.stringify(conds);
+    sb.busy = true;
+    api.iquery("REQ-c8cef43ed596431c83ede5d7aa96d0b7", p).then(resp => {
+      sb.rows = resp.rows || []; sb.total = resp.totalCount || 0; sb.busy = false;
+    }).catch(e => { ElementPlus.ElMessage.error(e.message); sb.busy = false; });
+  }
+  function sbReset() { // doResetSb :168-180 语义: 年月→当前月+区划→长春+户头清空(doClearAa03Bz :179), 仅清条件不重查
+    const d = new Date();
+    rp.ym = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0");
+    rp.aaa020 = "220100000000";   // :177 吉林省长春市
+    rp.aaa030 = null;
+  }
+
   const numCols = ref([]);
   function pick(row, keys) {
     const out = [];
@@ -178,6 +212,14 @@
           <el-select v-model="rp.aaa020" clearable style="width:200px">
             <el-option v-for="d in districts" :key="d.id" :value="d.id" :label="(d.label || '') + ' ' + d.id"/>
           </el-select>
+        </el-form-item>
+        <!-- 299 批 I107 P3: tj06 行级过滤域两件(旧 tdcbj_cont.jsp :59-:68 form_1 renderType
+             aac003/aac002 亲读; 查询走 查询台账/重建 共用 load(), 条件空省略) -->
+        <el-form-item v-if="cur().tj06" label="姓名">
+          <el-input v-model="rp.tjf.aac003" style="width:100px" clearable/>
+        </el-form-item>
+        <el-form-item v-if="cur().tj06" label="身份证号">
+          <el-input v-model="rp.tjf.aac002" style="width:150px" clearable/>
         </el-form-item>
         <el-form-item>
           <wb-dsf-tip menu="员工异动/补退费管理(六险种)" :page="cur().page"
@@ -252,6 +294,32 @@
         <el-table-column prop="zzz019" label="业务员" width="90"/>
         <el-table-column prop="aae036" label="经办时间" width="150"/>
       </el-table>
+
+      <!-- 299 池② I093 P4: 保险差异说明查询面(旧 tdcba tab1·grid_1 六 cells JSP :77-84 verbatim) -->
+      <div v-if="rp.kind === 'medical'" style="margin-top:16px">
+        <h4>保险差异说明查询 (旧 tdcba tab1 · TC07_LIST)</h4>
+        <div style="margin-bottom:8px">
+          <wb-dsf-tip menu="员工异动/补退费管理(六险种)" page="td/c/ba 市医保月转款情况(8)" area="tab1 保险差异说明" btn="查询"
+            note="旧 doQuerySb tdcba_cont.js :135-167: fixed「 comm_2 is not null 」直拼→__fx nn 绑参承接(299 A45 架构件); 业务年月值错位写 aae003 列(:149)/区划值错位写 aaa110 列(:155)=旧 label≠列 照抄+列语义勘正候裁; form_1.validate() 门不可达(JSP 无 required 实锚); order by atc900(:157)→sort asc 同形; REQ-c8cef43ed596431c83ede5d7aa96d0b7/tc07_listStore 同号直用">
+            <el-button type="primary" size="small" :loading="sb.busy" @click="sbQuery(1)">查询</el-button>
+          </wb-dsf-tip>
+          <el-button size="small" @click="sbReset">重置</el-button>
+          <span class="kv">重置=doResetSb :168-180: 年月→当前月+区划→长春+户头清空, 仅清条件不重查(旧另切回 tab1=新面无内嵌页签无对应); 旧 page_init 预置户头 1/吉林省彩虹(:189-190)=新面无预置(既有 yue 行为维持·申报); 转款汇总键(reportId a96e2fdd :130)=报表引擎池挂账</span>
+        </div>
+        <el-table :data="sb.rows" size="small" border :height="tH(300)">
+          <el-table-column v-for="c in SB_COLS" :key="c" :prop="c"
+            :min-width="c === 'comm_2' ? 460 : (c === 'atb931' ? 200 : (c === 'aac002' ? 150 : 110))"
+            show-overflow-tooltip>
+            <template #header>
+              <div style="line-height:1.15;padding:1px 0">
+                <div>{{ zh(c) }}</div>
+                <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <wb-pager :page="sb.page" :page-size="sb.pageSize" :total="sb.total" @change="(p, s) => sbQuery(p, s)"/>
+      </div>
     </div>`,
     setup() {
       // 顶层 onMounted 无组件实例=永不触发(Vue 生产版静默 no-op), 加载放 setup 内直调
@@ -260,6 +328,7 @@
       return { rp, LINES, units, heads, districts, rows, detailRows, cur,
         loadHeads, rebuild, load, loadDetail, confirm, stTag,
         bqNum, bqSum, bqRows, dfCreate, dfLoad,
+        sb, SB_COLS, sbQuery, sbReset,
         ttypeLabel: (t) => TTYPE_LABEL[t] || (t || "-") , zh: WB.zh };
     },
   };

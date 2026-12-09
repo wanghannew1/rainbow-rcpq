@@ -145,7 +145,8 @@
     rows2: [], sel2: [], busy2: false, page2: 1, total2: 0, size2: 10,
     // f3.atb912 默认 '4'=不通过待处理行(旧 tdae_cont.js:13 页初始化/:58 doReset 双锚 setValue('4');
     // 123 验收 §四.4 裁决改'4'并入桥单 121 范围——默认'3'开屏见已审行=工作流颠倒)
-    f3: { atb911: "", atb912: "4", aae019: "", aab004: "" },
+    f3: { atb911: "", atb912: "4", aae019: "", aab004: "", aab00e: "",
+      bd1: "", bd2: "", ed1: "", ed2: "" }, // 单299 池② I085 P7: +组别+审核/提交经办日期区间
     rows3: [], sel3: [], busy3: false, page3: 1, total3: 0, size3: 10,
     rows3: [], sel3: [], busy3: false,
     dlg: null, dlgRows: {}, dlgRowsAll: {}, dlgForm: { atb913: "", aae013: "" }, dlgBusy: false,
@@ -589,12 +590,27 @@
   }
 
   // ── tdae 审核信息处理 ──
+  // I085 P7 日期区间 '<+' 同义转译(旧 JSP meta sqlopera'<+'→DataStore.js:203-205 vts+86400000
+  // 再'<'=客户端 +1day; ge/>=' 直用)——QueryExecutor 无 col__ge 形参→组合条件 __f{i} 通道
+  // (and 结合·整组括号)承载。bae036/aae036=DATE(jdbcType 91·xa-metadata 实拍)。
+  const _dPlus1 = (s) => { const d = new Date(s); d.setDate(d.getDate() + 1);
+    return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")
+      + "-" + String(d.getDate()).padStart(2, "0"); };
   async function load3(page, size) {
     st.page3 = page || 1; if (size || !st.size3) st.size3 = size || 10; st.busy3 = true; st.sel3 = [];
+    const adv = [];
+    if (st.f3.bd1) adv.push(["bae036", "ge", st.f3.bd1]);
+    if (st.f3.bd2) adv.push(["bae036", "lt", _dPlus1(st.f3.bd2)]);
+    if (st.f3.ed1) adv.push(["aae036", "ge", st.f3.ed1]);
+    if (st.f3.ed2) adv.push(["aae036", "lt", _dPlus1(st.f3.ed2)]);
+    const advp = {};
+    adv.forEach((a, i) => { advp["__f" + i + "c"] = a[0]; advp["__f" + i + "o"] = a[1]; advp["__f" + i + "v"] = a[2]; });
     try {
       const r = await iquery("REQ-tdae_cont-tb91Store-Q",
         Object.assign({ store: "tb91Store_grid", page: String(st.page3), pageSize: String(st.size3),
-          atb911__in: "11,12,13,14", atb912__nin: "1,2" }, st.f3));
+          atb911__in: "11,12,13,14", atb912__nin: "1,2",
+          atb911: st.f3.atb911, atb912: st.f3.atb912, aae019: st.f3.aae019,
+          aab004: st.f3.aab004, aab00e: st.f3.aab00e }, advp));
       // 旧域收敛(tdae_cont.js:45-47): atb911 in(11,12,13,14) and atb912<>'1' and atb912<>'2';
       // atb912 排除是业务控制(未提交/待审行不得进处理台, 119 验收 §四.3 裁决理由)
       st.rows3 = r.rows || [];
@@ -835,6 +851,12 @@
           </el-form-item>
           <el-form-item label="提交经办人"><el-input v-model="st.f3.aae019" style="width:100px"/></el-form-item>
           <el-form-item label="单位名称"><el-input v-model="st.f3.aab004" style="width:150px"/></el-form-item>
+          <!-- I085 P7 余件: 组别 aab00e+审核/提交经办日期区间 4 件(JSP label verbatim·'<+'→lt+1day) -->
+          <el-form-item label="组别"><el-input v-model="st.f3.aab00e" style="width:70px"/></el-form-item>
+          <el-form-item label="审核经办日期开始"><el-date-picker v-model="st.f3.bd1" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
+          <el-form-item label="审核经办日期截止"><el-date-picker v-model="st.f3.bd2" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
+          <el-form-item label="提交经办日期开始"><el-date-picker v-model="st.f3.ed1" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
+          <el-form-item label="提交经办日期截止"><el-date-picker v-model="st.f3.ed2" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›审核信息处理" page="td/a/e tdae_cont" area="审核信息查询条件" btn="查询"
             note="GET REQ-tdae_cont-tb91Store-Q; 查询域收敛旧域 atb911 in(11,12,13,14) and atb912<>'1','2'(旧 tdae_cont.js:45-47, atb912 排除=业务控制); 审核标志下拉仅'3'/'4'(旧 :38); 默认'4'与旧表单一致(旧 tdae_cont.js:13 页初始化/:58 doReset 双锚 setValue('4'), 123 验收 §四.4 裁决落地——开屏见不通过待处理行)">
             <el-button type="primary" :loading="st.busy3" @click="load3()" style="margin-left:8px">查询</el-button>
@@ -851,7 +873,12 @@
             <template #default="{row}">{{ T912[row.atb912] || row.atb912 }}</template>
           </el-table-column>
           <el-table-column prop="aab004" label="单位名称" min-width="150" show-overflow-tooltip/>
+          <!-- I085 P7 网格 4 列补挂(旧 grid renderType 亲读: aab00e/atb913/aae013/aae020) -->
+          <el-table-column prop="aab00e" label="组别" width="70"/>
+          <el-table-column prop="atb913" label="审核内容" min-width="130" show-overflow-tooltip/>
+          <el-table-column prop="aae013" label="备注" min-width="120" show-overflow-tooltip/>
           <el-table-column prop="aae019" label="提交经办人" width="90"/>
+          <el-table-column prop="aae020" label="经办机构" min-width="130" show-overflow-tooltip/>
           <el-table-column prop="bae019" label="审核经办人" width="90"/>
           <el-table-column prop="bae036" label="审核日期" width="150">
             <template #default="{row}">{{ api.fmtDT(row.bae036) }}</template>

@@ -56,14 +56,24 @@ class YueViewController(private val jdbc: JdbcTemplate) {
 
     /** 市医保应缴费明细 TJ0C2 查询(2026-11-21, td/c/bj 页读侧 tj0c2Store 等价; 只读, 与
      *  /proc PRC_市医保应缴费情况 配套——该过程重建 tj0c2(aaa020+aaa030+aae002 键)。
-     *  注: TJ06 是另一张历史表, 本页不用。 */
+     *  注: TJ06 是另一张历史表, 本页不用。
+     *  299 批 I107 P3: aac002/aac003 行级过滤域补挂(旧 tdcbj_cont.js doQuery :12-24
+     *  createCondition("form_1") 五条件含姓名/身份证——JSP :59-:68 renderType aac003/aac002
+     *  亲读; 旧 transport 本=REQ-1758dc2da+tj0c2Store, 新侧保持专建端点最小扩参, 值一律
+     *  绑参(I064 P5 红线), 条件空省略=旧 createCondition 空值不进条件同保守面)。 */
     @GetMapping("/tj0c2")
     fun tj0c2(@RequestParam ym: String, @RequestParam aaa030: Long,
-              @RequestParam aaa020: String): List<Map<String, Any?>> {
+              @RequestParam aaa020: String,
+              @RequestParam(required = false) aac002: String?,
+              @RequestParam(required = false) aac003: String?): List<Map<String, Any?>> {
         if (!Regex("^\\d{6}$").matches(ym)) return emptyList()
+        val where = mutableListOf("aae002=?", "aaa030=?", "aaa020=?")
+        val args = mutableListOf<Any>(ym.toLong(), aaa030, aaa020)
+        if (!aac002.isNullOrBlank()) { where += "aac002=?"; args += aac002 }
+        if (!aac003.isNullOrBlank()) { where += "aac003=?"; args += aac003 }
         return jdbc.queryForList(
-            """SELECT * FROM tj0c2 WHERE aae002=? AND aaa030=? AND aaa020=?
-               ORDER BY atc900 NULLS LAST LIMIT 500""",
-            ym.toLong(), aaa030, aaa020)
+            "SELECT * FROM tj0c2 WHERE ${where.joinToString(" AND ")} " +
+                "ORDER BY atc900 NULLS LAST LIMIT 500",
+            *args.toTypedArray())
     }
 }

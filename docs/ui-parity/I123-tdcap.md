@@ -1,7 +1,7 @@
 # I123-tdcap 新个税回盘（B1 第 40 份·221 批·回盘族三联丙）
 
 > 项定位：旧 td/c/ap/tdcap_cont.jsp＋tdcap_dialog_import.jsp（cont＋import＋dialog_import＋tc30Store_grid/query＋tc30_bp04Store/_1＋userStore 12 文件）｜新工作台 tax 页签 ap（tax.js :20-24 `key:"ap", id:"tc30_bp04", label:"新个税回盘", sheet:"新个税回盘"`）。
-> 判定：**已接（导入通路全同号直用·R166 真锚判词「一致(BC-08)」内容锚亲读）**——①弹窗导入腿 `Import("tc30_bp04")`（旧 dialog :50 verbatim）＝新 ap `id:"tc30_bp04"`（tax.js :22）同号直用·模板落 TC30_BP04（si_pg.txt :60 ENTITY=…T.TC30_BP04·DESCRIPTION=新个税回盘 verbatim）；②主查询 REQ `REQ-tdcap_cont-query`（旧 cont.js :18 tc30Store_grid 实挂·可读名）＝registry :9416 同码；③弹窗批次 REQ `REQ-tdcap_dialog_import_query`（旧 dialog :113/:119/:127/:133 四支 tc30_bp04Store/_1）＝registry :9428 同码；④proc 两件同名直调 `PRC_新个税回盘校验/提交`（旧 dialog :25-26 proName verbatim）＝TdcTaxHuipanCases.kt :513/:522 注册名逐字吻合（BC-08 八过程清单新个税 L1058-1337 段·e2e_bc08 :174 `INSERT INTO tc30_bp04` 夹具·指导方亲跑 14/14）；⑤doExp :141 `module="tc30_bp04"` 正确挂本域（对照 tdcbr doExp 错挂＝I129 册 ⑥死组）＝模板下载面同号。×真缺口＝旧 cont 主查询面整面未迁（②P4）＋checkIsHave TC30_BP04 批次守卫活门未随迁（②P3）＋批次明细列收窄（④P3）＝立档 3。×⑥死组＝:81 注释死 Import("tc9w_bp01")＋debugger 残迹申报不占行。
+> 判定：**已接（导入通路全同号直用·R166 真锚判词「一致(BC-08)」内容锚亲读）**——①弹窗导入腿 `Import("tc30_bp04")`（旧 dialog :50 verbatim）＝新 ap `id:"tc30_bp04"`（tax.js :22）同号直用·模板落 TC30_BP04（si_pg.txt :60 ENTITY=…T.TC30_BP04·DESCRIPTION=新个税回盘 verbatim）；②主查询 REQ `REQ-tdcap_cont-query`（旧 cont.js :18 tc30Store_grid 实挂·可读名）＝registry :9416 同码；③弹窗批次 REQ `REQ-tdcap_dialog_import_query`（旧 dialog :113/:119/:127/:133 四支 tc30_bp04Store/_1）＝registry :9428 同码；④proc 两件同名直调 `PRC_新个税回盘校验/提交`（旧 dialog :25-26 proName verbatim）＝TdcTaxHuipanCases.kt :513/:522 注册名逐字吻合（BC-08 八过程清单新个税 L1058-1337 段·e2e_bc08 :174 `INSERT INTO tc30_bp04` 夹具·指导方亲跑 14/14）；⑤doExp :141 `module="tc30_bp04"` 正确挂本域（对照 tdcbr doExp 错挂＝I129 册 ⑥死组）＝模板下载面同号。×真缺口＝旧 cont 主查询面整面未迁（②P4）＋checkIsHave TC30_BP04 批次守卫活门未随迁（②P3）＋批次明细列收窄（④P3）＝立档 3。×⑥死组＝:81 注释死 Import("tc9w_bp01")＋debugger 残迹申报不占行。〔299 批回执 300：②P4/②P3 已实施摘池＝2 行〕
 > ③.9 计数：①1②2④1⑤1＝**5 行**（⑥死组申报不占行·立档 3）。
 
 ## ① 项定位（三证）
@@ -32,8 +32,8 @@ ap 页签（:20-24）→upload 一键流（`/import/sys/tc30_bp04`＋自动校�
 
 | ③.9 | 池 | 内容 | 锚 |
 |---|---|---|---|
-| ②P4 | 查询面池 | **旧 cont 主查询面整面未迁**（TC30 主表网格＋三条件＋必录门＋aae001 预置＋QS 户头）vs 新 ap 仅批次面（I093 P4 同形态） | probe212 截图 |
-| ②P3 | 查询面池 | **checkIsHave TC30_BP04 批次守卫活门未随迁**（旧 doCommit :25 count 门 vs 新无 gate·bk `gate:["3"]` 形制先例）＋tax.js :120-121 注释漂移 | ap dialog :25 verbatim |
+| ②P4→**已实施候验**（299 批） | 查询面池 | **旧 cont 主查询面整面未迁**（TC30 主表网格＋三条件＋必录门＋aae001 预置＋QS 户头）vs 新 ap 仅批次面（I093 P4 同形态） | probe212 截图 |
+| ②P3→**已实施候验**（299 批） | 查询面池 | **checkIsHave TC30_BP04 批次守卫活门未随迁**（旧 doCommit :25 count 门 vs 新无 gate·bk `gate:["3"]` 形制先例）＋tax.js :120-121 注释漂移 | ap dialog :25 verbatim |
 | ④P3 | 界面件池（弱） | **批次明细面列收窄**（弹窗双 grid 列族 vs 新 4 列 aac003/aac002/ace10a/ace10b） | dialog jsp |
 | ⑤1 | —（不立档） | 弹窗三键→一键流形制＋导出族→新无（「下载模板」键同号 tc30_bp04 正确＝修复面对照） | — |
 

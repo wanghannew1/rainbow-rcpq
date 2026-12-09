@@ -16,12 +16,26 @@
     { key: "aq", id: "tc30_bp_a", label: "累计附加扣除回盘", sheet: "薪金所得回盘",
       pkg: PKG_TAX, check: "PRC_薪金所得回盘校验", commit: "PRC_薪金所得回盘提交",
       page: "td/c/aq 累计附加扣除(07 §2)", twoParam: false,
+      // I124 P3=模板模块错挂强候选·候裁勿径改(单299 边界): 旧 Import("tc30_bp_a") 29 列模板(xls 实有
+      // +mapping 29 行含 abp003+九金额) vs 新 sys_import_mapping 现挂 7 列系——277 件①已把 id 修绑
+      // tc30_bp_a, 引擎路缺列候选=模板面二阶段候裁, 本批注记转挂申报不动映射数据。
+      main: { req: "REQ-tdcaq_cont-query", store: "tc30Store_grid", ymCol: "aae001",
+        cols: ["aac002", "aac003", "aae001", "aaa031", "atc301", "atc302", "atc303", "atc304", "atc305",
+               "atc306", "atc307", "atc308", "atc309", "atc30a", "atc30b", "atc30c", "atc30d"], // JSP :75-93 17 cells verbatim
+        ymLabel: "结算年月",
+        note: "旧 tdcaq_cont.js doQuery :14-26: 必录门(结算年月+险金户头 setRequired true :7-8)拦「请校验必录项目!」; aae001 预置当前月(:6); REQ-tdcaq_cont-query 同号直用(registry :9452)" },
       note: "Excel→TC30_BP(旧 importId=tc30_bp_a verbatim[tdcaq_dialog_import.js doImport 实文], "
           + "277 件①修复: 原误绑 tc30_bp 7 列映射无所得期间列恒拒); 校验回填 ATC900/户头/AAE002"
           + "(所得期间起 ABP003 必填 yyyy-mm-dd, 宽容斜分隔/紧凑)" },
     { key: "ap", id: "tc30_bp04", label: "新个税回盘", sheet: "新个税回盘",
       pkg: PKG_TAX, check: "PRC_新个税回盘校验", commit: "PRC_新个税回盘提交",
       page: "td/c/ap 新个税(07 §1)", twoParam: false,
+      gate: ["3"], gmsg: "无可提交数据!", // 299 池② I123 P3: 旧 tdcap_dialog_import.js doCommit :25 checkIsHave verbatim(「无可提交数据!」:41 else 支)
+      main: { req: "REQ-tdcap_cont-query", store: "tc30Store_grid", ymCol: "aae001",
+        cols: ["aac002", "aac003", "aae001", "aaa031", "atc301", "atc302", "atc303", "atc304", "atc305",
+               "atc306", "atc307", "atc308", "atc309", "atc30a", "atc30b", "atc30c", "atc30d"], // JSP grid 17 cells verbatim
+        ymLabel: "结算年月",
+        note: "旧 tdcap_cont.js doQuery :14-26: form_1.validate() 必录门(结算年月+险金户头 setRequired true :7-8)拦「请校验必录项目!」; aae001 预置当前月(:6); REQ-tdcap_cont-query 同号直用(registry :9416)" },
       note: "Excel→TC30_BP04; 仅 MAX(ATC900) 匹配; 提交落 TC30 九列(累计收入额/减除/专项/应纳税所得额系)" },
     { key: "bk", id: "tc32_bp", label: "已申报人员回盘(不可用)", sheet: "税务员工导入",
       pkg: PKG_TAX, check: "PRC_税务员工导入校验", commit: "PRC_税务员工导入提交",
@@ -31,6 +45,11 @@
     { key: "br", id: "tc31_bp", label: "实际纳税回盘", sheet: "实际纳税回盘",
       pkg: PKG_TAX, check: "PRC_实际纳税回盘校验", commit: "PRC_实际纳税回盘提交",
       page: "td/c/br 实际纳税(07 §7)", twoParam: false,
+      gate: ["3"], gmsg: "无可提交数据!", // 299 池② I129 P3: 旧 tdcbr_dialog.js doCommit :27 checkIsHave verbatim(TC31_BP ace10a='3'·:45 else 支「无可提交数据!」)
+      main: { req: "REQ-7ab7e47aba714d8a8f5465c34f64bfeb", store: "tc31Store_1", ymCol: "aae002",
+        cols: ["aac002", "aac003", "atc311", "atc312", "atc31z_1", "atc31z_2", "atc93bg", "aae001", "aae036"], // JSP :75-85 9 cells verbatim(probe212 截图同形)
+        ymLabel: "税款所属期",
+        note: "旧 tdcbr_cont.js doQuery :13-25: 必录门(税款所属期+险金户头 setRequired true :6-7)拦「请校验必录项目!」; aae002 预置当前月(:5); REQ-7ab7e47a 同号直用(registry :8980); 主网格 9 列=身份证/姓名/累计减除费用/累计应纳税所得额/应补退-税务/应补退-工资/补缴及退税款个税/结算年月/经办日期" },
       note: "Excel→TC31_BP; 门=补退税≠0 或减除费用=60000 才落 TC31; 门不过行静默不落库但标'1'" },
     { key: "i", id: "tc93_ssbp01", label: "实际税收导入", sheet: "税收导入",
       pkg: PKG_IMP, check: "PRC_导入校验", commit: "PRC_导入提交",
@@ -119,8 +138,11 @@
     r.busy = false;
   }
 
-  // 旧弹窗 checkIsHave 门仅 tdcbk:29(已申报人员回盘)有: 点击先服务端实数符合行(ace10a='3'),
-  // 0 行 → "无可提交数据!" 且不调过程; ap/br/i 旧弹窗无此门, 不加(逐弹窗对旧)。
+  // 旧弹窗 checkIsHave 门三处(common.js:1183 getCountByHql 实数): tdcbk:29/tdcbr:27(TC31_BP
+  // ace10a='3')/tdcap:25(TC30_BP04 ace10a='3')——299 批勘正: 原注释「仅 tdcbk 有·ap/br 无此门」
+  // 与实文矛盾=表述漂移(I129 P3/I123 P3 池② 行原文), br/ap gate 已随批补齐。i(税收导入)
+  // 弹窗无此门维持不加(逐弹窗对旧)。
+  // 门行为=点击时实查批次行(非页面缓存), 0 行 → 「无可提交数据!」且不调过程。
   async function commit(k) {
     const t = curImp(); const r = runs[k];
     if (!r.ace) { ElementPlus.ElMessage.warning("先上传并校验"); return; }
@@ -145,6 +167,29 @@
     } catch (e) { r.log = (r.log || "") + "\n提交失败: " + e.message; }
     r.busy = false;
   }
+
+  // ── 回盘主表查询面(299 池② I129 P4/I124 P4/I123 P4: tdcbr/tdcaq/tdcap 三页主面整面) ──
+  // 旧三页同构: aae001(或 aae002) 结算/税款所属期 预置当前月+QS 户头(configId qs_aa03·选中存
+  // aaa030 代码 doSelectAa03Bz :28-33 verbatim)+aac002 身份证; 必录门=年月+户头两件拦
+  // 「请校验必录项目!」; grid 无排序无 fixed; 新=__fx 绑参等值+wb-pager 分页(旧 ds 默认 10 行/页同)。
+  // QS→下拉=形态改铸(I032/I014 同族申报): 旧=点图标弹窗筛选点行, 新=下拉筛选点行, 任务可达等价。
+  const mq = reactive({}); IMPORTS.forEach(t => { if (t.main)
+    mq[t.key] = reactive({ ym: "", head: null, aac002: "", rows: [], busy: false, page: 1, total: 0, pageSize: 10 }); });
+  async function mainQuery(k, page, size) {
+    const t = IMPORTS.find(x => x.key === k).main; const r = mq[k];
+    if (!/^\d{6}$/.test(r.ym || "") || !r.head) { ElementPlus.ElMessage.error("请校验必录项目!"); return; }
+    r.page = page || r.page || 1; if (size) r.pageSize = size;
+    const fx = [{ c: t.ymCol, o: "eq", v: String(r.ym) }, { c: "aaa030", o: "eq", v: String(r.head) }];
+    if (r.aac002) fx.push({ c: "aac002", o: "eq", v: String(r.aac002) });
+    r.busy = true;
+    try {
+      const resp = await api.iquery(t.req, { store: t.store, __fx: JSON.stringify(fx),
+        page: String(r.page), pageSize: String(r.pageSize) });
+      r.rows = resp.rows || []; r.total = resp.totalCount || 0;
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+    r.busy = false;
+  }
+  function mqPreset() { IMPORTS.forEach(t => { if (t.main && mq[t.key]) mq[t.key].ym = st.ym; }); }
 
   async function downloadTemplate(k) {
     const t = IMPORTS.find(x => x.key === k);
@@ -266,6 +311,7 @@
     const q = new URLSearchParams(location.search);
     if (q.get("sub")) st.tab = q.get("sub");                       // ?tab=tax&sub=br 深链接
     st.ym = new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0");
+    mqPreset();
     try { heads.value = (await api.wb("/tax/heads")) || []; } catch (e) { heads.value = []; }
     await resolveTdcjCodes();
   }
@@ -315,6 +361,38 @@
               </el-table-column>
               <el-table-column prop="ace10b" label="原因(ACE10B)" min-width="200" show-overflow-tooltip/>
             </el-table>
+          </template>
+          <template v-if="t.main">
+            <h4 style="margin-top:14px">主表查询 ({{ t.label.replace('回盘','') }}主面 · {{ t.main.cols.length }} 列)</h4>
+            <el-form inline size="small">
+              <el-form-item :label="t.main.ymLabel">
+                <el-input v-model="mq[t.key].ym" placeholder="6 位, 如 202611" style="width:120px"/>
+              </el-form-item>
+              <el-form-item label="险金户头名称">
+                <el-select v-model="mq[t.key].head" filterable clearable placeholder="选险金户头" style="width:220px">
+                  <el-option v-for="h in heads" :key="h.aaa030" :value="String(h.aaa030)"
+                             :label="h.aaa030 + ' ' + h.aaa031"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="身份证号码">
+                <el-input v-model="mq[t.key].aac002" clearable style="width:170px" @keyup.enter="mainQuery(t.key, 1)"/>
+              </el-form-item>
+              <wb-dsf-tip :menu="'税务组'" :page="t.page" area="主页面板" btn="查询" :note="t.main.note">
+                <el-button type="primary" size="small" :loading="mq[t.key].busy" @click="mainQuery(t.key, 1)">查询</el-button>
+              </wb-dsf-tip>
+            </el-form>
+            <el-table :data="mq[t.key].rows" size="small" border :height="tH(300)" style="margin-top:4px">
+              <el-table-column v-for="c in t.main.cols" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+                <template #header>
+                  <div style="line-height:1.15;padding:1px 0">
+                    <div>{{ zh(c) }}</div>
+                    <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+            <wb-pager :page="mq[t.key].page" :page-size="mq[t.key].pageSize" :total="mq[t.key].total"
+              hint="旧主网格 ds 默认 10 行/页同形; 无排序=旧 doQuery 未设 order 同形" @change="(p, s) => mainQuery(t.key, p, s)"/>
           </template>
         </el-tab-pane>
 
@@ -423,8 +501,8 @@
     </div>`,
     setup() {
       onMounted(loadBase);
-      return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads,
-        onFile, pickFile, upload, check, commit, downloadTemplate,
+      return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads, mq,
+        onFile, pickFile, upload, check, commit, downloadTemplate, mainQuery,
         genBaopan, loadBpGrid, compare, loadDb, confirmRow, nobtRow, allConfirm, csv, api , zh: WB.zh };
     },
   };

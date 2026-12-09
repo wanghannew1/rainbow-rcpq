@@ -1,7 +1,7 @@
 # I129-tdcbr 实际纳税回盘（B1 第 38 份·221 批·回盘族三联甲）
 
 > 项定位：旧 td/c/br/tdcbr_cont.jsp＋tdcbr_dialog.jsp（菜单登记「实际纳税回盘」·员工异动/补退费管理域）｜新工作台「税务回盘 / 报盘」br 页签（tax.js :25-28 `key:"br", id:"tc31_bp", label:"实际纳税回盘"`·index.html :98 tax 一级页签）。
-> 判定：**已接（导入通路全同号直用·R167 判词「一致(BC-08)」内容锚亲读）**——①弹窗导入腿 `Import("tc31_bp")`（旧 tdcbr_dialog.js :52）＝新 br `id:"tc31_bp"`（tax.js :25）同号直用·模板落 TC31_BP（si_pg.txt :62 ENTITY_NAME=…T.TC31_BP·DESCRIPTION=实际纳税回盘 verbatim）；②弹窗批次双 store REQ `REQ-c61ca51d1d014e6d97b27583220ce54e`（旧 tdcbr_dialog.js :114-143 双 grid setInteraction）＝registry :8968 同码同 type=Q；③主查询 REQ `REQ-7ab7e47aba714d8a8f5465c34f64bfeb`（旧 tdcbr_cont.js :18 tc31Store_1 实挂）＝registry :8980 同码；④proc 两件同名直调 `PRC_实际纳税回盘校验/提交`（旧 dialog :64/:28 proName verbatim）＝TdcTaxHuipanCases.kt :531/:540 ProcHandler 注册名逐字吻合（PKG_税务接口＝BC-08 八过程清单实际纳税 L1338-1577 段·铁律 1 双轨：user_source 卷在案＋e2e_bc08 运行时 14/14）。×真缺口＝旧 cont 主查询面整面未迁（②P4）＋checkIsHave 批次守卫活门未随迁（②P3）＋批次明细面列收窄（④P3）＝立档 3。×⑥死组＝doExp 模板下载错挂 module="tc30_bp04"（旧缺陷面如实记不搬）＋:86 注释死 Import("tc9w_bp01") 泛模板块申报不占行。
+> 判定：**已接（导入通路全同号直用·R167 判词「一致(BC-08)」内容锚亲读）**——①弹窗导入腿 `Import("tc31_bp")`（旧 tdcbr_dialog.js :52）＝新 br `id:"tc31_bp"`（tax.js :25）同号直用·模板落 TC31_BP（si_pg.txt :62 ENTITY_NAME=…T.TC31_BP·DESCRIPTION=实际纳税回盘 verbatim）；②弹窗批次双 store REQ `REQ-c61ca51d1d014e6d97b27583220ce54e`（旧 tdcbr_dialog.js :114-143 双 grid setInteraction）＝registry :8968 同码同 type=Q；③主查询 REQ `REQ-7ab7e47aba714d8a8f5465c34f64bfeb`（旧 tdcbr_cont.js :18 tc31Store_1 实挂）＝registry :8980 同码；④proc 两件同名直调 `PRC_实际纳税回盘校验/提交`（旧 dialog :64/:28 proName verbatim）＝TdcTaxHuipanCases.kt :531/:540 ProcHandler 注册名逐字吻合（PKG_税务接口＝BC-08 八过程清单实际纳税 L1338-1577 段·铁律 1 双轨：user_source 卷在案＋e2e_bc08 运行时 14/14）。×真缺口＝旧 cont 主查询面整面未迁（②P4）＋checkIsHave 批次守卫活门未随迁（②P3）＋批次明细面列收窄（④P3）＝立档 3。×⑥死组＝doExp 模板下载错挂 module="tc30_bp04"（旧缺陷面如实记不搬）＋:86 注释死 Import("tc9w_bp01") 泛模板块申报不占行。〔299 批回执 300：②P4/②P3 已实施摘池＝2 行（主查询面整面＋checkIsHave gate）〕
 > ③.9 计数：①1②2④1⑤1＝**5 行**（⑥死组申报不占行·立档 3）。
 
 ## ① 项定位（三证）
@@ -44,8 +44,8 @@ br 页签（:25-28）→upload 一键流 :82-102（`/import/sys/tc31_bp` 引擎�
 
 | ③.9 | 池 | 内容 | 锚 |
 |---|---|---|---|
-| ②P4 | 查询面池 | **旧 cont 主查询面整面未迁**（TC31 主表网格 9 列＋三条件＋必录门「请校验必录项目！」＋aae002 年月预置 202612＋QS 户头双 connect）vs 新 br 页签仅批次面（户头门控 4 列）＝主查询域全缺（I093 P4 同形态） | probe212 截图铁证 |
-| ②P3 | 查询面池 | **checkIsHave 批次守卫活门未随迁**（旧 doCommit :27 `TC31_BP ace10a='3'` count 门→门不过弹「无可提交数据」族；新 upload/commit 无 gate·bk `gate:["3"]` tax.js :26-27＝实现形制先例在册）＋tax.js :120-121 注释漂移 | br dialog :27 verbatim |
+| ②P4→**已实施候验**（299 批） | 查询面池 | **旧 cont 主查询面整面未迁**（TC31 主表网格 9 列＋三条件＋必录门「请校验必录项目！」＋aae002 年月预置 202612＋QS 户头双 connect）vs 新 br 页签仅批次面（户头门控 4 列）＝主查询域全缺（I093 P4 同形态） | probe212 截图铁证 |
+| ②P3→**已实施候验**（299 批） | 查询面池 | **checkIsHave 批次守卫活门未随迁**（旧 doCommit :27 `TC31_BP ace10a='3'` count 门→门不过弹「无可提交数据」族；新 upload/commit 无 gate·bk `gate:["3"]` tax.js :26-27＝实现形制先例在册）＋tax.js :120-121 注释漂移 | br dialog :27 verbatim |
 | ④P3 | 界面件池（弱） | **批次明细面列收窄**（弹窗双 grid 9 列 aac002/aac003/atc311/atc312/atc31z_1/atc31z_2/atc93bg/aae001/aae036 vs 新批次面 4 列 aac003/aac002/ace10a/ace10b＝回显域缩） | dialog jsp 列族 |
 | ⑤1 | —（不立档） | 弹窗三键（导入→校验→提交）→tab 一键流（上传并校验＋校验＋提交）形制＋导出族（旧 grid export/specialExport1）→新无 | 如实记 |
 

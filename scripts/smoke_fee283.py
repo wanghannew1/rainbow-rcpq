@@ -59,8 +59,8 @@ with sync_playwright() as p:
     tpl_tips = pg.evaluate(
         "() => WB.pages.salary.template.split('<el-tab-pane name=\"check\"')[1]"
         ".split('<el-tab-pane name=\"tddg\"')[0].match(/<wb-dsf-tip/g).length")
-    step("M2_check_tpl_tips_7", tpl_tips == 7,
-         f"check-slice tips={tpl_tips} (核对1+结算2+②费用清单1+窗三键3)")
+    step("M2_check_tpl_tips_10", tpl_tips == 10,
+         f"check-slice tips={tpl_tips} (核对1+结算2+②费用清单1+窗三键3+299批I028只读明细双窗3[保险补缴明细/扣税明细/窗查询]·7→10 如实记非回退)")
 
     btn_fl = body.locator("button", has_text="费用清单").first
     step("M3_p12_entry_btn_alive", btn_fl.count() >= 0 and btn_fl.is_visible(), "②费用清单键活")

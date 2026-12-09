@@ -28,6 +28,12 @@ import org.springframework.stereotype.Component
  *                                          快捷条件按 AND 外层结合
  *                                          操作集 eq/ne/like(仅字符串列)/gt/ge/lt/le,
  *                                          值按列 jdbcType 分型绑定, 上限 10 行
+ *   { "__fx": JSON [{c,o,v}...] }         → 固定过滤组(单299 池②·A45 扩围): 旧页 doQuery
+ *                                          硬拼/活过滤(zzz011=经办/atb911 in 值域/aae100='1')
+ *                                          的绑参承接通道——列白名单+操作白名单(eq/ne/like/
+ *                                          gt/ge/lt/le/in/nin)+值绑参(I064 P5 禁直拼红线),
+ *                                          每行直入 where 与快捷/组合条件 AND 结合, 行数上限
+ *                                          同 MAX_ADV_ROWS; 前端 fixed 配置驱动, 用户不可清
  * 列名以元数据白名单校验（防注入）；排序缺省 = 主键升序（与旧系统一致）。
  */
 @Component
@@ -46,6 +52,7 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
         var orderDesc = true
         var joinOr = false
         val advParts = mutableMapOf<Int, MutableMap<String, String>>()
+        val fxParts = mutableListOf<Pair<String, List<Any>>>()
 
         for ((key, value) in params) {
             when {
@@ -54,6 +61,7 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                 key == "sort" -> sortCol = value.takeIf { validCols.containsKey(it) }
                 key == "order" -> orderDesc = !value.equals("asc", ignoreCase = true)
                 key == "__join" -> joinOr = value.equals("or", ignoreCase = true)
+                key == "__fx" -> parseFx(value, validCols, fxParts)
                 ADV_RE.matchEntire(key) != null -> {
                     val m = ADV_RE.matchEntire(key)!!
                     advParts.getOrPut(m.groupValues[1].toInt()) { mutableMapOf() }[m.groupValues[2]] = value
@@ -100,6 +108,13 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
             advConds.forEach { args += it.second }
         }
 
+        // 固定过滤组(单299 池②·A45 扩围): 每行直入 where(AND 结合)——旧页硬拼/活过滤逐行
+        // 对位; in/nin 同 __in 语义, like 仅字符串列, 值绑参零直拼
+        fxParts.forEach { (frag, fa) ->
+            where += frag
+            fa.forEach { args += it }
+        }
+
         val whereSql = if (where.isEmpty()) "" else " WHERE " + where.joinToString(" AND ")
         val orderSql = when {
             sortCol != null -> " ORDER BY $sortCol ${if (orderDesc) "DESC NULLS LAST" else "ASC"}" +
@@ -130,6 +145,39 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
 
         /** __in/__nin 值域上限(防滥用) */
         const val MAX_IN_VALUES = 50
+
+        /** __fx 固定过滤组 JSON 解析([{c,o,v} 行]; 恶形整组丢弃=与快捷条件静默丢弃同保守面) */
+        private val FX_JSON = com.fasterxml.jackson.databind.ObjectMapper()
+
+        /** 单299 池②·A45 扩围: __fx 行解析——列白名单+操作白名单+值按列分型绑定(禁直拼红线);
+         *  操作集含 nn(=列 IS NOT NULL, 299 批新增: 旧 createCondition 直拼串 "comm_2 is not null"
+         *  〔tdcba_cont.js:139〕族无条件件的绑参承接——无值谓词, v 允许缺省) */
+        private fun parseFx(raw: String, validCols: Map<String, ColumnMeta>,
+                            out: MutableList<Pair<String, List<Any>>>) {
+            val rows = runCatching {
+                @Suppress("UNCHECKED_CAST")
+                FX_JSON.readValue(raw, List::class.java) as List<Map<String, Any?>>
+            }.getOrNull() ?: return
+            val ops = mapOf("eq" to "=", "ne" to "<>", "gt" to ">", "ge" to ">=",
+                "lt" to "<", "le" to "<=")
+            for (row in rows.take(MAX_ADV_ROWS)) {
+                val col = row["c"]?.toString() ?: continue
+                val meta = validCols[col] ?: continue
+                val op = row["o"]?.toString() ?: "eq"
+                val v = row["v"]?.toString() ?: ""
+                if (v.isEmpty() && op != "nn") continue   // nn=无值谓词豁免(v 允许缺省)
+                when (op) {
+                    "in", "nin" -> {
+                        val vals = v.split(",").map { it.trim() }.filter { it.isNotEmpty() }.take(MAX_IN_VALUES)
+                        if (vals.isNotEmpty()) out += (if (op == "nin") "$col NOT IN (" else "$col IN (") +
+                            vals.joinToString(",") { "?" } + ")" to vals.map { typedValue(meta, it) }
+                    }
+                    "like" -> if (isStringType(meta.jdbcType)) out += "$col LIKE ?" to listOf<Any>("$v%")
+                    "nn" -> out += "$col IS NOT NULL" to emptyList<Any>()
+                    else -> ops[op]?.let { out += "$col $it ?" to listOf<Any>(typedValue(meta, v)) }
+                }
+            }
+        }
 
         private fun isStringType(jdbcType: Int): Boolean =
             jdbcType == java.sql.Types.VARCHAR || jdbcType == java.sql.Types.CHAR

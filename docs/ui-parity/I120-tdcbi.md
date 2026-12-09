@@ -1,7 +1,7 @@
 # I120-tdcbi 意外险导入 — 全键级册（B1 第 20 份）
 
 > 页身份：人才派遣管理→员工异动/补退费管理→意外险导入｜旧页 `td/c/bi/tdcbi_cont.jsp`（cont 80 行＋dialog_import 120 行）
-> 判定：**已接**（导入链五件全＝special.js tc05 页签「意外险」〔id tc05_bp，page 注 td/c/bi 意外险(23)〕＋两 proc 直映 TdbpImportCases.kt :2991/:3001＋checkIsHave 门 gmsg 同文＋批次双网格＋模板下载＋e2e_import_sys.py tc05_bp 实弹）×**真缺口＝TC05 主页查询整页**（行级 4 条件＋qs_atb930 快查＋29 列＋清空＋REQ-2b927311 行级查询——special.js 外零命中→池②）
+> 判定：**已接**（导入链五件全＝special.js tc05 页签「意外险」〔id tc05_bp，page 注 td/c/bi 意外险(23)〕＋两 proc 直映 TdbpImportCases.kt :2991/:3001＋checkIsHave 门 gmsg 同文＋批次双网格＋模板下载＋e2e_import_sys.py tc05_bp 实弹）×**真缺口＝TC05 主页查询整页**（行级 4 条件＋qs_atb930 快查＋29 列＋清空＋REQ-2b927311 行级查询——special.js 外零命中→池②）〔299 批回执 300：②P6 TC05 主页查询整页已实施摘池·「29 列」勘正候选随行〕
 > worklist 顺位第 16 位｜单载 n=3：R154/R171/R248（核销见 §七：**R154/R171 摘除候裁＝错吸第十例**〔真身=tc04_bp tdcbf〕、R248 保留）＋**R155/R172 补挂随带**（198 验收裁定①兑现）
 
 ## 一、三证合一
@@ -56,7 +56,7 @@ proc 面：`PRC_意外险导入校验`（TdbpImportCases.kt :2991）＋`PRC_意�
 | P3 | ② | checkIsHave 门通路（TC05_BP ace10a='3' 批次拦截＋「无可提交数据！」→special.js checkSpecialCase 同款门 gmsg 同文） |
 | P4 | ② | 模板下载通路（specialExport1 tc05_bp「意外险模板」→special.js 模板下载·sys_import_mapping 反向生成口径） |
 | P5 | ② | 批次双网格四态读侧（REQ-e798722b ×4·check '3'/'2'＋commit '1'/in('0','2')→special.js 批次列表通路替换＋e2e 批次链 :286/:314/:318/:330） |
-| P6 | ④ | TC05 主页查询整页（jsid_query REQ-2b927311 行级查询＋条件域 6 label〔标准 4＋QuickSearch 2〕＋qs_atb930 四列快查〔tdba_tb93〕＋29 列＋清空——special.js 外零命中→池②） |
+| P6 | ④→**已实施候验**（299 批） | TC05 主页查询整页（jsid_query REQ-2b927311 行级查询＋条件域 6 label〔标准 4＋QuickSearch 2〕＋qs_atb930 四列快查〔tdba_tb93〕＋29 列〔勘正候选＝JSP 显式 13+1 空名 vs store 元数据 29 两数并存·候对账批〕＋清空——special.js 外零命中→池②） →**已实施候验**（299 批摘池·清册 P6 行随动＝cbi 主页查询整页全件） |
 
 计数行：①2＋②3＋③0＋④1＋⑤0＋⑥0＝**6 行**（6=6 ✓）。
 

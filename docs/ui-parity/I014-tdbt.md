@@ -1,6 +1,6 @@
 # I014-tdbt 应发工资花名册核对（B1 位 61·第 62 份·243 批）
 
-**判定＝部分接（②1④3⑤1＝5 行档·立档 4）**·R208 判词纯一致＝查询腿通路维持·**registry 恒行变体**（实码 REQ-1a2f06e2d2ee47e1a17556dac89dc466 1 卡·grep 'REQ-tdbt'=0 勿误判无卡）·**新载体=query.js :50 查询面族非 approval.js GRIDS**（恒行不适用如实分记）·title 无出入如实记。
+**判定＝部分接（②1④3⑤1＝5 行档·立档 4）**·R208 判词纯一致＝查询腿通路维持·**registry 恒行变体**（实码 REQ-1a2f06e2d2ee47e1a17556dac89dc466 1 卡·grep 'REQ-tdbt'=0 勿误判无卡）·**新载体=query.js :50 查询面族非 approval.js GRIDS**（恒行不适用如实分记）·title 无出入如实记。〔299 批回执 300：②P4 QS 数据源活过滤已实施摘池（形态改铸候裁＝QS→unit 下拉）〕
 
 母锚：盘点表 :219 verbatim `| R208 | 查询面全图(09) | :39 | 一致 | 应发工资花名册核对(bt) | 结合部 | 批1 |`；09册 :39 行 `td/b/t/tdbt·REQ-1a2f06e2…（tdbt_cont.js:62）·tc93_checkStore_1→TC93_CHECK（tc93_checkStore_1.ds.js:17）`——grep -n 实钉 verbatim 恰合**零行漂**（:62 实码＋ds :17 rowSetName 双锚恰合）＋:138 证③ `tdbt_cont.js:62` 恰合。
 
@@ -23,7 +23,7 @@ tdbt 交互码非「REQ-tdbt」前缀——实码 `REQ-1a2f06e2d2ee47e1a17556dac
 
 ## ④ 真缺口立档 4
 
-1. **②P4 QS 弹窗数据源活过滤未随迁**：cont :11-:16〔:11 `if(!isLeader())`＋:12 `var value = " zzz011= '"+getUserInfo()["aae011"]+"' "`（quicksearch 过滤条件）＋:14 else "1=1"＋:16 qs_atb930.setBindingVars("value", value)〕＝**非 leader 时结算单元 QS 弹窗行集按经办人 zzz011 过滤**——I032-tdab QS 预置过滤 setBindingVars 同款形制（②P4 先例）·新 query.js 载体无此过滤（QS 通用组件无 leader 分支·grep query.js isLeader=0 实锤）＝池②立档。
+1. **②P4 QS 弹窗数据源活过滤未随迁→299 批已实施候验（清册 ②P4 行随动·形态改铸候裁＝旧 QS 弹窗 setBindingVars→新 bt 页签 unit 下拉 settle-units?zzz011 数据源收敛·操作步对照见清册）**：cont :11-:16〔:11 `if(!isLeader())`＋:12 `var value = " zzz011= '"+getUserInfo()["aae011"]+"' "`（quicksearch 过滤条件）＋:14 else "1=1"＋:16 qs_atb930.setBindingVars("value", value)〕＝**非 leader 时结算单元 QS 弹窗行集按经办人 zzz011 过滤**——I032-tdab QS 预置过滤 setBindingVars 同款形制（②P4 先例）·新 query.js 载体无此过滤（QS 通用组件无 leader 分支·grep query.js isLeader=0 实锤）＝池②立档。
 2. **④P3 弱 PRC 前台过程腿**（§③·通路备而 UI 缺）＝池④弱 1。
 3. **④P4 列族漂移＋QS/条件族并案**（照 I037 口径）：旧 jsp :87-:113 header 22 列 renderType（aac003 姓名/aac002 证件号/atc931 工资所属年月/atb931 结算单元名称/atc937 工资发放次数/aac004 性别/atb90r 合同状态/aaa301 社保缴费基数/aaa201 社保参保年月（前台）/aaa202 社保停保年月（前台）/aaa101 社保参保属地/aaa302 医保缴费基数/aaa601/aaa602/aaa111/aaa303/aaa501/aaa502/aaa121/aae019/aae020/aae036·probe243 旧截图 15 列可见横向截断）vs 新查询面动态列默认 12（ths atc0a0/aae002/atc900/atb930/atb931/aab001/aab004/aaa030/aaa031/aaa020/aaa021/aaa001·63 池 wb.qcols 可勾选）＝**默认面交集 1（atb931 结算单元名称）**·旧 22 列全⊂ds 63 列池（可勾选补齐）＝查询面族形制如实记照 I037/I051 口径＋qs_atb930 tb93 popup 单列（jsp :48 QuickSearch configId tb93·popup structure rows [atb931 结算单元名称 250px]）＋条件族等值六字段（工资所属年月/结算单元/工资发放次数/姓名/公民身份号码/合同状态·probe243 旧截图 labels 六字段 verbatim）＝池④弱 1。
 4. **④P4-2 导出腿**：jsp :114 toolbar `individual="true" paging="1" export="1"`＋probe243 旧截图下载图标两枚实拍＋09册 :39 判定节未登记＝**本册新立档**（tdgc/tdgb/tdgh/tdgi/tdga 同款·新侧查询面通用「导出列表」disabled tip）＝池④弱 1。
@@ -64,7 +64,7 @@ tdbt_cont.js 73 行全活零注释死（行尾注释不算死码·死组空卷�
 | 进页 | safe：page_init :17 resetForm 预填当前月·无查询（tdbt_cont.js:17＋截图 0 条） | lazy-load 点击页签即查（query.js TABS） | 形变如实记（⑤1-1） |
 | 查询动作 | 双通道：doQuery :51-:54 getProcedure PRC_工资花名册前台 重建 TC93_CHECK→成功后 :61-:64 实码 REQ query（tdbt_cont.js:51-:64） | tab 点击/查询直挂实码 REQ 单腿（query.js :50） | **④P3 弱立档＝过程腿未挂·通路备而 UI 缺**（查询结果=同步快照非实时重建） |
 | 查询条件 | form_1 六字段＋qs_atb930 快选＋atc931 预填当前月（jsp :25-:48＋:34） | 动态列面板过滤条件（查询面族） | 形变如实记 |
-| QS 弹窗数据源 | 非 leader zzz011=aae011 setBindingVars 活过滤（tdbt_cont.js:11-:16） | QS 通用组件无过滤（query.js isLeader=0） | **②P4 立档**（I032 同款） |
+| QS 弹窗数据源 | 非 leader zzz011=aae011 setBindingVars 活过滤（tdbt_cont.js:11-:16） | QS 通用组件无过滤→299 批已实施＝unit 下拉 settle-units?zzz011（query.js leaderOnly 面） | **②P4 立档**（I032 同款） |
 | 列族 | header 22 列（jsp :87-:113） | 默认 12/63 池可勾选＝交集 1（atb931） | **④P4 立档**（查询面族口径） |
 | 导出 | jsp :114 toolbar export="1"（下载图标两枚实拍） | 无导出通道（通用键 disabled tip） | **④P4-2 立档** |
 | 行集 | 点查询后 TC93_CHECK 当次重建行集（:51-:64） | TC93_CHECK 同步快照 93,014 行（PG 恰合 API） | 行集同源（快照差如实记不判漂·231 批恒行） |

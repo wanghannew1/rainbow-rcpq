@@ -66,12 +66,12 @@ dump＝work/pkg_all/PACKAGE_BODY_PKG_派遣批量导入.sql（8453 行）；**08
 | P4 | 模板下载 doExp（specialExport1 module=tc06_imp :131-139） | /import/sys/tc06_bp/template | ② 通路（引擎反向生成） |
 | P5 | 弹窗批次双网格（jsid_grid_1 导入数据/jsid_grid_2 失败数据＋ace10a 四态） | loadBatch 行列展示替代 | ② 通路 |
 | P6 | tab1 登记表单面全件（btn_add/btn_save/jsid_del 3 键＋qs_1/qs_aac002＋23 字段＋保存置 atc06z/aae100＋删除 aae100→'0' 逻辑删） | **零面**（TC06 登记新工作台无入口；PG tc06 在册可对接） | ④ 真缺口（池④强·界面件） |
-| P7 | tab2 导入查询面全件（btn_query/btn_reset 2 键＋form_2 5 条件＋grid 21 列＋btn_import） | **零面** | ④ 真缺口（池②·查询面） |
+| P7 | tab2 导入查询面全件（btn_query/btn_reset 2 键＋form_2 5 条件＋grid 21 列＋btn_import） | **零面** | ④ 真缺口→**已实施候验**（299 批摘池·清册 P7 行随动＝special.js tc06 页签 tab2 查询面：2 键＋form_2 5 条件＋grid 21 列·aae002 码表渲染随注） |
 | P8 | 弹窗提交键死锁 doCommit（ace100 恒 null :2/:30 vs 赋值 ace100_ :71） | 新侧 commit 无此死锁（r.ace 正常取值） | ⑥ 死面（旧侧自身死；静态三证·写键未点） |
 | P9 | tab1 业务年月校验死参 doCheckBujiao（test(aae001) :83→ReferenceError） | 新侧年月校验活（弹窗版 :15 正确式对照） | ⑥ 死面 |
 | P10 | commit 分支失败网格刷新死引用 id_grid_1（:127，JSP 实 id=jsid_grid_1/2） | 新侧无此腿 | ⑥ 死面 |
 
-计数行 vs 表行机械对点：①2＋②3＋③0＋④2＋⑤0＋⑥3＝**10 行**（P1-P10）✓
+计数行 vs 表行机械对点：①2＋②3＋③0＋④2＋⑤0＋⑥3＝**10 行**（P1-P10）✓〔299 批回执 300：②P7 tab2 导入查询面已实施摘池〕
 
 ## 四 判定
 

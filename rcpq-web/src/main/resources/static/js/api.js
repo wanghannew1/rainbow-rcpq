@@ -6,7 +6,7 @@ WB.ui = WB.ui || {};
   const { reactive } = Vue;
 
   const DEFAULT_OPER = { account: "jiaq", aae011: "jiaq", aae017: "4101", aae019: "贾悫",
-    aae020: "吉林省彩虹人才开发咨询服务有限公司", aae022: "410100000000" };
+    aae020: "吉林省彩虹人才开发咨询服务有限公司", aae022: "410100000000", isleader: "0" };
   const store = reactive({ oper: DEFAULT_OPER, opers: [DEFAULT_OPER] });
 
   async function post(path, body) {
@@ -69,6 +69,11 @@ WB.ui = WB.ui || {};
       if (!store.opers.some(o => o.aae011 === store.oper.aae011)) store.oper = store.opers[0];
     } catch (e) { /* 保底默认经办人 */ }
   }
+
+  /** 是否 leader(单299 池② 活过滤开关): /wb/opers 随行回 isleader
+   *  (SYS_ORG_USER_EXT_LEMIS, 旧 common.js:2671 同键 aae011; 缺行='0'=非 leader 同旧语义);
+   *  旧页 doQuery 非 leader zzz011/aae011 活过滤(hm/tdhaa/bc 族)与 QS 弹窗数据源收敛以此为开关 */
+  function isLeader() { return store.oper.isleader === "1"; }
 
   /** 审核人五要素(bae011/17/19/20/22), 行编辑保存时随行提交 */
   function operBae() {
@@ -150,7 +155,7 @@ WB.ui = WB.ui || {};
     downloadBlob(await resp.blob(), "export.csv");
   }
 
-  WB.api = { store, post, get, proc, wb, interaction, iquery, codes, loadOpers, operBae, operAae,
+  WB.api = { store, post, get, proc, wb, interaction, iquery, codes, loadOpers, operBae, operAae, isLeader,
     batchLabel, batchType, contractState, contractStateType, nowLocal, fmtDT, fmtD,
     csvText, csvDownload, downloadBlob, exportCsv,
     YMD: new Date().toISOString().slice(0, 10) };

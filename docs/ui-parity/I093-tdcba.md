@@ -1,7 +1,7 @@
 # I093-tdcba 市医保月转款情况 — 全键级册（B1 第 28 份）
 
 > 页身份：人才派遣管理→员工异动/补退费管理→市医保月转款情况｜旧页 `td/c/ba/tdcba_cont.jsp`（cont js 234 行·jsp 133 行·ds 7〔JSP 载 5＋目录另存死 ds 2〕）
-> 判定：**已接（主体四腿：生成腿＋确认腿双 proc 同名直调＋汇总/明细读腿通路替换）×真缺口＝tab1 保险差异说明查询面**（jsid_query_sb→tc07_listStore TC07_LIST「comm_2 is not null」条件族→新侧零读端点→**池②**·I120 P6 主页查询整页同族先例）×打印腿＝台账 **A22/C6 已收编**（「转款汇总」doPrint reportId=a96e2fdd…＝挂账候二阶段 D7·维持 11册 :39 A3/R241 判语「打印缺=有意差异」·池①精化候选申报勿径改）
+> 判定：**已接（主体四腿：生成腿＋确认腿双 proc 同名直调＋汇总/明细读腿通路替换）×真缺口＝tab1 保险差异说明查询面**（jsid_query_sb→tc07_listStore TC07_LIST「comm_2 is not null」条件族→新侧零读端点→**池②**·I120 P6 主页查询整页同族先例）×打印腿＝台账 **A22/C6 已收编**（「转款汇总」doPrint reportId=a96e2fdd…＝挂账候二阶段 D7·维持 11册 :39 A3/R241 判语「打印缺=有意差异」·池①精化候选申报勿径改）〔299 批回执 300：②P4 tab1 保险差异说明查询面整腿已实施摘池·转款汇总键 a96e2fdd 挂账维持〕
 > worklist 顺位第 24 位｜n=2：R241/R257（核销见 §七：**两行亲验保留零错吸**——错吸止连于第十四例）
 
 ## 一、三证合一
@@ -47,7 +47,7 @@
 | P1 | ① | 生成腿已接：jsid_create2→PRC_市医保月情况↔yue.js rebuild :49-58＋Yueqk3Cases :256/:37-68（三守卫+减员守卫+已确认静默+DELETE-INSERT+37664 排除全忠实·旧源 :1127-1208/:1210-1551 双源亲读·**已接面**） |
 | P2 | ① | 确认腿已接：jsid_confirm1→PRC_月转款确认'TJ0C'↔yue.js confirm :86-97＋YueqkCases :245/:200-225（白名单六分支+经办六件套+明细 AAE013·旧源 :4020-4185 亲读·**已接面**·新加 confirm 防呆注记） |
 | P3 | ① | 汇总/明细读腿通路替换：tabButtonEvent grid_2/tj0c1Store↔/wb/yue/main+detail（YueViewController :24-33·**已接面**·probe206/11册 §13 表行3 实弹语境） |
-| P4 | ② | tab1 保险差异说明查询面整腿：jsid_query_sb→TC07_LIST「comm_2 is not null」+aae003+aaa030+aaa110 条件族＋grid_1（comm_2 900px 列）＋doResetSb→**新侧零读端点**（PG tc07_list 1739 行在册）→**池②**（旧条件列错位 aae003/aaa110 如实随迁＝补面时按列语义勘正候选·与业务确认） |
+| P4 | ② | tab1 保险差异说明查询面整腿：jsid_query_sb→TC07_LIST「comm_2 is not null」+aae003+aaa030+aaa110 条件族＋grid_1（comm_2 900px 列）＋doResetSb→**新侧零读端点**（PG tc07_list 1739 行在册）→**池②**（旧条件列错位 aae003/aaa110 如实随迁＝补面时按列语义勘正候选·与业务确认）→**已实施候验**（299 批摘池·清册 P4 行随动＝sbQuery 读腿 REQ-c8cef43e tc07_listStore＋comm_2 nn 谓词＋错位列照抄如实申报·转款汇总键 a96e2fdd 挂账维持） |
 | P5 | ⑤ | 打印腿「转款汇总」doPrint a96e2fdd＝**台账 A22/C6 已收编**（挂账候二阶段 D7·池①精化候选申报勿径改） |
 | P6 | ⑤ | 确认防呆新增：yue.js :89-90 ElMessageBox.confirm（旧 doConfirm1 无弹窗直发 proc）＝**纯前端防呆·不观数据行为·候裁台账收编**（现行 85 条不含·勿径改台账）；同族注记：确认键摆位=11册 §13 表行4 已裁「有意差异(摆位, 过程行为同)」不重复立行 |
 

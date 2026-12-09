@@ -261,13 +261,23 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         return map.map { (code, name) -> mapOf("code" to code, "name" to (name ?: code)) }
     }
 
-    /** 结算单元(TB93), 可按单位过滤; atb900=绑定的派遣协议(全量填充, 联动反填用) */
+    /** 结算单元(TB93), 可按单位过滤; atb900=绑定的派遣协议(全量填充, 联动反填用)。
+     *  单299 池② I064 P8/I014 P4: 带 zzz011 参走视图基查=旧 QuickSearch configId=tb93 同源
+     *  (QuickSearchConfig.xml: FROM V_AB01_TB90_TB93 WHERE (aab004/ atb931 LIKE) and
+     *  atb90r='3' and @value order by atb900,atb930 desc; @value=非 leader zzz011='经办')
+     *  ——按面传参勿全局(既有无参面行为不变) */
     @GetMapping("/settle-units")
-    fun settleUnits(@RequestParam(required = false) aab001: Long?): List<Map<String, Any?>> =
-        if (aab001 == null) jdbcTemplate.queryForList(
-            "SELECT atb930, atb931, aab001, atb900 FROM tb93 ORDER BY atb930 LIMIT 2000")
-        else jdbcTemplate.queryForList(
-            "SELECT atb930, atb931, aab001, atb900 FROM tb93 WHERE aab001=? ORDER BY atb930", aab001)
+    fun settleUnits(@RequestParam(required = false) aab001: Long?,
+                    @RequestParam(required = false) zzz011: String?): List<Map<String, Any?>> =
+        when {
+            !zzz011.isNullOrEmpty() -> jdbcTemplate.queryForList(
+                """SELECT atb930, atb931, aab004 FROM v_ab01_tb90_tb93
+                   WHERE atb90r = '3' AND zzz011 = ? ORDER BY atb900, atb930 DESC LIMIT 2000""", zzz011)
+            aab001 == null -> jdbcTemplate.queryForList(
+                "SELECT atb930, atb931, aab001, atb900 FROM tb93 ORDER BY atb930 LIMIT 2000")
+            else -> jdbcTemplate.queryForList(
+                "SELECT atb930, atb931, aab001, atb900 FROM tb93 WHERE aab001=? ORDER BY atb930", aab001)
+        }
 
     /** 险金户头主档案(AB01.AAA030 全量 distinct) — 各工作台户头下拉的主数据源
      *  (hz/heads 为推送态下拉, 未推送月份为空时用此兜底) */
@@ -287,11 +297,17 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
              SELECT DISTINCT aaa130 FROM tc90) x
            JOIN aa12 a ON a.id = x.d WHERE x.d IS NOT NULL ORDER BY a.id""")
 
-    /** 经办人(SYS_ORG_USER_UNIT) */
+    /** 经办人(SYS_ORG_USER_UNIT)+isleader(SYS_ORG_USER_EXT_LEMIS)。
+     *  单299 池② 活过滤基座: 旧 common.js:2671 `select isleader from SYS_ORG_USER_EXT_LEMIS
+     *  where aae011='...'`(同键 aae011·LEFT JOIN 缺行='0'=非 leader, 与旧查无行同语义);
+     *  旧页 doQuery 非 leader zzz011/aae011 活过滤(hm/tdhaa/bc/hff 族)以此为开关面 */
     @GetMapping("/opers")
     fun opers(): List<Map<String, Any?>> = jdbcTemplate.queryForList(
-        """SELECT account, aae011, aae019, aae017, aae020, aae022
-           FROM sys_org_user_unit ORDER BY aae011""")
+        """SELECT u.account, u.aae011, u.aae019, u.aae017, u.aae020, u.aae022,
+               COALESCE(e.isleader, '0') AS isleader
+           FROM sys_org_user_unit u
+           LEFT JOIN sys_org_user_ext_lemis e ON e.aae011 = u.aae011
+           ORDER BY u.aae011""")
 
     /** 码表(AA10): 白名单类别 → "代码-名称"串(库内存储格式, 如 1-派遣) */
     /** 码表(AA10): 白名单类别 → 行{aaa102, aaa103, "代码-名称"串(库内存储格式, 如 1-派遣)}。
@@ -301,7 +317,10 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
     @GetMapping("/codes")
     fun codes(@RequestParam category: String): List<Map<String, Any?>> {
         val allowed = setOf("AAE00P", "ATC90A", "ATC90K", "AAC005", "AAC009",
-            "AAC011", "AAC012", "ATC909", "AAC013", "ATB911", "ATB912")
+            "AAC011", "AAC012", "ATC909", "AAC013", "ATB911", "ATB912",
+            // 单299 池② I025 P11: tddb 主面条件码表 6 类(旧 tddb_cont.jsp form_1 renderType
+            // 字典绑定; PG aa10 在册实拍 34/5/2/2/2/6 行·salary.js tddbLoadCodes)
+            "AAB020", "ATB904", "ATB90Y", "ATB90AA", "ATB90T", "AAB00E")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

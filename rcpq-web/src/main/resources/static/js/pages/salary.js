@@ -158,6 +158,50 @@
     } catch (e) { ElMessage.error(e.message); }
     fl.busy = false;
   }
+
+  // ── ②c 只读明细双窗 (单299 池② I028 P18/P19·旧 tddd_dialog_compute doView5 :346-359/
+  //    doView6 :360-373 →tddd_dialog_view3「保险补缴明细」/view4「扣税明细」纯只读窗) ──
+  // view3(tddd_dialog_view3.js :17-23 亲读): v_ac10_tc90Store·REQ-a21339fb 同号直用·
+  //   con=form_1+` aae001=atc931 and atb930=atb930` verbatim·order atc900 desc·条件 aac003/aac002。
+  // view4(tddd_dialog_view4.js :24-30 亲读): tc93Store_view4_grid·REQ-0f4468ee 同号直用·
+  //   con=form_1+` atb930=atb930`·条件 aac003/aac002/aae002>=(:7-8 预置当前年"01" sqlopera'>=')
+  //   ·order atc931,atc937,aae002 desc(复合序→QueryExecutor 单列 sort=末键 aae002 desc 形制差异申报)。
+  // 行上下文=stl 选中单元/费用月/次第(与 doView5/6 dialogData {atb930,atc931,atc937} 同源)。
+  const V3_COLS = ["aac003", "aac002", "atc932", "aae001", "aaa301", "aaa302", "aaa303", "bba200",
+    "daa002", "baa200", "daa001", "bba001", "bba003", "baa001", "baa003", "bba002", "baa002",
+    "bba004", "bba005", "atb90t", "caa001", "caa002"]; // view3.jsp cell renderType 22 列 verbatim
+  const V4_COLS = ["aac003", "aac002", "atc931", "aae002", "atc937", "atc9p3", "atc93r", "atc93d",
+    "atc93ab", "atc93ar", "atc93ad", "atc93bg", "atc301", "atc302", "atc303", "atc304", "atc305",
+    "atc306", "atc30h"]; // view4.jsp cell renderType 19 列 verbatim
+  const vw = reactive({ dlg: false, kind: "v3", rows: [], busy: false, page: 1, total: 0,
+    pageSize: 10, q: { aac003: "", aac002: "", aae002: "" } });
+  function vwOpen(kind) {
+    if (!stl.atb930) { ElMessage.warning("请选择一条数据。"); return; } // doView1 :78 同门族
+    vw.kind = kind; vw.dlg = true;
+    vw.q = { aac003: "", aac002: "",
+      aae002: kind === "v4" ? (new Date().getFullYear() + "01") : "" }; // view4 :7-8 预置 yyyy"01"
+    vwLoad(1);
+  }
+  async function vwLoad(page, size) {
+    vw.busy = true; vw.page = page || 1; vw.pageSize = size || vw.pageSize || 10;
+    try {
+      const v3 = vw.kind === "v3";
+      const fixed = v3 ? { aae001: stl.atc931, atb930: String(stl.atb930) }
+        : { atb930: String(stl.atb930) };
+      const r = await iquery(v3 ? "REQ-a21339fb1aad4e01a4b5ab58c90becd7"
+          : "REQ-0f4468eed3fd4d4e9d8de188bd0f81da",
+        Object.assign({ store: v3 ? "v_ac10_tc90Store" : "tc93Store_view4_grid",
+          sort: v3 ? "atc900" : "aae002", order: "desc",
+          page: String(vw.page), pageSize: String(vw.pageSize) }, fixed, vw.q));
+      vw.rows = r.rows || []; vw.total = r.totalCount || 0;
+    } catch (e) { ElMessage.error(e.message); }
+    vw.busy = false;
+  }
+  function vwReset() { // 旧 doReset :26-30(form reset; 新形=清条件重查=形制差异申报)
+    vw.q = { aac003: "", aac002: "",
+      aae002: vw.kind === "v4" ? (new Date().getFullYear() + "01") : "" };
+    vwLoad(1);
+  }
   async function smOpen() {  // P15 旧 doQdwh :24-34「维护费用清单说明」(tddd_dialog_sm 窗)
     flSm.tab = "common"; flSm.unit = null;
     flSm.common = { aaa040: null, aaa041: "", aaa042: "" };
@@ -353,22 +397,68 @@
   }
 
   // ── ④ 导出工资名册 (tddb) ──
-  const tddb = reactive({ q: { aab004__like: "" }, rows: [], busy: false, sel: null,
-    dlg: false, c90: [], c90sel: [], atc931: _now(), atc932: _now(), atc937: "1", log: "",
+  // 单299 池② I025 P11/P12/P13/P18 四件随批:
+  // P12 store 错挂根修(195 缺陷链·I025册 §一): 主面挂视图 v_ab01_tb90_tb93Store_L(59 列,
+  //   xa-metadata 在册)替代 tb90Store 裸表——旧 doQuery 同构(tddb_cont.js :71-72
+  //   setCondition("atb90r='3' and atb90p='1' and atb90y='1'")+setInteraction 同 REQ, 存
+  //   _L; :70 aae017 行=注释死块不复刻亲读)。固定三条件→__fx 绑参(A45 扩围)。
+  // P11 条件 9 件(I025册 ④P11: aab00a/aab998/aab020/atb904/atb90y/atb90aa/atb90t/aab00e/
+  //   atb931; 新侧原有 aab004__like)——旧 form_1 十字段(tddb_cont.jsp :42-102 label 亲读)
+  //   全部 eq 直用; 码表 5 类下拉=AAB020/ATB904/ATB90Y/ATB90AA/ATB90T+AAB00E(PG aa10
+  //   六类在册实拍 34/5/2/2/2/6 行·/wb/codes 白名单随批扩)。
+  // P13 选行带出(doCheckSelect :38-55 亲读): 行点击→atb90ae 三支推社保月 atc932·
+  //   atb90aa 两支推工资月 atc931(旧 lastMonth/currentMonth/nextMonth :16-18=ADD_MONTHS
+  //   yyyyMM 串同构)。
+  // P18 弹窗快查+显示全部(resetForm :74-75/doShowAll :370/jsid_quick+jsid_all :37-38 亲读):
+  //   条件串嵌套 OR 组 QueryExecutor 无法表达→客户端谓词同义实现(形制差异申报·详 tddbDlgPred);
+  //   快查旧形=QuickSearch 下拉选行(qsSelect :357-367 选行后单行过滤)→新形=contains 过滤
+  //   aac002/aac003/aae00b 三列(QS configId=tc90 同列); 导出 e00 映射仍用全量 c90(旧
+  //   hqlExport SQL 内联 TC90 JOIN 不受网格过滤影响=同构)。
+  const tddb = reactive({
+    q: { aab004__like: "", aab00a: "", aab998: "", aab020: "", atb904: "",
+      atb90y: "", atb90aa: "", atb90t: "", atb931: "", aab00e: "" },
+    rows: [], busy: false, sel: null,
+    dlg: false, c90: [], c90sel: [], qs: "", atc931: _now(), atc932: _now(), atc937: "1", log: "",
     page: 1, total: 0, pageSize: 10 });
+  const TDDB_FX = [{ c: "atb90r", o: "eq", v: "3" }, { c: "atb90p", o: "eq", v: "1" },
+    { c: "atb90y", o: "eq", v: "1" }]; // doQuery :71 verbatim(绑参转译)
+  // P11 码表下拉(旧 renderType 字典绑定; PG aa10 六类在册)
+  const tddbCodes = reactive({ aab020: [], atb904: [], atb90y: [], atb90aa: [], atb90t: [], aab00e: [] });
+  async function tddbLoadCodes() {
+    for (const c of Object.keys(tddbCodes)) {
+      try {
+        tddbCodes[c] = (await api.wb("/codes?category=" + c))
+          .map(r => ({ v: String(r.aaa102), l: r.aaa102 + "-" + r.aaa103 }));
+      } catch (e) { tddbCodes[c] = []; }
+    }
+  }
   async function tddbLoad(page, size) {
     tddb.busy = true; tddb.page = page || 1;
     tddb.pageSize = size || tddb.pageSize || 10;
     try {
-      const r = await iquery("REQ-tddb_cont-tb90Store-Q",
-        Object.assign({ store: "tb90Store", page: String(tddb.page), pageSize: String(tddb.pageSize) }, tddb.q));
+      const r = await iquery("REQ-tddb_cont-tb90Store-Q", Object.assign({
+        store: "v_ab01_tb90_tb93Store_L", page: String(tddb.page), pageSize: String(tddb.pageSize),
+        __fx: JSON.stringify(TDDB_FX), // doQuery :71 固定三条件(绑参)
+      }, tddb.q)); // P11: 十条件 eq 直用(空串 iquery 剥除=与旧 createCondition 空域不挂同构)
       tddb.rows = r.rows || []; tddb.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     tddb.busy = false;
   }
+  // P13 选行带出(旧 :38-55 逐支同构)
+  const _ymShift = (n) => { const d = new Date(); d.setMonth(d.getMonth() + n);
+    return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0"); };
+  function tddbCheckSel(r) {
+    if (!r) return;
+    const ae = String(r.atb90ae || ""), aa = String(r.atb90aa || "");
+    if (ae === "01") tddb.atc932 = _ymShift(-1);      // 当月发上月险金
+    else if (ae === "02") tddb.atc932 = _now();       // 当月发当月险金
+    else if (ae === "03") tddb.atc932 = _ymShift(1);  // 当月发下月险金
+    if (aa === "01") tddb.atc931 = _now();            // 当月发当月工资
+    else if (aa === "02") tddb.atc931 = _ymShift(-1); // 当月发上个月工资
+  }
   async function tddbDlg() {
     if (!tddb.sel) { ElMessage.warning("先选结算单元行"); return; }
-    tddb.dlg = true;
+    tddb.dlg = true; tddb.qs = ""; tddb.c90sel = []; // P18: 弹窗每开=resetForm 语义(快查清零)
     try {
       // 真发现12 根修(255 波 probe_write_W4 S16 实弹): 旧 tddb_dialog_export.js(lemis)
       // :44/:63-65 名册弹窗 tc90Store_grid 按 atb930=结算单元过滤, 主面行=v_ab01_tb90_tb93
@@ -383,6 +473,30 @@
         { store: "tc90Store", atb930: unit }); // 旧 tc90Store_grid 全单元行(1786 行实拍·10 行/页截断根修)
     } catch (e) { tddb.c90 = []; }
   }
+  // I025 P18: 弹窗 tc90 网格条件串客户端谓词(resetForm :74/doShowAll :370 条件串 verbatim 亲读)。
+  // SQL AND 优先于 OR → g1=(aae100='1' AND atb90r='3') OR aae003>=atc931 OR (aae003>=atc932
+  // AND atc90g='1'); g2=aae002<=atc931 OR (aae002<=atc932 AND atc90g='1'); atb930 已由加载
+  // 参数保证。嵌套 OR 组 QueryExecutor 无法表达(__fx 恒 AND)→客户端同义谓词=形制差异申报。
+  // NULL 比较=SQL 假(_num null 守卫); 年月数值比较(aae002/aae003=yyyyMM)。
+  const _num = (v) => (v == null ? null : Number(v));
+  function tddbDlgPred(r) {
+    const c931 = _num(tddb.atc931), c932 = _num(tddb.atc932), e2 = _num(r.aae002), e3 = _num(r.aae003);
+    const g1 = (String(r.aae100) === "1" && String(r.atb90r) === "3")
+      || (e3 != null && c931 != null && e3 >= c931)
+      || (e3 != null && c932 != null && e3 >= c932 && String(r.atc90g) === "1");
+    const g2 = (e2 != null && c931 != null && e2 <= c931)
+      || (e2 != null && c932 != null && e2 <= c932 && String(r.atc90g) === "1");
+    return g1 && g2;
+  }
+  // 显示面=条件过滤+快查(P18 jsid_quick 三列 aac002/aac003/aae00b contains·QS configId=tc90);
+  // 导出 e00 映射仍走全量 tddb.c90(tddbCsvE0·旧 hqlExport SQL 内联 TC90 JOIN 同构不受网格过滤影响)
+  const tddbC90View = computed(() => {
+    let rows = (tddb.c90 || []).filter(tddbDlgPred);
+    const qs = (tddb.qs || "").trim();
+    if (qs) rows = rows.filter(r => String(r.aac003 || "").includes(qs)
+      || String(r.aac002 || "").includes(qs) || String(r.aae00b || "").includes(qs));
+    return rows;
+  });
   // ── 弹窗三键真接(297 批 T3·P15/P16/P17 解锁: 三 proc 已移植入 src) ──
   // 旧源=tddb_dialog_export.js 连线 :21-23(勘A亲读): btn_excel→doExcel(:157 导出保存 isall'1'全量)
   // /btn_excel_new→doExcelNew(:80 细项模板 FLAG 门→导出保存'0'→生成工资名头)/id_choose→doChoose
@@ -491,9 +605,12 @@
   const EXPORT_EMPTY = "无可导出数据，请重新设置查询条件后再导出";
   function tddbExpServer() {
     if (!tddb.total) { ElMessage.warning(EXPORT_EMPTY); return; }
-    const q = {};
-    if (tddb.q.aab004__like) q.aab004__like = tddb.q.aab004__like;
-    q.store = "tb90Store";
+    // P12 根修随动: 导出通道同挂视图(旧 LemisGridExportMgr 导出网格 store=_L 同源;
+    // 295 批 tb90Store 裸表=根修前旧接, 本批对齐)——列域仍 7 列(视图全含·missing 实拍仅
+    // atc90g/aae002/aae003 不在视图=tc90 列与本网格无关)。
+    const q = Object.assign({}, tddb.q);
+    q.store = "v_ab01_tb90_tb93Store_L";
+    q.__fx = JSON.stringify(TDDB_FX); // doQuery :71 固定三条件随导出(同网格查询面)
     api.exportCsv("REQ-tddb_cont-tb90Store-Q", q, TDDB_COLS, TDDB_COLS.map(c => WB.zh(c)));
   }
   function tddbExpClient() {
@@ -502,9 +619,31 @@
   }
 
   // ── ⑤ 平均工资 (tdix) ──
+  // 单299 池② I064 P4-P8 五件随批(旧 tdix_cont.js doQuery :22-47/resetForm :55-61 亲读):
+  // P4 dbegin/dend 条件 2 件(:32-36)+P5 aac002/aac003 条件 2 件(:37-44)——旧直拼缺陷面
+  //   (dend/aac002/aac003 值不加引号=ORA 面非参数化·04册 §13.4 反例在册)→新侧 eq 绑参
+  //   (I064 P5 参数化红线); TC93_PJGZ dbegin/dend=NUMERIC(aac002/aac003=VARCHAR·xa-metadata
+  //   实拍)→typedValue 分型绑定同构。无单元查询放行(旧 con=" " 基态·JSP 条件域无 required)。
+  // P6 jsid_reset 重置(:55-61): 清条件+nzj 复位'0'+清单元(旧 atb930="")。
+  // P7 aab004 单位名称列: 网格列补挂(TC93_PJGZ aab004 VARCHAR 在册)。
+  // P8 非 leader zzz011 过滤(:13-18 QS setBindingVars): settleUnits 全量→tdixUnits 收敛
+  //   (/wb/settle-units?zzz011=经办·视图 v_ab01_tb90_tb93 atb90r='3' 基查·A45 波1 端点)。
+  // P3 查询键文案对齐: 刷新结果(P12 弱新增)→查询(jsid_query verbatim)承载条件查询。
   const tdix = reactive({ atb930: null, ksnyV: "", jsnyV: "", nzj: "0",
+    q: { dbegin: "", dend: "", aac002: "", aac003: "" },
     rows: [], busy: false, log: "", page: 1, total: 0, pageSize: 10 });
+  const tdixUnits = ref([]);
   tdix.ksnyV = _now(); tdix.jsnyV = _now();
+  async function tdixLoadUnits() { // I064 P8(↑)
+    try {
+      tdixUnits.value = api.isLeader() ? (await api.wb("/settle-units"))
+        : (await api.wb("/settle-units?zzz011=" + encodeURIComponent(api.store.oper.aae011)));
+    } catch (e) { tdixUnits.value = []; }
+  }
+  function tdixReset() { // I064 P6(↑)
+    tdix.q = { dbegin: "", dend: "", aac002: "", aac003: "" };
+    tdix.nzj = "0"; tdix.atb930 = null; tdix.rows = []; tdix.total = 0;
+  }
   async function tdixRun(lb) {
     if (!tdix.atb930) { ElMessage.warning("先选结算单元"); return; }
     tdix.busy = true; tdix.log = "";
@@ -518,13 +657,13 @@
     tdix.busy = false;
   }
   async function tdixLoad(page, size) {
-    if (!tdix.atb930) return;
     tdix.page = page || 1;
     tdix.pageSize = size || tdix.pageSize || 10;
     try {
       const r = await iquery("REQ-ea143cb5a32f48288ab1b6effc573f9c",
-        { store: "tc93_pjgzStore_1", atb930: tdix.atb930, page: String(tdix.page),
-          pageSize: String(tdix.pageSize) });
+        Object.assign({ store: "tc93_pjgzStore_1",
+          atb930: tdix.atb930 == null ? "" : String(tdix.atb930),
+          page: String(tdix.page), pageSize: String(tdix.pageSize) }, tdix.q));
       tdix.rows = r.rows || []; tdix.total = r.totalCount || 0;
     } catch (e) { tdix.rows = []; }
   }
@@ -634,6 +773,8 @@
     const q = new URLSearchParams(location.search);
     if (q.get("sub")) tab.tab = q.get("sub"); // ?tab=salary&sub=tddg 深链接
     loadSettleBase();
+    tddbLoadCodes(); // I025 P11 码表(失败回落空数组=下拉降级)
+    tdixLoadUnits(); // I064 P8 非 leader zzz011 收敛单元源
   }
   const tab = reactive({ tab: "check" });
 
@@ -707,6 +848,14 @@
               note="旧弹窗 btn_view1(tddd_dialog_compute.js:24 connect/:75-134 doView1): 双门(atc93p 未通关拒+未选行拒)→tddd_dialog 费用清单窗(iframe 报表 bdeb761c+三键 确认/撤销/说明维护)(283 批 P12)">
               <el-button type="primary" plain @click="feelistOpen('tddd', null)">费用清单</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认(弹窗)" area="结算工作流" btn="保险补缴明细"
+              note="doView5(tddd_dialog_compute.js:346-359)→tddd_dialog_view3 只读窗: v_ac10_tc90Store REQ-a21339fb 同号直用·aae001=费用月+atb930 过滤·atc900 desc(I028 P18·单299)">
+              <el-button plain @click="vwOpen('v3')">保险补缴明细</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认(弹窗)" area="结算工作流" btn="扣税明细"
+              note="doView6(tddd_dialog_compute.js:360-373)→tddd_dialog_view4 只读窗: tc93Store_view4_grid REQ-0f4468ee 同号直用·atb930 过滤·aae002>=当年01 预置(I028 P19·单299)">
+              <el-button plain @click="vwOpen('v4')">扣税明细</el-button>
+            </wb-dsf-tip>
           </el-form-item>
         </el-form>
         <pre class="log" v-if="stl.log">{{ stl.log }}</pre>
@@ -747,6 +896,32 @@
           </template>
         </el-dialog>
 
+        <!-- ②c' 只读明细双窗 (单299 池② I028 P18/P19·旧 tddd_dialog_view3/view4 纯只读) -->
+        <el-dialog v-model="vw.dlg" :title="vw.kind === 'v3' ? '保险补缴明细' : '扣税明细'" width="1080px" top="4vh">
+          <el-form inline size="small">
+            <el-form-item label="姓名"><el-input v-model="vw.q.aac003" style="width:110px"/></el-form-item>
+            <el-form-item label="身份证号码"><el-input v-model="vw.q.aac002" style="width:150px"/></el-form-item>
+            <el-form-item v-if="vw.kind === 'v4'" label="工资发放年月(起)">
+              <el-date-picker v-model="vw.q.aae002" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+            <wb-dsf-tip menu="工资(薪酬)" page="td/d/d 费用结算确认(弹窗)" area="只读明细窗" btn="查询"
+              :note="vw.kind === 'v3' ? 'view3 doQuery(tddd_dialog_view3.js:17-23): REQ-a21339fb·aae001/atb930 固定+条件 eq 绑参·atc900 desc' : 'view4 doQuery(tddd_dialog_view4.js:24-30): REQ-0f4468ee·atb930 固定+aae002>= 预置当年01·复合序→单列 aae002 desc 形制差异申报'">
+              <el-button type="primary" :loading="vw.busy" @click="vwLoad(1)">查询</el-button>
+            </wb-dsf-tip>
+            <el-button @click="vwReset">重置</el-button>
+            <el-button @click="vw.dlg=false">关闭</el-button>
+          </el-form>
+          <el-table :data="vw.rows" size="small" border :height="tH(380)" v-loading="vw.busy">
+            <el-table-column v-for="c in (vw.kind === 'v3' ? V3_COLS : V4_COLS)" :key="c" :prop="c" min-width="88">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+          <wb-pager :page="vw.page" :page-size="vw.pageSize" :total="vw.total" @change="(p, s) => vwLoad(p, s)"/>
+        </el-dialog>
         <!-- ②c 维护费用清单说明窗 (283 批 P15·旧 tddd_dialog_sm.jsp+sm.js: 双页签 AA04 写面) -->
         <el-dialog v-model="flSm.dlg" title="维护费用清单说明" width="640px">
           <el-tabs v-model="flSm.tab">
@@ -832,7 +1007,36 @@
 
       <el-tab-pane name="tddb" label="导出工资名册">
         <el-form inline size="small">
+          <!-- I025 P11: form_1 十条件(旧 tddb_cont.jsp :42-102 label verbatim; 码表 5+1 类下拉
+               =AAB020/ATB904/ATB90Y/ATB90AA/ATB90T/AAB00E) -->
           <el-form-item label="单位名称"><el-input v-model="tddb.q.aab004__like" style="width:140px"/></el-form-item>
+          <el-form-item label="单位编号"><el-input v-model="tddb.q.aab00a" style="width:110px"/></el-form-item>
+          <el-form-item label="统一社会信用代码"><el-input v-model="tddb.q.aab998" style="width:150px"/></el-form-item>
+          <el-form-item label="经济类型">
+            <el-select v-model="tddb.q.aab020" clearable filterable style="width:130px">
+              <el-option v-for="o in tddbCodes.aab020" :key="o.v" :value="o.v" :label="o.l"/>
+            </el-select></el-form-item>
+          <el-form-item label="协议类别">
+            <el-select v-model="tddb.q.atb904" clearable filterable style="width:130px">
+              <el-option v-for="o in tddbCodes.atb904" :key="o.v" :value="o.v" :label="o.l"/>
+            </el-select></el-form-item>
+          <el-form-item label="是否代发工资">
+            <el-select v-model="tddb.q.atb90y" clearable filterable style="width:120px">
+              <el-option v-for="o in tddbCodes.atb90y" :key="o.v" :value="o.v" :label="o.l"/>
+            </el-select></el-form-item>
+          <el-form-item label="代发情况">
+            <el-select v-model="tddb.q.atb90aa" clearable filterable style="width:140px">
+              <el-option v-for="o in tddbCodes.atb90aa" :key="o.v" :value="o.v" :label="o.l"/>
+            </el-select></el-form-item>
+          <el-form-item label="协议类型">
+            <el-select v-model="tddb.q.atb90t" clearable filterable style="width:120px">
+              <el-option v-for="o in tddbCodes.atb90t" :key="o.v" :value="o.v" :label="o.l"/>
+            </el-select></el-form-item>
+          <el-form-item label="结算单元名称"><el-input v-model="tddb.q.atb931" style="width:140px"/></el-form-item>
+          <el-form-item label="组别">
+            <el-select v-model="tddb.q.aab00e" clearable filterable style="width:110px">
+              <el-option v-for="o in tddbCodes.aab00e" :key="o.v" :value="o.v" :label="o.l"/>
+            </el-select></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_cont" area="查询条件" btn="查询"
             note="GET REQ-tddb_cont-tb90Store-Q (tb90)">
             <el-button type="primary" :loading="tddb.busy" @click="tddbLoad()">查询</el-button>
@@ -851,7 +1055,8 @@
             </el-dropdown>
           </wb-dsf-tip>
         </el-form>
-        <el-table :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>tddb.sel=r">
+        <el-table :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>{tddb.sel=r; tddbCheckSel(r);}">
+          <!-- I025 P13: 行点击带出(旧 doCheckSelect onAfterSelect :30-31)·视图行自带 atb90aa/atb90ae(P12) -->
           <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -871,8 +1076,15 @@
             <el-form-item label="结算年月">
               <el-date-picker v-model="tddb.atc932" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
             <el-form-item label="次第"><el-input-number v-model="tddb.atc937" :min="1" :max="9" :controls="false" style="width:60px"/></el-form-item>
+            <!-- I025 P18: jsid_quick 快查(三列 contains·QS configId=tc90)+jsid_all 显示全部
+                 (旧=重查条件串; 新=清快查即回条件全量=doShowAll :370 同义); 网格=客户端谓词过滤 -->
+            <el-form-item label="快查(姓名/身份证/用人单位)">
+              <el-input v-model="tddb.qs" clearable style="width:180px"/></el-form-item>
+            <el-form-item>
+              <el-button @click="tddb.qs=''">显示全部</el-button>
+            </el-form-item>
           </el-form>
-          <el-table :data="tddb.c90" size="small" border max-height="240" @selection-change="r=>tddb.c90sel=r">
+          <el-table :data="tddbC90View" size="small" border max-height="240" @selection-change="r=>tddb.c90sel=r">
             <el-table-column type="selection" width="36"/>
             <el-table-column v-for="c in ['atc900','aac003','aac002','atc905','atb90r']" :key="c" :prop="c" :label="c" min-width="90"/>
           </el-table>
@@ -898,12 +1110,17 @@
         <el-form inline size="small">
           <el-form-item label="结算单元">
             <el-select v-model="tdix.atb930" filterable placeholder="选结算单元" style="width:220px">
-              <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
+              <el-option v-for="s in tdixUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
             </el-select></el-form-item>
           <el-form-item label="开始年月"><el-date-picker v-model="tdix.ksnyV" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
           <el-form-item label="结束年月"><el-date-picker v-model="tdix.jsnyV" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
           <el-form-item label="含年终奖"><el-select v-model="tdix.nzj" style="width:80px">
             <el-option value="0" label="0 不含"/><el-option value="1" label="1 含"/></el-select></el-form-item>
+          <!-- I064 P4/P5: 查询条件 4 件(dbegin/dend/aac002/aac003·旧 sqlopera='=' eq·绑参) -->
+          <el-form-item label="计费开始月"><el-date-picker v-model="tdix.q.dbegin" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+          <el-form-item label="计费结束月"><el-date-picker v-model="tdix.q.dend" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+          <el-form-item label="身份证号"><el-input v-model="tdix.q.aac002" style="width:150px"/></el-form-item>
+          <el-form-item label="姓名"><el-input v-model="tdix.q.aac003" style="width:100px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›事项管理›平均工资（按结算单元）" page="td/i/x tdix_cont" area="查询结果" btn="按应发工资"
             note="PKG_工资发放.PRC_按单位计算平均工资(lb=1) → tc93_pjgz; bc62 后端 e2e 12700/4=3175 已绿">
             <el-button type="primary" :loading="tdix.busy" @click="tdixRun(1)">按应发工资</el-button>
@@ -912,11 +1129,19 @@
             note="PKG_工资发放.PRC_按单位计算平均工资(lb=2) → tc93_pjgz">
             <el-button type="primary" plain :loading="tdix.busy" @click="tdixRun(2)">按实发工资</el-button>
           </wb-dsf-tip>
-          <el-button @click="tdixLoad()">刷新结果</el-button>
+          <wb-dsf-tip menu="人才派遣管理›事项管理›平均工资（按结算单元）" page="td/i/x tdix_cont" area="查询条件" btn="查询"
+            note="jsid_query→doQuery(:22-47): REQ-ea143cb5 同号直用·条件 dbegin/dend/aac002/aac003(+atb930) eq 绑参(旧直拼缺陷面参数化=I064 P5 红线)">
+            <el-button type="primary" plain @click="tdixLoad()">查询</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›事项管理›平均工资（按结算单元）" page="td/i/x tdix_cont" area="查询条件" btn="重置"
+            note="jsid_reset→resetForm(:55-61): 清条件+nzj 复位'0'+清单元">
+            <el-button @click="tdixReset">重置</el-button>
+          </wb-dsf-tip>
         </el-form>
         <pre class="log" v-if="tdix.log">{{ tdix.log }}</pre>
         <el-table :data="tdix.rows" size="small" border :height="tH(340)">
-          <el-table-column v-for="c in ['aac003','aac002','dbegin','dend','pjgz','gzze','gzys']" :key="c" :prop="c" min-width="90">
+          <!-- I064 P7: aab004 单位名称列补挂(TC93_PJGZ 在册) -->
+          <el-table-column v-for="c in ['aab004','aac003','aac002','dbegin','dend','pjgz','gzze','gzys']" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -1040,10 +1265,12 @@
       onMounted(onMountedAll);
       return { tab, salary, step, batchRows, onPick, run, stl, settleUnits, settleRun,
         fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
+        vw, vwOpen, vwLoad, vwReset, V3_COLS, V4_COLS, // I028 P18/P19 只读明细双窗(单299 池②)
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
-        tdix, tdixRun, tdixLoad,
+        tddbCheckSel, tddbC90View, tddbCodes, // I025 P13 选行带出+P18 显示面谓词+P11 码表
+        tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, // I064 P6 重置+P8 leader 收敛单元源
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,
         tddaeExport, tddaeFeelist, TDDAECOLS, ATC8M3ZH,
