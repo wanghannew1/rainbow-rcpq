@@ -320,7 +320,11 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             "AAC011", "AAC012", "ATC909", "AAC013", "ATB911", "ATB912",
             // 单299 池② I025 P11: tddb 主面条件码表 6 类(旧 tddb_cont.jsp form_1 renderType
             // 字典绑定; PG aa10 在册实拍 34/5/2/2/2/6 行·salary.js tddbLoadCodes)
-            "AAB020", "ATB904", "ATB90Y", "ATB90AA", "ATB90T", "AAB00E")
+            "AAB020", "ATB904", "ATB90Y", "ATB90AA", "ATB90T", "AAB00E",
+            // 309 批 I147-tdla: 条件域 3 下拉+网格 4 码表列(旧 tdla_cont.jsp renderType
+            // codelist lemis_codelist_* 绑定·PG aa10 在册实拍 ATC8M3 3/ATC8M4 2/ATC937 5/
+            // BBB002 714/AAE119 4 行·tdla.js tdlaLoadCodes)
+            "ATC8M3", "ATC8M4", "ATC937", "BBB002", "AAE119")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
@@ -933,6 +937,77 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         val baos = java.io.ByteArrayOutputStream()
         wb.write(baos)
         wb.close()
+        sendFile(response, "$title.xls", "application/vnd.ms-excel", baos.toByteArray())
+    }
+
+    /** 银行报盘导出 27 支=9 银行×aaa030 三段(309 批 T4·I147-tdla; 旧 tdla_cont.js doExpot
+     *  :170-:285/doExpotPl :376-:490 逐字矩阵; specialExport2→FileDownLoadServlet2 通道
+     *  (common.js :3100)替换=JS 拼 HQL 不搬注入面·二期03卷 :194): 前端三门 verbatim
+     *  (未选「请选择工资信息」:119/isempty>0「含有没有银行账号的人员，无法导出」:130/
+     *  !bbb002「发放银行未填写，请先在结算单元中维护发放银行」:134), 本端点按 bbb2(=前端
+     *  bbb002.substr(0,2) 产物 :127)+aaa030(:171/:209/:247 三段)选支。
+     *  银行名=bbb002 首两位 01吉林/02建/03交通/07春城/06农/08九台/05中/09公主岭/else 工商04
+     *  (旧 :172-:285 逐支); title="$atc931-$bank-$atb931"(:173 等 verbatim)。
+     *  ⭐列头/数据列错位=旧端自身 bug 照抄(铁律8·309 净发现#2): 头9数据4='02'(全段
+     *  select rownum,bbb001,aac003,atc93c); 头9数据6='01'〔'1'/else 段〕与'03'/'05'/'06'/
+     *  '07'/'08'/'09'(全段 select rownum,…,1,F_GET_AAA103); 3/3=工商兜底(substr 硬编码 '04'·
+     *  未知前缀查 '04' 行=照实不修·tddae :885 同注)与'2'段'01'吉林(select bbb001,aac003,atc93c)。
+     *  rownum→ROW_NUMBER() OVER (ORDER BY atc930)(277 先例); F_GET_AAA103 内联 aa10(055 题二
+     *  裁定·tddae :903 同形); 公共 where=aae214='1' and atc937 and atc931 and atb930(直查
+     *  TC93·旧同); xls 形制=tddae-bank-export 同款 HSSF(row0=列头·数据 String.valueOf
+     *  (null→'')·:922-:936)+audit export:tdla-bank。批量腿=前端逐行调本端点(N 行=N 文件·
+     *  旧 specialExport2 在行循环内 :524-:527)+proc 一次 flag'3' 串拼(:531)=旧形保真。 */
+    @GetMapping("/tdla-bank-export")
+    fun tdlaBankExport(@RequestParam atb930: Long, @RequestParam atc931: String,
+                       @RequestParam atc937: String, @RequestParam bbb2: String,
+                       @RequestParam atb931: String, @RequestParam aaa030: String,
+                       @RequestParam aae011: String,
+                       response: jakarta.servlet.http.HttpServletResponse) {
+        val bank = when (bbb2) {
+            "01" -> "吉林银行"; "02" -> "建设银行"; "03" -> "交通银行"
+            "07" -> "春城农商行"; "06" -> "农业银行"; "08" -> "九台农商行"
+            "05" -> "中国银行"; "09" -> "公主岭农商行"; else -> "工商银行"
+        }
+        val title = "$atc931-$bank-$atb931"
+        val dictExpr = "(SELECT aaa103 FROM aa10 WHERE aaa100='BBB002' AND aaa102=t.bbb002)"
+        val h9 = "序号,账户,户名,金额,跨行标识,行名,联行行号,摘要,备注".split(",")
+        val rn = "ROW_NUMBER() OVER (ORDER BY t.atc930)"
+        // (headers, select 列形, 前缀)——27 支矩阵收敛自旧 :170-:285 逐支对拍(两段 '01' 9列头形
+        // 与 '1'/else 段同形; '2' 段 '01' 独 3列头形=吉林银行列标题两变体)
+        val (headers, cols, pfx) = when {
+            bbb2 == "01" && aaa030 == "2" -> Triple(
+                listOf("收款人账户", "收款人姓名", "金额"),
+                "t.bbb001, t.aac003, t.atc93c", "01")
+            bbb2 == "01" -> Triple(h9,
+                "$rn, t.bbb001, t.aac003, t.atc93c, 1, $dictExpr", "01")
+            bbb2 == "02" -> Triple(h9,
+                "$rn, t.bbb001, t.aac003, t.atc93c", "02")
+            bbb2 in setOf("03", "05", "06", "07", "08", "09") -> Triple(h9,
+                "$rn, t.bbb001, t.aac003, t.atc93c, 1, $dictExpr", bbb2)
+            else -> Triple(
+                listOf("银行卡号", "员工姓名", "实发金额"),
+                "t.bbb001, t.aac003, t.atc93c", "04") // 旧 else 兜底 substr 硬编码 '04' 照实
+        }
+        val sql = """SELECT $cols FROM tc93 t
+            WHERE substr(t.bbb002,1,2)='$pfx' AND t.aae214='1'
+              AND t.atc937=? AND t.atc931=?::numeric AND t.atb930=?"""
+        val rows = jdbcTemplate.queryForList(sql, atc937, atc931.toBigDecimal(), atb930)
+        audit.log(aae011, "export:tdla-bank", "atb930=$atb930 atc931=$atc931 bbb2=$bbb2 aaa030=$aaa030",
+            mapOf("bank" to bank, "count" to rows.size, "title" to title))
+        val wbk = org.apache.poi.hssf.usermodel.HSSFWorkbook()
+        val sheet = wbk.createSheet("sheet1")
+        val hr = sheet.createRow(0)
+        headers.forEachIndexed { i, h -> hr.createCell(i).setCellValue(h) }
+        rows.forEachIndexed { r, row ->
+            val dr = sheet.createRow(r + 1)
+            for (j in 0 until row.size) {
+                val v = row.values.toList()[j]  // queryForList 保序 LinkedHashMap
+                dr.createCell(j).setCellValue(if (v == null) "" else v.toString())
+            }
+        }
+        val baos = java.io.ByteArrayOutputStream()
+        wbk.write(baos)
+        wbk.close()
         sendFile(response, "$title.xls", "application/vnd.ms-excel", baos.toByteArray())
     }
 }
