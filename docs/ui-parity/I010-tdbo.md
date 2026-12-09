@@ -1,6 +1,6 @@
 # I010-tdbo 劳动合同终止查询（B1 位 62·第 63 份·245 批·B1 末批之一）
 
-**判定＝部分接（①1④2⑤1＝4 行档·立档 2）**·R205 判词纯一致＝查询腿维持·判词域亲读两半各自分记（半①查询腿一致／半②结合部键面·写面甄别——判词行本体不动）·registry 实码变体页＝**恒行 2 收编后首例**（grep 'REQ-tdbo'＝0·实码 REQ-e5dfd051 计 1 卡）·查询面族载体 GRIDS 恒行不适用照 I014 口径如实分记·④P4-2 导出腿预查落空＝toolbar 无 export 属性已实证不立档如实记·发现 10 波及甄别段＝死引用三键（在案两＋新甄别一·候裁勿径改）·title 第十例候选四证段候裁勿径改。
+**判定＝部分接（①1④2⑤1＝4 行档·立档 2）**·R205 判词纯一致＝查询腿维持·判词域亲读两半各自分记（半①查询腿一致／半②结合部键面·写面甄别——判词行本体不动）·registry 实码变体页＝**恒行 2 收编后首例**（grep 'REQ-tdbo'＝0·实码 REQ-e5dfd051 计 1 卡）·查询面族载体 GRIDS 恒行不适用照 I014 口径如实分记·④P4-2 导出腿预查落空＝toolbar 无 export 属性已实证不立档如实记·发现 10 波及甄别段＝死引用三键（在案两＋新甄别一·候裁勿径改）·title 第十例候选四证段候裁勿径改。〔313 批回执 314：④P3-1 行双击员工详细信息弹窗腿已实施摘池〕
 
 母锚：盘点表 :216 verbatim `| R205 | 查询面全图(09) | :34 | 一致 | 劳动合同终止查询(bo) | 结合部 | 批1 |`；09册 :34 行 verbatim `| 13 | 劳动合同终止查询(bo) | td/b/o/tdbo | 劳动合同终止员工查询（基础版v1.0.md:489） | v_tc90_zzStore→V_TC90_ZZ（v_tc90_zzStore.ds.js:17） | REQ-e5dfd051…（tdbo_cont.js:276） | pin v_tc90_zzStore/V_TC90_ZZ（无 pin 实弹=v_tc90Store/V_TC90 52944 行） | 一致 |`——grep -n 实钉 verbatim 恰合**零行漂**。
 
@@ -26,7 +26,7 @@ td/b/o 9 文件卷亲读（cont js 357 行＋cont jsp 169 行＋tdbo_dialog_mod 
 
 ## ④ 真缺口立档 2
 
-- **④P3-1 行双击员工详细信息弹窗腿（强）**：jsid_grid onRowDblClick→openDialog :27-:41→`/pages/td/b/b/tdbb_dialog_detail.jsp`「员工详细信息」（dialogData atc900/atb930/aac001 三参·文件实存 td/b/b/ 卷考）＝旧端活通路（键面第 8 键）·新查询面族网格无行双击详情弹窗＝行为收窄·弹窗域 I016/I017/I018 口径立档（池④强）。
+- **④P3-1 行双击员工详细信息弹窗腿（强）→**已实施候验**（313 批摘池·回执 314·清册 ④P3-1 行随动）**：jsid_grid onRowDblClick→openDialog :27-:41→`/pages/td/b/b/tdbb_dialog_detail.jsp`「员工详细信息」（dialogData atc900/atb930/aac001 三参·文件实存 td/b/b/ 卷考）＝旧端活通路（键面第 8 键）·新查询面族网格无行双击详情弹窗＝行为收窄·弹窗域 I016/I017/I018 口径立档（池④强）。
 - **④P3-2 打印族三键（弱）**：doPrint :143-:189〔atc909 '01'/'02' 门 :146-:148＋:182「合同终止尚未审核通过，不能进行打印！」＋reportId=89d166e1-dca9-4b70-b56d-72079aa1d1d5〕/doPrint1 :284-:308〔aac009 农村户籍门 :286「非农村户籍无法打印！」＋atc90l 失业金门「不享受失业金无法打印！」＋reportId=2ce3db7c-77ba-4208-abec-08a3c4d37bc3〕/doPrintSY :310-:321〔无门·reportId=9e445be4-bc87-499c-9462-e4d09541f874〕——三键走旧报表引擎 `/Report-ResultAction.do`·旧端活键（probe245 visible 六键全''实拍）·新侧无打印通路（报表域 12 册另行评估·I020 导出腿「报盘 POI 域另行评估」同款口径立档弱）·旧版 doPrint :190-:242 全注释死如实记。
 - **④P4-2 导出腿预查落空如实记（不立档）**：cont.jsp grid :122 无 export 属性＋toolbar :152-:161 六键 verbatim〔打印解除证明书(jsid_print)/历史合同查询(jsid_history)/打印生活补助表(btn_print)/打印失业登记证明书(btn_print2)/转出户口(id_hj_out)/转出档案(id_da_out)〕**无 export**＋probe245 旧截图六文本键无下载图标实拍＝单载预期「至少 ④P4-2」经亲查证伪·照实不立档（tdbc export="1" 立档对照见 I005 册）。
 - **②P4 不成立如实分记**：doQuery 无 zzz011 leader 过滤（①段已记）·新侧同款无过滤＝两侧一致非缺口·勿按 tdbc/tdbt 族口径顺延。

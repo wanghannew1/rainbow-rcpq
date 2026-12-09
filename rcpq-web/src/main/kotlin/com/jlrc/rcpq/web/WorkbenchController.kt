@@ -1,5 +1,6 @@
 package com.jlrc.rcpq.web
 
+import com.jlrc.rcpq.service.td.TdcImpHzCases
 import org.springframework.http.HttpStatus
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.annotation.Transactional
@@ -24,7 +25,8 @@ class WbRejectAdvice {
 @RequestMapping("/wb")
 class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                           private val baopan: BaopanExporter,
-                          private val audit: AuditLog) {
+                          private val audit: AuditLog,
+                          private val tdcImpHzCases: TdcImpHzCases) {
 
     private fun nextval(seq: String) = jdbcTemplate.queryForObject("SELECT nextval('$seq')", Long::class.java)!!
 
@@ -324,7 +326,11 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 309 批 I147-tdla: 条件域 3 下拉+网格 4 码表列(旧 tdla_cont.jsp renderType
             // codelist lemis_codelist_* 绑定·PG aa10 在册实拍 ATC8M3 3/ATC8M4 2/ATC937 5/
             // BBB002 714/AAE119 4 行·tdla.js tdlaLoadCodes)
-            "ATC8M3", "ATC8M4", "ATC937", "BBB002", "AAE119")
+            "ATC8M3", "ATC8M4", "ATC937", "BBB002", "AAE119",
+            // 单313 I016/I018 弹窗域族: tdgb_dialog 参数项目/可否补结+tdgg_dialog 类别显示
+            // (旧弹窗 js codelist AAA941/AAA943/AAA981 绑定·PG aa10 在册实拍 12/2/7 行
+            // 2026-12-10·ui313 run1 逮住=选择下拉恒空·309 批 I147 同族白名单扩面)
+            "AAA941", "AAA943", "AAA981")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
@@ -1009,5 +1015,239 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         wbk.write(baos)
         wbk.close()
         sendFile(response, "$title.xls", "application/vnd.ms-excel", baos.toByteArray())
+    }
+
+    // ═══ 单313 池④波4 弹窗域族六行(旧源亲读 work/ddcp313/313_kanA_dialog_family.md) ═══
+    // 服务端等价重建(HQL checkIsHave 直拼不搬=注入面; 循 852 /tddb-confirm-gate 先例族)。
+    // 门谓词列值语义(2026-12-10 psql 实拍): aa94.aaa946/947·aa98.aaa987/988·aa99.aaa996/997
+    // =yyyyMM 数字形(202701); aa95.aaa951=日数形(1-31); 旧 HQL 字符串插值=Oracle 隐式
+    // TO_NUMBER 同语义→PG 端绑 toBigDecimal。
+
+    /** 区域选择数据源(tdgc/tdgb 弹窗 aaa100 属地·旧 lemis_tree_region1 TreeConfig.xml :66-:84
+     *  实文: FROM V_AA12 WHERE isvalid='true' AND (id LIKE %kw% OR label LIKE %kw%) AND
+     *  id<>000000000000 AND id<>$$$$$$$$$$$$ ORDER BY pxh, pagenum=30; tdgb 省根
+     *  220000000000→prefix=22 同构; 排除值参数化防 raw $ 模板符)。 */
+    @GetMapping("/region-options")
+    fun regionOptions(@RequestParam kw: String, @RequestParam(required = false) prefix: String?): List<Map<String, Any?>> {
+        val args = mutableListOf<Any?>("%$kw%", "%$kw%", "000000000000", "\$\$\$\$\$\$\$\$\$\$\$\$")
+        var sql = "SELECT id, label FROM v_aa12 WHERE isvalid='true' AND (id LIKE ? OR label LIKE ?)" +
+            " AND id <> ? AND id <> ?"
+        if (!prefix.isNullOrBlank()) { sql += " AND id LIKE ?"; args.add("$prefix%") }
+        sql += " ORDER BY pxh LIMIT 30"
+        return jdbcTemplate.queryForList(sql, *args.toTypedArray())
+    }
+
+    /** tdgc 弹窗重名门(旧 tdgc_dialog_addmodify.js doSave :30-:38 checkIsHave HQL 等价):
+     *  aaa950 有=修改支排自身("...aaa100 = 'X' and aaa950<>N"); 无=新增支("...where aaa100 = 'X'")。
+     *  aaa101 文案插值前端取行值/下拉 label(旧同源)。 */
+    @GetMapping("/tdgc-dialog-gate")
+    fun tdgcDialogGate(@RequestParam aaa100: String,
+                       @RequestParam(required = false) aaa950: Long?): Map<String, Any?> {
+        val n = if (aaa950 != null)
+            jdbcTemplate.queryForObject("SELECT count(1) FROM aa95 WHERE aaa100=? AND aaa950<>?",
+                Long::class.java, aaa100, aaa950) ?: 0L
+        else
+            jdbcTemplate.queryForObject("SELECT count(1) FROM aa95 WHERE aaa100=?",
+                Long::class.java, aaa100) ?: 0L
+        return mapOf("hit" to (n > 0))
+    }
+
+    /** tdgb 弹窗交叉门(旧 tdgb_dialog_addmodify.js doSave :64-:78 checkIsHave HQL 逐段等价):
+     *  ( aaa946<=S and aaa947>=S or aaa946<=E and aaa947>=E or aaa946>S and aaa947<E )
+     *  +修改支排自身 and aaa940<>N; AAA941 码名=getAa10("AAA941",..) 等价(aa10 AAA941 类别)。 */
+    @GetMapping("/tdgb-dialog-gate")
+    fun tdgbDialogGate(@RequestParam aaa941: String, @RequestParam aaa100: String,
+                       @RequestParam aaa946: String, @RequestParam aaa947: String,
+                       @RequestParam(required = false) aaa940: Long?): Map<String, Any?> {
+        val s = aaa946.toBigDecimal(); val e = aaa947.toBigDecimal()
+        var sql = "SELECT count(1) FROM aa94 WHERE aaa941=? AND aaa100=? AND " +
+            "(aaa946<=? AND aaa947>=? OR aaa946<=? AND aaa947>=? OR aaa946>? AND aaa947<?)"
+        val args = mutableListOf<Any?>(aaa941, aaa100, s, s, e, e, s, e)
+        if (aaa940 != null) { sql += " AND aaa940<>?"; args.add(aaa940) }
+        val n = jdbcTemplate.queryForObject(sql, Long::class.java, *args.toTypedArray()) ?: 0L
+        val nm = jdbcTemplate.queryForObject(
+            "SELECT aaa103 FROM aa10 WHERE aaa100='AAA941' AND aaa102=? LIMIT 1",
+            String::class.java, aaa941)
+        return mapOf("hit" to (n > 0), "aaa941Name" to nm)
+    }
+
+    /** tdgg 弹窗交叉门(旧 tdgg_dialog_addmod.js doSave :49-:59 HQL 逐段等价):
+     *  aaa981='X' and ( aaa987<=S and aaa988>=S or aaa987<=E and aaa988>=E or aaa987>S and aaa988<E )
+     *  +修改支 and id<>N; 类别文案插值=jsid_aaa981.getText() 前端行值(codelist 既有 codes() 通道)。 */
+    @GetMapping("/tdgg-dialog-gate")
+    fun tdggDialogGate(@RequestParam aaa981: String, @RequestParam aaa987: String,
+                       @RequestParam aaa988: String,
+                       @RequestParam(required = false) id: Long?): Map<String, Any?> {
+        val s = aaa987.toBigDecimal(); val e = aaa988.toBigDecimal()
+        var sql = "SELECT count(1) FROM aa98 WHERE aaa981=? AND " +
+            "(aaa987<=? AND aaa988>=? OR aaa987<=? AND aaa988>=? OR aaa987>? AND aaa988<?)"
+        val args = mutableListOf<Any?>(aaa981, s, s, e, e, s, e)
+        if (id != null) { sql += " AND id<>?"; args.add(id) }
+        val n = jdbcTemplate.queryForObject(sql, Long::class.java, *args.toTypedArray()) ?: 0L
+        return mapOf("hit" to (n > 0))
+    }
+
+    /** tdgh 弹窗交叉门(旧 tdgh_dialog.js doSave :16-:26 HQL 等价·忠实旧新增支无 aaa991 维度
+     *  限定无排自身/修改支排自身 aaa990<>N; 旧新增支无外括号 AND 优先级恰等价=统一括号形
+     *  语义等价如实申报): ( aaa996<=S and aaa997>=S or aaa996<=E and aaa997>=E or
+     *  aaa996>S and aaa997<E )。 */
+    @GetMapping("/tdgh-dialog-gate")
+    fun tdghDialogGate(@RequestParam aaa996: String, @RequestParam aaa997: String,
+                       @RequestParam(required = false) aaa990: Long?): Map<String, Any?> {
+        val s = aaa996.toBigDecimal(); val e = aaa997.toBigDecimal()
+        var sql = "SELECT count(1) FROM aa99 WHERE " +
+            "(aaa996<=? AND aaa997>=? OR aaa996<=? AND aaa997>=? OR aaa996>? AND aaa997<?)"
+        val args = mutableListOf<Any?>(s, s, e, e, s, e)
+        if (aaa990 != null) { sql += " AND aaa990<>?"; args.add(aaa990) }
+        val n = jdbcTemplate.queryForObject(sql, Long::class.java, *args.toTypedArray()) ?: 0L
+        return mapOf("hit" to (n > 0))
+    }
+
+    /** tdbc mod1 前置门(旧 tdbc_cont.js doModify1 :137-:140): TB91 atb911='25' atb912='2'
+     *  atb900=? 有→"该派遣员工存在未审核的基本信息变更申请,请先处理再进行变更!"。 */
+    @GetMapping("/tdbc-mod1-gate")
+    fun tdbcMod1Gate(@RequestParam atc900: String): Map<String, Any?> {
+        // tb91.atb900=varchar 列(psycopg 实拍): 绑 String 防 varchar=bigint 型错(probe313 前检实弹 500 课)
+        val n = jdbcTemplate.queryForObject(
+            "SELECT count(1) FROM tb91 WHERE atb911='25' AND atb912='2' AND atb900=?",
+            Long::class.java, atc900) ?: 0L
+        return mapOf("hit" to (n > 0))
+    }
+
+    /** tdbc htbg 前置双门(旧 tdbc_cont.js doModifySh :35-:41): TB91 atb911='21' atb912='2'
+     *  →"…未审核的合同信息变更申请…"; atb911='21' atb912='4' →"…未处理的审核不通过信息…"。 */
+    @GetMapping("/tdbc-htbg-gate")
+    fun tdbcHtbgGate(@RequestParam atc900: String): Map<String, Any?> {
+        // tb91.atb900=varchar 列: 绑 String 同上
+        val n1 = jdbcTemplate.queryForObject(
+            "SELECT count(1) FROM tb91 WHERE atb911='21' AND atb912='2' AND atb900=?",
+            Long::class.java, atc900) ?: 0L
+        val n2 = jdbcTemplate.queryForObject(
+            "SELECT count(1) FROM tb91 WHERE atb911='21' AND atb912='4' AND atb900=?",
+            Long::class.java, atc900) ?: 0L
+        return mapOf("hit1" to (n1 > 0), "hit2" to (n2 > 0))
+    }
+
+    /** 身份证解析(旧 tdbc_dialog_mod1.js doCheckAac002 :67-:126 PKG_基本信息.PRC_PARSE_AAC002
+     *  等价·getProcedure 通道新端无→服务端复用 TdcImpHzCases.parseAac002 GB11643 实现同形
+     *  [appcode 1/-1/-2/-3/-4·性别·出生日期·18 位]; 旧 para "$" 四段→JSON 四键形变如实申报)。
+     *  重名门(旧 :95-:103 select aac003 from AC01 where aac002=X)并入回参 dupName。 */
+    @GetMapping("/parse-aac002")
+    fun parseAac002(@RequestParam aac002: String, @RequestParam aae011: String): Map<String, Any?> {
+        val r = tdcImpHzCases.parseAac002(aac002)
+        val appCode = (r[0] as? Number)?.toInt() ?: -1
+        // 无重名行 firstOrNull 防 EmptyResultDataAccessException 500(probe313 run1 G7a 实弹逮住:
+        // queryForObject 零行即抛=合法假 ID 无重名支恒 500·前端 alert「身份证号码不符合规则」误示)
+        val dup: String? = if (appCode == 1) jdbcTemplate.queryForList(
+            "SELECT aac003 FROM ac01 WHERE aac002=? LIMIT 1", String::class.java, r[3]).firstOrNull() else null
+        audit.log(aae011, "parse-aac002", "appCode=$appCode",
+            mapOf("appCode" to appCode, "dup" to (dup != null)))
+        return mapOf("appCode" to appCode, "aac004" to r[1], "aac006" to r[2],
+            "aac002" to r[3], "dupName" to dup)
+    }
+
+    /** tdbc mod1 保存(旧 doSave :18-:47 双保存互链服务端单事务等价·链形变如实申报):
+     *  旧=TC92 addRow 16 字段(atb911='25' atb912='1')+TB91 addRow(atb911='25' atb912='1')
+     *  →atb910=0/atb912='2'→saveWithOther×2(pk 回填 TC92.atb910=TB91 pk·TB91.atb91z=TC92 pk);
+     *  新=一事务双 insert 发号互填(终态等价)。aab00e/atb931=旧 initPage V_TC90_ZB
+     *  getValueByHql 前端取→服务端自取(承载形变)。写面 audit 留痕。 */
+    @PostMapping("/tdbc-mod1-save")
+    @Transactional
+    fun tdbcMod1Save(@RequestBody body: Map<String, Any?>): Map<String, Any?> {
+        val tc92 = (body["tc92"] as? Map<*, *>) ?: throw WbReject("缺少 tc92")
+        val aae011 = body["aae011"]?.toString() ?: "unknown"
+        val zb = jdbcTemplate.queryForList(
+            "SELECT aab00e, atb931 FROM v_tc90_zb WHERE atc900=?",
+            (tc92["atc900"] as? Number)?.toLong() ?: (tc92["atc900"]?.toString()?.toLongOrNull()
+                ?: throw WbReject("atc900 必填"))).firstOrNull() ?: throw WbReject("TC90 行不存在")
+        val atb910 = nextval("seq_tb91_atb910")
+        val atc920 = nextval("seq_tc92_atc920")
+        // 空串→null(旧 setItemValue(null) 同语义·防 timestamp/numeric 列空串绑定错)
+        val s = { k: String -> tc92[k]?.toString()?.takeIf { it.isNotBlank() } }
+        jdbcTemplate.update(
+            "INSERT INTO tb91(atb910, atb911, atb912, atb913, atb91z, atb900, aab00e, atb931," +
+                " aae019, aae020, aae036) VALUES (?,?,?,?,?,?,?,?,?,?,now())",
+            atb910, "25", "2", s("atb913"), atc920,
+            ((tc92["atc900"] as? Number)?.toLong() ?: tc92["atc900"]?.toString()?.toLongOrNull())?.toString(),
+            zb["aab00e"], zb["atb931"], s("aae019"), s("aae020"))
+        // atc921/aac006/aac006_ 为 timestamp 列: 字符串绑参须显式 ::timestamp(单313 probe313 W 腿实证定形)。
+        // ⭐tc92 无 atb912 列(information_schema 实拍·旧 addRow 16 字段形里 atb912 系 form 字段不持久化
+        // =旧 ds 元数据同不持久·probe313 run2 W5 实弹 500 逮住); tb91.atb912 固定 '2'(待审核·前置门
+        // atb912='2' 判据·run2 前稿 s("atb912")?:'2' 被 payload '1' 顶掉=G5b 假阴一并根修)。
+        jdbcTemplate.update(
+            "INSERT INTO tc92(atc920, atc900, aac001, atc921, aac002, aac002_, aac003, aac003_," +
+                " aac004, aac004_, aac006, aac006_, atb911, atb910, aae019, aae020, aae036)" +
+                " VALUES (?,?,?,?::timestamp,?,?,?,?,?,?,?::timestamp,?::timestamp,?,?, ?,?,now())",
+            atc920, (tc92["atc900"] as? Number)?.toLong() ?: tc92["atc900"]?.toString()?.toLongOrNull(),
+            (tc92["aac001"] as? Number)?.toLong() ?: tc92["aac001"]?.toString()?.toLongOrNull(),
+            s("atc921"), s("aac002"), s("aac002_"), s("aac003"), s("aac003_"),
+            s("aac004"), s("aac004_"), s("aac006"), s("aac006_"),
+            "25", atb910, s("aae019"), s("aae020"))
+        audit.log(aae011, "tdbc-mod1-save", "atc900=${s("atc900")} atb910=$atb910 atc920=$atc920",
+            mapOf("atb910" to atb910, "atc920" to atc920))
+        return mapOf("atb910" to atb910, "atc920" to atc920)
+    }
+
+    /** tdbc htbg 保存(旧 doSave :31-:56 双保存互链服务端单事务等价·atb911='21' 支):
+     *  字段白名单 ~60 双轨族循环绑定(列名须 ^[a-z0-9_]+$ 防注入·值原样); confirm 门在前端
+     *  (旧 MessageBox.confirm 文案前端 verbatim)。 */
+    @PostMapping("/tdbc-htbg-save")
+    @Transactional
+    fun tdbcHtbgSave(@RequestBody body: Map<String, Any?>): Map<String, Any?> {
+        val tc92 = (body["tc92"] as? Map<*, *>) ?: throw WbReject("缺少 tc92")
+        val aae011 = body["aae011"]?.toString() ?: "unknown"
+        val atc900 = (tc92["atc900"] as? Number)?.toLong() ?: tc92["atc900"]?.toString()?.toLongOrNull()
+            ?: throw WbReject("atc900 必填")
+        val zb = jdbcTemplate.queryForList(
+            "SELECT aab00e, atb931 FROM v_tc90_zb WHERE atc900=?", atc900).firstOrNull()
+            ?: throw WbReject("TC90 行不存在")
+        val atb910 = nextval("seq_tb91_atb910")
+        val atc920 = nextval("seq_tc92_atc920")
+        // 空串→null(旧 setItemValue(null) 同语义·防 timestamp/numeric 列空串绑定错)
+        val s = { k: String -> tc92[k]?.toString()?.takeIf { it.isNotBlank() } }
+        jdbcTemplate.update(
+            "INSERT INTO tb91(atb910, atb911, atb912, atb913, atb91z, atb900, aab00e, atb931," +
+                " aae019, aae020, aae036) VALUES (?,?,?,?,?,?,?,?,?,?,now())",
+            atb910, "21", "2", s("atb913"), atc920, atc900.toString(), zb["aab00e"], zb["atb931"],
+            s("aae019"), s("aae020"))
+        // 双轨白名单(旧 initPage :476-:744 setItemValue X/X_ 成对族逐一·TC92 列名实拍核对)
+        val cols = mutableListOf("atc920" to atc920.toString(), "atc900" to atc900.toString(),
+            "aac001" to tc92["aac001"]?.toString()?.takeIf { it.isNotBlank() },
+            "atc921" to s("atc921"), "atb910" to atb910.toString(),
+            "atb911" to "21", "aae019" to s("aae019"),   // tc92 无 atb912 列(同 mod1 支注·run2 500 课)
+            "aae020" to s("aae020"))
+        val dual = listOf("atc909", "atc90a", "atc90b", "atc90c", "atc90d", "atc90g", "atc90h",
+            "aaa001", "aaa002", "aaa003", "aaa004", "aaa005", "aaa100", "aaa101", "aaa110",
+            "aaa111", "aaa120", "aaa121", "aaa130", "aaa131", "aaa201", "aaa202", "aaa203",
+            "aaa208", "aaa301", "aaa302", "aaa303", "aaa304", "aaa305", "aaa306", "aaa401",
+            "aaa402", "aaa403", "aaa404", "aaa405", "aaa406", "aaa407", "aaa501", "aaa502",
+            "aaa503", "aaa508", "aaa601", "aaa602", "aaa603", "aaa608", "aaa901", "aaa902",
+            "aaa903", "aaa908", "aac002", "aac003", "aac004", "aac005", "aac006", "aac012",
+            "atc904", "atc905", "atc90u", "atc90p", "atc90pa", "atc90pb", "atc90w", "atc90ah",
+            "atc90aj", "atc90ak", "atc90al", "atc90am", "atc90an", "atb90a", "atb90b", "atb90s",
+            "atb90c", "atb90ad", "bbb001", "bbb002", "aae005", "aae006", "aae00p", "aae00b",
+            "aab004_1", "aaa803", "atc90av", "atc90r")
+        for (c in dual) { cols.add(c to s(c)); cols.add("${c}_" to (s("${c}_") ?: s(c))) }
+        val names = cols.map { it.first }
+        names.forEach { n -> require(Regex("^[a-z0-9_]+$").matches(n)) { "非法列名 $n" } }
+        // 类型感知绑定(单313): tc92 双轨族含 numeric(32)/timestamp(8) 列, 字符串绑参须显式 ::cast
+        // (information_schema 运行时取型·类型映射齐全防 varchar 外列绑参错)
+        val colTypes = jdbcTemplate.queryForList(
+            "SELECT column_name, data_type FROM information_schema.columns WHERE table_name='tc92'")
+            .associate { it["column_name"].toString() to it["data_type"].toString() }
+        val phs = names.joinToString(",") { c -> when (colTypes[c]) {
+            "timestamp without time zone", "timestamp with time zone" -> "?::timestamp"
+            "date" -> "?::date"
+            "numeric" -> "?::numeric"
+            "bigint" -> "?::bigint"
+            "integer", "smallint" -> "?::int"
+            "boolean" -> "?::boolean"
+            else -> "?"
+        } }
+        jdbcTemplate.update("INSERT INTO tc92(${names.joinToString(",")}) VALUES ($phs)",
+            *cols.map { it.second }.toTypedArray())
+        audit.log(aae011, "tdbc-htbg-save", "atc900=$atc900 atb910=$atb910 atc920=$atc920",
+            mapOf("atb910" to atb910, "atc920" to atc920))
+        return mapOf("atb910" to atb910, "atc920" to atc920)
     }
 }

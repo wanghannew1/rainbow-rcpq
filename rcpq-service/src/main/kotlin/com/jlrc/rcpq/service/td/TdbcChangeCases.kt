@@ -122,11 +122,18 @@ class TdbcChangeCases(
         return mapOf("atc900" to atc900, "auditedFields" to audited)
     }
 
-    /** 人员信息变更同步在执行合同（changeJbxx，与 AzbaService.changeJbxx 同语义） */
+    /** 人员信息变更同步在执行合同（changeJbxx，与 AzbaService.changeJbxx 同语义）。
+     *  单313 补遗(probe313 W7 实弹定谳·回源 TdbcService.java:40-:46): 旧法先
+     *  saveOrUpdate(ac01)——弹窗 ac01Store 整行落 AC01——再同步在执行合同; row 参即 ①,
+     *  缺省 null 保持仅同步(②)旧形=既存通道兼容。 */
     @Transactional
-    fun changeJbxx(aac001: Long): Map<String, Any?> {
+    fun changeJbxx(aac001: Long, row: Map<String, Any?>? = null): Map<String, Any?> {
         val ac01 = em.find(AC01::class.java, aac001)
             ?: throw IllegalArgumentException("人员不存在: $aac001")
+        if (row != null) {
+            objectMapper.updateValue(ac01, objectMapper.convertValue(row.filterKeys { it != "__state" }, Map::class.java))
+            em.merge(ac01)
+        }
         var n = 0
         val tc90s = em.createQuery(
             "select t from TC90 t where t.aae100='1' and t.atb90r='3' and t.aac001=:aac001", TC90::class.java)

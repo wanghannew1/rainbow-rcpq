@@ -547,8 +547,14 @@ class InteractionGatewayController(
             return mapOf("interaction" to code, "changeSaved" to r)
         }
         if (spec.bean?.endsWith("TdbcService") == true && spec.method == "changeJbxx") {
-            val r = tdbcChangeCases.changeJbxx(
-                (body["aac001"] ?: return mapOf("error" to "缺少 aac001")).toString().toLong())
+            // 单313(probe313 W7): 弹窗 rows 信封取首行=旧 dc.getDataStore("ac01Store") 行等价
+            // (旧 :43-:45 row→pojo→saveOrUpdate); row 缺席时保持仅同步形(aac001 顶层兼容既存)。
+            @Suppress("UNCHECKED_CAST")
+            val jbRows = (body["rows"] as? List<Map<String, Any?>>) ?: emptyList()
+            val aac001v = (body["aac001"]
+                ?: jbRows.firstOrNull()?.get("aac001")
+                ?: return mapOf("error" to "缺少 aac001", "code" to -30001)).toString().toLong()
+            val r = tdbcChangeCases.changeJbxx(aac001v, jbRows.firstOrNull())
             return mapOf("interaction" to code, "changeJbxx" to r)
         }
 

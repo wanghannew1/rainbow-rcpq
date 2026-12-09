@@ -129,7 +129,13 @@
       q: "REQ-319992e09e47431190f4a55f6d04dbc0" },
   ];
 
-  const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null });
+  const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null,
+    // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
+    // mod1=基本信息变更审核申请·htb=合同信息变更审核申请(106 字段 7 FieldSet 双轨)
+    bod: { open: false, busy: false, row: {}, tb93: {}, note: "", fls3: false },
+    jbx: { open: false, busy: false, form: {}, saved: "" },
+    mod1: { open: false, busy: false, form: {}, atb913: "" },
+    htb: { open: false, busy: false, form: {}, atb913: "", leader: false } });
   TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null,
     f: t.preset ? { col: t.preset.col, val: t.preset.val === "@curYm" ? curYm() : t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1'; 299: bt atc931/dag ksny @curYm=旧 resetForm/page_init 预填当前月, 用户可清; 303: tdhaa aae002 费用清单月预填当前月=旧 page_init :7 同款)
     fv: {}, // fields 专用输入面(299): {col: 值} — unit 下拉/month/text
@@ -635,6 +641,283 @@
       azba.saving = false;
     }).catch(e => { ElMessage.error("保存失败: " + e.message); azba.saving = false; });
   }
+  // ═══ 单313 I010/I005 bo/bc 弹窗域(旧 tdbo_cont.js:26-:44+tdbb_dialog_detail.js 全形+tdbc 三键三窗) ═══
+  // I010 bo 行双击: 旧 connect(jsid_grid onRowDblClick→openDialog :26) dialogData{atc900,atb930,aac001}
+  // 三参实传(考据盘档 313_kanA_dialog_family.md T1)→弹 tdbb_dialog_detail「员工详细信息」550×1200
+  const BOD_TB93 = [["atb931","结算单元名称"],["atb904","协议类别"],["aab004","单位名称"],["aab00a","单位编号"],
+    ["atb905","协议签订日期"],["atb906","协议开始日期"],["atb907","协议终止日期"],["atb934","是否提前开票"],
+    ["atb935","开票类别"],["atb90ad","结算方式"],["atb90y","是否代发工资"],["atb90aa","代发情况"],["atb90ab","工资发放日"]];
+  const BOD_G1 = [["aac002","公民身份号码"],["aac003","姓名"],["aac004","性别"],["aac006","出生日期"],["atc901","年龄"],
+    ["aac005","民族"],["aac024","政治面貌"],["aac033","健康状况"],["aae005","联系电话"],["aac017","婚姻状况"],
+    ["aab299","户口所在地"],["aac025","籍贯"],["aae008","邮编"],["aae00d","邮箱"],["aac007","参加工作时间"],
+    ["atc90r","是否困难户"],["aae009","档案号码"],["aac011","文化程度"],["aac180","毕业学校"],["aac181","毕业时间"],
+    ["aac183","所学专业"],["aac015","国家职业资格等级"],["aac184","取得职业资格日期"],["aca112","职业(工种)资格"],
+    ["aac185","取得专技资格日期"],["bac014","专业技术职务"],["atc90t1","1寸照片","ph"],["atc90t2","身份证复印件","ph"],
+    ["atc90t3","户口本复印件","ph"],["atc902","联系地址"],["aac009","户口性质"],["aae00a","职工号"],
+    ["aac013","招工性质"],["aae00p","用工性质"]];
+  const BOD_G2 = [["aab004_1","部门"],["atc909","用工方式"],["atc90a","合同类别"],["atc90f","合同签订类型"],
+    ["atc90b","合同首签日期"],["atc90c","合同开始日期"],["atc90d","合同终止日期"],["atc907","工时制度"],
+    ["atc908","岗位"],["atc905","转正劳动报酬"],["atb90ab","工资发放日"],["atc90af","是否老员工"],
+    ["atc90aa","有无试用期"],["atc90ab","试用期开始时间"],["atc90ac","试用期截止时间"],["atc90ad","试用期劳动报酬"],
+    ["atc90ae","转正日期"],["atc90aw","是否黑名单"],["atc90al","签订退休三方协议日期"],["atc904","参保时间"],
+    ["atc90ai","是否补缴社保"],["atc90at","是否补缴公积金"],["atc9wc","新增原因"],["aae00b","员工号"]];
+  const BOD_G3 = [["atc90aj","退休三方协议类别"],["atc90ak","退休时间"],["atc90al","签订退休三方协议日期"],
+    ["atc90am","是否收管理费"],["atc90an","代办退休服务费"]];
+  const BOD_G4 = [["atc90g","是否参保"],["atc90h","在职人员参保类型"],["aaa001","社保个人编号"],["aaa002","养老编号"],
+    ["aaa003","医保卡编号"],["atc9v1","个人客户号"],["aaa101","参保属地"],["aaa401","是否参加养老保险"],
+    ["aaa402","是否参加医疗保险"],["aaa403","是否参加失业保险"],["aaa404","是否参加工伤保险"],
+    ["aaa405","是否参加生育保险"],["aaa406","是否参加商业意外险"],["aaa301","养老缴费基数"],["aaa302","医保缴费基数"],
+    ["aaa304","失业缴费基数"],["aaa305","工伤缴费基数"],["aaa306","生育缴费基数"],["aaa407","是否缴纳公积金"],
+    ["aaa303","公积金缴费基数"],["aaa121","公积金参保属地"],["atb90s","默认公积金比例（%）"]];
+  const BOD_G5 = [["bbb001","工资帐号"],["aae013","合同备注"],["aae019","经办人"],["aae020","经办机构"],["aae036","经办日期"]];
+  // I005 bc htbg 双轨族(与后端 /wb/tdbc-htbg-save dual 白名单 84 项同源·旧 initPage X/X_ setItemValue 族)
+  const HTB_DUALS = ["atc909", "atc90a", "atc90b", "atc90c", "atc90d", "atc90g", "atc90h",
+    "aaa001", "aaa002", "aaa003", "aaa004", "aaa005", "aaa100", "aaa101", "aaa110",
+    "aaa111", "aaa120", "aaa121", "aaa130", "aaa131", "aaa201", "aaa202", "aaa203",
+    "aaa208", "aaa301", "aaa302", "aaa303", "aaa304", "aaa305", "aaa306", "aaa401",
+    "aaa402", "aaa403", "aaa404", "aaa405", "aaa406", "aaa407", "aaa501", "aaa502",
+    "aaa503", "aaa508", "aaa601", "aaa602", "aaa603", "aaa608", "aaa901", "aaa902",
+    "aaa903", "aaa908", "aac002", "aac003", "aac004", "aac005", "aac006", "aac012",
+    "atc904", "atc905", "atc90u", "atc90p", "atc90pa", "atc90pb", "atc90w", "atc90ah",
+    "atc90aj", "atc90ak", "atc90al", "atc90am", "atc90an", "atb90a", "atb90b", "atb90s",
+    "atb90c", "atb90ad", "bbb001", "bbb002", "aae005", "aae006", "aae00p", "aae00b",
+    "aab004_1", "aaa803", "atc90av", "atc90r"];
+  // 旧 initPage 非 leader 12 组 disabled verbatim(:745-:760)
+  const HTB_LEADER_OFF = ["atc90p_", "aaa203_", "aaa208_", "atc90pa_", "aaa603_", "aaa608_",
+    "atc90pb_", "aaa903_", "aaa908_", "atc90w_", "aaa503_", "aaa508_"];
+  // htbg 7 FieldSet 行布局(313_htbg_rows.txt 行级抽取 verbatim·[列,标签,只读]; 空标签=旧无标签隐藏载体列)
+  const HTB_GROUPS = [
+    { t: "员工基本信息", rows: [
+      [["aac002","公民身份号码",1],["aac003","姓名",1],["atc921","变更日期",1]],
+      [["atc909","用工方式",1],["aac012","个人身份(变更前)",1],["aac012_","个人身份(变更后)",0]],
+      [["atc90b","合同签订日期(变更前)",1],["atc90c","合同开始日期(变更前)",1],["atc90d","合同终止日期(变更前)",1]],
+      [["atc90b_","合同签订日期(变更后)",0],["atc90c_","合同开始日期(变更后)",0],["atc90d_","合同终止日期(变更后)",0]],
+      [["atc905","",1],["atb90a","单位服务费月标准（元/人）",1],["atb90b","个人承担服务费月标准（元/人）",1]],
+      [["atc905_","",0],["atb90a_","单位服务费月标准（元/人）(变更后)",0],["atb90b_","个人承担服务费月标准（元/人）(变更后)",0]],
+      [["bbb001","工资帐号(变更前)",1],["bbb002","发放银行(变更前)",1],["aae005","联系电话(变更前)",1]],
+      [["bbb001_","工资帐号(变更后)",0],["bbb002_","发放银行(变更后)",0],["aae005_","联系电话(变更后)",0]],
+      [["aae006","家庭住址(变更前)",1],["atb90c","是否个人社保单位承担(变更前)",1],["aae00p","",1]],
+      [["aae006_","家庭住址(变更后)",0],["atb90c_","是否个人社保单位承担(变更后)",0],["aae00p_","",0]],
+      [["aaa803","大额医疗承担方式(变更前)",1],["aab004_1","部门(变更前)",1],["aae00b","员工号(变更前)",1]],
+      [["aaa803_","大额医疗承担方式(变更后)",0],["aab004_1_","部门(变更后)",0],["aae00b_","员工号(变更后)",0]],
+      [["atc90av","工资结束年月(变更前)",1]],
+      [["atc90av_","工资结束年月(变更后)",0]]] },
+    { t: "社保变更信息(1)", rows: [
+      [["aaa401","是否参加社保(变更前)",1],["aaa100","社保参保属地(代码)(变更前)",1]],
+      [["aaa401_","是否参加社保(变更后)",0],["aaa100_","社保参保属地(代码)(变更后)",0]],
+      [["aaa201","社保报增年月(变更前)",1],["aaa202","社保停保年月（前台）(变更前)",1],["aaa301","社保缴费基数(变更前)",1]],
+      [["aaa201_","社保报增年月(变更后)",0],["aaa202_","社保停保年月（前台）(变更后)",0],["aaa301_","社保缴费基数(变更后)",0]]] },
+    { t: "医保变更信息(2)", rows: [
+      [["aaa402","是否参加医保(变更前)",1],["aaa110","医保参保属地(代码)(变更前)",1]],
+      [["aaa402_","是否参加医保(变更后)",0],["aaa110_","医保参保属地(代码)(变更后)",0]],
+      [["aaa601","医保报增年月(变更前)",1],["aaa602","医保停保年月（前台）(变更前)",1],["aaa302","医保缴费基数(变更前)",1]],
+      [["aaa601_","医保报增年月(变更后)",0],["aaa602_","医保停保年月（前台）(变更后)",0],["aaa302_","医保缴费基数(变更后)",0]]] },
+    { t: "工伤变更信息(3)", rows: [
+      [["aaa404","是否参加工伤(变更前)",1],["aaa130","工伤参保属地(代码)(变更前)",1]],
+      [["aaa404_","是否参加工伤(变更后)",0],["aaa130_","工伤参保属地(代码)(变更后)",0]],
+      [["aaa901","工伤报增年月(变更前)",1],["aaa902","工伤停保年月（前台）(变更前)",1],["aaa305","工伤缴费基数(变更前)",1]],
+      [["aaa901_","工伤报增年月(变更后)",0],["aaa902_","工伤停保年月（前台）(变更后)",0],["aaa305_","工伤缴费基数(变更后)",0]]] },
+    { t: "公积金变更信息(4)", rows: [
+      [["aaa407","是否缴纳公积金(变更前)",1],["aaa120","公积金参保属地(代码)(变更前)",1]],
+      [["aaa407_","是否缴纳公积金(变更后)",0],["aaa120_","公积金参保属地(代码)(变更后)",0]],
+      [["aaa501","公积金报增年月(变更前)",1],["aaa502","公积金停保年月（前台）(变更前)",1],["aaa303","公积金缴费基数(变更前)",1]],
+      [["aaa501_","公积金报增年月(变更后)",0],["aaa502_","公积金停保年月（前台）(变更后)",0],["aaa303_","公积金缴费基数(变更后)",0]],
+      [["atb90s","默认公积金比例(%)(变更前)",1]],
+      [["atb90s_","默认公积金比例(%)(变更后)",0]]] },
+    { t: "保险参保信息（修改请慎重）(5)", rows: [
+      [["atc90p","社保参保状态(变更前)",1],["aaa203","社保实际参保年月(变更前)",1],["aaa208","社保参保业务办理年月(变更前)",1]],
+      [["atc90p_","社保参保状态(变更后)",0],["aaa203_","社保实际参保年月(变更后)",0],["aaa208_","社保参保业务办理年月(变更后)",0]],
+      [["atc90pa","医保参保状态(变更前)",1],["aaa603","医保实际参保年月(变更前)",1],["aaa608","医保参保业务办理年月(变更前)",1]],
+      [["atc90pa_","医保参保状态(变更后)",0],["aaa603_","医保实际参保年月(变更后)",0],["aaa608_","医保参保业务办理年月(变更后)",0]],
+      [["atc90pb","工伤参保状态(变更前)",1],["aaa903","工伤实际参保年月(变更前)",1],["aaa908","工伤参保业务办理年月(变更前)",1]],
+      [["atc90pb_","工伤参保状态(变更后)",0],["aaa903_","工伤实际参保年月(变更后)",0],["aaa908_","工伤参保业务办理年月(变更后)",0]],
+      [["atc90w","公积金参保状态(变更前)",1],["aaa503","公积金实际参保年月(变更前)",1],["aaa508","公积金参保业务办理年月(变更前)",1]],
+      [["atc90w_","公积金参保状态(变更后)",0],["aaa503_","公积金实际参保年月(变更后)",0],["aaa508_","公积金参保业务办理年月(变更后)",0]]] },
+    { t: "经办信息", rows: [
+      [["aae019","经办人",1],["aae020","经办机构",1],["aae036","经办日期",1]],
+      [["atb911","审核类型",1],["atb912","审核标志",1],["atb913","审核内容","edit"]]] }
+  ];
+  // jbxx 48 字段 4 FieldSet(313_jsp_field_extract.log verbatim·RO=旧 meta readonly)
+  const JBX_G1 = [["aac002","公民身份号码",1],["aac003","姓名",1],["age","年龄",1],["aac004","性别",1],
+    ["aac005","民族",0],["aac006","出生日期",1],["aac009","户口性质",0],["aac024","政治面貌",0],
+    ["aac033","健康状况",0],["aac017","婚姻状况",0],["aae005","联系电话",0],["aac007","参加工作时间",0],
+    ["aae00c","手机号",0],["aae00d","邮箱",0],["aae00e","传真",0],["aae00f","qq号码",0],["aae00g","微信号",0],
+    ["aae008","邮编",0],["atc90r","是否困难户",0],["acc029","是否有残疾证",0],["acc030","残疾证号码",0],
+    ["acc0m1","就业创业证号",0],["aae00n","原就业援助证号",0],["aab299","原户籍所在地编码",0],
+    ["aac025","籍贯",0],["cab299","现户籍所在地编码",0],["aab301","居住所在地区划",0],
+    ["aae006","现居住地详细地址",0],["aae007","家庭详细地址",0]];
+  const JBX_G2 = [["aac011","文化程度",0],["aac181","毕业时间",0],["aac182","所学专业",0],["aac180","毕业学校",0]];
+  const JBX_G3 = [["aac015","国家职业资格等级",0],["aac184","取得职业资格日期",0],["aca111","职业(工种)资格",0],
+    ["aac185","取得专技资格日期",0],["aac014","专业技术职务",0]];
+  const JBX_G4 = [["aae00a","职工号",1],["aae00b","员工号",1],["bbb001","银行账户",0],["aae00h","项目负责人",0],
+    ["aae00i","项目负责人手机号",0],["aac013","招工性质",0],["aae00p","用工性质",0],["aae00r","是否海外人员",0],
+    ["aae00m","档案号",0],["aae009","档案所在地",0]];
+
+  function jbxAge() { // 旧 age=解析回填显示列(AC01 无 age 实体列·aac006 推算只读显示)
+    const b = st.jbx.form.aac006;
+    if (!b) return "—";
+    const d = new Date(String(b).slice(0, 10).replace(/-/g, "/"));
+    return isNaN(d.getTime()) ? "—" : String(Math.floor((Date.now() - d.getTime()) / 31557600000));
+  }
+  function boV(row, c) { const v = row[c]; return v === undefined || v === null || v === "" ? "—" : String(v); }
+  function onDbl(k, row) { if (k === "bo") boDetOpen(row); }
+  async function boDetOpen(row) {
+    if (!row) return;
+    const d = st.bod; d.row = {}; d.tb93 = {}; d.note = ""; d.fls3 = false; d.open = true; d.busy = true;
+    try {
+      // 旧 initPage(:22-:46): tc90Store_detail atc900=→REQ-tdbb_dialog_detail-tc90Store-query(store 显式传)
+      const r1 = await api.iquery("REQ-tdbb_dialog_detail-tc90Store-query", { store: "tc90Store_detail", atc900: String(row.atc900) });
+      d.row = (r1.rows || [])[0] || {};
+      d.fls3 = String(d.row.atc90ah) === "1"; // 旧 atc90ah=="1"→fls_3(退休三方协议)显
+      // 旧 aae013=getValueByHql AC01 by aac001→id_aae013; 新=REQ-1fe596ab store ac01Store 同实体承接
+      const r0 = await api.iquery("REQ-1fe596abb2e244bd82f5f0c09cec6b31", { store: "ac01Store", aac001: String(row.aac001) });
+      d.note = ((r0.rows || [])[0] || {}).aae013 || "";
+      const r2 = await api.iquery("REQ-tdbb_dialog_detail-tc90Store-query", { store: "v_ab01_tb90_tb93Store", atb930: String(row.atb930) });
+      d.tb93 = (r2.rows || [])[0] || {};
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+  // ── I005 bc①jbxx「基本信息变更(不审核)」(旧 openAc01 :73-:96+tdbc_dialog_jbxx.js 29 行) ──
+  async function jbxOpen(row) {
+    if (!row) { ElMessage.error("请选在一条数据进行修改!"); return; } // 旧选中门>0 同文案 verbatim
+    const d = st.jbx; d.open = true; d.busy = true; d.form = {}; d.saved = "";
+    try {
+      const r = await api.iquery("REQ-1fe596abb2e244bd82f5f0c09cec6b31", { store: "ac01Store", aac001: String(row.aac001) });
+      d.form = Object.assign({}, (r.rows || [])[0] || {});
+      d.saved = JSON.stringify(d.form); // isModified 判基线
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+  function jbxDirty() { return JSON.stringify(st.jbx.form) !== st.jbx.saved; }
+  async function jbxSave() {
+    const d = st.jbx;
+    if (!jbxDirty()) return; // 旧 isModifiedAndValidate: 无修改静默不发(304 恒行)·JSP 零 required=校验直过
+    d.busy = true;
+    try {
+      await api.interaction("REQ-04f337436d384a9481042ed511ca1805",
+        { store: "ac01Store", aae011: api.store.oper.aae011,
+          rows: [Object.assign({}, d.form, { __state: "modified" })] });
+      ElMessage.success("保存成功。"); // 旧 jbxx.js doSave :15 verbatim
+      d.saved = JSON.stringify(d.form);
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+  // ── I005 bc②mod1「变更基本信息」(旧 doModify1 :131-:158+tdbc_dialog_mod1.js 177 行) ──
+  async function mod1Open(row) {
+    if (!row) { ElMessage.error("请选在一条数据进行修改!"); return; } // 旧选中门>0 同文案 verbatim
+    try {
+      const g = await api.wb("/tdbc-mod1-gate?atc900=" + encodeURIComponent(row.atc900));
+      if (g.hit) { ElMessage.error("该派遣员工存在未审核的基本信息变更申请,请先处理再进行变更!"); return; } // 旧 :138 verbatim(半角标点)
+    } catch (e) { ElMessage.error(e.message); return; }
+    const d = st.mod1; d.open = true; d.busy = true; d.form = {}; d.atb913 = "";
+    try {
+      const r = await api.iquery("REQ-tdbc_dialog_mod1-query", { store: "tc90Store", atc900: String(row.atc900) });
+      const o = (r.rows || [])[0] || {};
+      const oper = api.store.oper;
+      // 旧 initPage tc92Store addRow 16 字段 verbatim(双轨快照+atb911='25' atb912='1'+经办三件)
+      d.form = { atc900: o.atc900, aac001: o.aac001, atc921: api.nowLocal(),
+        aac002: o.aac002 || "", aac002_: o.aac002 || "", aac003: o.aac003 || "", aac003_: o.aac003 || "",
+        aac004: o.aac004 || "", aac004_: o.aac004 || "", aac006: o.aac006 || "", aac006_: o.aac006 || "",
+        atb911: "25", atb912: "1", aae019: oper.aae019 || "", aae020: oper.aae020 || "" };
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+  function mod1NameChange() { // 旧 doSetAtb913(:50-:70) verbatim(姓名 onChange)
+    const d = st.mod1, f = d.form;
+    if (f.aac003_ !== null && f.aac003_ !== undefined && f.aac003_ !== f.aac003) {
+      const sysdate = api.fmtD(api.nowLocal()); // 旧 dateFormat(getCurrentDBTime,'yyyy-MM-dd')
+      d.atb913 = (f.aac002_ !== null && f.aac002_ !== undefined && f.aac002_ !== f.aac002)
+        ? f.aac003 + "于" + sysdate + "申请变更身份证号码、姓名,请审核!"
+        : f.aac003 + "于" + sysdate + "申请变更姓名,请审核!";
+    } else {
+      ElMessage.error("姓名未发生变化!"); // 旧 :68 verbatim
+      f.aac003_ = "";
+      d.atb913 = "";
+    }
+  }
+  async function mod1IdBlur() { // 旧 doCheckAac002(:73-:126): 同值 return→PRC_PARSE_AAC002 等价端点
+    const d = st.mod1, f = d.form;
+    if (!f.aac002_ || f.aac002_ === f.aac002) return;
+    try {
+      const r = await api.wb("/parse-aac002?aac002=" + encodeURIComponent(f.aac002_) +
+        "&aae011=" + encodeURIComponent(api.store.oper.aae011 || ""));
+      if (r.appCode !== 1) {
+        ElementPlus.ElMessageBox.alert("身份证号码不符合规则"); // 旧 :80 verbatim(无标点)
+        f.aac002_ = ""; f.aac004_ = ""; f.aac006_ = ""; d.atb913 = "";
+        return;
+      }
+      if (r.dupName) {
+        ElMessage.error("该身份证号码在系统中的姓名为【" + r.dupName + "】!"); // 旧 :97 verbatim(半角叹号)
+        f.aac002_ = ""; f.aac004_ = ""; f.aac006_ = ""; d.atb913 = "";
+        return;
+      }
+      f.aac002_ = r.aac002; f.aac004_ = r.aac004 || ""; f.aac006_ = r.aac006 || "";
+      const sysdate = api.fmtD(api.nowLocal());
+      // 旧 :109-:115 verbatim(此支 atb913 无叹号! 与 doSetAtb913 有叹号差=verbatim 保留)
+      d.atb913 = (f.aac003_ && f.aac003 !== f.aac003_)
+        ? f.aac003 + "于" + sysdate + "申请变更身份证号码、姓名,请审核"
+        : f.aac003 + "于" + sysdate + "申请变更身份证号码,请审核";
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  async function mod1Save() { // 旧 doSave(:18-:47)
+    const d = st.mod1, f = d.form;
+    if (f.aac002_ !== f.aac002 || f.aac003_ !== f.aac003) { // isModified: 有修改才走必录+门
+      if (!f.aac002_) { ElMessage.error("[公民身份号码]校验未通过"); return; } // initPage setRequired(aac002_1)
+      if (!f.aac003_) { ElMessage.error("[姓名]校验未通过"); return; }       // initPage setRequired(aac003_)
+      if (f.aac003_ === f.aac003 && f.aac002_ === f.aac002) { ElMessage.error("无变更项目!"); return; } // 旧 :25 verbatim
+      d.busy = true;
+      try {
+        // 旧 saveWithOther×2 pk 互链→服务端单事务等价(链形变如实申报·/wb/tdbc-mod1-save)
+        await api.wb("/tdbc-mod1-save", { tc92: Object.assign({}, f, { atb913: d.atb913 || null }),
+          aae011: api.store.oper.aae011 });
+        d.open = false;
+        ElementPlus.ElMessageBox.alert("您当前申请的《员工基本信息变更》已经提交成功，请等待审核！"); // 旧 cont :150-:153 verbatim
+      } catch (e) { ElMessage.error(e.message); }
+      d.busy = false;
+    } // 无修改=旧 isModifiedAndValidate 静默不发(304 恒行)
+  }
+  // ── I005 bc③htbg「变更合同信息(审核)」(旧 doModifySh :27-:70+tdbc_dialog_htbg.js 790 行) ──
+  async function htbOpen(row) {
+    if (!row) { ElMessage.error("请选在一条数据进行修改!"); return; } // 旧选中门==1 精确(单选网格同拦·承载形变)
+    try {
+      const g = await api.wb("/tdbc-htbg-gate?atc900=" + encodeURIComponent(row.atc900));
+      if (g.hit1) { ElMessage.error("该派遣员工存在未审核的合同信息变更申请,请先处理再进行变更!"); return; } // 旧 :35 verbatim
+      if (g.hit2) { ElMessage.error("该派遣员工存在未处理的审核不通过信息,请先处理再进行变更!"); return; } // 旧 :41 verbatim
+    } catch (e) { ElMessage.error(e.message); return; }
+    const d = st.htb; d.open = true; d.busy = true; d.form = {}; d.leader = api.isLeader();
+    try {
+      const r = await api.iquery("REQ-fad2557f56dc406fa8e9424a92b7b8a8", { store: "tc90Store_tmp", atc900: String(row.atc900) });
+      const o = (r.rows || [])[0] || {};
+      const oper = api.store.oper;
+      const f = { atc900: o.atc900, aac001: o.aac001, atc921: api.nowLocal(),
+        aac002: o.aac002 || "", aac003: o.aac003 || "", aac004: o.aac004 || "",
+        atc904: o.atc904 || "", atb911: "21", atb912: "1",
+        aae019: oper.aae019 || "", aae020: oper.aae020 || "" };
+      HTB_DUALS.forEach(c => { const v = o[c] === undefined || o[c] === null ? "" : o[c]; f[c] = v; f[c + "_"] = v; }); // 双轨快照
+      d.form = f;
+      // 旧 tb91 atb913 verbatim(:751 姓名+"于"+atc921+"信息变更，请审核"·时间形制 nowLocal→fmtDT 微差异申报)
+      d.atb913 = (o.aac003 || "") + "于" + api.fmtDT(api.nowLocal()) + "信息变更，请审核";
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+  async function htbSave() { // 旧 doSave(:31-:56): isValidate(JSP 零 required=直过)→confirm verbatim
+    const d = st.htb;
+    let ok = true;
+    try { await ElementPlus.ElMessageBox.confirm("是否确认提交变更信息，提交后将不能进行修改。", "提示", { type: "warning" }); }
+    catch (e) { ok = false; }
+    if (!ok) return;
+    d.busy = true;
+    try {
+      // 旧 saveWithOther×2(tc92Store_cb atb910=atc900/tb91 atb912='2' atb91z=0→pk 互链)→服务端单事务等价
+      await api.wb("/tdbc-htbg-save", { tc92: Object.assign({}, d.form, { atb913: d.atb913 }),
+        aae011: api.store.oper.aae011 });
+      d.open = false;
+      ElementPlus.ElMessageBox.alert("您当前申请的《员工合同信息变更》已经提交成功，请等待审核！"); // 旧 :58 verbatim
+      load("bc"); // 旧 onComplete doQuery verbatim
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
@@ -692,6 +975,18 @@
             <wb-dsf-tip v-if="t.key === 'dab'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="新增"
               note="旧 btn_add「新增」(jsp:160)→resetForm(:35-46) 模板预填(aae100='1'+aae011/017/019/020=本经办人+aae036=当前时间)+QS 选人带出(bind 查回行); 新=同模板预填+弹窗检索选人区(旧 QS 主路径同构·承载形变申报); addRow INSERT 分支 TC90 NOT NULL 族模板未覆盖=边缘路径不复刻(如实申报)">
               <el-button size="small" type="primary" @click="dabAdd()">新增(模板预填)</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'bc'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="基本信息变更(不审核)"
+              note="旧 id_change→openAc01(tdbc_cont.js:73-:96) label verbatim: 选中门>0「请选在一条数据进行修改!」→弹 tdbc_dialog_jbxx「员工基本信息变更(身份证号码、姓名除外)」580×clientWidth(dialogData{aac001}); 弹窗 initPage ac01Store aac001=N→REQ-1fe596ab→bind root_1_3; doSave isModifiedAndValidate(无修改静默不发·JSP 零 required 直过)→REQ-04f33743 ac01Store 直改(不审核路径无门)→「保存成功。」; onComplete 空(doQuery 注释死=新同不刷新)">
+              <el-button size="small" type="warning" @click="jbxOpen(st.grids.bc.sel)">基本信息变更(不审核)</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'bc'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="变更基本信息"
+              note="旧 jsid_modify_1→doModify1(tdbc_cont.js:131-:158) label verbatim: 选中门>0「请选在一条数据进行修改!」+前置门 TB91 atb911='25' atb912='2' atb900=atc900(HQL checkIsHave→/wb/tdbc-mod1-gate 服务端等价=注入面不搬)「该派遣员工存在未审核的基本信息变更申请,请先处理再进行变更!」(半角标点 verbatim)→弹 tdbc_dialog_mod1「员工基本信息变更」550×1200(dialogData{atc900}); 弹窗 doSave(:18-:47) isModifiedAndValidate(必录 aac002_/aac003_=initPage setRequired)+无变更项目门(新旧同值)「无变更项目!」+TC92 atb910=0/TB91 atb912='2' saveWithOther×2 pk 互链(→/wb/tdbc-mod1-save 服务端单事务等价·链形变申报)+onComplete alert「您当前申请的《员工基本信息变更》已经提交成功，请等待审核！」(旧无 doQuery=新同)">
+              <el-button size="small" type="primary" @click="mod1Open(st.grids.bc.sel)">变更基本信息</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'bc'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="变更合同信息(审核)"
+              note="旧 jsid_mod_sh→doModifySh(tdbc_cont.js:27-:70) label verbatim: 选中门==1 精确(单选网格同拦=承载形变)+前置双门 TB91 atb911='21' atb912='2'「该派遣员工存在未审核的合同信息变更申请,请先处理再进行变更!」/atb912='4'「该派遣员工存在未处理的审核不通过信息,请先处理再进行变更!」(HQL→/wb/tdbc-htbg-gate 服务端等价)→弹 tdbc_dialog_htbg「员工合同信息变更(审核)」590×clientWidth(dialogData{atc900,atc904}); 九个 onChange connect 全注释死=六门基数区间校验+联动折算全死面不搬(考据盘档 313_kanA T2); 非 leader 12 组字段 disabled verbatim(:745-:760); doSave confirm「是否确认提交变更信息，提交后将不能进行修改。」+saveWithOther×2(→/wb/tdbc-htbg-save 单事务等价)+onComplete alert「您当前申请的《员工合同信息变更》已经提交成功，请等待审核！」+doQuery">
+              <el-button size="small" type="danger" @click="htbOpen(st.grids.bc.sel)">变更合同信息(审核)</el-button>
             </wb-dsf-tip>
             <el-popover placement="bottom-end" width="360" trigger="click">
               <template #reference>
@@ -758,7 +1053,8 @@
             </wb-dsf-tip>
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px"
-            highlight-current-row @current-change="r => onGridSel(t.key, r)">
+            highlight-current-row @current-change="r => onGridSel(t.key, r)"
+            @row-dblclick="(row) => onDbl(t.key, row)">
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -953,6 +1249,175 @@
               <el-button size="small" @click="dfDlg.open = false">关闭</el-button>
             </div>
           </el-dialog>
+          <!-- ═══ 单313 I010 bo 双击详情弹窗(旧 tdbo_cont.js:26+tdbb_dialog_detail.jsp 883 行 7 FieldSet 只读整面) ═══ -->
+          <el-dialog v-if="t.key === 'bo'" v-model="st.bod.open" title="员工详细信息" width="92%" top="4vh" destroy-on-close>
+            <div v-loading="st.bod.busy" style="max-height:70vh;overflow:auto">
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>结算单元信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in BOD_TB93" :key="fd[0]" :label="fd[1]">
+                    <el-input :model-value="boV(st.bod.tb93, fd[0])" disabled style="width:170px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>员工基本信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in BOD_G1" :key="fd[0]" :label="fd[1]">
+                    <el-input v-if="!fd[2]" :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
+                    <span v-else style="color:#909399;font-size:12px">旧照片通道不在新平台=占位申报</span>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>合同/协议信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in BOD_G2" :key="fd[0]" :label="fd[1]">
+                    <el-input :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div v-if="st.bod.fls3" style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>退休三方协议信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in BOD_G3" :key="fd[0]" :label="fd[1]">
+                    <el-input :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>社保公积金信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in BOD_G4" :key="fd[0]" :label="fd[1]">
+                    <el-input :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>工资账号及经办信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in BOD_G5" :key="fd[0]" :label="fd[1]">
+                    <el-input :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>基本信息备注</b>
+                <el-form size="small" style="margin-top:6px">
+                  <el-form-item label="备注" style="width:100%">
+                    <el-input :model-value="boV({ aae013: st.bod.note }, 'aae013')" disabled type="textarea" :rows="2"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div class="kv">附件域(1寸照片/身份证复印件/户口本复印件)=旧 doAjax tdba_tdbaAjax photoTemp 通道不存在于新平台=占位申报; 档案/职称/户籍大段旧注释死=不搬如实记</div>
+            </div>
+            <template #footer>
+              <el-button size="small" @click="st.bod.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+          <!-- ═══ 单313 I005 bc① jbxx 基本信息变更(不审核)(旧 tdbc_dialog_jbxx.jsp 420 行 48 字段直改 AC01) ═══ -->
+          <el-dialog v-if="t.key === 'bc'" v-model="st.jbx.open" title="员工基本信息变更(身份证号码、姓名除外)" width="92%" top="4vh" destroy-on-close>
+            <div v-loading="st.jbx.busy" style="max-height:66vh;overflow:auto">
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>基本信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in JBX_G1" :key="fd[0]" :label="fd[1]">
+                    <el-input v-if="fd[0] !== 'age'" v-model="st.jbx.form[fd[0]]" :disabled="!!fd[2]" style="width:180px"/>
+                    <el-input v-else :model-value="jbxAge" disabled style="width:80px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>学历信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in JBX_G2" :key="fd[0]" :label="fd[1]">
+                    <el-input v-model="st.jbx.form[fd[0]]" style="width:180px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>职业资格信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in JBX_G3" :key="fd[0]" :label="fd[1]">
+                    <el-input v-model="st.jbx.form[fd[0]]" style="width:180px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>用工信息</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in JBX_G4" :key="fd[0]" :label="fd[1]">
+                    <el-input v-model="st.jbx.form[fd[0]]" :disabled="!!fd[2]" style="width:180px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+            </div>
+            <template #footer>
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="基本信息变更(不审核)弹窗" btn="保存"
+                note="旧 tdbc_dialog_jbxx.js doSave :10-:17: isModifiedAndValidate(无修改静默不发=304 恒行·JSP 零 required 直过)→REQ-04f33743 ac01Store 直改(不审核路径无门)→showMsg「保存成功。」verbatim; 公民身份号码/姓名两只读=标题「除外」verbatim; age=AC01 aac006 推算显示(旧 age 解析回填同语义)">
+                <el-button type="primary" size="small" :loading="st.jbx.busy" @click="jbxSave">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="st.jbx.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+          <!-- ═══ 单313 I005 bc② mod1 变更基本信息(旧 tdbc_dialog_mod1.jsp 172 行 9 desc 双 form) ═══ -->
+          <el-dialog v-if="t.key === 'bc'" v-model="st.mod1.open" title="员工基本信息变更" width="900px" top="6vh" destroy-on-close>
+            <div v-loading="st.mod1.busy">
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>变更前(TC90 现值)</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item label="公民身份号码(变更前)"><el-input :model-value="st.mod1.form.aac002" disabled style="width:220px"/></el-form-item>
+                  <el-form-item label="性别(变更前)"><el-input :model-value="st.mod1.form.aac004" disabled style="width:100px"/></el-form-item>
+                  <el-form-item label="姓名(变更前)"><el-input :model-value="st.mod1.form.aac003" disabled style="width:140px"/></el-form-item>
+                </el-form>
+              </div>
+              <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>变更后(审核申请)</b>
+                <el-form inline size="small" style="margin-top:6px">
+                  <el-form-item label="公民身份号码(变更后)">
+                    <el-input v-model="st.mod1.form.aac002_" style="width:220px" @blur="mod1IdBlur"/>
+                  </el-form-item>
+                  <el-form-item label="性别(变更后)"><el-input :model-value="st.mod1.form.aac004_" disabled style="width:100px"/></el-form-item>
+                  <el-form-item label="姓名(变更后)">
+                    <el-input v-model="st.mod1.form.aac003_" style="width:140px" @change="mod1NameChange"/>
+                  </el-form-item>
+                </el-form>
+                <el-form inline size="small">
+                  <el-form-item label="审核类型"><el-input model-value="25-员工基本信息审核" disabled style="width:170px"/></el-form-item>
+                  <el-form-item label="审核标志"><el-input model-value="1-未审核" disabled style="width:120px"/></el-form-item>
+                  <el-form-item label="审核内容"><el-input v-model="st.mod1.atb913" type="textarea" :rows="2" style="width:420px"/></el-form-item>
+                </el-form>
+              </div>
+            </div>
+            <template #footer>
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="变更基本信息弹窗" btn="保存"
+                note="旧 tdbc_dialog_mod1.js doSave :18-:47: isModifiedAndValidate(必录 aac002_/aac003_=initPage setRequired verbatim)+无变更项目门(新旧同值)「无变更项目!」+TC92 atb910=0/TB91 atb912='2' saveWithOther×2 pk 互链(→/wb/tdbc-mod1-save 服务端单事务等价·aab00e/atb931 服务端自取=承载形变)→setReturn(1)+close→父 onComplete alert「您当前申请的《员工基本信息变更》已经提交成功，请等待审核！」(无 doQuery=新同); 身份证 blur=旧 doCheckAac002(:73-:126) PRC_PARSE_AAC002 等价(/wb/parse-aac002)「身份证号码不符合规则」/重名「该身份证号码在系统中的姓名为【X】!」+回填 atb913 无叹号形 verbatim; 姓名 change=旧 doSetAtb913(:50-:70)「姓名未发生变化!」+atb913 有叹号形 verbatim">
+                <el-button type="primary" size="small" :loading="st.mod1.busy" @click="mod1Save">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="st.mod1.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+          <!-- ═══ 单313 I005 bc③ htbg 变更合同信息(审核)(旧 tdbc_dialog_htbg.jsp 910 行 106 desc 7 FieldSet 双轨) ═══ -->
+          <el-dialog v-if="t.key === 'bc'" v-model="st.htb.open" title="员工合同信息变更(审核)" width="92%" top="4vh" destroy-on-close>
+            <div v-loading="st.htb.busy" style="max-height:66vh;overflow:auto">
+              <div v-for="g in HTB_GROUPS" :key="g.t" style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+                <b>{{ g.t }}</b>
+                <el-form v-for="(rw, ri) in g.rows" :key="ri" inline size="small" style="margin-top:6px">
+                  <el-form-item v-for="fd in rw" :key="fd[0]" :label="fd[1] || zh(fd[0])">
+                    <el-input v-if="fd[2] === 'edit'" v-model="st.htb.atb913" type="textarea" :rows="2" style="width:420px"/>
+                    <el-input v-else v-model="st.htb.form[fd[0]]" :disabled="!!fd[2] || (!st.htb.leader && HTB_LEADER_OFF.includes(fd[0]))" style="width:180px"/>
+                  </el-form-item>
+                </el-form>
+              </div>
+            </div>
+            <template #footer>
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="变更合同信息(审核)弹窗" btn="保存"
+                note="旧 tdbc_dialog_htbg.js doSave(:31-:56): isValidate(JSP 零 required=直过)→MessageBox.confirm「是否确认提交变更信息，提交后将不能进行修改。」verbatim→tc92Store_cb atb910=atc900/tb91 atb912='2' atb91z=0 saveWithOther×2 pk 互链(→/wb/tdbc-htbg-save 服务端单事务等价·aab00e/atb931 服务端自取=承载形变)→setReturn(1)+close→父 onComplete alert「您当前申请的《员工合同信息变更》已经提交成功，请等待审核！」+doQuery; 九个 onChange connect 全注释死=六门基数区间校验+折算联动全死面不搬; 非 leader 12 组 disabled verbatim(:745-:760)">
+                <el-button type="primary" size="small" :loading="st.htb.busy" @click="htbSave">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="st.htb.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
         </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
           <div class="kv">azba/azbb/azbd 同族一次表单化(桥单 104): 个人基本信息变更 changeJbxx→AC01/TC90/TC90_LIST 留痕; 查询后编辑三个常用字段保存</div>
@@ -995,7 +1460,11 @@
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
         fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,
         dfd, dfDlg, dfdLoad, dfdRowClick, dfdAdd, dfdSave, dfdDel, dfdAaa902, dfdDirty,
-        dfDlgOpen, dfDlgSave, dfDlgClosed, dfFmt, onGridSel };
+        dfDlgOpen, dfDlgSave, dfDlgClosed, dfFmt, onGridSel,
+        onDbl, boDetOpen, boV, BOD_TB93, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5,
+        jbxOpen, jbxSave, jbxDirty, jbxAge, JBX_G1, JBX_G2, JBX_G3, JBX_G4,
+        mod1Open, mod1IdBlur, mod1NameChange, mod1Save,
+        htbOpen, htbSave, HTB_GROUPS, HTB_LEADER_OFF };
     },
   };
 })();

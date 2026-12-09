@@ -81,6 +81,12 @@
             det: { open: false, row: null } },
     tdac: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "13", atb912: "2", atb913: "" },
             qq: { open: false, rows: [], q: { aab004: "" }, busy: false } },
+    // ═══ 单313 弹窗域族四页签弹窗 state(I016 tdgb/I017 tdgc/I018 tdgg/I019 tdgh) ═══
+    gbd: { open: false, flag: "", aaa940: null, form: {}, req: {}, regions: [], kw: "", busy: false },
+    gcd: { open: false, flag: "", aaa950: null, seg: "1", form: {}, regions: [], kw: "", busy: false },
+    ggd: { open: false, id: null, aaa981: "", title: "", form: {}, req: {}, busy: false },
+    ghd: { open: false, form: {}, busy: false },
+    cds: { AAA941: [], AAA943: [], AAA981: [] }, // 码表(tdgb 参数项目/可否补结·tdgg 类别·tdla 先例同法)
   });
   // 桥单 155/T6: dual 页每网格实例独立 state(旧 tdga_cont.js page_init :30-41 双 store 双
   // query + doSave1/doSave2 :62-92 各自保存——原 dual[0] 硬编码致 AA93 永不载入)
@@ -508,6 +514,228 @@
     } catch (e) { /* 保原行 */ }
   }
 
+  // ═══ 单313 池④波4 弹窗域族四页签弹窗腿(旧源亲读 work/ddcp313/313_kanA_dialog_family.md) ═══
+  // 旧 DialogUtil 弹窗→el-dialog 承载形变; 行内通道(既有 newG/saveG·305 交付态)维持并行=旧端
+  // 行内支无门+弹窗支有门双通道同构(旧端门挂点=弹窗通道·tdgc/tdgh 行内支直存同款)。
+  // 门链=服务端等价重建 /wb/{page}-dialog-gate(HQL checkIsHave 直拼不搬·循 /wb/tddb-confirm-gate
+  // 先例族); 保存=registry M 码 interaction update(303 扁平信封形制)。
+  // tdgc 弹窗键旧端 js 动态 display:none(tdgc_cont.js :30-:32)+aa95 aaa952 现库零 NULL 行(psql
+  // 实拍 2026-12-10)=弹窗新增支生产零运行证据→A55 可见可用重建面如实申报; 新增支行带 aaa952=
+  // 实例段值(修复面: 旧 dialog addRow 缺 aaa952→行落 NULL 即被分段网格 fixed aaa952 过滤丢失·
+  // I032「双重覆盖 bug 不搬=修复面」判例同族)。
+  // 必录形制=unieap isModifiedAndValidate→「[label]校验未通过」(271 判例形·label=各弹窗
+  // ds.js metaData 实文 verbatim·铁律 10)。
+  function dlgReqMiss(reqs, form) {
+    for (const c of Object.keys(reqs)) {
+      const v = form[c];
+      if (v == null || String(v).trim() === "") return "[" + reqs[c] + "]校验未通过";
+    }
+    return null;
+  }
+  async function regionOpts(dlg, prefix) { // 旧 lemis_tree_region1 数据源(TreeConfig.xml :66-:84
+    // V_AA12 isvalid='true' id/label LIKE %kw% ORDER BY pxh pagenum=30→/wb/region-options 同构;
+    // tdgc 全国根 000000000000 无 prefix·tdgb 省根 220000000000→prefix=22 同构)
+    try {
+      const u = new URLSearchParams({ kw: dlg.kw || "" });
+      if (prefix) u.set("prefix", prefix);
+      dlg.regions = await api.wb("/region-options?" + u.toString());
+    } catch (e) { dlg.regions = []; }
+  }
+  function regionPick(dlg, id) { // tree 选中同构: aaa100=码 aaa101=名(TreeConfig label 同源)
+    const hit = (dlg.regions || []).find(r => r.id === id);
+    dlg.form.aaa100 = id || "";
+    dlg.form.aaa101 = hit ? hit.label : "";
+  }
+  const GG_TEXT = { "1": "社保缴费区间", "2": "省公积金缴费区间", "3": "省医保缴费区间",
+    "4": "市公积金缴费区间", "5": "市医保缴费区间", "6": "省工伤缴费区间", "7": "市工伤缴费区间" }; // aa10 AAA941…AAA981 codelist 实文(psql 2026-12-10)
+  const GG_TITLES = { "1": "新增社保缴费基数区间", "2": "新增省公积金缴费基数区间",
+    "3": "新增省医保缴费区间", "4": "新增市公积金缴费基数区间", "5": "新增市医保缴费基数区间",
+    "6": "新增省工伤缴费基数区间", "7": "新增市工伤缴费基数区间" }; // 旧 tdgg_cont.js doAdd1-7 title verbatim
+
+  function opts(cat) { // 码表下拉选项(tdla.js opts 同法)
+    return (st.cds[cat] || []).map(it => { const i = it.indexOf("-");
+      return { v: it.slice(0, i), zh: it.slice(i + 1) }; });
+  }
+  // ── I016 tdgb 社保参数弹窗(旧 tdgb_dialog_addmodify.js 150 行) ──
+  const GB_REQ = { aaa941: "参数项目", aaa100: "属地", aaa101: "属地", aaa946: "有效开始时间始", aaa947: "有效时间止" }; // aa94Store_form.ds.js nullable=false verbatim
+  async function gbDlgOpen(kind, row) {
+    const d = st.gbd; d.flag = kind; d.form = {}; d.req = {}; d.kw = "";
+    const u = api.store.oper || {};
+    if (kind === "M") {
+      if (!row) { ElMessage.error("请选择一条社保参数信息！"); return; } // 旧 doMod 文案
+      d.aaa940 = row.aaa940;
+      const r = await iquery("REQ-tdgb_dialog_addmodify-aa94Store-Q",
+        { store: "aa94Store_form", aaa940: String(row.aaa940) }); // 旧 :24 setCondition aaa940=N
+      const g = (r.rows || [])[0];
+      if (!g) { ElMessage.error("行不存在"); return; }
+      ["aaa941", "aaa100", "aaa101", "aaa942", "aaa943", "aaa944", "aaa945", "aaa946", "aaa947"]
+        .forEach(c => d.form[c] = g[c] != null ? String(g[c]) : "");
+      gbXmChange(); // 旧 :27 bind 后 xmChange() 回显联动刷新(对侧字段清值=旧同款)
+    } else {
+      d.aaa940 = null;
+      d.form = { aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: api.nowLocal() }; // 旧 resetForm addRow 预填
+    }
+    regionOpts(d, "22"); // 旧 tree lemis_tree_region1_220000000000 省根
+    d.open = true;
+  }
+  function gbXmChange() { // 旧 xmChange :79-:97: aaa941=='11'(个人大病) 切两组字段
+    const d = st.gbd;
+    if (d.form.aaa941 === "11") {
+      d.req = Object.assign({}, GB_REQ, { aaa944: "大病年缴费额", aaa945: "大病月缴费额" }); // 944/945 required+enabled
+      d.form.aaa942 = null; d.form.aaa943 = null; // 942/943 清值+disabled
+    } else {
+      d.req = Object.assign({}, GB_REQ, { aaa942: "比例（%）", aaa943: "可否补结" }); // else 反转
+      d.form.aaa944 = null; d.form.aaa945 = null; // 944/945 清值+disabled
+    }
+  }
+  async function gbDlgSave() {
+    const d = st.gbd;
+    const miss = dlgReqMiss(d.req, d.form); if (miss) return ElMessage.error(miss);
+    d.busy = true;
+    try {
+      const q = new URLSearchParams({ aaa941: d.form.aaa941 || "", aaa100: d.form.aaa100 || "",
+        aaa946: d.form.aaa946 || "", aaa947: d.form.aaa947 || "" });
+      if (d.aaa940 != null) q.set("aaa940", String(d.aaa940)); // 修改支排自身(旧 hql 尾句 and aaa940<>N)
+      const g = await api.wb("/tdgb-dialog-gate?" + q.toString());
+      if (g.hit) { // 旧 :80 文案 verbatim(aaa101 行值+AAA941 码名 getAa10 等价=端点 aaa941Name)
+        ElMessage.error("【" + (d.form.aaa101 || "") + "】的【" + (g.aaa941Name || "") + "】缴费比例设置时间有交叉，不能重复！");
+        d.busy = false; return;
+      }
+      await api.interaction("REQ-tdgb_dialog_addmodify-aa94Store-Save",
+        { store: "aa94Store_form", aae011: api.store.oper.aae011,
+          rows: [Object.assign({}, d.aaa940 != null ? { aaa940: d.aaa940, __state: "modified" } : { __state: "new" }, d.form)] });
+      ElMessage.success("保存成功。"); // 旧 :117 verbatim·不关弹窗(旧形)
+      loadG("tdgb");
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+
+  // ── I017 tdgc 报减异动期弹窗(旧 tdgc_dialog_addmodify.js 85 行+cont doAdd/doMod) ──
+  async function gcDlgOpen(kind, row) {
+    const d = st.gcd; d.flag = kind; d.form = {}; d.kw = "";
+    const u = api.store.oper || {};
+    if (kind === "M") {
+      if (!row) { ElMessage.error("请选择一条社保报减异动期信息！"); return; } // 旧 doMod 文案
+      d.aaa950 = row.aaa950; d.seg = row.aaa952 != null ? String(row.aaa952) : "1";
+      const r = await iquery("REQ-tdgc_dialog_addmodify-aa95Store-Q",
+        { store: "aa95Store_form", aaa950: String(row.aaa950) }); // 旧 :19 setCondition aaa950='X'
+      const g = (r.rows || [])[0];
+      if (!g) { ElMessage.error("行不存在"); return; }
+      ["aaa100", "aaa101", "aaa951", "aaa952"].forEach(c => d.form[c] = g[c] != null ? String(g[c]) : "");
+    } else {
+      d.aaa950 = null; d.seg = row && row.aaa952 != null ? String(row.aaa952) : "1";
+      d.form = { aaa952: d.seg, aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: api.nowLocal() };
+      // aaa952 带段值=修复面(见上注·旧 addRow 缺=行落 NULL 丢失)
+    }
+    regionOpts(d, null); // 旧 tree lemis_tree_region1_000000000000 全国根
+    d.open = true;
+  }
+  async function gcDlgSave() {
+    const d = st.gcd;
+    const miss = dlgReqMiss({ aaa951: "异动截止日" }, d.form); // aa95Store_form.ds.js nullable=false(主键外唯一)
+    if (miss) return ElMessage.error(miss);
+    d.busy = true;
+    try {
+      const q = new URLSearchParams({ aaa100: d.form.aaa100 || "" });
+      if (d.aaa950 != null) q.set("aaa950", String(d.aaa950)); // 修改支排自身(旧 hql aaa950<>N)
+      const g = await api.wb("/tdgc-dialog-gate?" + q.toString());
+      if (g.hit) { // 旧 :37 文案 verbatim
+        ElMessage.error("已经存在【" + (d.form.aaa101 || "") + "】的异动期设置信息，不能重复登记！");
+        d.busy = false; return;
+      }
+      await api.interaction("REQ-tdgc_dialog_addmodify-aa95Store-Save",
+        { store: "aa95Store_form", aae011: api.store.oper.aae011,
+          rows: [Object.assign({}, d.aaa950 != null ? { aaa950: d.aaa950, __state: "modified" } : { __state: "new" }, d.form)] });
+      d.open = false; // 旧 setReturn("1")+close
+      ElMessageBox.alert(d.flag === "M" ? "修改成功" : "新增成功", "提示信息"); // 旧 cont onComplete :104/:140 verbatim(无叹号)
+      loadG("tdgc");
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+
+  // ── I018 tdgg 平均工资基数弹窗(旧 tdgg_dialog_addmod.js 190 行+cont doAdd1-7/doModify) ──
+  // 死面不搬如实记: 旧 page_init :9-:13 doChange/doCheckAaa983/doCheckAaa984 三 connect 全注释死
+  // =「【最低比例】不能大于【最高比例】!」「【最高比例】不能小于【最低比例】!」两门+aaa985/986
+  // 自动折算全死(函数体在无挂线·tddf 判例同形); 活门仅交叉门+doCheck1(985_1/986_1 即 aaa985/
+  // aaa986 列别名实例·fls_2 公积金族写入同列)。
+  async function ggDlgOpen(kind, cat, row) {
+    const d = st.ggd; d.form = {}; d.req = {};
+    const u = api.store.oper || {};
+    const isSb = c => c === "1" || c === "3" || c === "5"; // 社保族(1/3/5)显示 fls_1·公积金族(2/4/6/7)显示 fls_2
+    if (kind === "M") {
+      if (!row) { ElMessage.error("无可操作数据!"); return; } // 旧 doModify 文案
+      d.id = row.id; d.aaa981 = row.aaa981 != null ? String(row.aaa981) : "";
+      d.title = "缴费基数区间维护"; // 旧 doModify title
+      const r = await iquery("REQ-tdgg_dialog_addmod-query", { store: "aa98Store", id: String(row.id) }); // 旧 :129 setCondition id=N
+      const g = (r.rows || [])[0] || {};
+      ["aaa981", "aaa982", "aaa983", "aaa984", "aaa985", "aaa986", "aaa987", "aaa988"]
+        .forEach(c => d.form[c] = g[c] != null ? String(g[c]) : "");
+      // 旧 initPage 修改支 setRequired 面 verbatim(987/988 修改支不设=微差异如实申报):
+      d.req = isSb(d.form.aaa981) ? { aaa982: "社会平均工资", aaa983: "最低比例（%）", aaa985: "最低缴费基数" }
+                                  : { aaa985: "最低缴费基数", aaa986: "最高缴费基数" };
+    } else {
+      d.id = null; d.aaa981 = cat; d.title = GG_TITLES[cat] || "";
+      d.form = { aaa981: cat, aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: api.nowLocal() }; // 旧 addRow 预填(aaa981=dialogData)
+      // 旧 initPage 新增支 setRequired 面 verbatim:
+      d.req = isSb(cat) ? { aaa982: "社会平均工资", aaa983: "最低比例（%）", aaa984: "最高比例（%）",
+                          aaa985: "最低缴费基数", aaa986: "最高缴费基数", aaa987: "生效时间始", aaa988: "生效时间止" }
+                        : { aaa985: "最低缴费基数", aaa986: "最高缴费基数", aaa987: "生效时间始", aaa988: "生效时间止" };
+    }
+    d.open = true;
+  }
+  function ggDoCheck1() { // 旧 doCheck1 :123-:136(985_1/986_1=aaa985/986 别名实例·fls_2 公积金族同列)
+    const d = st.ggd; const a = d.form.aaa985; const b = d.form.aaa986;
+    if (a != null && a !== "" && b != null && b !== "" && Number(a) - Number(b) > 0) {
+      ElMessage.error("【最低缴费基数】不能大于【最高缴费基数】!"); // 旧 :131 verbatim
+      d.form.aaa985 = null; d.form.aaa986 = null; // 旧 :132-:133 双清
+    }
+  }
+  async function ggDlgSave() {
+    const d = st.ggd;
+    const miss = dlgReqMiss(d.req, d.form); if (miss) return ElMessage.error(miss);
+    d.busy = true;
+    try {
+      const q = new URLSearchParams({ aaa981: d.form.aaa981 || "", aaa987: d.form.aaa987 || "", aaa988: d.form.aaa988 || "" });
+      if (d.id != null) q.set("id", String(d.id)); // 修改支排自身(旧 hql and id<>N)
+      const g = await api.wb("/tdgg-dialog-gate?" + q.toString());
+      if (g.hit) { // 旧 :61 文案 verbatim(aaa981_text=类别文本 codelist·jsid_aaa981.getText 同源)
+        ElMessage.error("【" + (GG_TEXT[d.form.aaa981] || d.form.aaa981 || "") + "】的参数设置时间有交叉！");
+        d.busy = false; return;
+      }
+      await api.interaction("REQ-tdgg_dialog_addmod-update",
+        { store: "aa98Store", aae011: api.store.oper.aae011,
+          rows: [Object.assign({}, d.id != null ? { id: d.id, __state: "modified" } : { __state: "new" }, d.form)] });
+      ElMessage.success("保存成功！"); // 旧 :66 verbatim·不关弹窗(旧形)
+      loadG("tdgg");
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+
+  // ── I019 tdgh 最低工资弹窗(旧 tdgh_dialog.js·cont doAdd 无 dialogData=纯新增弹窗) ──
+  function ghDlgOpen() {
+    const u = api.store.oper || {};
+    st.ghd.form = { aaa991: "1", aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: api.nowLocal() }; // 旧 resetForm addRow verbatim(aaa991='1' 预填)
+    st.ghd.open = true;
+  }
+  async function ghDlgSave() {
+    const d = st.ghd;
+    // aa99Store.ds.js nullable=false 三件(主键外): aaa992/aaa996/aaa997(label=ds 实文)
+    const miss = dlgReqMiss({ aaa992: "最低工资", aaa996: "生效时间始", aaa997: "生效时间止" }, d.form);
+    if (miss) return ElMessage.error(miss);
+    d.busy = true;
+    try {
+      const g = await api.wb(`/tdgh-dialog-gate?aaa996=${encodeURIComponent(d.form.aaa996 || "")}&aaa997=${encodeURIComponent(d.form.aaa997 || "")}`);
+      // 纯新增支无 aaa990(旧新增支无排自身+无 aaa991 维度限定=忠实)
+      if (g.hit) { ElMessage.error("最低工资标准设置时间有交叉，不能重复！"); d.busy = false; return; } // 旧 :28 verbatim
+      await api.interaction("REQ-0d95e101a46f4d09837f97622a7f406b",
+        { store: "aa99Store", aae011: api.store.oper.aae011,
+          rows: [Object.assign({ __state: "new" }, d.form)] });
+      ElMessage.success("保存成功。"); // 旧 verbatim·不关弹窗(旧形)
+      loadG("tdgh");
+    } catch (e) { ElMessage.error(e.message); }
+    d.busy = false;
+  }
+
   // ── 协议族 tdac ──
   async function loadTdac(page, size) {
     st.tdac.busy = true; st.tdac.page = page || 1;
@@ -562,6 +790,7 @@
   }
 
   function onMountedAll() {
+    Object.keys(st.cds).forEach(async c => { try { st.cds[c] = await api.codes(c); } catch (e) { /* 保底空表 */ } });
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     if (sub) { st.tab = sub; onTab(sub); } // 251 W2 实弹: 深链接须直载页签数据——el-tabs tab-change
@@ -618,6 +847,43 @@
                 note="未接线: 审批.md 删除键无独立接口信号; 铁律=逻辑删除(作废标记), 二阶段按改造清单处理">
                 <el-button disabled>删除</el-button>
               </wb-dsf-tip>
+              <template v-if="k==='tdgb'">
+                <wb-dsf-tip :menu="'人才派遣管理›参数管理›社保参数'" page="td/g/b tdgb_cont" area="查询列表" btn="新增"
+                  note="旧 btn_add 弹窗腿(I016·DialogUtil dialogData{flag:'A'}→/wb/tdgb-dialog-gate 交叉门+REQ-tdgb_dialog_addmodify-aa94Store-Save)">
+                  <el-button type="warning" @click="gbDlgOpen('A')">新增(弹窗)</el-button>
+                </wb-dsf-tip>
+                <wb-dsf-tip :menu="'人才派遣管理›参数管理›社保参数'" page="td/g/b tdgb_cont" area="查询列表" btn="修改"
+                  note="旧 btn_mod 弹窗腿(I016·修改支 REQ-tdgb_dialog_addmodify-aa94Store-Q 回显+xmChange 联动)">
+                  <el-button type="warning" :disabled="!gAt('tdgb', p.idx).sel" @click="gbDlgOpen('M', gAt('tdgb', p.idx).sel)">修改(弹窗)</el-button>
+                </wb-dsf-tip>
+              </template>
+              <template v-if="k==='tdgc'">
+                <wb-dsf-tip :menu="'人才派遣管理›参数管理›报减异动期'" page="td/g/c tdgc_cont" area="(页首)" btn="新增"
+                  note="旧 btn_add 弹窗腿(I017·旧端 js 动态 display:none 隐藏 :30-:32+A95 aaa952 零 NULL 行=生产零运行证据→A55 可见可用重建; 弹窗支有门·行内支无门=旧门挂点)">
+                  <el-button type="warning" @click="gcDlgOpen('A', st.grids.tdgc[p.idx].sel)">新增(弹窗)</el-button>
+                </wb-dsf-tip>
+                <wb-dsf-tip :menu="'人才派遣管理›参数管理›报减异动期'" page="td/g/c tdgc_cont" area="(页首)" btn="修改"
+                  note="旧 btn_mod 弹窗腿(I017·修改支 REQ-tdgc_dialog_addmodify-aa95Store-Q 回显+重名门排自身)">
+                  <el-button type="warning" :disabled="!st.grids.tdgc[p.idx].sel" @click="gcDlgOpen('M', st.grids.tdgc[p.idx].sel)">修改(弹窗)</el-button>
+                </wb-dsf-tip>
+              </template>
+              <template v-if="k==='tdgg'">
+                <wb-dsf-tip v-for="(lb, ci) in [['新增社保缴费基数','1'],['新增省公积金缴费基数','2'],['新增省医保缴费基数','3'],['新增市公积金缴费基数','4'],['新增市医保缴费基数','5'],['新增省工伤缴费基数','6'],['新增市工伤缴费基数','7']]" :key="ci"
+                  :menu="'人才派遣管理›参数管理›平均工资基数'" page="td/g/g tdgg_cont" area="结果列表" :btn="lb[0]"
+                  note="旧 jsid_add_1..7 弹窗腿(I018·dialogData{aaa981:ci} 同窗七 title+交叉门)">
+                  <el-button type="warning" @click="ggDlgOpen('A', lb[1])">{{ lb[0] }}(弹窗)</el-button>
+                </wb-dsf-tip>
+                <wb-dsf-tip :menu="'人才派遣管理›参数管理›平均工资基数'" page="td/g/g tdgg_cont" area="结果列表" btn="修改"
+                  note="旧 jsid_modify 弹窗腿(I018·修改支 REQ-tdgg_dialog_addmod-query 回显+交叉门排自身)">
+                  <el-button type="warning" :disabled="!st.grids.tdgg[p.idx].sel" @click="ggDlgOpen('M', null, st.grids.tdgg[p.idx].sel)">修改(弹窗)</el-button>
+                </wb-dsf-tip>
+              </template>
+              <template v-if="k==='tdgh'">
+                <wb-dsf-tip :menu="'人才派遣管理›参数管理›最低工资'" page="td/g/h tdgh_cont" area="最低工资标准" btn="新增参数"
+                  note="旧 id_add 弹窗腿(I019·无 dialogData 纯新增+交叉门 REQ-0d95e101 保存)">
+                  <el-button type="warning" @click="ghDlgOpen()">新增参数(弹窗)</el-button>
+                </wb-dsf-tip>
+              </template>
             </el-form>
             <el-form inline size="small" v-else style="margin-top:6px">
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="查询"
@@ -850,6 +1116,126 @@
           </el-dialog>
         </el-tab-pane>
       </el-tabs>
+
+      <!-- ═══ 单313 弹窗域族四弹窗(I016 tdgb/I017 tdgc/I018 tdgg/I019 tdgh·旧 DialogUtil→el-dialog 承载形变) ═══ -->
+      <el-dialog :title="st.gbd.flag === 'M' ? '社保参数修改' : '新增社保参数'" v-model="st.gbd.open" width="860px" top="6vh" destroy-on-close>
+        <el-form inline size="small">
+          <el-form-item label="参数项目">
+            <el-select v-model="st.gbd.form.aaa941" filterable style="width:200px" @change="gbXmChange()">
+              <el-option v-for="o in opts('AAA941')" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="属地">
+            <el-select v-model="st.gbd.form.aaa100" filterable remote :remote-method="kw => { st.gbd.kw = kw; regionOpts(st.gbd, '22'); }"
+                       :loading="false" style="width:260px" @change="id => regionPick(st.gbd, id)" @focus="regionOpts(st.gbd, '22')">
+              <el-option v-for="r in st.gbd.regions" :key="r.id" :label="r.id+'-'+r.label" :value="r.id"/>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="比例（%）"><el-input v-model="st.gbd.form.aaa942" style="width:120px"/></el-form-item>
+          <el-form-item label="可否补结">
+            <el-select v-model="st.gbd.form.aaa943" style="width:140px" clearable>
+              <el-option v-for="o in opts('AAA943')" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="有效开始时间始">
+            <!-- format="YYYYMM" 净发现③(ui313 run8 逮住): 缺 format 时 EP month 显示/解析缺省
+                 YYYY-MM, 输入 199002 不达=dlgReqMiss 拦门链; 旧 ds DateTextBox pattern=yyyyMM
+                 (tdgb_dialog_addmodify.jsp) → format 显式同形·gb/gg/gh 六处同修 -->
+            <el-date-picker v-model="st.gbd.form.aaa946" type="month" value-format="YYYYMM" format="YYYYMM" placeholder="yyyyMM" style="width:150px"/>
+          </el-form-item>
+          <el-form-item label="有效时间止">
+            <el-date-picker v-model="st.gbd.form.aaa947" type="month" value-format="YYYYMM" format="YYYYMM" placeholder="yyyyMM" style="width:150px"/>
+          </el-form-item>
+          <el-form-item label="大病年缴费额"><el-input v-model="st.gbd.form.aaa944" style="width:120px"/></el-form-item>
+          <el-form-item label="大病月缴费额"><el-input v-model="st.gbd.form.aaa945" style="width:120px"/></el-form-item>
+          <el-form-item label="经办人"><el-input v-model="st.gbd.form.aae019" readonly style="width:120px"/></el-form-item>
+          <el-form-item label="经办机构"><el-input v-model="st.gbd.form.aae020" readonly style="width:200px"/></el-form-item>
+          <el-form-item label="经办日期"><el-input v-model="st.gbd.form.aae036" readonly style="width:170px"/></el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="st.gbd.open = false">关闭</el-button>
+          <el-button type="success" :loading="st.gbd.busy" @click="gbDlgSave">保存</el-button>
+        </template>
+      </el-dialog>
+
+      <el-dialog :title="st.gcd.flag === 'M' ? '社保报减异动期修改' : '新增社保报减异动期'" v-model="st.gcd.open" width="640px" top="8vh" destroy-on-close>
+        <el-form inline size="small">
+          <el-form-item label="属地">
+            <el-select v-model="st.gcd.form.aaa100" filterable remote :remote-method="kw => { st.gcd.kw = kw; regionOpts(st.gcd, null); }"
+                       style="width:260px" @change="id => regionPick(st.gcd, id)" @focus="regionOpts(st.gcd, null)">
+              <el-option v-for="r in st.gcd.regions" :key="r.id" :label="r.id+'-'+r.label" :value="r.id"/>
+            </el-select>
+          </el-form-item>
+          <el-form-item label="异动截止日"><el-input v-model="st.gcd.form.aaa951" style="width:120px" placeholder="日(1-31)"/></el-form-item>
+          <el-form-item label="经办人"><el-input v-model="st.gcd.form.aae019" readonly style="width:120px"/></el-form-item>
+          <el-form-item label="经办机构"><el-input v-model="st.gcd.form.aae020" readonly style="width:200px"/></el-form-item>
+          <el-form-item label="经办日期"><el-input v-model="st.gcd.form.aae036" readonly style="width:170px"/></el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="st.gcd.open = false">关闭</el-button>
+          <el-button type="success" :loading="st.gcd.busy" @click="gcDlgSave">保存</el-button>
+        </template>
+      </el-dialog>
+
+      <el-dialog :title="st.ggd.title || '缴费基数区间维护'" v-model="st.ggd.open" width="760px" top="6vh" destroy-on-close>
+        <el-form inline size="small">
+          <el-form-item label="类别">
+            <el-input :model-value="(opts('AAA981').find(o => o.v === st.ggd.form.aaa981) || {}).zh || st.ggd.form.aaa981 || ''" disabled style="width:200px"/>
+          </el-form-item>
+          <el-form-item label="生效时间始">
+            <el-date-picker v-model="st.ggd.form.aaa987" type="month" value-format="YYYYMM" format="YYYYMM" placeholder="yyyyMM" style="width:150px"/>
+          </el-form-item>
+          <el-form-item label="生效时间止">
+            <el-date-picker v-model="st.ggd.form.aaa988" type="month" value-format="YYYYMM" format="YYYYMM" placeholder="yyyyMM" style="width:150px"/>
+          </el-form-item>
+        </el-form>
+        <div v-if="['1','3','5'].includes(st.ggd.form.aaa981)" style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+          <b>社保缴费基数区间配置</b>
+          <el-form inline size="small" style="margin-top:6px">
+            <el-form-item label="社会平均工资"><el-input v-model="st.ggd.form.aaa982" style="width:140px"/></el-form-item>
+            <el-form-item label="最低比例（%）"><el-input v-model="st.ggd.form.aaa983" style="width:120px"/></el-form-item>
+            <el-form-item label="最低缴费基数"><el-input v-model="st.ggd.form.aaa985" style="width:140px"/></el-form-item>
+            <el-form-item label="最高比例（%）"><el-input v-model="st.ggd.form.aaa984" style="width:120px"/></el-form-item>
+            <el-form-item label="最高缴费基数"><el-input v-model="st.ggd.form.aaa986" style="width:140px"/></el-form-item>
+          </el-form>
+        </div>
+        <div v-else style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
+          <b>公积金缴费基数区间配置</b>
+          <el-form inline size="small" style="margin-top:6px">
+            <el-form-item label="最低缴费基数"><el-input v-model="st.ggd.form.aaa985" style="width:160px" @change="ggDoCheck1"/></el-form-item>
+            <el-form-item label="最高缴费基数"><el-input v-model="st.ggd.form.aaa986" style="width:160px" @change="ggDoCheck1"/></el-form-item>
+          </el-form>
+        </div>
+        <el-form inline size="small">
+          <el-form-item label="经办人"><el-input v-model="st.ggd.form.aae019" readonly style="width:120px"/></el-form-item>
+          <el-form-item label="经办机构"><el-input v-model="st.ggd.form.aae020" readonly style="width:200px"/></el-form-item>
+          <el-form-item label="经办日期"><el-input v-model="st.ggd.form.aae036" readonly style="width:170px"/></el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="st.ggd.open = false">关闭</el-button>
+          <el-button type="success" :loading="st.ggd.busy" @click="ggDlgSave">保存</el-button>
+        </template>
+      </el-dialog>
+
+      <el-dialog title="最低工资标准新增" v-model="st.ghd.open" width="640px" top="8vh" destroy-on-close>
+        <el-form inline size="small">
+          <el-form-item label="生效时间始">
+            <el-date-picker v-model="st.ghd.form.aaa996" type="month" value-format="YYYYMM" format="YYYYMM" placeholder="yyyyMM" style="width:150px"/>
+          </el-form-item>
+          <el-form-item label="生效时间止">
+            <el-date-picker v-model="st.ghd.form.aaa997" type="month" value-format="YYYYMM" format="YYYYMM" placeholder="yyyyMM" style="width:150px"/>
+          </el-form-item>
+          <el-form-item label="最低工资"><el-input v-model="st.ghd.form.aaa992" style="width:140px"/></el-form-item>
+          <el-form-item label="备注"><el-input v-model="st.ghd.form.aae013" style="width:180px"/></el-form-item>
+          <el-form-item label="经办人"><el-input v-model="st.ghd.form.aae019" readonly style="width:120px"/></el-form-item>
+          <el-form-item label="经办机构"><el-input v-model="st.ghd.form.aae020" readonly style="width:200px"/></el-form-item>
+          <el-form-item label="经办日期"><el-input v-model="st.ghd.form.aae036" readonly style="width:170px"/></el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button @click="st.ghd.open = false">关闭</el-button>
+          <el-button type="success" :loading="st.ghd.busy" @click="ghDlgSave">保存</el-button>
+        </template>
+      </el-dialog>
     </div>`,
     setup() {
       onMounted(onMountedAll);
@@ -857,7 +1243,9 @@
         loadAz, pickAz, saveAz, loadContacts, saveContact, loadAzab, pickAzab, saveAzab, loadAzad,
         loadTdaa, pickTdaa, newTdaa, tdaaSave, loadTb93, pickTb93, saveTb93, syncTb93,
         loadTdab, openXq, tdbContinue, openZz, tdbTerminate, openDet,
-        loadTdac, pickTdac, tdacCommit, tdacQueryDlg, TB92CHG, onTab, api };
+        loadTdac, pickTdac, tdacCommit, tdacQueryDlg, TB92CHG, onTab, api,
+        gAt, opts, regionOpts, regionPick, ggDoCheck1,
+        gbDlgOpen, gbXmChange, gbDlgSave, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ghDlgOpen, ghDlgSave };
     },
   };
 })();
