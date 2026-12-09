@@ -119,6 +119,48 @@ def main():
         if verdict == "DIFF":
             out["verdict"] = "DIFF"
 
+    # ── 增面: 搭车件① 等值形分支(probe_ddcp275_eq 双侧 dump·在册才入判) ──
+    EQ_SPECS = {
+        # 判据列=核对过程写侧: eq1 等值形 aae214_3='0'+ABP00C/D(400/600·合格支判别: Mark0 支
+        # 只置'0' ABP00C 恒 NULL·公积金 body :1291 vs :1247-1261)+atc90w 写回; eq2 变化形
+        # aae214_3='3'+AAA303←TC90(:1276-1282 CASE)·工伤恒'3'(eq1/eq2 均·:1548-1562/:1580-1594
+        # 无等值 CASE=274 对照表行1 勘正)·atc90pb 写回
+        "aa97_eq1": ("aa97_eq1", "aa97_eq1", "aa97", ["aaa970"],
+                     ["aae214_3", "abp00c", "abp00d", "atc90w", "aae214_4", "atc90pb"]),
+        "aa97_eq2": ("aa97_eq2", "aa97_eq2", "aa97", ["aaa970"],
+                     ["aae214_3", "aaa303", "aae214_4", "aaa305", "atc90pb"]),
+    }
+    eqpg = json.load(open(f"{W}/pg_after_w6_eq.json")) if Path(f"{W}/pg_after_w6_eq.json").exists() else {}
+    eqora = json.load(open(f"{W}/ora_after_w6_eq.json")) if Path(f"{W}/ora_after_w6_eq.json").exists() else {}
+    if "--pg-only" in sys.argv:
+        eqora = json.loads(json.dumps(eqpg))  # 自测镜像(eq 键双侧同名·真走 compare_rows)
+    if eqpg or eqora:
+        for tag, (pkey, okey, table, pk, judge) in EQ_SPECS.items():
+            prow, orow = eqpg.get(pkey), eqora.get(okey)
+            if prow is None or orow is None:
+                out["families"].append({"family": tag, "table": table, "verdict": "BOTH_MISSING" if not prow and not orow else "SINGLE_SIDE"})
+                continue
+            em = {c: JUDGE_ROW_NOTE for c in set(prow) | set(orow)
+                  if c.lower() not in {j.lower() for j in judge}}
+            # 镜面对锚对豁免(w5_norm 同款四对: 两侧夹具各抄各库源行·bae 章面天然异源·非过程写侧)
+            MEQ = {
+                "aae017↔bae017": "夹具源行指纹面: S 抄 PG 真行 bae 面有章·O 抄 ORA 真行未盖·非过程写侧",
+                "aae020↔bae020": "同 aae017(S PG 行 bae020=单位名/O ORA 行无)",
+                "aae022↔bae022": "同 aae017(区划面)",
+                "aae019↔bae019": "同 aae017",
+            }
+            vres = compare_rows(prow, orow, pk_cols=pk, ts_cols=(), date_cols=(),
+                                exempt_map=em, mirror_exempt=MEQ, domain_check=_dom_live)
+            verdict = "PASS" if vres["ndiff"] == 0 else "DIFF"
+            out["families"].append({"family": tag, "table": table, "verdict": verdict,
+                                    "diffs": vres["ndiff"], "judge_cols": judge,
+                                    "cols": vres["verdicts"]})
+            if verdict == "DIFF":
+                out["verdict"] = "DIFF"
+        out["eq_note"] = "tc90_eq1/eq2=夹具抄改源行(输入面·非过程写侧)不入判; 判据列出处=公积金核对 " \
+            "PKG_缴费基数 body :1276-1282(等值 CASE)+:1247-1261(ABP00C/D)+工伤 :1548-1562/:1580-1594" \
+            "(恒'3'无 CASE·274 对照表行1 勘正)+新端 Jishu5Cases.kt :188/:261"
+
     # ── many 族: tc90_yy 异议三行(O 腿全跑 3 行/S 单行 tc90yyid=20991600 对位) ──
     prows, orows = pg.get("s3_tc90yy"), ora.get("tc90_yy")
     if isinstance(prows, dict):
