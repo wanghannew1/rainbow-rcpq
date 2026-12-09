@@ -8,8 +8,11 @@ reportId=bdeb761c+aab004_1=(1,2)+iframe data-wb=feelist-frame 实调 static 路�
 两页签计数(7+8)/查询腿 iquery 200/wire500=0/无 pageerror/
 **289 efe54027 支**(O1-O6·池① 第二支)=路由直驱数据驱动行数对 td04 实数+分发形
 (unknown=400·缺 aae002=400·bdeb 缺省 200 兼容)+⑥tddx 页签零改动回归(tips=5·P25 死面维持)。
+**291 I030 双 reportId 支**(O7-O9·池① 第三支=R3 首支)=10fdedb7 打印确认单路由数据驱动行数
+对 td04 区间实数+0d265e32 协议书路由行值面呈+I030 分发 400 四形(缺 atb930/aae036_b/
+aae036_e/atd040)。
 零写: 不点 确认/撤销/保存(写面=探针 S/O 链已实弹)。
-输出: EXIT 0=全过。日志重定向 work/ddcp289/smoke_fee289_runN.log。"""
+输出: EXIT 0=全过。日志重定向 work/ddcp291/smoke_fee291_runN.log。"""
 import sys, re, subprocess, os
 from playwright.sync_api import sync_playwright
 
@@ -234,6 +237,51 @@ with sync_playwright() as p:
     step("O5_tddx_deadface_unchanged", compound.count() >= 1 and compound.is_disabled(),
          "P25 死面维持(确认/删除/打印 复合键仍 disabled=不复活)")
     step("O6_wire500_zero_final", len(wire5) == 0, "; ".join(wire5[:3]))
+
+    # ══ 291 批 I030 双 reportId 支(池① 第三支·R3 首支) ══
+    # T1 定谳: 10fdedb7=tddx_print 打印确认单(tddx_cont.js :27/:145-163 三参 atb930/aae036_b/
+    # aae036_e)/0d265e32=tddx_print2 协议书(tddx_dialog_query.js :18/:19 一参 atd040)——双双
+    # 活形 8091 重放 200 双证。宿主形=window.open 新窗口(tddx 页签 P25 死面不挂新键=零改动),
+    # 本批断言面=路由直驱(数据驱动)+CMP 双单元三层全绿另档(work/ddcp291/cmp_i030291_run2.log)。
+    TDX = "/wb/report-pilot/static?reportId=10fdedb7-7637-4884-9bfc-ae0dfaedd76b"
+    XY = "/wb/report-pilot/static?reportId=0d265e32-7293-481c-83eb-a469fe9596cc"
+    sel7 = _q("SELECT atb930||'|'||count(*)||'|'||min(aae036)::text||'|'||max(aae036)::text "
+              "FROM td04 GROUP BY atb930 HAVING count(*)>0 ORDER BY atb930 LIMIT 1")
+    ok_o7, detail_o7 = False, f"td04 无有数单元({sel7!r})"
+    if sel7 and "|" in sel7:
+        u7, c7_, d7b, d7e = sel7.split("|")
+        r7 = pg.request.get(NEW + TDX + f"&atb930={u7}&aae036_b={d7b}&aae036_e={d7e}")
+        b7 = r7.text()
+        rows7 = 0
+        for tr in re.findall(r"<tr[^>]*>(.*?)</tr>", b7, re.S):
+            tds = re.findall(r"<td\b[^>]*>(.*?)</td>", tr, re.S)
+            txt = [re.sub(r"<[^>]+>", "", t).strip() for t in tds]
+            if len(txt) == 9 and re.match(r"\d{4}-\d{2}-\d{2}$", txt[1] or ""):
+                rows7 += 1
+        ok_o7 = (r7.status == 200 and rows7 == int(c7_)
+                 and "经济补偿金支付表" in b7 and "单位：" in b7)
+        detail_o7 = (f"单元 {u7} 区间[{d7b},{d7e}] 路由 {r7.status}·渲染数据行={rows7} "
+                     f"vs td04 区间实数={c7_}·标题/单位名面在册")
+    step("O7_tddxprint_route_rows_match", ok_o7, detail_o7)
+    sel8 = _q("SELECT atd040||'|'||coalesce(aac003,'')||'|'||coalesce(aac002,'') "
+              "FROM td04 ORDER BY atd040 LIMIT 1")
+    ok_o8, detail_o8 = False, f"td04 空表({sel8!r})"
+    if sel8 and "|" in sel8:
+        a40, nm8, id8 = sel8.split("|")
+        r8 = pg.request.get(NEW + XY + f"&atd040={a40}")
+        b8 = r8.text()
+        ok_o8 = (r8.status == 200 and nm8 in b8 and id8 in b8
+                 and "议" in b8 and "身份证号码：" in b8 and "乙方：" in b8)
+        detail_o8 = (f"atd040={a40} 路由 {r8.status}·行值 aac003/aac002 面呈={nm8 in b8}/{id8 in b8}"
+                     f"·协议书面在册")
+    step("O8_xieyi_route_row_onpage", ok_o8, detail_o8)
+    r7a = pg.request.get(NEW + TDX)                                   # 缺 atb930
+    r7b = pg.request.get(NEW + TDX + "&atb930=37182")                 # 缺 aae036_b/e
+    r7c = pg.request.get(NEW + TDX + "&atb930=37182&aae036_b=2020-12-03")  # 缺 aae036_e
+    r8a = pg.request.get(NEW + XY)                                    # 缺 atd040
+    step("O9_i030_dispatch_400s",
+         r7a.status == 400 and r7b.status == 400 and r7c.status == 400 and r8a.status == 400,
+         f"10f 缺atb930={r7a.status}·缺b={r7b.status}·缺e={r7c.status}·xy 缺atd040={r8a.status}(全 400)")
 
     b.close()
 

@@ -54,6 +54,15 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
          *  iframe.setSrc URL 逐字同源(活形); tddx_cont.js:44 doExport 同 ID=死键
          *  (connect 注释态 tddx_cont.js:33·I030 P25 死面结案不复活)。 */
         const val EFE_REPORT_ID = "efe54027-32fb-4df1-9af0-cd2e6c779d4d"
+        /** 10fdedb7(tddx_print·I030 P12 经济补偿金支付表打印确认单)定义主键 —
+         *  tddx_cont.js:27 doPrint connect 活态·:145-163 para=&atb930&aae036_b&aae036_e
+         *  (dateFormat 'yyyy-MM-dd')·window.open 直开(宿主形=新窗口); 8091 运行时 200 实证
+         *  (probe_ora_291_run1.log O03)。 */
+        const val TDDX_PRINT_REPORT_ID = "10fdedb7-7637-4884-9bfc-ae0dfaedd76b"
+        /** 0d265e32(tddx_print2·I030 P15 终止劳动合同协议书打印)定义主键 —
+         *  tddx_cont.js:28 doPrint1 connect 活态·:165-182 para=&atd040(window.open);
+         *  tddx_dialog_query.js:19 同 ID 活态; 8091 运行时 200 实证(同上 O04)。 */
+        const val TDDX_PRINT2_REPORT_ID = "0d265e32-7293-481c-83eb-a469fe9596cc"
         const val UPSTREAM_ENV = "REPORT_PILOT_UPSTREAM"
         const val USER_ENV = "REPORT_PILOT_USER"
         const val PASS_ENV = "REPORT_PILOT_PASS"
@@ -179,22 +188,38 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
 
     @GetMapping("/report-pilot/static")
     fun reportPilotStatic(@RequestParam(required = false) reportId: String?,
-                          @RequestParam atb930: Long,
+                          @RequestParam(required = false) atb930: Long?,
                           @RequestParam(required = false) atc931: String?,
                           @RequestParam(required = false) atc937: String?,
                           @RequestParam(required = false) atc932: String?,
                           @RequestParam(required = false) aae002: String?,
+                          @RequestParam(required = false) aae036_b: String?,
+                          @RequestParam(required = false) aae036_e: String?,
+                          @RequestParam(required = false) atd040: Long?,
                           response: HttpServletResponse) {
         // 289 池① 第二支: reportId 分发(旧 Report-ResultAction.do 单通道按 reportId 分发同形;
         // 缺省=bdeb761c=287 接线面兼容·salary.js feelistChannel 原样传参零改动);
         // unknown reportId=400 诚实(旧端同参=引擎错误页 O04b 形·通道替换面声明)。
+        // 291 批增两支(I030 P12/P15·T1 双证活形定谳): 各支必需参数自校(缺=400·与 efe
+        // 缺 aae002=400 同形; 旧端缺参=200 参数面板页 92171B·通道替换面如实声明)。
         when (reportId ?: PILOT_REPORT_ID) {
-            EFE_REPORT_ID -> return renderEfe54027(atb930, aae002, response)
-            PILOT_REPORT_ID -> return reportPilotStaticBde(atb930,
+            EFE_REPORT_ID -> return renderEfe54027(
+                atb930 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atb930 required"),
+                aae002, response)
+            PILOT_REPORT_ID -> return reportPilotStaticBde(
+                atb930 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atb930 required"),
                 atc931 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atc931 required"),
                 atc937 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atc937 required"),
                 atc932 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atc932 required"),
                 aae002, response)
+            TDDX_PRINT_REPORT_ID -> return renderTddxPrint(
+                atb930 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atb930 required for 10fdedb7"),
+                aae036_b ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae036_b required for 10fdedb7"),
+                aae036_e ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae036_e required for 10fdedb7"),
+                response)
+            TDDX_PRINT2_REPORT_ID -> return renderTddxPrint2(
+                atd040 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atd040 required for 0d265e32"),
+                response)
             else -> throw ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown reportId: $reportId")
         }
     }
@@ -233,10 +258,70 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         // 列可见性: ColGroup 无 Decode 计数门(异构要素申报 1), 首列 Visible=false(=! 恒隐)
         val vis = ReportPilotEfeLayout.COLS.associate { c -> c.idx to (c.gate == null) }
         val single = mapOf("ds1" to ds1, "ds3" to ds3, "ds4" to ds4)
-        val html = renderGrid(EFE_DEF, vis, single, ds2)
+        val html = renderGrid(EFE_DEF, vis, single, mapOf(4 to ds2))
         val ms = System.currentTimeMillis() - t0
         audit.log(null, "report:pilot-static", "reportId=efe54027 atb930=$atb930 aae002=$aae002",
             mapOf("rows" to ds2.size, "ms" to ms))
+        response.contentType = "text/html;charset=UTF-8"
+        response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
+    }
+
+    /** 10fdedb7 支(tddx_print·I030 P12 经济补偿金支付表打印确认单·M22 转译接线·池① 第二支)。
+     *  调用面锚: tddx_cont.js:27 doPrint connect 活态 + :145-163(validate 门「请校验必录项目！」
+     *  +atb930 空拒「请选择结算单元！」(半角)·para=&atb930&aae036_b&aae036_e dateFormat
+     *  'yyyy-MM-dd'·window.open 直开宿主形)。定义 SQL verbatim(work/ddcp291/dataset_sqls291.txt):
+     *  ds1_tb93=select atb931 from TB93 where atb930=$atb930(单位名);
+     *  ds1_TD04=TD04 aae036 区间半开 [b, e+1)·列 TO_CHAR 裸 number → PG 原值+normVal 剥尾零
+     *  同形(285 ds9 先例)·SM 串接 Oracle 空串语义 → coalesce 同形(头注申报);
+     *  ORDER BY atd040=声明分歧(旧无 ORDER BY 物理序·Layout 头注 7·CMP 行多重集全等)。 */
+    private fun renderTddxPrint(atb930: Long, aae036B: String, aae036E: String,
+                                response: HttpServletResponse) {
+        val t0 = System.currentTimeMillis()
+        val dsUnit = normRow(jdbcTemplate.queryForList(
+            """SELECT atb931 AS "ATB931" FROM tb93 WHERE atb930=?""", atb930).firstOrNull())
+        val dsRows = jdbcTemplate.queryForList(
+            """SELECT atd040 AS "ATD040", aac002 AS "AAC002", aac003 AS "AAC003",
+               to_char(atc90b, 'yyyy-mm-dd') AS "ATC90B", atd044 AS "ATD044",
+               atd041 AS "ATD041", atd045 AS "ATD045", atd046 AS "ATD046", atd043 AS "ATD043",
+               '合同终止日期为' || coalesce(to_char(atc90i, 'yyyy-mm-dd'), '') AS "SM"
+               FROM td04 WHERE aae036 >= ?::date AND aae036 < ?::date + 1 AND atb930=?
+               ORDER BY atd040""",
+            aae036B, aae036E, atb930).map { normRow(it) }
+        val vis = ReportPilotTddxPrintLayout.COLS.associate { c -> c.idx to (c.gate == null) }
+        val single = mapOf("ds1_tb93" to dsUnit)
+        val html = renderGrid(TDDX_PRINT_DEF, vis, single, mapOf(4 to dsRows))
+        val ms = System.currentTimeMillis() - t0
+        audit.log(null, "report:pilot-static", "reportId=10fdedb7 atb930=$atb930 aae036_b=$aae036B aae036_e=$aae036E",
+            mapOf("rows" to dsRows.size, "ms" to ms))
+        response.contentType = "text/html;charset=UTF-8"
+        response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
+    }
+
+    /** 0d265e32 支(tddx_print2·I030 P15 终止劳动合同协议书打印·M22 转译接线·池① 第二支)。
+     *  调用面锚: tddx_cont.js:28 doPrint1 connect 活态 + :165-182(单选门「请选择一条信息！」
+     *  全角·para=&atd040·window.open)+ tddx_dialog_query.js:19/:80-112(弹窗形同参)。
+     *  ds1=TD04 WHERE atd040=$atd040 单行(Layout 头注 2 全角逗号 alias quirk 声明):
+     *  ATC90I_DATE 四段 TO_CHAR 串接 → 每段 coalesce(Oracle 空串接语义同形·头注 8);
+     *  四扩展带 4/5/6/8 各挂同 ds1(单行=各渲染 1 实例·Layout 头注 4);
+     *  ds1 空(atd040 不存在)=四扩展带整带不渲染(Extend 0 实例语义)。 */
+    private fun renderTddxPrint2(atd040: Long, response: HttpServletResponse) {
+        val t0 = System.currentTimeMillis()
+        val ds1 = normRow(jdbcTemplate.queryForList(
+            """SELECT atd040 AS "ATD040", aac002 AS "AAC002", aac003 AS "AAC003",
+               atb931 AS "ATB931", atd043 AS "ATD043", atd047 AS "ATD047",
+               atd04a AS "ATD04A", atd04b AS "ATD04B",
+               coalesce(to_char(atc90i, 'yyyy'), '') || '年' ||
+               coalesce(to_char(atc90i, 'mm'), '') || '月' ||
+               coalesce(to_char(atc90i, 'dd'), '') || '日' AS "ATC90I_DATE"
+               FROM td04 WHERE atd040=?""", atd040).firstOrNull())
+        val vis = ReportPilotXieyiLayout.COLS.associate { c -> c.idx to (c.gate == null) }
+        val single = mapOf("ds1" to ds1)
+        val rows = if (ds1 == null) emptyList() else listOf(ds1)
+        val html = renderGrid(TDDX_PRINT2_DEF, vis, single,
+            mapOf(4 to rows, 5 to rows, 6 to rows, 8 to rows))
+        val ms = System.currentTimeMillis() - t0
+        audit.log(null, "report:pilot-static", "reportId=0d265e32 atd040=$atd040",
+            mapOf("rows" to rows.size, "ms" to ms))
         response.contentType = "text/html;charset=UTF-8"
         response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
     }
@@ -324,7 +409,7 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
             "ds2" to ds2, "ds3" to ds3, "ds5" to ds5, "ds6" to ds6,
             "ds8" to ds8, "ds9" to ds9, "ds10" to ds10,
         )
-        val html = renderGrid(BDEB_DEF, vis, single, ds1)
+        val html = renderGrid(BDEB_DEF, vis, single, mapOf(6 to ds1))
         val ms = System.currentTimeMillis() - t0
         audit.log(null, "report:pilot-static", "atb930=$atb930 atc931=$atc931 atc937=$atc937",
             mapOf("rows" to ds1.size, "ms" to ms))
@@ -356,10 +441,16 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
             return acc
         }
         private fun term(): String = when {
+            // 291: Concat N 参化(0d265e32 Row4 c2 四参实文; 两参路径行为与原实现逐位同)
             s.startsWith("Concat(", i) -> {
                 i += 7                       // 越过 "Concat("
-                val a = term(); skip(); expect(','); skip()
-                val b = term(); skip(); expect(')'); a + b
+                val sb = StringBuilder()
+                while (true) {
+                    sb.append(term()); skip()
+                    if (i < s.length && s[i] == ',') { i++; skip(); continue }
+                    break
+                }
+                expect(')'); sb.toString()
             }
             s.startsWith("select(", i) || s.startsWith("get(", i) -> {
                 val isGet = s[i] == 'g'
@@ -429,27 +520,41 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         return b.toString()
     }
 
-    // ---- 网格定义束(289 引擎参数化: bdeb761c/efe54027 双定义共用渲染管线·异构要素声明面) ----
+    // ---- 网格定义束(289 引擎参数化: 四定义共用渲染管线·异构要素声明面) ----
+    // 291 批: expandBand:Int? → expandBands 由调用方数据传入(renderGrid 第 4 参·键=带号);
+    // 新增 spaceNbsp(空格→&nbsp;·本批考据定谳旧引擎转义面, bdeb/efe=false 保 285/289 基准字节)。
     private class GridDef(val title: String,
                           val cols: List<ReportPilotLayout.ColDef>,
                           val bands: Map<Int, List<ReportPilotLayout.CellDef>>,
                           val heights: Map<Int, String>,
                           val gates: Map<Int, String>,   // 行带→门取值列(取数=gateDs 首行)
-                          val gateDs: String?,           // 行门数据集名(efe 无行门=null)
-                          val expandBand: Int?,          // 扩展带号(随数据集逐行展开)
-                          val expandEmpty: Boolean)      // 扩展带空数据形: false=照渲染一次(bdeb
+                          val gateDs: String?,           // 行门数据集名(efe/10f/xy 无行门=null)
+                          val expandEmpty: Boolean,      // 扩展带空数据形: false=照渲染一次(bdeb
                                                          // 285 旧形·产物基准形)/true=整带不渲染
-                                                         // (引擎 Extend 0 实例语义·efe 声明)
+                                                         // (引擎 Extend 0 实例语义·efe/10f/xy 声明)
+                          val spaceNbsp: Boolean)        // 单元格文本空格→&nbsp;(10f/xy 两产物
+                                                         // +bdeb 扣款格 nbsp 实拍三证=旧引擎
+                                                         // 转义面; bdeb/efe=false 保基准字节)
 
     private val BDEB_DEF = GridDef(
         "Report Pilot 285 (M22 静态复刻样例·bdeb761c)",
         ReportPilotLayout.COLS, ReportPilotLayout.BANDS, ReportPilotLayout.ROW_HEIGHTS,
-        ReportPilotLayout.ROW_GATES, "ds8", 6, false)
+        ReportPilotLayout.ROW_GATES, "ds8", false, false)
 
     private val EFE_DEF = GridDef(
         "Report Pilot 289 (M22 静态复刻·efe54027 员工经济补偿金清单)",
         ReportPilotEfeLayout.COLS, ReportPilotEfeLayout.BANDS, ReportPilotEfeLayout.ROW_HEIGHTS,
-        emptyMap(), null, 4, true)
+        emptyMap(), null, true, false)
+
+    private val TDDX_PRINT_DEF = GridDef(
+        "Report Pilot 291 (M22 静态复刻·10fdedb7 经济补偿金支付表)",
+        ReportPilotTddxPrintLayout.COLS, ReportPilotTddxPrintLayout.BANDS,
+        ReportPilotTddxPrintLayout.ROW_HEIGHTS, emptyMap(), null, true, true)
+
+    private val TDDX_PRINT2_DEF = GridDef(
+        "Report Pilot 291 (M22 静态复刻·0d265e32 终止劳动合同协议书)",
+        ReportPilotXieyiLayout.COLS, ReportPilotXieyiLayout.BANDS,
+        ReportPilotXieyiLayout.ROW_HEIGHTS, emptyMap(), null, true, true)
 
     // ---- 网格渲染: 可见列 + 定义跨距(隐藏列收缩) + rowspan 占位 ----
     // 289 参数化面: 列数/带数/行门/扩展带改由 GridDef 驱动; bdeb761c 全参数原值传入
@@ -457,7 +562,7 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
     private fun renderGrid(def: GridDef,
                            vis: Map<Int, Boolean>,
                            single: Map<String, Map<String, String?>?>,
-                           expandRows: List<Map<String, String?>>): String {
+                           expandBands: Map<Int, List<Map<String, String?>>>): String {
         val styleIdx = HashMap<StyleKey, Int>()
         val cssList = ArrayList<String>()
         fun classOf(c: ReportPilotLayout.CellDef): String {
@@ -469,8 +574,12 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
             cssList.add(cssOf(id, k))
             return "u_r0$id"
         }
-        fun esc(s: String?): String =
-            (s ?: "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+        // 291: spaceNbsp=true 支(10fdedb7/0d265e32)空格→&nbsp;(旧引擎转义面三证实拍);
+        // bdeb/efe=false 原样(285/289 基准字节面)。
+        fun esc(s: String?): String {
+            val e = (s ?: "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+            return if (def.spaceNbsp) e.replace(" ", "&nbsp;") else e
+        }
 
         val out = StringBuilder()
         out.append("<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n")
@@ -511,7 +620,9 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                 var effCs = 0
                 for (k in c until c + cell.cs) if (vis[k] == true) effCs++
                 val raw = evalCell(cell.value ?: "", single, rowCtx, seq)
-                val shown = if (cell.fmt != null) fmtNum(raw, cell.fmt) else esc(raw)
+                val shown0 = if (cell.fmt != null) fmtNum(raw, cell.fmt) else esc(raw)
+                // 291: Indent 属性 → &nbsp;×n 前缀(0d265e32 Row4/8/9/10 旧产物实拍同形)
+                val shown = if (cell.indent > 0) "&nbsp;".repeat(cell.indent) + shown0 else shown0
                 out.append("<td class='${classOf(cell)}'")
                 if (effCs > 1) out.append(" colspan=$effCs")
                 if (cell.rs > 1) out.append(" rowspan=${cell.rs}")
@@ -523,7 +634,7 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         }
 
         for (t in 1..def.bands.size) {
-            // 行门(Decode 三参形: '0'/NULL → 整行不渲染; bdeb=仅 Top8/9·efe 无行门)
+            // 行门(Decode 三参形: '0'/NULL → 整行不渲染; bdeb=仅 Top8/9·余支无行门)
             val gateCol = def.gates[t]
             if (gateCol != null) {
                 val v = single[def.gateDs]?.get(gateCol)
@@ -531,10 +642,12 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
             }
             val cells = def.bands[t] ?: emptyList()
             val height = def.heights[t] ?: "15"
-            if (t == def.expandBand) {
+            // 291: 扩展带由调用方数据键入(键=带号·0d265e32 四扩展带 4/5/6/8 形);
+            // 空数据形: bdeb=false=照渲染一次(285 产物基准形);
+            // true=整带不渲染(引擎 Extend 0 实例语义·efe/10f/xy 声明面)
+            val expandRows = expandBands[t]
+            if (expandRows != null) {
                 if (expandRows.isEmpty()) {
-                    // 扩展带空数据形: bdeb=false=照渲染一次(285 产物基准形);
-                    // efe=true=整带不渲染(引擎 Extend 0 实例语义·声明面)
                     if (!def.expandEmpty) emitRow(cells, null, height, 0)
                 } else {
                     // 扩展带: 随数据集逐行展开(引擎 Extend 语义, 模板不单渲染); seq=SeqNum() 行序

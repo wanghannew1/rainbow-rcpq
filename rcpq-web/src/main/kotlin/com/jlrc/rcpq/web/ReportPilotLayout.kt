@@ -11,9 +11,11 @@ package com.jlrc.rcpq.web
  */
 object ReportPilotLayout {
     data class ColDef(val idx: Int, val widthPt: String?, val gate: String?)
+    // 291 批新增第 11 参 indent(默认 0·bdeb761c/efe54027 转译数据零改动): 0d265e32 定义
+    // Indent 属性 → 旧产物 &nbsp;×n 前缀实拍(work/ddcp291/ora_0d265e32.html Row4/8/9/10)。
     data class CellDef(val l: Int, val cs: Int, val rs: Int, val value: String?,
                        val fmt: String?, val ha: String?, val va: String?, val fs: String?,
-                       val bold: String, val borders: String)
+                       val bold: String, val borders: String, val indent: Int = 0)
 
     val COLS: List<ColDef> = listOf(
         ColDef(1, "19", "!"),
