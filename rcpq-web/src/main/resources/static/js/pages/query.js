@@ -82,8 +82,29 @@
       fields: [{ col: "atb930", label: "结算单元", kind: "unit", required: true }],
       preset: { col: "ksny", val: "@curYm" } },
     { key: "tdhaa", label: "工资发放查询(tdhaa)", page: "月费用 tddaa/tdhaa", sort: "aae036",
-      note: "V_TB96 月费用宽视图(旧 tdhaa 主网格同款; 原 TB96 基表路由系候选序错位已修); 桥单 104 补面(096 待补清); 非 leader 固定过滤 zzz011=本经办人(299 池② I041 P4: 旧 :17-19 活过滤→__fx 绑参, leader 时不挂; 排序 aae036 desc=旧 setOrder 同款)",
+      note: "V_TB96 月费用宽视图=旧 tdhaa tab1「单位月费用」(原 TB96 基表路由系候选序错位已修); 非 leader 固定过滤 zzz011=本经办人(299 池② I041 P4: 旧 :17-19 活过滤→__fx 绑参, leader 时不挂; 排序 aae036 desc=旧 setOrder 同款); 费用清单月预填当前月(303 批 I041 ⑤1: 旧 page_init :7 id_aae002.setValue(当前yyyyMM) 用户可清=preset 同款); 默认列族 8 列=旧 grid_1 verbatim(303 批 I041 P4 列族漂移收敛: fixed atb931/aae002/atc937/atb96z+header atb961/atb962/aae019/aae036·旧 tdhaa_cont.jsp :83-:92); 旧 tab2「个人月费用」腿=独立页签 tdhaa2; 旧行点击弹窗腿=死面不搬(doFormatter jsp 零挂点·303 翻案三证 work/ddcp303/i041_dialog_deadface_evidence_303.log)",
       q: "REQ-b27b59136ce24590bd6181da1d5d4df1", store: "v_tb96Store",
+      cols: ["atb931", "aae002", "atc937", "atb96z", "atb961", "atb962", "aae019", "aae036"],
+      preset: { col: "aae002", val: "@curYm" },
+      fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
+    // 旧 tdhaa tab2「个人月费用」(303 批 I041 P3 Tab2 腿): 旧 tab2 查询 doQuery1(:69-81) 有双重
+    // 覆盖 bug=①:73 createCondition("form_1") 误引 Tab1 表单(Tab2 六条件字段从未被提取=摆设)
+    // ②回调 :79 绑 grid_1(Tab2 查询结果覆盖显示在 Tab1 网格·05卷:83 引判恰合)——两病新侧均
+    // 不搬: 条件取自身条件行+结果绑自身网格=修复面如实记。行点击弹窗腿(openDialog→tdhaa_dialog
+    // iframe bdeb761c)=死面不搬: doFormatter 生成蓝字 onclick 为 openDialog 唯一入口而 doFormatter
+    // 在 jsp 零挂点(源 grep=0+8091 部署真身 17046B doFormatter=0/renderType=43, 三证盘档
+    // work/ddcp303/i041_dialog_deadface_evidence_303.log)。advPreset 六条件行=旧 form_2 六字段
+    // 操作符预选(aac002/aac003 sqlopera:'rlike' 前缀 :116/:122, atc93w codelist「个人是否欠费」
+    // :128, atb931 sqlopera:'like' 包含 :136, atc931 :139, atc937 codelist :141-145; 旧 jsp :113-:145
+    // 亲读; 操作符预选值空用户填值即查=299 批 QS→条件行预置形态改铸先例同族; 码表下拉不复刻
+    // =296 先例族, atc93w/atc937 填码值 eq); grid 15 列 verbatim(旧 grid_2 jsp :104-:178)。
+    { key: "tdhaa2", label: "个人月费用(tdhaa tab2)", page: "月费用 tddaa/tdhaa", sort: "aae036",
+      note: "V_TC93_AB01 个人月费用视图(旧 tdhaa tab2 主网格同款); 5 store 混族显式 pin v_tc93_ab01Store_1(旧 doQuery1 :71-:75 实挂 REQ 支·候选序恒行); 非 leader 固定过滤 zzz011=本经办人(旧 :70-:72 同 Tab1); 排序 aae036 desc=旧 setOrder 同款; 六条件行预置=旧 form_2 六字段操作符形态(见上注释)",
+      q: "REQ-07a23d85480c44f1965911d0506cd881", store: "v_tc93_ab01Store_1",
+      cols: ["aac003", "aac002", "atb931", "atc931", "atc937", "atc93aa", "atc93e", "baa001",
+        "baa002", "baa003", "caa002", "atc93bd", "atc93be", "atc93d", "atc93c"],
+      advPreset: [{ c: "aac002", o: "rlike" }, { c: "aac003", o: "rlike" }, { c: "atc93w", o: "eq" },
+        { c: "atb931", o: "like" }, { c: "atc931", o: "eq" }, { c: "atc937", o: "eq" }],
       fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
     // ── 09册裁决⑤补接线 (152): td/i+td/h 七页签, 八码网关探针全通(登记页名=角色界面清单 04/05卷) ──
     { key: "tdil", label: "工伤认定", page: "工伤认定 tdil_cont", note: "TC02 工伤行(旧 tdil 主网格 tc02Store 同款 REQ; 079「无注册码」经 09册回源定谳在册可路由)", sort: "aae036",
@@ -103,10 +124,10 @@
   ];
 
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null });
-  TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10,
-    f: t.preset ? { col: t.preset.col, val: t.preset.val === "@curYm" ? curYm() : t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1'; 299: bt atc931/dag ksny @curYm=旧 resetForm/page_init 预填当前月, 用户可清)
+  TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null,
+    f: t.preset ? { col: t.preset.col, val: t.preset.val === "@curYm" ? curYm() : t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1'; 299: bt atc931/dag ksny @curYm=旧 resetForm/page_init 预填当前月, 用户可清; 303: tdhaa aae002 费用清单月预填当前月=旧 page_init :7 同款)
     fv: {}, // fields 专用输入面(299): {col: 值} — unit 下拉/month/text
-    adv: { join: "and", rows: [] }, filterable: [] }; });  // f=快捷条件; adv=高级组合条件(join=and/or); allCols=物理全池(显示/字段勾选), filterable=store 元数据白名单(过滤下拉, 防元数据缺列静默空转)
+    adv: { join: "and", rows: (t.advPreset || []).map(r => ({ c: r.c, o: r.o, v: "" })) }, filterable: [] }; });  // f=快捷条件; adv=高级组合条件(join=and/or; 303: tdhaa2 advPreset 预置六条件行=旧 form_2 六字段操作符预选, 值空用户填值即查); allCols=物理全池(显示/字段勾选), filterable=store 元数据白名单(过滤下拉, 防元数据缺列静默空转); sel=当前选中行(303: dab 编辑/fy96 钻取选行依赖=旧 setGridRowClickSelect 同构)
   // 操作符标签(单301 T1.1: like 回旧形=包含 %v%, 新增 rlike=前缀 v%——旧 DataStore.js
   // :174/:178 两形; rlike 进下拉+条件导入白名单)
   const OPS = { eq: "等于", ne: "不等于", like: "包含", rlike: "前缀", gt: "大于", ge: "大于等于", lt: "小于", le: "小于等于" };
@@ -175,12 +196,17 @@
       g.filterable = (r.cols && r.cols.length ? r.cols : g.allCols); // 元数据白名单(响应 cols)
       let saved = [];
       try { saved = JSON.parse(localStorage.getItem("wb.qcols." + k) || "null") || []; } catch (e) { saved = []; }
-      g.show = Array.isArray(saved) && saved.length ? saved.filter(c => g.allCols.includes(c)) : g.allCols.slice(0, 12);
-      if (!g.show.length && g.allCols.length) g.show = g.allCols.slice(0, 12);
+      g.show = Array.isArray(saved) && saved.length ? saved.filter(c => g.allCols.includes(c)) : defCols(t, g); // 303: 有 cols 页签默认=旧网格列序 verbatim
+      if (!g.show.length && g.allCols.length) g.show = defCols(t, g);
       g.busy = false;
     }).catch(e => { ElMessage.error(e.message); g.busy = false; });
   }
   function clearF(k) { const g = st.grids[k]; g.f = { col: "", val: "", mode: "eq" }; load(k); }
+  // 默认列族(303 I041 P4 列族漂移收敛): TABS 项 cols=旧网格列序 verbatim, 缺省=前 12 列(既有页签行为不变)
+  function defCols(t, g) {
+    if (t.cols) { const c = t.cols.filter(x => g.allCols.includes(x)); if (c.length) return c; }
+    return g.allCols.slice(0, 12);
+  }
   // ── 数据导出两件(295 T3·W8-#6 族: 旧主网格 toolbar export=1→unieap ExportManager
   // →lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV) ──
   // 空数据门前端拦(lemis/rpc.js:767-773 文案逐字); 服务端=后端分页拉全, 客户端=当前页已载行
@@ -201,7 +227,7 @@
   // 字段配置: 勾选即存 localStorage(wb.qcols.<页签>), 下次进入保持
   function saveCols(k) { localStorage.setItem("wb.qcols." + k, JSON.stringify(st.grids[k].show)); }
   function pickAll(k) { const g = st.grids[k]; g.show = [...g.allCols]; saveCols(k); }
-  function pickDef(k) { const g = st.grids[k]; g.show = g.allCols.slice(0, 12); saveCols(k); }
+  function pickDef(k) { const g = st.grids[k]; g.show = defCols(TABS.find(x => x.key === k), g); saveCols(k); }
   // 高级组合条件: 行间 且/或, 与快捷条件同时生效(且关系外层)
   function advAdd(k) { st.grids[k].adv.rows.push({ c: "", o: "eq", v: "" }); }
   function advDel(k, i) { st.grids[k].adv.rows.splice(i, 1); }
@@ -305,6 +331,99 @@
       }).catch(e => ElMessage.error(e.message));
     }).catch(() => {});
   }
+  // ── I032 P3(303 批): dab 编辑域整腿(旧 tddab_cont.js :20-:46 亲读) ──
+  // 旧形=QS 选人→jsid_form_tc90 表单(bbb001 工资帐号唯一可编辑 jsp:129/:132)→btn_save doSave:
+  // validate 门「请校验必录项!」(:32)→isModifiedAndValidate 门(:22 无修改静默不 POST)→
+  // REQ-08b24c93 update(:23)→「保存成功」(:26)。btn_add→resetForm(:35-:46): addRow 模板预填
+  // {aae100:'1', aae011/017/019/020=本用户, aae036=当前时间}→bind row0(:7 connect)。QS 选人
+  // qsSelect(:10-:19)=resetForm→query atc900=row.atc900→bind 查回行(已存在 TC90 行)⇒保存写腿
+  // 实际语义=改已存在员工工资帐号(册面判语); addRow INSERT 分支 TC90 NOT NULL 族(aac002 等)
+  // 未由模板覆盖=边缘路径不复刻(如实申报)。
+  // 形制差异申报: QS 选人→网格选行+弹窗编辑(azbb/I071 承载形变先例同族); 新增键=模板预填+
+  // 检索选人区(旧 QS 主路径同构); REQ-08b24c93 registry stores=[tc90Store] 单支显式传(301 批
+  // 候选序恒行); 码表转译列不复刻(296 先例族)。
+  const dabEdit = reactive({ open: false, isNew: false, row: {}, busy: false, q: "", qBusy: false, qRows: [], qSel: null });
+  const DAB_FIELDS = ["aac003", "aac002", "aac004", "aac006", "atc901", "aae005", "ccc001",
+    "atc90f", "atb90r", "atc90x", "atb904", "aab004", "aab004_1", "bbb001", "aae019", "aae020", "aae036"]; // 旧 jsp :41-:152 17 字段族(aab004/aab004_1 为单位两件)
+  function dabTpl() { // resetForm :35-:46 模板预填同构
+    const u = api.store.oper || {};
+    return { aae100: "1", aae011: u.aae011 || "", aae017: u.aae017 || "", aae019: u.aae019 || "",
+      aae020: u.aae020 || "", aae036: new Date() };
+  }
+  function dabEditOpen() { // 网格选行→弹窗(选行门=新面固有·lxv 文案形制)
+    const g = st.grids.dab;
+    if (!g.sel) { ElMessage.warning("请选择一条工资账号信息！"); return; }
+    dabEdit.isNew = false; dabEdit.row = Object.assign({}, g.sel); dabEdit.open = true;
+  }
+  function dabAdd() { // 旧 btn_add→resetForm 模板预填(:7 connect)·检索选人区替代旧 QS(承载形变申报)
+    dabEdit.isNew = true; dabEdit.row = Object.assign({}, dabTpl()); dabEdit.q = "";
+    dabEdit.qRows = []; dabEdit.qSel = null; dabEdit.open = true;
+  }
+  async function dabQSearch() { // 旧 qsSelect :10-:19 同构: 前缀检索→选行带出(bind 查回行)
+    const v = (dabEdit.q || "").trim(); if (!v) return;
+    dabEdit.qBusy = true;
+    try {
+      const r = await api.iquery("REQ-470083e72d86488fb7a69019c3361af1",
+        { store: "tc90Store", aac003__like: v, page: "1", pageSize: "20" });
+      dabEdit.qRows = r.rows || [];
+      if (!dabEdit.qRows.length) ElMessage.warning("未检索到员工");
+    } catch (e) { ElMessage.error(e.message); }
+    dabEdit.qBusy = false;
+  }
+  function dabPick() { if (dabEdit.qSel) { dabEdit.row = Object.assign({}, dabEdit.qSel); dabEdit.isNew = false; } }
+  async function dabSave() {
+    const row = dabEdit.row;
+    if (row.bbb001 == null || String(row.bbb001).trim() === "") { ElMessage.error("请校验必录项!"); return; } // 旧 validate 门 :32 文案 verbatim
+    const orig = st.grids.dab.sel;
+    if (!dabEdit.isNew && orig && String(row.bbb001) === String(orig.bbb001)
+      && String(row.atc900) === String(orig.atc900)) return; // 旧 isModifiedAndValidate(:22)=无修改静默不 POST
+    dabEdit.busy = true;
+    try {
+      await api.interaction("REQ-08b24c93930d40c88de55e16ec4f24bc",
+        { store: "tc90Store", rows: [Object.assign({}, row, { bbb001: row.bbb001, __state: "modified" })],
+          aae011: api.store.oper.aae011 }); // registry stores=[tc90Store] 单支·显式传(301 恒行)
+      ElMessage.success("保存成功"); // 旧 :26 verbatim
+      dabEdit.open = false; load("dab");
+    } catch (e) { ElMessage.error(e.message); }
+    dabEdit.busy = false;
+  }
+  function dabShow(c) { // 弹窗字段显示(bbb001 唯一可编辑=旧 jsp:129/:132; aae036 Date→串显示)
+    const v = dabEdit.row[c];
+    if (c === "aae036" && v instanceof Date) {
+      const p = n => String(n).padStart(2, "0");
+      return v.getFullYear() + "-" + p(v.getMonth() + 1) + "-" + p(v.getDate()) + " " + p(v.getHours()) + ":" + p(v.getMinutes()) + ":" + p(v.getSeconds());
+    }
+    return v == null ? "" : String(v);
+  }
+  // ── I044 P3(303 批): hdd tb96 费用清单钻取整面(旧 tdhdd_cont.js 亲读) ──
+  // 旧形=btn_query_fy「查看费用清单」隐藏但连接活(page_init :5 connect＋:10 display:none 双证)
+  // →doViewTb96(:31-:47): 选行门「请选择一条发票信息！」(:45)→取 atb960→DialogUtil 弹
+  // tdhdd_dialog_tb96.jsp「费用清单详细」550/0.95 宽 dialogData{atb960}→弹窗 page_init(tb96
+  // dialog .js :4-:12): setCondition "atb960 = X"→REQ-9a5280276b8d4e9dabc1ee51e1d1777b(registry
+  // stores=[tb96Store] 单支)→23 列网格(fixed 5: atb931/aae002/atc937/atb961/atb96z＋header 18)
+  // ＋btn_close。doViewTb97 到账详细=活函数但 JSP 无 tb97 键无 connect=死函数不搬(如实记)。
+  // 隐藏活键→新侧可见可用重建=A55 同族口径; 码表转译列(aae002/atc937/atb96z codelist)显示
+  // 原值不复刻=296 先例族。
+  const fy96 = reactive({ open: false, busy: false, rows: [], atb960: null });
+  const FY96_FIXED = ["atb931", "aae002", "atc937", "atb961", "atb96z"];
+  const FY96_HDR = ["atb962", "atb969", "atb968", "atb96a", "atb968_dw", "atb968_gr",
+    "atb963_dw", "atb963_gr", "atb964_dw", "atb964_gr", "atb965_dw", "atb965_gr",
+    "atb966_dw", "atb966_gr", "atb967_dw", "atb967_gr", "aae019", "aae036"]; // 弹窗 jsp fixed 5+header 18 verbatim(23 列); 其中 15 列(atb969/atb968/atb96a+12 个 _dw/_gr)在 TB96 物理列(26)与实体映射(24 键, atb96y/atb96x 不映射)均不存在→旧侧行集(8091 重放 REQ-9a52802 24 键实拍 work/ddcp303/ora_fy96_replay_303.log)恒不含→旧网格恒空列; 新侧 el-table 对行集无键列自然渲染空=行为一致
+  function fy96Open() {
+    const g = st.grids.hdd;
+    if (!g.sel) { ElMessage.error("请选择一条发票信息！"); return; } // 旧 :45 文案 verbatim
+    fy96.atb960 = g.sel.atb960; fy96.rows = []; fy96.open = true; fy96Load();
+  }
+  async function fy96Load() {
+    if (fy96.atb960 == null) return;
+    fy96.busy = true;
+    try {
+      const r = await api.iquery("REQ-9a5280276b8d4e9dabc1ee51e1d1777b",
+        { store: "tb96Store", atb960: String(fy96.atb960), page: "1", pageSize: "200" });
+      fy96.rows = r.rows || [];
+    } catch (e) { ElMessage.error(e.message); }
+    fy96.busy = false;
+  }
   function onSave(k, row) {
     const t = TABS.find(x => x.key === k);
     if (!t.save) return;
@@ -391,6 +510,18 @@
               note="旧 btn_ls→tdlx_dialog_view1 弹窗(299 池② I142 P6 补面): doQuery :16-35 非 leader atb99z='2' and aae011=经办人/leader 仅 atb99z='2'; setPageSize(-1)=全量→新分页=形制差异; setOrder aae036 desc; REQ-231acdbd 同号直用; 弹窗 4 键 查询/重置/取消发票申请/关闭; atb99y 旧 like %v% 包含→新前缀=有意差异">
               <el-button size="small" type="warning" @click="lxvOpen()">历史开票记录</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'hdd'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="查看费用清单"
+              note="旧 btn_query_fy 隐藏但连接活(tdhdd_cont.js:5 connect＋jsp:10 display:none 双证=A55 同族口径→新侧可见可用重建): doViewTb96(:31-47) 选行门「请选择一条发票信息！」→atb960→弹「费用清单详细」(550/0.95 宽)→弹窗 setCondition atb960=X→REQ-9a52802(store=tb96Store 单支显式传)→23 列(fixed 5+header 18 verbatim); 旧 doViewTb97 到账详细=活函数但无键无 connect=死函数不搬(如实记)">
+              <el-button size="small" type="warning" @click="fy96Open()">查看费用清单</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'dab'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="修改"
+              note="旧 tddab 页=QS 选人→表单编辑→btn_save「保存」(jsp:159)整页形: doSave(:20-34) validate「请校验必录项！」+isModifiedAndValidate 无修改静默+REQ-08b24c93 update→「保存成功」; bbb001 工资帐号唯一可编辑(jsp:129/:132); 新=网格选行+弹窗编辑(承载形变申报·azbb/I071 先例同族); 行点击选中=旧 setGridRowClickSelect 同构">
+              <el-button size="small" type="primary" @click="dabEditOpen()">修改工资账号</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'dab'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="新增"
+              note="旧 btn_add「新增」(jsp:160)→resetForm(:35-46) 模板预填(aae100='1'+aae011/017/019/020=本经办人+aae036=当前时间)+QS 选人带出(bind 查回行); 新=同模板预填+弹窗检索选人区(旧 QS 主路径同构·承载形变申报); addRow INSERT 分支 TC90 NOT NULL 族模板未覆盖=边缘路径不复刻(如实申报)">
+              <el-button size="small" type="primary" @click="dabAdd()">新增(模板预填)</el-button>
+            </wb-dsf-tip>
             <el-popover placement="bottom-end" width="360" trigger="click">
               <template #reference>
                 <el-button size="small">字段({{ st.grids[t.key].show.length }}/{{ st.grids[t.key].allCols.length || "?" }})</el-button>
@@ -455,7 +586,8 @@
               </el-dropdown>
             </wb-dsf-tip>
           </el-form>
-          <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px">
+          <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px"
+            highlight-current-row @current-change="r => st.grids[t.key].sel = r">
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -516,6 +648,55 @@
               <el-button size="small" @click="lxv.open = false">关闭</el-button>
             </div>
           </el-dialog>
+          <!-- dab 工资账号编辑弹窗(303 批 I032 P3: 旧 tddab QS 选人→表单整页形→弹窗承载形变) -->
+          <el-dialog v-if="t.key === 'dab'" v-model="dabEdit.open" :title="dabEdit.isNew ? '工资账号新增' : '工资账号修改'" width="720px" top="5vh" destroy-on-close>
+            <el-form v-if="dabEdit.isNew" inline size="small">
+              <el-form-item label="检索员工(姓名前缀)">
+                <el-input v-model="dabEdit.q" placeholder="如: 张" style="width:160px" @keyup.enter="dabQSearch"/>
+              </el-form-item>
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="工资账号新增弹窗" btn="检索"
+                note="旧 qsSelect tddab_cont.js:10-19 同构: resetForm→query aac003 前缀→bind 查回行; 旧 QS configId=tc90 aae100='1' 预置=页签固定过滤同源">
+                <el-button type="primary" size="small" :loading="dabEdit.qBusy" @click="dabQSearch">检索</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" :disabled="!dabEdit.qSel" @click="dabPick">带入该员工</el-button>
+            </el-form>
+            <el-table v-if="dabEdit.isNew" :data="dabEdit.qRows" size="small" border height="180"
+              highlight-current-row @current-change="r => dabEdit.qSel = r" style="margin-bottom:8px">
+              <el-table-column prop="aac003" label="姓名" min-width="90"/>
+              <el-table-column prop="aac002" label="身份证" min-width="150"/>
+              <el-table-column prop="atb931" label="结算单元" min-width="140" show-overflow-tooltip/>
+              <el-table-column prop="bbb001" label="工资帐号" min-width="110"/>
+            </el-table>
+            <el-form label-width="170px" size="small">
+              <el-form-item v-for="c in DAB_FIELDS" :key="c" :label="zh(c) + '(' + c + ')'">
+                <el-input :model-value="dabShow(c)" :disabled="c !== 'bbb001'"
+                  @update:model-value="v => dabEdit.row[c] = v"/>
+              </el-form-item>
+            </el-form>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="工资账号编辑弹窗" btn="保存"
+                note="旧 doSave tddab_cont.js:20-34: validate「请校验必录项！」(bbb001 空)→isModifiedAndValidate 无修改静默不发→REQ-08b24c93 update(store=tc90Store 单支显式传)→「保存成功」→刷新">
+                <el-button type="primary" size="small" :loading="dabEdit.busy" @click="dabSave">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="dabEdit.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
+          <!-- hdd 费用清单详细弹窗(303 批 I044 P3: 旧 tdhdd_dialog_tb96 整面) -->
+          <el-dialog v-if="t.key === 'hdd'" v-model="fy96.open" title="费用清单详细" width="92%" top="4vh" destroy-on-close>
+            <el-table :data="fy96.rows" v-loading="fy96.busy" size="small" border height="440" style="margin-top:4px">
+              <el-table-column v-for="c in FY96_FIXED.concat(FY96_HDR)" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+                <template #header>
+                  <div style="line-height:1.15;padding:1px 0">
+                    <div>{{ zh(c) }}</div>
+                    <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <el-button size="small" @click="fy96.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
         </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
           <div class="kv">azba/azbb/azbd 同族一次表单化(桥单 104): 个人基本信息变更 changeJbxx→AC01/TC90/TC90_LIST 留痕; 查询后编辑三个常用字段保存</div>
@@ -554,7 +735,9 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, OPS, onSave, api, zh: WB.zh };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, OPS, onSave, api, zh: WB.zh,
+        dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
+        fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load };
     },
   };
 })();

@@ -22,7 +22,7 @@
 |---|---|---|---|
 | 查询 btn_query（:3 connect，JSP :116） | doQuery :12-24：**非 leader 追加 `aae011='当前用户'`**（:13-14）＋`setOrder("aae036 desc")`（:19）＋REQ-85546e72（:20） | query.js:20 hdd 页签：`q: REQ-85546e72`＋`sort: "aae036"`（倒序）＋无角色分支（可见性放宽＝09册发现5 已登记，06册 :39 判语「一致（可见性放宽，发现 5）」） | 一致（①；可见性差异已登记） |
 | 重置 btn_reset（:4，JSP :117） | doReset :25-30：form reset＋store reset＋**jsid_dstatus 重置回 '1'**（:29） | query.js 重置清条件＋preset 可重设（f 预置通道 :81） | 一致（①；语义同款） |
-| 查看费用清单 btn_query_fy（:5 connect，JSP :154） | **隐藏但连接活**：`btn_query_fy.domNode.style.display="none"`（:10）＋doViewTb96 :31-47：选中行取 atb960→DialogUtil 弹 tb96「费用清单详细」（550 高/0.95 宽/dialogData{atb960}）；未选行「请选择一条发票信息！」（:45） | 无对应面（query.js 只读网格无钻取键） | **缺口（④ P3）** |
+| 查看费用清单 btn_query_fy（:5 connect，JSP :154） | **隐藏但连接活**：`btn_query_fy.domNode.style.display="none"`（:10）＋doViewTb96 :31-47：选中行取 atb960→DialogUtil 弹 tb96「费用清单详细」（550 高/0.95 宽/dialogData{atb960}）；未选行「请选择一条发票信息！」（:45） | query.js hdd 页签「查看费用清单」fy96Open/fy96Load（303 批·wb-dsf-tip 漂浮标注＋未选行文案 verbatim＋REQ-9a52802 同号直用 store=tb96Store＋弹窗「费用清单详细」92% 宽 23 列 verbatim）＝**隐藏活键→可见可用重建（A55 同族）**＋**15 幻影恒空列定谳**（atb969/atb968/atb96a+12 _dw/_gr 物理列(26)/实体映射(24)均无→旧行集恒不含〔8091 重放 24 键实拍 work/ddcp303/ora_fy96_replay_303.log〕→旧网格 8 数据列+15 恒空·新 el-table 无键列自然空显=行为一致） | **缺口（④ P3）→已实施候验**（303 批回执 304·码表转译列显示原值=296 先例族） |
 
 页初始化：jsid_dstatus 预置 '1'（:8）→query.js `preset: {col:"dstatus", val:"1"}`（:21，152 波；151 裁决⑦实弹 V_TB99 totalCount **5748 与旧同值**；R216）。条件 **8 件**（码表 5：借/到账 atb991、专普 atb992、抬头名称 atb99y、数据状态 dstatus、开票主体 atb99z＋日期区间 3 组：申请日期/开票日期/作废日期起至——**运行时实拍补全**〔probe199 条件 label 11 项〕；派遣前台 :790 清单仅登码表 5 件＝清单漏登日期件，运行时一证为准）→新侧通用组合条件面超集覆盖（全列可过滤）。网格 38 列（派遣前台 :793-795 全录）→新侧默认前 12 列＋动态列勾选面板（工作台化，列集同源）。
 
@@ -30,7 +30,7 @@
 
 | 弹窗 | 入口 | 内容 | 判定 |
 |---|---|---|---|
-| tdhdd_dialog_tb96.jsp（65 行） | doViewTb96（隐藏键活链） | 23 列（fixed 5＋header 18，TB96 费用清单明细）＋btn_close 关闭（:57）；只读无写键（05册 :104） | 缺口（并入 P3） |
+| tdhdd_dialog_tb96.jsp（65 行） | doViewTb96（隐藏键活链） | 23 列（fixed 5＋header 18，TB96 费用清单明细）＋btn_close 关闭（:57）；只读无写键（05册 :104） | 已实施（并入 P3·303 批回执 304——23 列 FY96_FIXED/FY96_HDR verbatim＋15 幻影恒空列定谳见上「查看费用清单」行＋R5b 双判据实弹 run3-7） |
 | tdhdd_dialog_tb97.jsp（54 行） | doViewTb97 :48-64（**无 connect＝死函数**） | 12 列（TB97 到账详细）＋btn_close（:46） | **⑥死组**（05册 :102 判死「无任何按钮绑定＝死代码」；grep 全库 tdhdd 域唯一 connect=:5 即 btn_query_fy→doViewTb96） |
 
 **考据澄清**：本页**无导出键**（cont.js/JSP/05册 §8/派遣前台 四面互证零导出）——09册 :294 表行13「弹窗/钻取/导出」列举段之「导出」属 tdhm/tdhaa/tdiw 他页，勿混挂本册。
@@ -49,7 +49,7 @@ proc 面：无（纯查询页；TB96/TB97 弹窗亦只读，05册 :104「无写�
 |---|---|---|
 | P1 | ① | 查询腿同号直映（REQ+V_TB99 同源+aae036 倒序+非 leader 过滤可见性放宽已登记〔09册 :25/06册 :39〕+条件 5 件被通用组合条件面超集覆盖+38 列→12 默认列+勾选面板） |
 | P2 | ① | dstatus='1' 预置（R216；151 实弹 5748 同值+重置回置语义同款） |
-| P3 | ④ | tb96 费用清单钻取整面（btn_query_fy 隐藏但连接活〔connect :5+display:none :10〕＋doViewTb96 dialogData{atb960}＋tb96 弹窗 23 列＋未选行提示——新侧无钻取键） |
+| P3→**已实施候验**（303 批回执 304） | ④ | tb96 费用清单钻取整面（btn_query_fy 隐藏但连接活〔connect :5+display:none :10〕＋doViewTb96 dialogData{atb960}＋tb96 弹窗 23 列＋未选行提示——新侧 fy96Open/fy96Load 真接＋弹窗 23 列 verbatim＋15 幻影恒空列定谳＝旧行集 8091 重放 24 键实拍恒不含→行为一致·R5b phys8_all_in+phantom15_absent 双判据 probe303 run3-7·摘池=04-gap §二 I044 P3 行） |
 
 计数行：①2＋②0＋③0＋④1＋⑤0＋⑥0＝**3 行**（3=3 ✓）。
 

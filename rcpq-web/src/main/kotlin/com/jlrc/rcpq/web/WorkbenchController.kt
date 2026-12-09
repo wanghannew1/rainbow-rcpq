@@ -838,6 +838,44 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         return mapOf("bf" to m["bf"], "z1" to m["z1"])
     }
 
+    /** 工资名册确认门(单303 T1·I025 P14): 旧 tddb_cont.js doConfirm :106-205 八活门之后四门
+     *  (门1-4=表单校验前端拦; 5-8=checkIsHave 计数门→服务端 first-hit·feelist-gate :803 同形)。
+     *  文案 verbatim(半角/全角标点如实——门5「,不能再次操作第…次工资!」逗号半角尾叹号半角;
+     *  门6「有人员未审核，请先处理!」逗号全角尾叹号半角; 旧源 `'1'and` 无空格 SQL 语义同)。
+     *  count 键域忠实: 门5/7/8 TC93=atc937(引号串比较)+atc932+atc931+atb930 四键(旧 HQL 数字
+     *  直拼→::numeric 绑参同语义); 门6 TC90=atb90r='2'+atb930+aae002=atc931。门序=旧源串行
+     *  5→6→7→8 first-hit 即返。读面零写。 */
+    @GetMapping("/tddb-confirm-gate")
+    fun tddbConfirmGate(@RequestParam atb930: Long, @RequestParam atc931: String,
+                        @RequestParam atc932: String, @RequestParam atc937: String): Map<String, Any?> {
+        val n = atc937.toInt()
+        fun cnt(sql: String, vararg args: Any?): Long =
+            jdbcTemplate.queryForObject(sql, Long::class.java, *args) ?: 0L
+        // 门5: atc937!="5" 时 n+1 次已生成拒(旧 :134-:140)
+        if (n != 5) {
+            val c = cnt("SELECT count(1) FROM tc93 WHERE atc937=? AND atc932=?::numeric AND atc931=?::numeric AND atb930=?",
+                (n + 1).toString(), atc932.toBigDecimal(), atc931.toBigDecimal(), atb930)
+            if (c > 0) return mapOf("gate" to "gate5",
+                "msg" to "当月第【" + (n + 1) + "】次工资已经生成,不能再次操作第【" + atc937 + "】次工资!")
+        }
+        // 门6: TC90 暂存人员(旧 :143-:147)
+        val c6 = cnt("SELECT count(1) FROM tc90 WHERE atb90r='2' AND atb930=? AND aae002=?::numeric",
+            atb930, atc931.toBigDecimal())
+        if (c6 > 0) return mapOf("gate" to "gate6", "msg" to "该结算单元有人员未审核，请先处理!")
+        // 门7: atc937!="1" 时 n-1 次须已存在(旧 :150-:157)
+        if (n != 1) {
+            val c = cnt("SELECT count(1) FROM tc93 WHERE atc937=? AND atc932=?::numeric AND atc931=?::numeric AND atb930=?",
+                (n - 1).toString(), atc932.toBigDecimal(), atc931.toBigDecimal(), atb930)
+            if (c == 0L) return mapOf("gate" to "gate7",
+                "msg" to "当月第【" + (n - 1) + "】次工资尚未生成,不能操作第【" + atc937 + "】次工资!")
+        }
+        // 门8: 当月当次已核算(旧 :160-:164)
+        val c8 = cnt("SELECT count(1) FROM tc93 WHERE atc93g='1' AND atc937=? AND atc932=?::numeric AND atc931=?::numeric AND atb930=?",
+            atc937, atc932.toBigDecimal(), atc931.toBigDecimal(), atb930)
+        if (c8 > 0) return mapOf("gate" to "gate8", "msg" to "工资已经核算,不能再次操作该次工资!")
+        return mapOf("gate" to null, "msg" to null)
+    }
+
     /** 银行报盘导出 8 分支(283 批 T4 P5; 旧 tddae_cont.js doExpot :125-215 specialExport2→
      *  FileDownLoadServlet2): 前置双门=isempty>0 拒/!bbb002 拒(旧前端 :137-144·新端前端同形),
      *  本端点按 bbb2(=前端 bbb002.substr(0,2) 产物)选支, 分支表(user 实文 :178-:210 逐字):

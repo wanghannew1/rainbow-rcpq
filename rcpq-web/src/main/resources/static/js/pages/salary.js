@@ -661,6 +661,7 @@
       atb90y: "", atb90aa: "", atb90t: "", atb931: "", aab00e: "" },
     rows: [], busy: false, sel: null,
     dlg: false, c90: [], c90sel: [], qs: "", atc931: _now(), atc932: _now(), atc937: "1", log: "",
+    unitRow: null, dlgTitle: "", // 303 P20: 弹窗带出区行快照(旧 jsid_form_tb93 bind row0)+动态标题快照(旧 :73 dialogData 传值=开窗时刻)
     page: 1, total: 0, pageSize: 10 });
   const TDDB_FX = [{ c: "atb90r", o: "eq", v: "3" }, { c: "atb90p", o: "eq", v: "1" },
     { c: "atb90y", o: "eq", v: "1" }]; // doQuery :71 verbatim(绑参转译)
@@ -698,8 +699,27 @@
     if (aa === "01") tddb.atc931 = _now();            // 当月发当月工资
     else if (aa === "02") tddb.atc931 = _ymShift(-1); // 当月发上个月工资
   }
+  // I025 P14(303 批): 工资名册确认门——旧 doConfirm(tddb_cont.js :106-:207 亲读)八活门:
+  // 门1 选行「请选择一条结算单元信息！」(:207·原「先选结算单元行」系自创文案勘正 verbatim);
+  // 门2 atc931「请输入工资所属年月！」(:116-118); 门3 form_atc932.setValue(atc931) 自动同步
+  // 后校验「请输入社保所属年月！」(:120-124·旧 atc932 readonly=只由同步而来 jsp:161);
+  // 门4 atc937「请选择是工资发放次数！」(:148-150); 门5-8 计数门走 /wb/tddb-confirm-gate
+  // (服务端 first-hit 门序 5→6→7→8·文案 verbatim·count 键域忠实=端点注释); 注释死块(flag
+  // 门/max atc937 已核算导出门/首月险金校验)=旧源注释代码不搬如实记。
   async function tddbDlg() {
-    if (!tddb.sel) { ElMessage.warning("先选结算单元行"); return; }
+    if (!tddb.sel) { ElMessage.warning("请选择一条结算单元信息！"); return; } // 旧 :207 verbatim
+    if (tddb.atc931 == null || tddb.atc931 === "") { ElMessage.error("请输入工资所属年月！"); return; } // 旧 :116-118
+    tddb.atc932 = tddb.atc931; // 旧 :120 setValue 同步(先同步再校验, 旧 :121-124)
+    if (tddb.atc932 == null || tddb.atc932 === "") { ElMessage.error("请输入社保所属年月！"); return; }
+    const atc937 = String(tddb.atc937 == null ? "" : tddb.atc937);
+    if (atc937 === "") { ElMessage.error("请选择是工资发放次数！"); return; } // 旧 :148-150
+    const atb930 = Number(tddb.sel.atb930); // 主面行=v_ab01_tb90_tb93 视图行自带 atb930(:707 注)
+    if (!atb930) { ElMessage.error("请选择一条结算单元信息！"); return; }
+    try {
+      const g = await api.wb(`/tddb-confirm-gate?atb930=${atb930}&atc931=${tddb.atc931}&atc932=${tddb.atc932}&atc937=${encodeURIComponent(atc937)}`);
+      if (g.gate) { ElMessage.error(g.msg); return; } // 门5-8 first-hit(旧 showMsg 同款拦截)
+    } catch (e) { ElMessage.error(e.message); return; }
+    tddb.dlgTitle = "导出生成工资名册（工资所属年月" + tddb.atc931 + "）,第" + atc937 + "次"; // 旧弹窗 js :73 setTitle verbatim(开窗时刻快照)
     tddb.dlg = true; tddb.qs = ""; tddb.c90sel = []; // P18: 弹窗每开=resetForm 语义(快查清零)
     try {
       // 真发现12 根修(255 波 probe_write_W4 S16 实弹): 旧 tddb_dialog_export.js(lemis)
@@ -711,6 +731,7 @@
       const unit = (rv.rows || [])[0] && (rv.rows[0].atb930 != null ? rv.rows[0].atb930 : tddb.sel.atb900);
       tddb.unit = unit;
       tddb.unitName = (rv.rows || [])[0] ? rv.rows[0].atb931 : ""; // 旧 excelTitle=atb931+atc931+…(:86/:161)
+      tddb.unitRow = (rv.rows || [])[0] || null; // P20 带出区(旧 jsid_form_tb93 bind row0 :43-47 同源)
       tddb.c90 = await tddbQall("REQ-tddb_dialog_export-tc90Store-Q",
         { store: "tc90Store", atb930: unit }); // 旧 tc90Store_grid 全单元行(1786 行实拍·10 行/页截断根修)
     } catch (e) { tddb.c90 = []; }
@@ -750,6 +771,10 @@
   // ④doExcel/doChoose hqlTitle 尾缀",atb930,tddb_exportAll"=旧调试残留不复刻(CSV 列数=数据列数)。
   const TDB8_COLS = ["atc930", "aac003", "aac002", "e00", "atc931", "atb931", "atc93n", "atc93x"];
   const TDB8_TITLES = ["主键", "姓名", "身份证号", "职工号", "工资所属年月", "所属用人单位", "是否包含上月工资", "基本工资"]; // 旧 :168/:331 title verbatim(勘A实文抽验)
+  // I025 P20(303 批): 弹窗结算单元信息只读带出区 13 字段(旧 tddb_dialog_export.jsp :44-:124
+  // desc verbatim 亲读——wave_plan「15 字段」系排波时笔记误记, 实文 13 定谳如实勘正)
+  const TDDB13_COLS = ["atb931", "atb904", "aab004", "aab00a", "atb905", "atb906", "atb907",
+    "atb934", "atb935", "atb90ad", "atb90y", "atb90aa", "atb90ab"];
   const _currMonth = () => { const d = new Date(); return d.getFullYear() * 100 + d.getMonth() + 1; }; // 旧 :17 currMonth
   // 全量拉行(交互面默认 10 行/页·旧 hqlExport=服务端全量→客户端按 200/页循环拉全·296 批 cap 口径)
   async function tddbQall(code, params) {
@@ -1478,6 +1503,15 @@
             <el-select v-model="tddb.q.aab00e" clearable filterable style="width:110px">
               <el-option v-for="o in tddbCodes.aab00e" :key="o.v" :value="o.v" :label="o.l"/>
             </el-select></el-form-item>
+          <!-- I025 P14(303): 主面三件=旧 tddb_cont.jsp :158-:173(form_atc931 可编/form_atc932
+               readonly 只由 doConfirm setValue 同步/form_atc937 codelist 下拉 1-5=门5 判 5 为上限;
+               旧 lemis_codelist_atc937 码表下拉→新硬枚举 1-5 如实注记) -->
+          <el-form-item label="工资所属年月"><el-date-picker v-model="tddb.atc931" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+          <el-form-item label="社保所属年月"><el-input :model-value="tddb.atc932" disabled style="width:110px"/></el-form-item>
+          <el-form-item label="工资发放次数">
+            <el-select v-model="tddb.atc937" style="width:80px">
+              <el-option v-for="nn in 5" :key="nn" :value="String(nn)" :label="String(nn)"/>
+            </el-select></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_cont" area="查询条件" btn="查询"
             note="GET REQ-tddb_cont-tb90Store-Q (tb90)">
             <el-button type="primary" :loading="tddb.busy" @click="tddbLoad()">查询</el-button>
@@ -1510,7 +1544,15 @@
         <wb-pager :page="tddb.page" :page-size="tddb.pageSize" :total="tddb.total" @change="(p, s) => tddbLoad(p, s)"/>
         <el-button style="margin-top:6px" :disabled="!tddb.sel" @click="tddbDlg">工资名册</el-button>
         <pre class="log" v-if="tddb.log">{{ tddb.log }}</pre>
-        <el-dialog title="工资名册 (tc90)" v-model="tddb.dlg" width="720px">
+        <!-- I025 P20(303 批·弱件附件级): 弹窗三件=①动态标题(旧 tddb_dialog_export.js :73
+             setTitle verbatim·开窗时刻快照) ②结算单元信息只读带出区 13 字段(旧 jsid_form_tb93
+             jsp:44-:124 desc verbatim·bind row0 :43-47·码表转译列显示原值=296 先例族) ③foot
+             提示行(旧 jsp :164 verbatim·尾分号半角实文)。弹窗内三时间件=既有形变保留(改值影响
+             导出键=既有行为); 带出区行=开窗反查行快照(tddb.unitRow)。 -->
+        <el-dialog :title="tddb.dlgTitle" v-model="tddb.dlg" width="960px">
+          <div v-if="tddb.unitRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px 16px;margin-bottom:8px;font-size:12px">
+            <div v-for="c in TDDB13_COLS" :key="c"><span style="color:#909399">{{ zh(c) }}:</span> {{ tddb.unitRow[c] == null ? "" : tddb.unitRow[c] }}</div>
+          </div>
           <el-form inline size="small">
             <el-form-item label="工资年月">
               <el-date-picker v-model="tddb.atc931" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
@@ -1529,6 +1571,7 @@
             <el-table-column type="selection" width="36"/>
             <el-table-column v-for="c in ['atc900','aac003','aac002','atc905','atb90r']" :key="c" :prop="c" :label="c" min-width="90"/>
           </el-table>
+          <div class="kv" style="margin-top:4px">提示：如果发上个月的工资，则虽合同已终止，但仍需结算上个月的工资;</div> <!-- 旧 tddb_dialog_export.jsp :164 foot verbatim(尾分号半角实文) -->
           <div style="margin-top:6px">
             <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_dialog_export" area="导出生成工资名册" btn="导出工资名册(btn_excel_new)"
               note="doExcelNew :80-153: PRC_修改工资细项模板 FLAG 门→PRC_工资名册导出保存(isall'0')→PRC_生成工资名头→下载(specialExport2 恒死→CSV 重建)">
@@ -1713,7 +1756,7 @@
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
-        tddbCheckSel, tddbC90View, tddbCodes, // I025 P13 选行带出+P18 显示面谓词+P11 码表
+        tddbCheckSel, tddbC90View, tddbCodes, TDDB13_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)
         tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, // I064 P6 重置+P8 leader 收敛单元源
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,
