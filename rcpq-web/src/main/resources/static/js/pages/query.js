@@ -347,6 +347,65 @@
       }).catch(e => ElMessage.error(e.message));
     }).catch(() => {});
   }
+  // ── 315 批 T4 (I142 P5·旧 tdlx_cont.js doAdd :40-76+tdlx_dialog.js resetForm :57-72/
+  // doSave :74-121·勘A 实录 work/ddcp315/315_kanA_tdlx_src.log) ──
+  const lxFp = reactive({ open: false, busy: false,
+    form: {}, codes1: [], codes2: [], codes3: [] });
+  const FP_DETAIL = ["atb994_1", "atb994_2", "atb994_8", "atb994_3", "atb994_4", "atb994_5",
+    "atb994_6", "atb994_7"]; // 旧 doSave :76-:98 八件 null→'0' 次序 verbatim
+  const FP_DETAIL_ZH = { atb994_1: "人事代理服务费", atb994_2: "劳务派遣员工工资", atb994_8: "劳务派遣员工工资(保险费)",
+    atb994_3: "劳务派遣服务费", atb994_4: "人事代理管理费", atb994_5: "劳务派遣管理费",
+    atb994_6: "考试费", atb994_7: "外包服务费" }; // jsp :74-:123 desc verbatim
+  function lxNow() {
+    const d = new Date(); const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " "
+      + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  function lxOpts(arr) { // approval.js :556 opts 先例: "102-103"→{v,zh}(codes() 回 item 串数组)
+    return (arr || []).map(it => { const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) }; });
+  }
+  // 开弹窗=旧 doAdd(:40-76): 选中门「请至少选择一条到账信息!」(:76 半角叹号实锚)→主网格行取
+  // aac003/aaa030/aaa031(初值=" "·多选循环末行覆盖=旧代码照搬铁律8)＋atb971 parseFloat 累加→
+  // DialogUtil「发票信息新增」(dialogData{flag:"A",atb991_flag,aac003,aaa030,aaa031,atb971})。
+  // 新=单选网格=形状差异申报(多选累加→单选单行); 弹窗 resetForm(:57-72) 11 默认 verbatim:
+  // atb99z='2'/atb991='2'/aaa030/aaa031(带出)/dstatus='0'/atb995='0'/atb994=atb971(带出)/
+  // atb99y=aac003(带出)/aae019/aae020=user/aae036=now
+  function lxFpOpen() {
+    const sel = st.grids.lx.sel;
+    if (!sel) { ElMessage.error("请至少选择一条到账信息!"); return; }
+    const u = api.store.oper;
+    lxFp.form = { atb99z: "2", atb991: "2", aaa030: sel.aaa030 != null ? String(sel.aaa030) : " ",
+      aaa031: sel.aaa031 != null ? String(sel.aaa031) : " ", dstatus: "0", atb995: "0",
+      atb994: sel.atb971 != null ? String(sel.atb971) : "0",
+      atb99y: sel.aac003 != null ? String(sel.aac003) : " ",
+      aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: lxNow(), aae013: "", atb993m: [] };
+    FP_DETAIL.forEach(c => { lxFp.form[c] = ""; });
+    lxFp.open = true;
+    api.codes("ATB991").then(v => lxFp.codes1 = v);
+    api.codes("ATB992").then(v => lxFp.codes2 = v);
+    api.codes("ATB993").then(v => lxFp.codes3 = v);
+  }
+  // 保存=旧 doSave(:74-121) verbatim: 八明细 null/""→'0'(:76-:98)→parseFloat 八件和(:100-:101)
+  // vs jsid_atb994 发票总额→「各项目金额合计与发票总额不一致，请核实!」(:118 半角叹号实锚·
+  // 浮点累加比较=旧 != 松等同形)→REQ-8097c0f7d6904ed0814565c80e37b7dd save(:113-:116)→
+  // 「保存成功。」(:115 句号)→弹窗不关(旧 onComplete=cont doAdd doQuery 刷新=新关弹窗时刷新)
+  async function lxFpSave() {
+    const det = {};
+    for (const c of FP_DETAIL) { const v = (lxFp.form[c] == null || lxFp.form[c] === "") ? "0" : lxFp.form[c]; det[c] = v; }
+    const sum = FP_DETAIL.reduce((acc, c) => acc + parseFloat(det[c]), 0);
+    const total = lxFp.form.atb994;
+    if (sum != total) { ElMessage.error("各项目金额合计与发票总额不一致，请核实!"); return; }
+    lxFp.busy = true;
+    try {
+      await api.interaction("REQ-8097c0f7d6904ed0814565c80e37b7dd",
+        { store: "tb99Store", rows: [Object.assign({}, lxFp.form, det,
+          { atb993: Array.isArray(lxFp.form.atb993m) ? lxFp.form.atb993m.join(",") : (lxFp.form.atb993 || ""),
+            __state: "new" })],
+          aae011: api.store.oper.aae011 });
+      ElMessage.success("保存成功。"); // 旧弹窗不关=新同款(关弹窗触发刷新)
+    } catch (e) { ElMessage.error(e.message); }
+    lxFp.busy = false;
+  }
   // ── I032 P3(303 批): dab 编辑域整腿(旧 tddab_cont.js :20-:46 亲读) ──
   // 旧形=QS 选人→jsid_form_tc90 表单(bbb001 工资帐号唯一可编辑 jsp:129/:132)→btn_save doSave:
   // validate 门「请校验必录项!」(:32)→isModifiedAndValidate 门(:22 无修改静默不 POST)→
@@ -964,6 +1023,10 @@
               note="旧 btn_ls→tdlx_dialog_view1 弹窗(299 池② I142 P6 补面): doQuery :16-35 非 leader atb99z='2' and aae011=经办人/leader 仅 atb99z='2'; setPageSize(-1)=全量→新分页=形制差异; setOrder aae036 desc; REQ-231acdbd 同号直用; 弹窗 4 键 查询/重置/取消发票申请/关闭; atb99y 旧 like %v% 包含→新前缀=有意差异">
               <el-button size="small" type="warning" @click="lxvOpen()">历史开票记录</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'lx'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="开发票申请"
+              note="旧 btn_add(:cont :40-76)→doAdd: 选中门「请至少选择一条到账信息!」(半角叹号 :76 实锚)→行取 aac003/aaa030/aaa031+atb971 parseFloat 累加→「发票信息新增」弹窗(tdlx_dialog.jsp 17 字段 8 明细)→doSave(:74-121) 八明细 null→'0'+合计门「各项目金额合计与发票总额不一致，请核实!」(:118 半角)→REQ-8097c0f7d6904ed0814565c80e37b7dd INSERT TB99→「保存成功。」不关弹窗; 新=单选网格单行(旧多选累加=形状差异申报); atb994_8 弹窗可录·历史列表不显=旧同形状(P8 裁处不搬)">
+              <el-button size="small" type="primary" @click="lxFpOpen()">开发票申请</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'hdd'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="查看费用清单"
               note="旧 btn_query_fy 隐藏但连接活(tdhdd_cont.js:5 connect＋jsp:10 display:none 双证=A55 同族口径→新侧可见可用重建): doViewTb96(:31-47) 选行门「请选择一条发票信息！」→atb960→弹「费用清单详细」(550/0.95 宽)→弹窗 setCondition atb960=X→REQ-9a52802(store=tb96Store 单支显式传)→23 列(fixed 5+header 18 verbatim); 旧 doViewTb97 到账详细=活函数但无键无 connect=死函数不搬(如实记)">
               <el-button size="small" type="warning" @click="fy96Open()">查看费用清单</el-button>
@@ -1172,6 +1235,48 @@
                 <el-button type="danger" size="small" @click="lxvDel()">取消发票申请</el-button>
               </wb-dsf-tip>
               <el-button size="small" @click="lxv.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
+          <!-- 315 批 T4: 开发票申请弹窗(旧 tdlx_dialog.jsp 550×0.85 整面·17 字段 8 明细) -->
+          <el-dialog v-if="t.key === 'lx'" v-model="lxFp.open" title="发票信息新增" width="640px" top="6vh"
+            destroy-on-close @closed="load('lx')">
+            <el-form label-width="170px" size="small" style="max-width:560px">
+              <el-form-item label="发票抬头名称(atb99y)"><el-input v-model="lxFp.form.atb99y"/></el-form-item>
+              <el-form-item label="借发票/到账发票(atb991)">
+                <wb-dsf-tip menu="人才派遣管理(资金管理)" :page="t.page" area="发票信息新增弹窗" btn="借发票/到账发票"
+                  note="旧 jsp :49 codelist lemis_codelist_atb991 readonly='true'(默认'2' 到账发票=resetForm :59 verbatim·不可改)">
+                  <el-select v-model="lxFp.form.atb991" disabled style="width:220px">
+                    <el-option v-for="o in lxOpts(lxFp.codes1)" :key="o.v" :value="o.v" :label="o.v+'-'+o.zh"/>
+                  </el-select>
+                </wb-dsf-tip>
+              </el-form-item>
+              <el-form-item label="专票/普票(atb992)">
+                <el-select v-model="lxFp.form.atb992" style="width:220px">
+                  <el-option v-for="o in lxOpts(lxFp.codes2)" :key="o.v" :value="o.v" :label="o.v+'-'+o.zh"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="发票金额合计(atb994)">
+                <el-input v-model="lxFp.form.atb994" readonly/>
+              </el-form-item>
+              <el-form-item label="发票项目(atb993·多选)">
+                <el-select v-model="lxFp.form.atb993m" multiple style="width:340px">
+                  <el-option v-for="o in lxOpts(lxFp.codes3)" :key="o.v" :value="o.v" :label="o.v+'-'+o.zh"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item v-for="c in FP_DETAIL" :key="c" :label="FP_DETAIL_ZH[c] + '(' + c + ')'">
+                <el-input v-model="lxFp.form[c]" style="width:220px"/>
+              </el-form-item>
+              <el-form-item label="发票说明(aae013)"><el-input v-model="lxFp.form.aae013" type="textarea" :rows="2"/></el-form-item>
+              <el-form-item label="经办人(aae019)"><el-input v-model="lxFp.form.aae019" readonly/></el-form-item>
+              <el-form-item label="经办机构(aae020)"><el-input v-model="lxFp.form.aae020" readonly/></el-form-item>
+              <el-form-item label="经办日期(aae036)"><el-input v-model="lxFp.form.aae036" readonly/></el-form-item>
+            </el-form>
+            <div style="display:flex;gap:8px">
+              <wb-dsf-tip menu="人才派遣管理(资金管理)" :page="t.page" area="发票信息新增弹窗" btn="保存"
+                note="旧 tdlx_dialog.js doSave(:74-121): 八明细 null→'0'+parseFloat 八件和 vs 发票总额→「各项目金额合计与发票总额不一致，请核实!」(:118 半角叹号实锚·浮点累加=旧 != 松等同形)→REQ-8097c0f7d6904ed0814565c80e37b7dd save(tb99Store __state:'new'→SEQ_TB99_ATB990 发号 atb990)→「保存成功。」(:115 句号)·弹窗不关=旧同款(关弹窗触发 doQuery 刷新)">
+                <el-button type="primary" size="small" :loading="lxFp.busy" @click="lxFpSave">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="lxFp.open = false">关闭</el-button>
             </div>
           </el-dialog>
           <!-- dab 工资账号编辑弹窗(303 批 I032 P3: 旧 tddab QS 选人→表单整页形→弹窗承载形变) -->
@@ -1456,7 +1561,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, OPS, onSave, api, zh: WB.zh,
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, lxFp, lxFpOpen, lxFpSave, lxOpts, FP_DETAIL, FP_DETAIL_ZH, OPS, onSave, api, zh: WB.zh,
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
         fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,
         dfd, dfDlg, dfdLoad, dfdRowClick, dfdAdd, dfdSave, dfdDel, dfdAaa902, dfdDirty,

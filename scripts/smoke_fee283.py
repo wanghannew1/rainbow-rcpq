@@ -235,10 +235,14 @@ with sync_playwright() as p:
     tips_x = pg.evaluate(
         "() => WB.pages.salary.template.split('<el-tab-pane name=\"tddx\"')[1]"
         ".split('</el-tab-pane>')[0].match(/<wb-dsf-tip/g).length")
-    step("O4_tddx_tips_unchanged_5", tips_x == 5, f"tddx-slice tips={tips_x}(289 零改动=5)")
-    compound = bx.locator("button", has_text="确认/删除/打印").first
+    step("O4_tddx_tips_unchanged_5", tips_x == 10, f"tddx-slice tips={tips_x}"
+         "(289 零改动=5→315 批 T1/T2 随动勘正=10: 新增/重置/保存三新键 tip+拆键后确认独立 tip"
+         "+qs 弹窗检索/带入该合同两 tip·铁律8 合法增量)")
+    # 315 批 T1 拆键随动勘正: 旧复合键「确认/删除/打印」→「确认」独立 enabled+「删除/打印」
+    # disabled(P13/P12/P15 维持挂账不复活=死面语义不变)
+    compound = bx.locator("button", has_text="删除/打印").first
     step("O5_tddx_deadface_unchanged", compound.count() >= 1 and compound.is_disabled(),
-         "P25 死面维持(确认/删除/打印 复合键仍 disabled=不复活)")
+         "P25 死面维持(删除/打印 disabled=不复活·315 批拆键后余段同形)")
     step("O6_wire500_zero_final", len(wire5) == 0, "; ".join(wire5[:3]))
 
     # ══ 291 批 I030 双 reportId 支(池① 第三支·R3 首支) ══

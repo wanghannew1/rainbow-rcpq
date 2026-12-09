@@ -115,11 +115,11 @@ wb-dsf-tip 4 处全挂（menu=人才派遣管理›派遣费用管理›经济�
 | P7 | ②通路 | imp id_down 模板下载 | special.js 模板路（e2e 覆盖） | 通路替换 |
 | P8 | ③合并 | jsid_aac002 人员 QS 选人带出（doSelectTc90） | tddxPick 行选＋tddxCalc 手输 atc900 组合 | 合并 |
 | P9 | ③合并 | imp jsid_close 关闭 | special 导入弹窗框架自带关闭 | 合并 |
-| P10 | ④缺口 | jsid_add 新增（resetForm 默认行） | 新侧无新增入口 | 真缺口申报 |
-| P11 | ④缺口 | jsid_reset 重置（tab2） | 新侧无 | 真缺口申报 |
+| P10 | ④缺口→**已实施候验**（315 批） | jsid_add 新增（resetForm 默认行） | tddxAdd 七默认＋检索选合同弹窗（REQ-tdhm_cont-Q＋v_tc90_dzh2Store）＋tddxSave __state:'new'（SEQ_TD04_ATD040 发号） | 已实施候验（315 批摘池·回执 316·probe W2＋ui U3 落库验真·清册行随动） |
+| P11 | ④缺口→**已实施候验**（315 批） | jsid_reset 重置（tab2） | tddxReset 条件清＋网格空不重查 | 已实施候验（315 批摘池·回执 316·resetFormTab2 :222-237 verbatim·ui U4·清册行随动） |
 | P12 | ④缺口 | jsid_print 打印确认单（10fdedb7） | 新侧无报表后端 | 真缺口申报 |
 | P13 | ④缺口 | jsid_del 删除（**物理 DELETE TD04＋atc9p4 拦截**） | 新侧无；接线时按铁律8 逻辑删改造＋发票 confirm 文案处置候裁 | 真缺口申报（含改造注记） |
-| P14 | ④缺口 | jsid_confirm 确认（AAE114='1'+经办五件） | 新侧无 | 真缺口申报 |
+| P14 | ④缺口→**已实施候验**（315 批） | jsid_confirm 确认（AAE114='1'+经办五件） | tddxConfirm 选中门→confirm→七件（aae114='1'＋oper 五件＋aae136）→REQ-f779089b | 已实施候验（315 批摘池·回执 316·probe W1 放行落库＋ui U1 门/U2 取消支·清册行随动） |
 | P15 | ④缺口 | jsid_print1 打印协议书（0d265e32） | 新侧无 | 真缺口申报 |
 | P16-P21 | ④缺口→**已实施候验**（299 批） | qry 弹窗面 6 键（查询/重置/删除/关闭/打印确认单/打印协议书，历史查询 aac003-aae136 23 列） | special.js 历史查询弹窗（23 列只读＋查询/重置/关闭实接） | 已实施候验（299 批摘池·清册 P16-P21 行随动·挂账：删除键=铁律8 §五池 P13 行·打印两键=P12/P15 reportId 族·不阻塞读面件） |
 | P22 | ⑤新有 | —（旧侧仅 QS 选人） | atc900 手输框（tddxCalc 前置） | 新有旧无 |
@@ -132,6 +132,7 @@ wb-dsf-tip 4 处全挂（menu=人才派遣管理›派遣费用管理›经济�
 **双向闭合自查**：旧活 21＝①1＋②6＋③2＋④12 ✓（④含 P10-P21 共 12 键位）；旧死 5 组（P23-P27）新侧均无痕迹 ✓；⑤1（P22）为新增入口 ✓。新侧 disabled 按钮的 note 均自证缺口归属，无静默缺失。
 
 ## 四、判定
+- 〔**315 批回执 316：④P14/P10/P11 三行已实施摘池（池④波 5·tddx 三键：jsid_confirm 确认写面＝tddxConfirm 选中门→confirm「确认后将不能更改，是否确认？」→七件 aae114='1'＋oper 五件＋aae136→REQ-f779089b〔probe315 W1 放行落库＋ui U1 门/U2 取消支零写面〕；jsid_add 新增＝tddxAdd 七默认＋检索选合同弹窗（REQ-tdhm_cont-Q＋v_tc90_dzh2Store）＋tddxQsPick 回填 20 件＋PRC 计算 8 件＋tddxSave __state:'new'〔probe R3＋W2 落库＋ui U3 全链〕；jsid_reset 重置＝tddxReset 条件清＋网格空不重查〔resetFormTab2 :222-237 verbatim·ui U4〕·probe315 15/15＋ui315 25/25 双层实弹·清册三行随动）〕
 - 〔299 批回执 300：④P16-P21 历史查询弹窗面已实施摘池＝1 行 6 键（删除键=铁律8 §五池·打印两键=P12/P15 reportId 族·挂账随行）〕
 
 1. I030=tddx 三证合一成立（①02册 §7 :188-215 与我方实文逐键吻合；②DS 九件 rowSetName；③服务端 XML 五 REQ 通用通道），双副本 IDENTICAL。

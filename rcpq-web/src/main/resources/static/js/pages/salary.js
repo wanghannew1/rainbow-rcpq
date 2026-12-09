@@ -937,8 +937,12 @@
 
   // ── ⑥ 经济补偿金 (tddx) ──
   const tddx = reactive({ rows: [], busy: false, sel: null, form: {},
-    atc900: "", atb930: null, atd049: "1", log: "", busy2: false, page: 1, total: 0, pageSize: 10 });
+    atc900: "", atb930: null, atd049: "1", log: "", busy2: false, page: 1, total: 0, pageSize: 10,
+    adding: false, qs: { open: false, q: "", busy: false, rows: [], sel: null } });
   const TD04COLS = ["atc900", "aac003", "aac002", "atd041", "atd045", "atd046", "atd042", "atd043", "atd044", "aae002"];
+  // 315 批 T2: doSelectTc90(:307-:328) 回填 21 件中 TD04COLS 未含的 12 件(新增态表单展示域)
+  const TDDX_BACKFILL = ["aab001", "aab004", "atb930", "atb931", "atb90y", "aac001", "aac004",
+    "atc90b", "atc90i", "bbb001", "atd04a", "atd04b"];
   async function tddxLoad(page, size) {
     tddx.busy = true; tddx.page = page || 1;
     tddx.pageSize = size || tddx.pageSize || 10;
@@ -954,6 +958,20 @@
     TD04COLS.forEach(c => { tddx.form[c] = row[c] != null ? String(row[c]) : ""; });
   }
   async function tddxSave() {
+    // 315 批 T2 新增态支: 旧 doSave(:277-285)=isModifiedAndValidate(新增行 addRow 即 dirty 恒发)
+    // →REQ-f779089b save→「保存成功!」。新=行 __state:'new' 显式(255 课 GRIDS 新增腿·无标记
+    // 默认 modified 拒缺主键)→SEQ_TD04_ATD040 发号 atd040。atc900/aac001 NOT NULL 未覆盖时
+    // 旧=服务端 Oracle 报错·新=前端拦(可用重建如实申报)
+    if (tddx.adding) {
+      if (!tddx.form.atc900 || !tddx.form.aac001) { ElMessage.error("请先检索选择合同带出派遣信息！"); return; }
+      try {
+        await api.interaction("REQ-f779089b55d84503869fe4a06ba7e77b",
+          { rows: [Object.assign({}, tddx.form, { __state: "new" })], aae011: api.store.oper.aae011 });
+        ElMessage.success("保存成功!");
+        tddx.adding = false; tddxLoad(tddx.page);
+      } catch (e) { ElMessage.error(e.message); }
+      return;
+    }
     if (!tddx.sel) { ElMessage.warning("先选行"); return; }
     try {
       const r = await api.interaction("REQ-f779089b55d84503869fe4a06ba7e77b",
@@ -973,6 +991,84 @@
       tddxLoad(tddx.page);
     } catch (e) { tddx.log = "计算失败: " + e.message; }
     tddx.busy2 = false;
+  }
+
+  // ── 315 批 T1/T2/T3 (I030 P14/P10/P11·旧 tddx_cont.js 勘A 实录 work/ddcp315/315_kanA_tddx_src.log) ──
+  function tddxNow() { // 旧 lemis.util.getCurrentDBTime() 同形 yyyy-MM-dd HH:mm:ss
+    const d = new Date(); const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " "
+      + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
+  // T1 确认=旧 doConfirm(:57-105) verbatim: 选中门「请至少选择一条信息！」(:59-61 else 支)→
+  // confirm「确认后将不能更改，是否确认？」(:63-66)→七件 setItemValue(:70-:78 实锚: aae114='1'/
+  // aae111=user.aae011/aae117=user.aae017/aae136=now/aae119=user.aae019/aae120=user.aae020/
+  // aae122=user.aae022)→REQ-f779089b save(:80-:83)→「保存成功！」(:82 带叹号)→doQuery1() 刷新
+  function tddxConfirm() {
+    if (!tddx.sel) { ElMessage.error("请至少选择一条信息！"); return; }
+    ElementPlus.ElMessageBox.confirm("确认后将不能更改，是否确认？", "提示", { type: "warning" }).then(async () => {
+      const u = api.store.oper;
+      const row = Object.assign({}, tddx.sel, {
+        aae114: "1", aae111: u.aae011, aae117: u.aae017, aae136: tddxNow(),
+        aae119: u.aae019, aae120: u.aae020, aae122: u.aae022, __state: "modified" });
+      try {
+        await api.interaction("REQ-f779089b55d84503869fe4a06ba7e77b", { rows: [row], aae011: u.aae011 });
+        ElMessage.success("保存成功！"); tddxLoad(tddx.page);
+      } catch (e) { ElMessage.error(e.message); }
+    }).catch(() => {});
+  }
+  // T2 新增=旧 doAdd(:287-289)=resetForm(:417-430) verbatim 七默认: atc9p4='0' 未结算/
+  // aae114='0' 未审核/atc93d='0' 个人所得税/atd049='1'/aae019/aae020=user/aae036=now+bind+
+  // jsid_aac002 enable。旧选合同=QuickSearch tddx_tc90(QuickSearchConfig.xml :2994-:3001
+  // FROM V_TC90_DZH 四字段 or like·jsp :48 popup meta 覆盖列=姓名/身份证/单位/结算单元)→
+  // doSelectTc90(:291-:334) 调 PRC_计算补偿金 回填 20 件(含 atc900/aac001 过 TD04 NOT NULL
+  // 族 atd040/atc900/aac001·注释 :313-:314 aac002/aac003 释义错位=旧注释 bug 照搬铁律8)。
+  // 新=弹窗检索选合同(aac003 前缀 like 单字段=dabQSearch 303 批先例·REQ-tdhm_cont-Q+
+  // v_tc90_dzh2Store 显式传=通路替换 P2 先例族·DZH2=DZH 超集五表联无 WHERE 过滤·registry
+  // 无 DZH store)→选行回填+调 PRC 计算件(tddxCalc 同款 proc)
+  function tddxAdd() {
+    const u = api.store.oper;
+    tddx.sel = null; tddx.adding = true;
+    tddx.form = { atc9p4: "0", aae114: "0", atc93d: "0", atd049: "1",
+      aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: tddxNow() };
+    TD04COLS.concat(TDDX_BACKFILL).forEach(c => { if (!(c in tddx.form)) tddx.form[c] = ""; });
+    tddx.qs.open = true;
+  }
+  function tddxQsSearch() { // 旧 QS tddx_tc90 :2995 四字段 or like→新单字段 aac003 前缀(收敛申报)
+    const v = (tddx.qs.q || "").trim(); if (!v) return;
+    tddx.qs.busy = true;
+    api.iquery("REQ-tdhm_cont-Q", { store: "v_tc90_dzh2Store", aac003__like: v, page: "1", pageSize: "20" })
+      .then(r => { tddx.qs.rows = r.rows || []; if (!tddx.qs.rows.length) ElMessage.warning("未检索到合同"); })
+      .catch(e => ElMessage.error(e.message)).finally(() => { tddx.qs.busy = false; });
+  }
+  function tddxQsPick() { // 旧 doSelectTc90(:291-:334) 选行回填 20 件 verbatim+PRC 计算件回填
+    const row = tddx.qs.sel; if (!row) return;
+    const F = ["atc900", "aab001", "aab004", "atb930", "atb931", "atb90y", "aac001", "aac002",
+      "aac003", "aac004", "atc90b", "atc90i", "bbb001", "atd041", "atd04a", "atd045", "atd04b",
+      "atd042", "atd043", "atd044"];
+    F.forEach(c => { tddx.form[c] = row[c] != null ? String(row[c]) : ""; });
+    tddx.atc900 = String(row.atc900 || ""); tddx.atb930 = row.atb930 != null ? String(row.atb930) : null;
+    tddx.qs.open = false;
+    // PRC 计算件(atb90y/12月收入/待通知金/平均月收入/补偿月数/合计/大写/工作年限)=旧 array[0..7]
+    api.proc(W + "PRC_计算补偿金",
+      { atc900: String(row.atc900), atb930: String(row.atb930), atd049: tddx.form.atd049 })
+      .then(r => {
+        tddx.log = "补偿金计算完成: " + JSON.stringify(r).slice(0, 160);
+        const para = (r && (r.para || r.PARA || r.ret)) != null ? String(r.para || r.PARA || r.ret) : "";
+        if (para) {
+          const a = para.split("$");
+          const calc = { atb90y: a[0], atd041: a[2], atd04a: a[3], atd045: a[4], atd04b: a[7],
+            atd042: a[5], atd043: a[6], atd044: a[1] };
+          Object.entries(calc).forEach(([k, v]) => { if (v != null && v !== "") tddx.form[k] = String(v); });
+        }
+      }).catch(e => { tddx.log = "补偿金计算失败: " + e.message; });
+  }
+  // T3 重置=旧 resetFormTab2(:222-237) verbatim: 条件 form 清(addRow({}) bind)+qs_atb931
+  // enable+td04Store_no reset+grid setDataStore(null)=清网格不重查+aae036_b/e=now(:234-:235
+  // 两日期条件回当前日=新侧无 aae036 区间条件域·299 P2 承载如实记不渲染)
+  function tddxReset() {
+    tddx.atc900 = ""; tddx.atb930 = null; tddx.atd049 = "1";
+    tddx.rows = []; tddx.total = 0; tddx.sel = null;
+    tddx.form = {}; tddx.adding = false;
   }
 
   // ── ⑦ 工资实发 (tddae, td/d/ae·281 批 I033-tddae 池④整页补面) ──
@@ -1657,9 +1753,21 @@
             note="已在 special.js 补偿金路(td04_bp)接线, 此处不重复">
             <el-button disabled>批量导入</el-button>
           </wb-dsf-tip>
-          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="确认/删除/打印"
-            note="未接线: 确认=审核标记域/删除=逻辑删除铁律/打印=无后端(二阶段)">
-            <el-button disabled>确认/删除/打印</el-button>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="新增"
+            note="旧 jsid_add(:196)→doAdd(:287-289)=resetForm(:417-430) addRow 七默认(atc9p4='0'/aae114='0'/atc93d='0'/atd049='1'/aae019/aae020/aae036=now)+jsid_aac002 enable; 旧选合同=QuickSearch tddx_tc90(V_TC90_DZH·xml:2994)→doSelectTc90(:291-334) 回填 20 件+PRC 计算件; 新=弹窗检索选合同(aac003 前缀·REQ-tdhm_cont-Q+v_tc90_dzh2Store 显式=通路替换)→回填 20 件 verbatim+PRC; 保存走 __state:'new' 经 SEQ_TD04_ATD040 发号">
+            <el-button type="primary" @click="tddxAdd">新增</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="重置"
+            note="旧 jsid_reset(:244)→resetFormTab2(:222-237): 条件 form 清+qs_atb931 enable+td04Store_no reset+grid setDataStore(null)=清网格不重查+aae036_b/e=now(:234-235 两日期回当前·新侧无该条件域不渲染)">
+            <el-button @click="tddxReset">重置</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="确认"
+            note="旧 jsid_confirm(:278)→doConfirm(:57-105): 选中门「请至少选择一条信息！」→confirm「确认后将不能更改，是否确认？」→七件 setItemValue(aae114='1'/aae111/117/119/120/122=user 五件/aae136=now :70-78 实锚)→REQ-f779089b save→「保存成功！」→doQuery1() 刷新; aae114='1' 后旧面查询腿 aae114='0' 固定过滤=行退出默认视图(旧同款 face)">
+            <el-button type="warning" @click="tddxConfirm">确认</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="删除/打印"
+            note="未接线: 删除=P13(旧物理 DELETE TD04·接线须铁律8 逻辑删改造+atc9p4 拦截·维持挂账)/打印=P12 确认单+P15 协议书(reportId 族·维持挂账)">
+            <el-button disabled>删除/打印</el-button>
           </wb-dsf-tip>
         </el-form>
         <pre class="log" v-if="tddx.log">{{ tddx.log }}</pre>
@@ -1676,11 +1784,40 @@
         <wb-pager :page="tddx.page" :page-size="tddx.pageSize" :total="tddx.total" @change="(p, s) => tddxLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
           <el-form-item v-for="c in TD04COLS" :key="c" :label="c"><el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
+          <el-form-item v-for="c in (tddx.adding ? TDDX_BACKFILL : [])" :key="'x_'+c" :label="c">
+            <el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="保存"
-            note="REQ-f779089b→LemisBusinessMgrPoJo.update (update 通道 rows 整行)">
-            <el-button type="success" :disabled="!tddx.sel" @click="tddxSave">保存</el-button>
+            note="REQ-f779089b→LemisBusinessMgrPoJo.update (update 通道 rows 整行); 315 批新增态支=行 __state:'new'(SEQ_TD04_ATD040 发号)·旧 doSave isModifiedAndValidate 新增行恒发同义">
+            <el-button type="success" :disabled="!tddx.sel && !tddx.adding" @click="tddxSave">保存</el-button>
           </wb-dsf-tip>
         </el-form>
+        <!-- 315 批 T2: 检索选合同弹窗(旧 QuickSearch tddx_tc90 承载形变·popup 四列 verbatim) -->
+        <el-dialog v-model="tddx.qs.open" title="选择派遣合同" width="720px" top="8vh" destroy-on-close append-to-body>
+          <el-form inline size="small">
+            <el-form-item label="检索员工(姓名前缀)">
+              <el-input v-model="tddx.qs.q" placeholder="如: 张" style="width:160px" @keyup.enter="tddxQsSearch"/>
+            </el-form-item>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="新增" btn="检索"
+              note="旧 QS tddx_tc90(QuickSearchConfig.xml :2994-3001 FROM V_TC90_DZH 四字段 or like·jsp :48 popup 四列)→doSelectTc90 选行回填; 新=aac003 前缀 like 单字段(dabQSearch 先例)+REQ-tdhm_cont-Q+v_tc90_dzh2Store 显式=通路替换申报(DZH2=DZH 超集无 WHERE 过滤)">
+              <el-button type="primary" size="small" :loading="tddx.qs.busy" @click="tddxQsSearch">检索</el-button>
+            </wb-dsf-tip>
+          </el-form>
+          <el-table :data="tddx.qs.rows" size="small" border height="220" highlight-current-row
+            @current-change="r => tddx.qs.sel = r">
+            <el-table-column prop="aac003" label="姓名" width="90"/>
+            <el-table-column prop="aac002" label="身份证号码" width="150"/>
+            <el-table-column prop="aab004" label="单位名称" min-width="220" show-overflow-tooltip/>
+            <el-table-column prop="atb931" label="结算单元名称" min-width="140" show-overflow-tooltip/>
+            <el-table-column prop="atc900" label="合同号" width="90"/>
+          </el-table>
+          <div style="margin-top:8px;display:flex;gap:8px">
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="新增" btn="带入该合同"
+              note="旧 doSelectTc90(:291-334) 回填 20 件 verbatim(:307-328·注释 aac002/aac003 释义错位=旧 bug 照搬)+调 PRC_计算补偿金 回填计算件(array[0..7])">
+              <el-button type="primary" size="small" :disabled="!tddx.qs.sel" @click="tddxQsPick">带入该合同</el-button>
+            </wb-dsf-tip>
+            <el-button size="small" @click="tddx.qs.open = false">关闭</el-button>
+          </div>
+        </el-dialog>
       </el-tab-pane>
 
       <el-tab-pane name="tddae" label="工资实发">
@@ -1758,7 +1895,7 @@
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
         tddbCheckSel, tddbC90View, tddbCodes, TDDB13_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)
         tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, // I064 P6 重置+P8 leader 收敛单元源
-        tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS,
+        tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, TDDX_BACKFILL, tddxAdd, tddxConfirm, tddxReset, tddxQsSearch, tddxQsPick,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,
         tddaeExport, tddaeFeelist, TDDAECOLS, ATC8M3ZH,
         api, zh: WB.zh };
