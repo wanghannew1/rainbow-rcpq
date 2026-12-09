@@ -17,3 +17,6 @@ work/seed_tc91*.sql
 .codegraph/
 *.class
 __pycache__/
+# 工具缓存/LS 索引不入主仓（295 T0 清理令·勘 A1 恒行：提交面清单外零夹带）
+.serena/
+cache/
