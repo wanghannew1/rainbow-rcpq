@@ -260,6 +260,248 @@
     } catch (e) { ElMessage.error(e.message); }
   }
 
+  // ── ②a' 结算工作窗 (单301 T3·I028 P6/P7/P8/P10/P11/P16/P17+P20; 旧 tddd_dialog_compute
+  //    「工资社保结算」弹窗·tddd 主面 btn_confirm :22/:207-259 开窗)。旧链: dialogData
+  //    {atb900,atb930,atc931,atc937,atc932}→form 结算单元信息(v_ab01_tb90_tb93Store
+  //    REQ-tddd_dialog_compute-tb90Store-Q 条件 atb930)+TC93 网格 42 列(仅 atc93ad/atc93x
+  //    rowEdit 可编辑·singleClickEdit)+合计条 sum(atc93bf/atc93z1)(P20·queryTc93 :535-537
+  //    三键【不含】aac002 行过滤)+工具栏 8 键+底部 7 键。新形: 常驻输入件替代 rowEdit
+  //    (形制差异申报)·码表转译不复刻(299 先例族)·changeColor :536-543 空参照
+  //    (v_tb93_tc93Store 本窗零 query 恒空 store→逐行着色恒无效果)=不实现申报。 ──
+  const SW_LABELS = { aac003: "姓名", aac002: "公民身份号码", aae00b: "员工号",
+    atc93ad: "本次个人所得税(工资部分)", atc93x: "本次基本工资", atc93aa: "本次工资总额",
+    atc93y1: "扣款-单位工会经费", bba200: "当月单位险金合计", atb90a: "管理费",
+    atc93bf: "本月应转金额", aaa301: "当月社保缴费基数", aaa302: "当月医保缴费基数",
+    aaa303: "当月公积金缴费基数", bba001: "当月养老单位缴", baa001: "当月养老个人缴",
+    bba003: "当月失业单位缴", baa003: "当月失业个人缴", bba002: "当月医疗单位缴",
+    baa002: "当月医疗个人缴", bba005: "当月生育单位缴", bba004: "当月工伤单位缴",
+    caa001: "当月单位公积金月缴存额", caa002: "个人公积金月缴存额", atb90t: "当月公务员医疗补助单位缴",
+    atc93ba: "补缴及退款保险差额（单位）", atc93be: "补缴及退款保险差额（个人）",
+    atc93bc: "大病险（单位承担）", atc93bd: "大病险（个人承担）", atc93y2: "扣款-大病险",
+    atc93y3: "扣款-单位代理费", atc93bb: "意外险", atc93x1: "加班餐费", atc93x3: "交纳现金",
+    atc93yz: "扣款合计", atc93ab: "本次应税金额", atc93bg: "补缴及退款个人所得税",
+    atc93z1: "实发工资", atc93z2: "税后扣除工会会费", atc93z3: "税后扣除费用", atc93c: "本次实发金额" }; // tc93Store_grid.ds.js label verbatim(JSP 42 cell 序: fixed aac003/aac002/aae00b/atc93ad/atc93x+header 37)
+  const SW_COLS = ["aac003", "aac002", "aae00b", "atc93ad", "atc93x", "atc93aa", "atc93y1",
+    "bba200", "atb90a", "atc93bf", "aaa301", "aaa302", "aaa303", "bba001", "baa001",
+    "bba003", "baa003", "bba002", "baa002", "bba005", "bba004", "caa001", "caa002",
+    "atb90t", "atc93ba", "atc93be", "atc93bc", "atc93bd", "atc93y2", "atc93y1", "atc93y3",
+    "atc93bb", "atc93x1", "atc93x3", "atc93yz", "atc93ab", "atc93bg", "atc93z1",
+    "atc93z2", "atc93z3", "atc93c"]; // JSP :150-185 42 cell 逐字序(atc93y1 双列=旧网格 verbatim)
+  // view5「工资详细信息」form_1 字段(JSP 逐序·73 div=64 可编辑+9 只读·label verbatim;
+  // atc93aa/atc93z1/atc93m 旧 JSP 重复挂=照抄)
+  const V5_FIELDS = [
+    { k: "atc93aa", l: "应发工资", ro: 1 }, { k: "atc93x", l: "基本工资" }, { k: "atc935", l: "补发工资" },
+    { k: "atc93w1", l: "奖金" }, { k: "atc93w2", l: "加班费" }, { k: "atc93w3", l: "餐补" },
+    { k: "atc93w4", l: "独生子女费" }, { k: "atc93w5", l: "有毒有害津贴" }, { k: "atc93w6", l: "双一流" },
+    { k: "atc93w7", l: "房租" }, { k: "atc93w8", l: "交通费用" }, { k: "atc93w9", l: "岗位工资" },
+    { k: "atc93w10", l: "绩效奖金" }, { k: "atc93w11", l: "一次性奖金" }, { k: "atc93w12", l: "津贴" },
+    { k: "atc93w13", l: "合计夜餐费" }, { k: "atc93w14", l: "合计加班费" }, { k: "atc93w15", l: "补发" },
+    { k: "atc93w16", l: "补贴2（餐现）" }, { k: "atc93w17", l: "补发（体检费）" }, { k: "atc93w21", l: "采暖费" },
+    { k: "atc93w22", l: "高危补助" }, { k: "atc93w23", l: "体检费" }, { k: "atc93w24", l: "补贴" },
+    { k: "atc93w25", l: "业绩津贴" }, { k: "atc93w27", l: "采访补助" }, { k: "atc93w32", l: "其他工资" },
+    { k: "atc93w33", l: "其他免税" }, { k: "atc934", l: "扣款" }, { k: "atc93w18", l: "病假扣款" },
+    { k: "atc93w19", l: "事假扣款" }, { k: "atc93w20", l: "大众班车费（扣）" }, { k: "atc93w26", l: "伙食费" },
+    { k: "atc93z1", l: "实发工资", ro: 1 }, { k: "atc93aa", l: "应发工资", ro: 1 },
+    { k: "atc93k", l: "年终奖" }, { k: "atc93m", l: "经济补偿金" }, { k: "atc93x3", l: "个人交纳现金" },
+    { k: "atc93bg", l: "补退个税" }, { k: "atc93ad", l: "累计个税", ro: 1 },
+    { k: "baa001", l: "养老个人缴" }, { k: "baa003", l: "失业个人缴" }, { k: "baa002", l: "医疗个人缴" },
+    { k: "caa002", l: "个人公积金" }, { k: "atc93bd", l: "大病险（个人）" }, { k: "atc93be", l: "保险补退（个人）" },
+    { k: "atc93ac", l: "个税(年终奖)", ro: 1 }, { k: "atc93c", l: "实发合计", ro: 1 }, { k: "atc93z1", l: "实发工资", ro: 1 },
+    { k: "atc93z2", l: "税后扣除工会会费" }, { k: "atc93z3", l: "税后扣除费用" }, { k: "baa300", l: "个人代理费" },
+    { k: "atc93bh", l: "意外险（个人承担）" }, { k: "atc93w29", l: "扣伙食补助" }, { k: "atc93w28", l: "偶然所得税" },
+    { k: "atc93ag", l: "个人其他调整" }, { k: "atc93bf", l: "转款合计", ro: 1 }, { k: "atc93aa", l: "应发工资", ro: 1 },
+    { k: "bba001", l: "养老单位缴" }, { k: "bba003", l: "失业单位缴" }, { k: "bba002", l: "医疗单位缴" },
+    { k: "bba004", l: "工伤单位缴" }, { k: "bba005", l: "生育单位缴" }, { k: "atb90t", l: "公务员补助" },
+    { k: "caa001", l: "单位公积金" }, { k: "atc93ba", l: "保险补退（单位）" }, { k: "atc93bc", l: "大病险（单位）" },
+    { k: "atc93bb", l: "意外险（单位）" }, { k: "atb90a", l: "单位代理费" }, { k: "atc93x1", l: "加班餐费" },
+    { k: "atc93x5", l: "福利费" }, { k: "atc93m", l: "经济补偿金" }, { k: "atc93w34", l: "其他返单位" }];
+  const V2_COLS = ["aac003", "aac002", "aae003", "atc072", "bba200", "baa200", "atc9eh", "atc07z",
+    "bba001", "baa001", "bba003", "baa003", "bba002", "baa002", "bba004", "bba005", "atb90t",
+    "daa001", "daa002", "caa001", "caa002"]; // view2.jsp grid 21 cell verbatim
+  const sw = reactive({ dlg: false, form: {}, q: { aac002: "" }, rows: [], sel: [], busy: false,
+    page: 1, total: 0, pageSize: 10, sum: { bf: null, z1: null },
+    orig: {}, v5: { dlg: false, row: null, orig: {}, busy: false },
+    bz: { dlg: false, rows: [], sel: [], orig: {}, busy: false },
+    v2: { dlg: false, rows: [], sel: [], busy: false, page: 1, total: 0, pageSize: 10,
+      q: { aac003: "", aac002: "" } } });
+  // 数值感知比较(铁律3 compareTo 族: "5000"≡"5000.00" 不误报修改)
+  const vneq = (a, b) => {
+    const sa = String(a ?? "").trim(), sb = String(b ?? "").trim();
+    if (sa === sb) return false;
+    const x = Number(sa), y = Number(sb);
+    return (sa !== "" && sb !== "" && Number.isFinite(x) && Number.isFinite(y)) ? x !== y : true;
+  };
+  function swOpen() {  // 旧 tddd_cont doConfirm :207-259 选行开窗(新=stl 选中单元直开)
+    if (!stl.atb930) { ElMessage.warning("请先选结算单元"); return; }
+    sw.dlg = true; sw.q = { aac002: "" };
+    swLoadForm(); swLoad(1);
+  }
+  async function swLoadForm() {  // 旧 resetForm :366-393: v_ab01_tb90_tb93Store atb930 条件→form 绑定
+    try {
+      const r = await iquery("REQ-tddd_dialog_compute-tb90Store-Q",
+        { store: "v_ab01_tb90_tb93Store", atb930: String(stl.atb930), page: "1", pageSize: "1" });
+      sw.form = (r.rows || [])[0] || {};
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  async function swLoad(page, size) {  // 旧 queryTc93 :515-543: aac002 可选+atb930/atc931/atc937 固定·aae00b asc·后合计(P20 三键不含 aac002)
+    sw.busy = true; sw.page = page || 1; sw.pageSize = size || sw.pageSize || 10;
+    try {
+      const r = await iquery("REQ-tddd_dialog_compute-tc93Store-Q", Object.assign({
+        store: "tc93Store_grid", atb930: String(stl.atb930), atc931: stl.atc931,
+        atc937: String(stl.atc937), sort: "aae00b", order: "asc",
+        page: String(sw.page), pageSize: String(sw.pageSize) }, sw.q));
+      sw.rows = r.rows || []; sw.total = r.totalCount || 0;
+      sw.orig = {}; sw.rows.forEach(x => { sw.orig[x.atc930] = { ad: x.atc93ad, x: x.atc93x }; });
+      const s = await api.wb(`/settle-sums?atb930=${stl.atb930}&atc931=${stl.atc931}&atc937=${encodeURIComponent(String(stl.atc937))}`);
+      sw.sum = { bf: s.bf, z1: s.z1 };
+    } catch (e) { ElMessage.error(e.message); }
+    sw.busy = false;
+  }
+  async function swGet() {  // P6 旧 doGet :546-569: PRC_提取上月工资 4参→「提取成功！」
+    sw.busy = true;
+    try {
+      await api.proc("PKG_费用结算.PRC_提取上月工资", { atb930: String(stl.atb930),
+        atc931: stl.atc931, atc937: String(stl.atc937), aae011: api.store.oper.aae011 });
+      ElMessage.success("提取成功！");
+      swLoadForm(); swLoad(1);  // 旧 resetForm→queryTc93 同链
+    } catch (e) { ElMessage.error(e.message); }
+    sw.busy = false;
+  }
+  async function swFee(lb) {  // P7/P8 旧 doSubmit :179-204(lb="1"「提交成功！」)/doCancle :206-231(lb="2"「撤销成功！」): PRC_生成费用清单 第4参=atc931 逐字
+    sw.busy = true;
+    try {
+      await api.proc("PKG_费用结算.PRC_生成费用清单", { atb930: String(stl.atb930),
+        atc931: stl.atc931, atc937: String(stl.atc937), aae002: stl.atc931, lb,
+        aae011: api.store.oper.aae011 });
+      ElMessage.success(lb === "1" ? "提交成功！" : "撤销成功！");
+      swLoadForm(); swLoad(1);
+    } catch (e) { ElMessage.error(e.message); }
+    sw.busy = false;
+  }
+  async function swSave() {  // P10 旧 doSave :256-269: 选行门「无可操作数据！」→REQ-3e6d4df5 save 整行→「保存成功！」
+    if (!sw.sel.length) { ElMessage.warning("无可操作数据！"); return; }
+    const rows = sw.rows
+      .filter(x => vneq(x.atc93ad, (sw.orig[x.atc930] || {}).ad) || vneq(x.atc93x, (sw.orig[x.atc930] || {}).x))
+      .map(x => Object.assign({}, x, { __state: "modified" }));
+    try {
+      await api.interaction("REQ-3e6d4df5dabc4460b76d596e061df51b",
+        // 显式 store=tc93Store_grid: 该 REQ 候选序首 store=v_ab01_tb90_tb93Store(视图)，
+        // 缺省解析落视图→UPDATE 视图 PG 拒(单301 W2 run2 实弹 500 定谳)；
+        // 旧面 getDS().save() 自带网格 ds 身份(tc93Store_grid→TC93), 新面同参显式传
+        { store: "tc93Store_grid", rows, aae011: api.store.oper.aae011 });
+      ElMessage.success("保存成功！");
+      swLoad(sw.page, sw.pageSize);
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  function swView() {  // P11 旧 doView :56-74: 单选门「请选择一条工资结算信息！」→view5 窗
+    if (sw.sel.length !== 1) { ElMessage.warning("请选择一条工资结算信息！"); return; }
+    sw.v5.row = Object.assign({}, sw.sel[0]);
+    sw.v5.orig = Object.assign({}, sw.sel[0]);
+    sw.v5.dlg = true;
+  }
+  async function v5Save() {  // view5.js doSave :21-47: 无修改「数据没有修改！」→REQ-c952dec9 save→PRC_单笔重新结算[atc930]→「提交成功！」
+    if (!V5_FIELDS.some(f => !f.ro && vneq(sw.v5.row[f.k], sw.v5.orig[f.k]))) {
+      ElMessage.warning("数据没有修改！"); return;
+    }
+    sw.v5.busy = true;
+    try {
+      await api.interaction("REQ-c952dec9434b4e099973da742bcd7e60",
+        { rows: [Object.assign({}, sw.v5.row, { __state: "modified" })], aae011: api.store.oper.aae011 });
+      await api.proc("PKG_费用结算.PRC_单笔重新结算", { atc930: String(sw.v5.row.atc930) });
+      ElMessage.success("提交成功！");
+      const atc930 = sw.v5.row.atc930;
+      const r = await iquery("REQ-f961d17120ef4300974f249bbb89aa8f",
+        { store: "tc93Store_view5", atc930: String(atc930), page: "1", pageSize: "1" });
+      const row = (r.rows || [])[0];
+      if (row) { sw.v5.row = Object.assign({}, row); sw.v5.orig = Object.assign({}, row); }
+      swLoad(sw.page, sw.pageSize);
+    } catch (e) { ElMessage.error(e.message); }
+    sw.v5.busy = false;
+  }
+  async function bzLoad() {  // P16 bz.js doQuery :25-32: atb930+aae100='1' order id desc
+    sw.bz.busy = true;
+    try {
+      const r = await iquery("REQ-ebb323538d824900ba05feaed83a4ffb",
+        { store: "tc93_bzStore", atb930: String(stl.atb930), aae100: "1",
+          sort: "id", order: "desc", page: "1", pageSize: "200" });
+      sw.bz.rows = r.rows || [];
+      sw.bz.orig = {}; sw.bz.rows.forEach(x => { sw.bz.orig[x.id] = String(x.aae013 ?? ""); });
+    } catch (e) { ElMessage.error(e.message); }
+    sw.bz.busy = false;
+  }
+  function bzAdd() {  // bz.js doAdd :34-50: 修改态门「请先保存再新增!」→addRow{atc931,atb930,atc937,aae100:'1'}(tc93_bzStore rowSetName=TC93_BZ 独立表·pk=id 发号, 单301 自勘勘正: 原误锚 atc930)
+    const dirty = sw.bz.rows.some(x => x.__state === "new" ||
+      vneq(x.aae013, sw.bz.orig[x.id] ?? ""));
+    if (dirty) { ElMessage.warning("请先保存再新增!"); return; }
+    sw.bz.rows.push({ atc931: stl.atc931, atb930: stl.atb930,
+      atc937: stl.atc937, aae100: "1", aae013: "", __state: "new" });
+  }
+  async function bzSave() {  // bz.js doSave :51-63: REQ-87d607c7 save→「保存成功」(无修改=旧 isModifiedAndValidate 假=静默)
+    const rows = sw.bz.rows
+      .filter(x => x.__state === "new" || vneq(x.aae013, sw.bz.orig[x.id] ?? ""))
+      .map(x => Object.assign({}, x, { __state: x.__state === "new" ? "new" : "modified" }));
+    if (!rows.length) return;
+    sw.bz.busy = true;
+    try {
+      await api.interaction("REQ-87d607c71a2345e08a5e0e0361c937a9",
+        { rows, aae011: api.store.oper.aae011 });
+      ElMessage.success("保存成功");
+      bzLoad();
+    } catch (e) { ElMessage.error(e.message); }
+    sw.bz.busy = false;
+  }
+  async function bzDel() {  // bz.js doDel :64-80: 单选门「请先选择一条信息!」+confirm「是否确定删除该项目？」→deleteSelectedRows+save=物理 DELETE TC93_BZ 行(旧忠实行为·铁律8 改造清单候选申报)
+    if (sw.bz.sel.length !== 1) { ElMessage.warning("请先选择一条信息!"); return; }
+    const row = sw.bz.sel[0];
+    if (!row.id) { ElMessage.warning("请先保存再删除!"); return; }  // 新增未落库行无主键=旧 deleteSelectedRows 仅对已存行生效同保守面
+    try { await ElMessageBox.confirm("是否确定删除该项目？", "提示信息", { type: "warning" }); }
+    catch (e) { return; }
+    sw.bz.busy = true;
+    try {
+      await api.interaction("REQ-87d607c71a2345e08a5e0e0361c937a9",
+        { rows: [Object.assign({}, row, { __state: "deleted" })], aae011: api.store.oper.aae011 });
+      ElMessage.success("保存成功!");
+      bzLoad();
+    } catch (e) { ElMessage.error(e.message); }
+    sw.bz.busy = false;
+  }
+  async function v2Load(page, size) {  // P17 view2.js doQuery :18-25: aae002=atc931+atb930 固定+form_1 aac003/aac002·atc900 desc
+    sw.v2.busy = true; sw.v2.page = page || 1; sw.v2.pageSize = size || sw.v2.pageSize || 10;
+    try {
+      const r = await iquery("REQ-6fc94fb95d754f31b10ba787db247bfd", Object.assign({
+        store: "tc07Store", aae002: stl.atc931, atb930: String(stl.atb930),
+        sort: "atc900", order: "desc", page: String(sw.v2.page), pageSize: String(sw.v2.pageSize) },
+        sw.v2.q));
+      sw.v2.rows = r.rows || []; sw.v2.total = r.totalCount || 0;
+    } catch (e) { ElMessage.error(e.message); }
+    sw.v2.busy = false;
+  }
+  function v2Reset() {  // view2.js doReset :27-31: form reset+grid 清空不重查(照抄)
+    sw.v2.q = { aac003: "", aac002: "" }; sw.v2.rows = []; sw.v2.sel = []; sw.v2.total = 0;
+  }
+  async function v2Flag(flag) {  // view2.js doPlbt :33-48/doPlht :50-65/doDel :67-82: PRC_批量不予补退 3参 flag'1'/'2'/'3'
+    sw.v2.busy = true;
+    try {
+      await api.proc("PKG_费用结算.PRC_批量不予补退",
+        { atb930: String(stl.atb930), atc931: stl.atc931, flag });
+      ElMessage.success(flag === "1" ? "提交成功！" : flag === "2" ? "撤销成功！" : "删除成功！");
+      v2Load(1);
+    } catch (e) { ElMessage.error(e.message); }
+    sw.v2.busy = false;
+  }
+  async function v2Set(z, msg) {  // view2.js doConfirm :84-99(atc07z='9'「保存成功!")/doBack :101-116(atc07z='0'「撤销成功!"): 选行门「请至少选择一条数据!」
+    if (!sw.v2.sel.length) { ElMessage.warning("请至少选择一条数据!"); return; }
+    sw.v2.busy = true;
+    try {
+      await api.interaction("REQ-9c9aa5230505455cb20c3fd5cd1c9ce2",
+        { rows: sw.v2.sel.map(x => Object.assign({}, x, { atc07z: z, __state: "modified" })),
+          aae011: api.store.oper.aae011 });
+      ElMessage.success(msg);
+      v2Load(sw.v2.page, sw.v2.pageSize);
+    } catch (e) { ElMessage.error(e.message); }
+    sw.v2.busy = false;
+  }
+
   // ── ⑦b 工资实发 P5 银行报盘+P8 费用清单消费面 (283 批 T4; 旧 tddae_cont.js
   //    doExpot :125-215/openDialog :98-124) ──
   async function tddaeExport() {  // P5 旧 doExpot :125-215: 前置双门+8 分支 FileDownLoadServlet2
@@ -856,10 +1098,209 @@
               note="doView6(tddd_dialog_compute.js:360-373)→tddd_dialog_view4 只读窗: tc93Store_view4_grid REQ-0f4468ee 同号直用·atb930 过滤·aae002>=当年01 预置(I028 P19·单299)">
               <el-button plain @click="vwOpen('v4')">扣税明细</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算" page="td/d/d tddd_cont(弹窗)" area="月费用结算" btn="结算工作窗"
+              note="旧 tddd 主面 btn_confirm「月费用结算」(tddd_cont.js:22/:207-259)开 tddd_dialog_compute「工资社保结算」窗——单301 T3 窗面补挂(P6/P7/P8/P10/P11/P16/P17+P20·I028); stl 区直调键维持(P3 合并形态并存)">
+              <el-button type="primary" plain @click="swOpen">结算工作窗</el-button>
+            </wb-dsf-tip>
           </el-form-item>
         </el-form>
         <pre class="log" v-if="stl.log">{{ stl.log }}</pre>
         <div class="kv">核对提交只置 atc93p='0'(已核对), 结算确认才置 atc93g='1'(已结算落账+折子扣款)</div>
+
+        <!-- ②a' 结算工作窗 (单301 T3·I028 P6/P7/P8/P10/P11/P16/P17+P20·旧 tddd_dialog_compute) -->
+        <el-dialog v-model="sw.dlg" title="工资社保结算" width="1400px" top="2vh">
+          <el-form inline size="small" label-width="110px">
+            <el-form-item label="结算单元名称"><el-input v-model="sw.form.atb931" disabled style="width:160px"/></el-form-item>
+            <el-form-item label="单位名称"><el-input v-model="sw.form.aab004" disabled style="width:180px"/></el-form-item>
+            <el-form-item label="单位编号"><el-input v-model="sw.form.aab00a" disabled style="width:120px"/></el-form-item>
+            <el-form-item label="协议类别"><el-input v-model="sw.form.atb904" disabled style="width:90px"/></el-form-item>
+            <el-form-item label="协议签订日期"><el-input v-model="sw.form.atb905" disabled style="width:110px"/></el-form-item>
+            <el-form-item label="协议开始日期"><el-input v-model="sw.form.atb906" disabled style="width:110px"/></el-form-item>
+            <el-form-item label="协议终止日期"><el-input v-model="sw.form.atb907" disabled style="width:110px"/></el-form-item>
+            <el-form-item label="是否提前开票"><el-input v-model="sw.form.atb934" disabled style="width:90px"/></el-form-item>
+            <el-form-item label="开票类别"><el-input v-model="sw.form.atb935" disabled style="width:90px"/></el-form-item>
+            <el-form-item label="结算方式"><el-input v-model="sw.form.atb90ad" disabled style="width:90px"/></el-form-item>
+            <el-form-item label="是否代发工资"><el-input v-model="sw.form.atb90y" disabled style="width:90px"/></el-form-item>
+            <el-form-item label="代发情况"><el-input v-model="sw.form.atb90aa" disabled style="width:90px"/></el-form-item>
+            <el-form-item label="工资发放日"><el-input v-model="sw.form.atb90ab" disabled style="width:90px"/></el-form-item>
+            <el-form-item label="公民身份号码"><el-input v-model="sw.q.aac002" style="width:150px" @keyup.enter="swLoad(1)"/></el-form-item>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="结算单元信息" btn="查询"
+              note="旧 btn_query(tddd_dialog_compute.js:29 connect/:515-543 queryTc93): jsid_aac002 行过滤(空省略)+atb930/atc931/atc937 固定·aae00b asc; 合计条三键【不含】aac002(queryTc93 :535-537)→/wb/settle-sums 绑参端点(旧 getValueByHql 直拼 hql 同语义)">
+              <el-button type="primary" :loading="sw.busy" @click="swLoad(1)">查询</el-button>
+            </wb-dsf-tip>
+            <span style="font-size:11px;color:#909399">单元信息码表转译不复刻(299 先例族)·显示原始值</span>
+          </el-form>
+          <div style="margin:2px 0 6px;font-weight:600;font-size:13px">工资社保公积金结算信息(本次结算中会包含社保报减和公积金报减失败的人员，本月仍需结算社保和公积金费用)</div>
+          <div style="margin-bottom:8px">
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="工资社保结算信息" btn="提取上月工资"
+              note="旧 jsid_getsygz(tddd_dialog_compute.js:31 connect/:546-569 doGet): PKG_费用结算.PRC_提取上月工资 4参(atb930/atc931/atc937/aae011)→「提取成功！」(I028 P6·单301)">
+              <el-button type="primary" :loading="sw.busy" @click="swGet">提取上月工资</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="工资社保结算信息" btn="工资信息导入"
+              note="旧 jsid_import doImport(tddd_dialog_compute.js:309-325)→tddd_dialog_imp 导入弹窗——新端 P9 ③合并已裁决=tddg 页签 /import/sys tc95_bp 通道承接(08册 row17), 弹窗面不另做">
+              <el-button disabled>工资信息导入</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="工资社保结算信息" btn="保存"
+              note="旧 btn_save(tddd_dialog_compute.js:28 connect/:256-269 doSave): 选行门「无可操作数据！」→REQ-3e6d4df5 save 整行 UPDATE TC93→「保存成功！」; 网格可编辑列 atc93ad/atc93x(旧 rowEdit singleClickEdit→新常驻输入件=形制差异申报); ⭐单301 run2 实弹定谳: 该 REQ 候选序首 store=v_ab01_tb90_tb93Store(视图), 缺省解析=UPDATE 视图 PG 拒→已显式传 store=tc93Store_grid(旧面 getDS().save() 自带网格 ds 身份, 全站普查仅此一处中招)(I028 P10·单301)">
+              <el-button type="primary" :loading="sw.busy" @click="swSave">保存</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="工资社保结算信息" btn="备注"
+              note="旧 btn_bz doView2(tddd_dialog_compute.js:38 connect/:304-317)→tddd_dialog_bz「月费用结算备注信息」窗: TC93_BZ 备注表 增/改/删(tc93_bzStore rowSetName=TC93_BZ 独立表 pk=id 亲读·单301 自勘勘正原误记 TC93 备注列; REQ-ebb32353 查+REQ-87d607c7 存)(I028 P16·单301)">
+              <el-button @click="sw.bz.dlg = true; bzLoad()">备注</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="工资社保结算信息" btn="保险补差明细"
+              note="旧 jsid_bxmx doView4(tddd_dialog_compute.js:40 connect/:332-345)→tddd_dialog_view2「保险补差明细」窗: tc07Store REQ-6fc94fb9 查+PRC_批量不予补退 ×3+REQ-9c9aa523 存(I028 P17·单301)">
+              <el-button @click="sw.v2.dlg = true; v2Load(1)">保险补差明细</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="工资社保结算信息" btn="保险补缴明细"
+              note="旧 jsid_bxbjmx doView5→tddd_dialog_view3 只读窗(I028 P18·单299 已实施)=vwOpen('v3') 同件承接">
+              <el-button plain @click="vwOpen('v3')">保险补缴明细</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="工资社保结算信息" btn="扣税明细"
+              note="旧 jsid_ksmx doView6→tddd_dialog_view4 只读窗(I028 P19·单299 已实施)=vwOpen('v4') 同件承接; 保险差异说明键旧侧 js:36 display='none' 隐藏(P21 ⑥死面结案)不渲染">
+              <el-button plain @click="vwOpen('v4')">扣税明细</el-button>
+            </wb-dsf-tip>
+          </div>
+          <el-table :data="sw.rows" size="small" border :height="tH(380)" v-loading="sw.busy"
+            highlight-current-row @current-change="r => sw.sel = r ? [r] : []">
+            <el-table-column v-for="(c, i) in SW_COLS" :key="i" :prop="c" :min-width="c === 'atc93ad' || c === 'atc93x' ? 120 : 100">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ SW_LABELS[c] || zh(c) }}</div>
+                  <div v-if="(SW_LABELS[c] || zh(c)) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+              <template #default="{ row }">
+                <el-input v-if="c === 'atc93ad' || c === 'atc93x'" v-model="row[c]" size="small" style="width:110px"/>
+                <span v-else>{{ row[c] }}</span>
+              </template>
+            </el-table-column>
+          </el-table>
+          <wb-pager :page="sw.page" :page-size="sw.pageSize" :total="sw.total" @change="(p, s) => swLoad(p, s)"/>
+          <div style="text-align:center;color:#409eff;font-size:13px">本次转款合计：{{ sw.sum.bf }};本次实发工资总额：{{ sw.sum.z1 }}</div>
+          <template #footer>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="底部键区" btn="提交结算清单"
+              note="旧 jsid_submit doSubmit(tddd_dialog_compute.js:34 connect/:179-204): PRC_生成费用清单 6参 第4参=atc931·lb='1'→「提交成功！」(I028 P7·单301)">
+              <el-button type="primary" :loading="sw.busy" @click="swFee('1')">提交结算清单</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="底部键区" btn="撤销结算清单"
+              note="旧 btn_cancle doCancle(tddd_dialog_compute.js:39 connect/:206-231): 同 proc lb='2'→「撤销成功！」(I028 P8·单301)">
+              <el-button type="warning" plain :loading="sw.busy" @click="swFee('2')">撤销结算清单</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="底部键区" btn="删除费用结算"
+              note="旧 btn_delete doDel(tddd_dialog_compute.js:42 connect/:232-249): PRC_撤销结算 4参→「删除成功！」=I028 P5 已由 stl 区「取消结算」settleRun(true) 承接, 窗内键=同函数复用(桥单144 改接)">
+              <el-button type="warning" plain :loading="stl.busy" @click="settleRun(true)">删除费用结算</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="底部键区" btn="结算"
+              note="旧 btn_confirm doConfirm(tddd_dialog_compute.js:18 connect/:419): PRC_费用结算 5参→「结算成功！」=I028 P4 已由 stl 区「结算确认」settleRun(false) 承接, 窗内键=同函数复用">
+              <el-button type="primary" :loading="stl.busy" @click="settleRun(false)">结算</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="底部键区" btn="结算信息修改"
+              note="旧 btn_view doView(tddd_dialog_compute.js:19 connect/:56-74): 单选门「请选择一条工资结算信息！」→tddd_dialog_view5「工资详细信息」窗(I028 P11·单301)">
+              <el-button plain @click="swView">结算信息修改</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_compute" area="底部键区" btn="费用清单"
+              note="旧 btn_view1 doView1(tddd_dialog_compute.js:24 connect/:75-134)=I028 P12 已由 stl 区费用清单 feelistOpen 承接(283 批), 窗内键=同函数复用">
+              <el-button plain @click="feelistOpen('tddd', null)">费用清单</el-button>
+            </wb-dsf-tip>
+            <el-button @click="sw.dlg = false">关 闭</el-button>
+          </template>
+        </el-dialog>
+
+        <!-- ②a'-1 工资详细信息窗 (I028 P11·旧 tddd_dialog_view5: 64 可编辑+9 只读 form) -->
+        <el-dialog v-model="sw.v5.dlg" title="工资详细信息" width="1180px" top="3vh">
+          <el-form inline size="small" label-width="130px">
+            <el-form-item v-for="(f, i) in V5_FIELDS" :key="f.k + i" :label="f.l">
+              <el-input v-model="sw.v5.row[f.k]" :disabled="!!f.ro" style="width:130px"/>
+            </el-form-item>
+          </el-form>
+          <template #footer>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view5" area="工资详细信息" btn="保存"
+              note="旧 btn_save(view5.js:7 connect/:21-47 doSave): 无修改「数据没有修改！」→REQ-c952dec9 save→PKG_费用结算.PRC_单笔重新结算[atc930]→「提交成功！」(I028 P11·单301)">
+              <el-button type="primary" :loading="sw.v5.busy" @click="v5Save">保存</el-button>
+            </wb-dsf-tip>
+            <el-button @click="sw.v5.dlg = false">关 闭</el-button>
+          </template>
+        </el-dialog>
+
+        <!-- ②a'-2 月费用结算备注信息窗 (I028 P16·旧 tddd_dialog_bz: atc931+aae013 2 列) -->
+        <el-dialog v-model="sw.bz.dlg" title="月费用结算备注信息" width="1100px" top="6vh">
+          <div style="margin-bottom:8px">
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_bz" area="备注信息" btn="新增"
+              note="旧 btn_add(bz.js:8 connect/:34-50 doAdd): 修改态门「请先保存再新增!」→addRow{atc931,atb930,atc937,aae100:'1'}(I028 P16·单301)">
+              <el-button type="primary" @click="bzAdd">新增</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_bz" area="备注信息" btn="保存"
+              note="旧 btn_save(bz.js:9 connect/:51-63): REQ-87d607c7 save(增/改)→「保存成功」(I028 P16·单301)">
+              <el-button type="primary" :loading="sw.bz.busy" @click="bzSave">保存</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_bz" area="备注信息" btn="删除"
+              note="旧 btn_del(bz.js:10 connect/:64-80 doDel): 单选门「请先选择一条信息!」+confirm「是否确定删除该项目？」→deleteSelectedRows+save=物理 DELETE TC93_BZ 行(旧系统忠实行为·铁律8 改造清单候选申报)(I028 P16·单301)">
+              <el-button type="danger" plain :loading="sw.bz.busy" @click="bzDel">删除</el-button>
+            </wb-dsf-tip>
+          </div>
+          <el-table :data="sw.bz.rows" size="small" border :height="tH(300)" v-loading="sw.bz.busy"
+            highlight-current-row @current-change="r => sw.bz.sel = r ? [r] : []">
+            <el-table-column prop="atc931" label="工资所属年月" width="140"/>
+            <el-table-column min-width="700">
+              <template #header><div>备注<div style="font-size:11px;color:#909399;font-weight:400">aae013</div></div></template>
+              <template #default="{ row }"><el-input v-model="row.aae013" size="small"/></template>
+            </el-table-column>
+          </el-table>
+          <template #footer><el-button @click="sw.bz.dlg = false">关 闭</el-button></template>
+        </el-dialog>
+
+        <!-- ②a'-3 保险补差明细窗 (I028 P17·旧 tddd_dialog_view2: tc07Store 21 列+五键) -->
+        <el-dialog v-model="sw.v2.dlg" title="保险补差明细" width="1300px" top="3vh">
+          <el-form inline size="small">
+            <el-form-item label="姓名"><el-input v-model="sw.v2.q.aac003" style="width:110px"/></el-form-item>
+            <el-form-item label="公民身份号码"><el-input v-model="sw.v2.q.aac002" style="width:150px"/></el-form-item>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view2" area="保险补差明细" btn="查询"
+              note="旧 btn_query(view2.js:8 connect/:18-25 doQuery): REQ-6fc94fb9·aae002=atc931+atb930 固定+form_1 条件·atc900 desc(I028 P17·单301)">
+              <el-button type="primary" :loading="sw.v2.busy" @click="v2Load(1)">查询</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view2" area="保险补差明细" btn="重置"
+              note="旧 btn_reset(view2.js:9 connect/:27-31 doReset): form reset+网格清空不重查(照抄)">
+              <el-button @click="v2Reset">重置</el-button>
+            </wb-dsf-tip>
+            <el-button @click="sw.v2.dlg = false">关闭</el-button>
+          </el-form>
+          <el-table :data="sw.v2.rows" size="small" border :height="tH(360)" v-loading="sw.v2.busy"
+            @selection-change="r => sw.v2.sel = r">
+            <el-table-column type="selection" width="36"/>
+            <el-table-column v-for="c in V2_COLS" :key="c" :prop="c" min-width="90">
+              <template #header>
+                <div style="line-height:1.15;padding:1px 0">
+                  <div>{{ zh(c) }}</div>
+                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                </div>
+              </template>
+            </el-table-column>
+          </el-table>
+          <wb-pager :page="sw.v2.page" :page-size="sw.v2.pageSize" :total="sw.v2.total" @change="(p, s) => v2Load(p, s)"/>
+          <div style="margin-top:8px">
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view2" area="保险补差明细" btn="批量不予补退"
+              note="旧 btn_plbt(view2.js:10 connect/:33-48 doPlbt): PRC_批量不予补退[atb930,atc931,'1']→「提交成功！」(I028 P17·单301)">
+              <el-button type="primary" :loading="sw.v2.busy" @click="v2Flag('1')">批量不予补退</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view2" area="保险补差明细" btn="批量回退"
+              note="旧 btn_plht(view2.js:11 connect/:50-65 doPlht): 同 proc flag='2'→「撤销成功！」(I028 P17·单301)">
+              <el-button type="warning" plain :loading="sw.v2.busy" @click="v2Flag('2')">批量回退</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view2" area="保险补差明细" btn="删除手工补退信息"
+              note="旧 btn_del(view2.js:12 connect/:67-82 doDel): 同 proc flag='3'→「删除成功！」(I028 P17·单301)">
+              <el-button type="danger" plain :loading="sw.v2.busy" @click="v2Flag('3')">删除手工补退信息</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view2" area="保险补差明细" btn="确认"
+              note="旧 btn_confirm(view2.js:14 connect/:84-99 doConfirm): 选行门「请至少选择一条数据!」→atc07z='9' REQ-9c9aa523 save→「保存成功!」(I028 P17·单301)">
+              <el-button type="success" :loading="sw.v2.busy" @click="v2Set('9', '保存成功!')">确认</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view2" area="保险补差明细" btn="回退"
+              note="旧 btn_back(view2.js:15 connect/:101-116 doBack): atc07z='0' 同 REQ save→「撤销成功!」(I028 P17·单301)">
+              <el-button plain :loading="sw.v2.busy" @click="v2Set('0', '撤销成功!')">回退</el-button>
+            </wb-dsf-tip>
+          </div>
+        </el-dialog>
 
         <!-- ②b 费用清单窗 (283 批 T2/T3·旧 tddd_dialog: iframe 报表 bdeb761c + 三键) -->
         <el-dialog v-model="fl.dlg" :title="fl.side === 'tddd' ? '费用清单' : '费用清单(只读)'" width="960px" top="4vh">
@@ -1266,6 +1707,9 @@
       return { tab, salary, step, batchRows, onPick, run, stl, settleUnits, settleRun,
         fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
         vw, vwOpen, vwLoad, vwReset, V3_COLS, V4_COLS, // I028 P18/P19 只读明细双窗(单299 池②)
+        sw, SW_COLS, SW_LABELS, V5_FIELDS, V2_COLS, // I028 结算工作窗族(单301 T3)
+        swOpen, swLoad, swSave, swGet, swFee, swView, v5Save,
+        bzLoad, bzAdd, bzSave, bzDel, v2Load, v2Reset, v2Flag, v2Set,
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,

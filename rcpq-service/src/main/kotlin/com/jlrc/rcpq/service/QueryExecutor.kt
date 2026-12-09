@@ -12,7 +12,13 @@ import org.springframework.stereotype.Component
  *
  * 过滤参数（在交互码解析出的 store 上）：
  *   { "<列名>": 值 }                      → 等值
- *   { "<列名>__like": "xx" }              → 前缀模糊(LIKE 'xx%')
+ *   { "<列名>__like": "xx" }              → 包含模糊(LIKE '%xx%'; 单301 T1.1 回旧形——旧
+ *                                            DataStore.js:178 like='%v%' 包含, 299 批误作前缀
+ *                                            已勘正)
+ *   { "<列名>__rlike": "xx" }             → 前缀模糊(LIKE 'xx%'; 单301 T1.1 新增操作符——旧
+ *                                            DataStore.js:174 rlike='v%' 前缀, 299 批 rlike→like
+ *                                            收敛在 like=前缀时恰等值, like 回包含后须独立通道,
+ *                                            挂点 money.js aab004/azba aac003·aac002 已迁移)
  *   { "<列名>__in": "a,b,c" }             → 值域 IN(逗号分值, 按列类型绑定, 上限 50;
  *                                            桥单 120 T6: tdbd/tdad/tdae 三页查询域
  *                                            收敛旧域用——旧 doQuery 硬条件 atb911 in(...) 的
@@ -26,11 +32,11 @@ import org.springframework.stereotype.Component
  *   { "__f{i}c/__f{i}o/__f{i}v": ... }    → 组合条件第 i 行(列/操作/值), i 从 0;
  *   { "__join": "and"|"or" }              → 组合条件行间关系(缺省 and), 整组括号后与
  *                                          快捷条件按 AND 外层结合
- *                                          操作集 eq/ne/like(仅字符串列)/gt/ge/lt/le,
+ *                                          操作集 eq/ne/like/rlike(仅字符串列)/gt/ge/lt/le,
  *                                          值按列 jdbcType 分型绑定, 上限 10 行
  *   { "__fx": JSON [{c,o,v}...] }         → 固定过滤组(单299 池②·A45 扩围): 旧页 doQuery
  *                                          硬拼/活过滤(zzz011=经办/atb911 in 值域/aae100='1')
- *                                          的绑参承接通道——列白名单+操作白名单(eq/ne/like/
+ *                                          的绑参承接通道——列白名单+操作白名单(eq/ne/like/rlike/
  *                                          gt/ge/lt/le/in/nin)+值绑参(I064 P5 禁直拼红线),
  *                                          每行直入 where 与快捷/组合条件 AND 结合, 行数上限
  *                                          同 MAX_ADV_ROWS; 前端 fixed 配置驱动, 用户不可清
@@ -79,7 +85,17 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                     }
                 }
                 key.endsWith("__like") -> {
+                    // 单301 T1.1: like 回旧形包含 '%v%'(旧 DataStore.js:178; 299 批前缀实现勘正)
                     val col = key.removeSuffix("__like")
+                    if (validCols.containsKey(col) && isStringType(validCols[col]!!.jdbcType) && value.isNotEmpty()) {
+                        where += "${col} LIKE ?"
+                        args += "%$value%"
+                    }
+                }
+                key.endsWith("__rlike") -> {
+                    // 单301 T1.1 新增: rlike=前缀 'v%'(旧 DataStore.js:174; 299 批 rlike→like 收敛
+                    // 在 like=前缀期恰等值, like 回包含后前缀挂点走此独立通道)
+                    val col = key.removeSuffix("__rlike")
                     if (validCols.containsKey(col) && isStringType(validCols[col]!!.jdbcType) && value.isNotEmpty()) {
                         where += "${col} LIKE ?"
                         args += "$value%"
@@ -99,7 +115,10 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
             val meta = p["c"]?.let { validCols[it] }
             val op = p["o"]; val v = p["v"]
             if (meta != null && !v.isNullOrEmpty()) {
-                if (op == "like" && isStringType(meta.jdbcType)) advConds += "${p["c"]} LIKE ?" to "$v%"
+                // 单301 T1.1: like=包含 '%v%'; rlike=前缀 'v%'(均仅字符串列, 同旧 DataStore.js
+                // :174/:178 STR 分支语义)
+                if ((op == "like" || op == "rlike") && isStringType(meta.jdbcType))
+                    advConds += "${p["c"]} LIKE ?" to (if (op == "like") "%$v%" else "$v%")
                 else OPS[op]?.let { advConds += "${p["c"]} $it ?" to typedValue(meta, v) }
             }
         }
@@ -109,7 +128,8 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
         }
 
         // 固定过滤组(单299 池②·A45 扩围): 每行直入 where(AND 结合)——旧页硬拼/活过滤逐行
-        // 对位; in/nin 同 __in 语义, like 仅字符串列, 值绑参零直拼
+        // 对位; in/nin 同 __in 语义, like/rlike 仅字符串列(单301 T1.1: like=包含/rlike=前缀),
+        // 值绑参零直拼
         fxParts.forEach { (frag, fa) ->
             where += frag
             fa.forEach { args += it }
@@ -172,7 +192,8 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                         if (vals.isNotEmpty()) out += (if (op == "nin") "$col NOT IN (" else "$col IN (") +
                             vals.joinToString(",") { "?" } + ")" to vals.map { typedValue(meta, it) }
                     }
-                    "like" -> if (isStringType(meta.jdbcType)) out += "$col LIKE ?" to listOf<Any>("$v%")
+                    "like" -> if (isStringType(meta.jdbcType)) out += "$col LIKE ?" to listOf<Any>("%$v%")
+                    "rlike" -> if (isStringType(meta.jdbcType)) out += "$col LIKE ?" to listOf<Any>("$v%")
                     "nn" -> out += "$col IS NOT NULL" to emptyList<Any>()
                     else -> ops[op]?.let { out += "$col $it ?" to listOf<Any>(typedValue(meta, v)) }
                 }

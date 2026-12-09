@@ -2,7 +2,7 @@
    (tdga 所得税/tdgb 社保参数/tdgc 报减异动期/tdgg 平均工资/tdgh 最低工资/tdgi 超龄退休/
    tdgf 个人信息更新/tdgj 险金户) + 单位族 3(azaa 维护/azab 变更/azad 查询) +
    协议申请族 3(tdaa 新签/tdab 续签终中止/tdac 变更申请)——docs/legacy/角色界面清单/审批.md 逐键。
-   通道(零新增后端): 查询=GET REQ-Q→QueryExecutor(等值+前缀, 区间参数不生效 tip 注明);
+   通道(零新增后端): 查询=GET REQ-Q→QueryExecutor(等值+模糊·单301: like=包含/rlike=前缀, 区间参数不生效 tip 注明);
    保存=REQ update 通道(rows 整行, UpdateExecutor 元数据白名单); tdaa 暂存/提交审核=
    tdaaService.doSave/doCommit(网关专用路由); tdab 续签=tdabService.doContinue;
    同步结算单元名称=/proc PKG_SYNCHR_UPDATE.PRC_变更结算单元名称(069 移植);
@@ -603,7 +603,7 @@
                 <el-input v-model="st.grids[k][p.idx].form[c]" style="width:110px"/>
               </el-form-item>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="查询"
-                note="GET REQ-Q→QueryExecutor 等值+前缀(10 行/页)">
+                note="GET REQ-Q→QueryExecutor 等值+模糊(单301: like=包含/rlike=前缀)(10 行/页)">
                 <el-button type="primary" :loading="st.grids[k][p.idx].busy" @click="loadG(k, null, null, p.idx)">查询</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip v-if="!cfg.noAdd" :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="新增"

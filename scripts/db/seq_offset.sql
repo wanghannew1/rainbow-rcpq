@@ -298,3 +298,11 @@ SELECT setval('seq_tc09_atc090', GREATEST((SELECT COALESCE(last_value,0) FROM se
 -- (255 preflight 自愈范式·探针已实测执行 RESTART, 此处补册=重建库后重跑脚本同效)。
 SELECT setval('seq_tc8m_atc8m0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc8m_atc8m0),
     (SELECT COALESCE(max(atc8m0),0)::bigint FROM tc8m), 10000001), true);
+
+-- 20261210 单301批(T3 结算窗族 bz 键实弹前自勘两连中之一): seq_tc93_bz_id=3424 落后表内
+-- max(id)=3480(Oracle TC93_BZ count=491 max_id=3480·序列 SEQ_TC93_BZ_ID last_number=3484,
+-- work/ddcp301/ora_tc93bz_id301.log 实拍)——工资社保结算窗「备注说明」新增键(REQ-87d607c7
+-- →TC93_BZ INSERT)首插即撞 pk。TC93_BZ 键域 ~3500 极小 → 1e7 地板(全库惯例·防两库撞号)。
+-- 不回落式抬段(幂等)。
+SELECT setval('seq_tc93_bz_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc93_bz_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM tc93_bz), 10000001), true);

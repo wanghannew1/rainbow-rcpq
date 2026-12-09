@@ -107,7 +107,9 @@
     f: t.preset ? { col: t.preset.col, val: t.preset.val === "@curYm" ? curYm() : t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1'; 299: bt atc931/dag ksny @curYm=旧 resetForm/page_init 预填当前月, 用户可清)
     fv: {}, // fields 专用输入面(299): {col: 值} — unit 下拉/month/text
     adv: { join: "and", rows: [] }, filterable: [] }; });  // f=快捷条件; adv=高级组合条件(join=and/or); allCols=物理全池(显示/字段勾选), filterable=store 元数据白名单(过滤下拉, 防元数据缺列静默空转)
-  const OPS = { eq: "等于", ne: "不等于", like: "前缀", gt: "大于", ge: "大于等于", lt: "小于", le: "小于等于" };
+  // 操作符标签(单301 T1.1: like 回旧形=包含 %v%, 新增 rlike=前缀 v%——旧 DataStore.js
+  // :174/:178 两形; rlike 进下拉+条件导入白名单)
+  const OPS = { eq: "等于", ne: "不等于", like: "包含", rlike: "前缀", gt: "大于", ge: "大于等于", lt: "小于", le: "小于等于" };
 
   // page 参数接 QueryExecutor 原生分页(10 行/页, 主键升序); wb-pager 标准件翻页
   // 条件装配抽件(295 T3): 查询与导出共用同条件(导出=同 store 同条件→同结果行语义)
@@ -315,7 +317,9 @@
   function azbaSearch() {
     if (!azba.q) { ElMessage.warning("先输入姓名/身份证前缀"); return; }
     azba.busy = true;
-    const params = {}; params[azba.field + "__like"] = azba.q;
+    // 单301 T1.1: 迁 __rlike——旧 QS ac01 config(QuickSearchConfig.xml :21)=aac003/aac002
+    // LIKE '?%' 前缀; 299 批挂 __like 在 like=前缀期恰等值, like 回包含后须独立通道
+    const params = {}; params[azba.field + "__rlike"] = azba.q;
     api.iquery("REQ-azba_cont-ac01Store-Query", params).then(r => {
       azba.rows = r.rows || [];
       azba.row = azba.rows.length ? Object.assign({}, azba.rows[0]) : null;

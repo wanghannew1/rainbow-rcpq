@@ -211,7 +211,8 @@
   // ── 299 池② 查询面四件(A45 扩围宿主面·同参双侧行集对拍见 T3 探针) ──
   // I122 P7: tdcaw tab2 导入查询面(doQuery :90-94 verbatim)——fixed aae100='1' and atc06z='0'
   // (createCondition 第二参直拼串→__fx nn? 非也: 等值件绑参承接); form_2 五条件(aac002 eq/
-  // aac003 like〔sqlopera:'like'=%v% 包含→新前缀=有意差异〕/atc061 eq/aae002 eq/atc06z eq
+  // aac003 like〔sqlopera:'like'=%v% 包含=旧同款·单301 T1.1 like 回旧形前系有意差异已勘正〕
+  // /atc061 eq/aae002 eq/atc06z eq
   // 〔与 fixed atc06z='0' AND 相乘=恒收敛死件如实照抄〕); grid 23 cells(JSP :61-85 verbatim);
   // resetForm2 :69-73=仅清条件不重查(照抄)。
   // I120 P6: tdcbi 主面 TC05(doQuery :43-52)——六条件(aae002/aac003/aac002/aab004 标准四件
@@ -222,7 +223,8 @@
   // 条件 aae002/aac003/aac002/qs_atb930; grid 8 named cells(JSP :79-88); 无重置键(旧面同);
   // validate 无 required 项=门不可达照抄。
   // I030 P16-P21: tddx 历史查询弹窗(doQuery :107-113)——七条件(atb931/aab004/aac003/aac002
-  // sqlopera:'like'=包含→新前缀=有意差异 + aae114 ac11DATA 码表〔JS :1-19 verbatim 0=未确认/
+  // sqlopera:'like'=包含=旧同款·单301 T1.1 like 回旧形前系有意差异已勘正〔JSP :42/:48/:56/:62
+  // 实锚〕 + aae114 ac11DATA 码表〔JS :1-19 verbatim 0=未确认/
   // 1=已确认·源级锚可译〕+ aae036 '>='/'<+'); grid 23 cells(JSP :100-124 verbatim);
   // doReset :102-106=清条件+清网格不重查; 删除(doDel :15-44·物理 DELETE=铁律8 §五池)/打印两键
   // (doPrint :46-70/doPrint1 :72-100·reportId 10fdedb7/0d265e32=报表引擎池 P12/P15 宿主键面
@@ -396,7 +398,7 @@
                 <el-input v-model="q.tc06.aae002" clearable placeholder="6 位" style="width:110px" @keyup.enter="q06Load(1)"/>
               </el-form-item>
               <wb-dsf-tip menu="专项(按需)" :page="t.page" area="tab2 导入查询面" btn="查询"
-                note="旧 doQuery tdcaw_cont.js :90-94: fixed aae100='1' and atc06z='0' 直拼串→__fx 绑参承接; 姓名 like 包含→新前缀=有意差异; REQ-tdcaw_cont-tc06Store-query 同号直用; 是否锁定下拉与 fixed '0' AND 相乘=恒收敛死件如实照抄(旧件不删)">
+                note="旧 doQuery tdcaw_cont.js :90-94: fixed aae100='1' and atc06z='0' 直拼串→__fx 绑参承接; 姓名 like 包含=旧同款(单301 T1.1 like 回旧形; 前系有意差异已勘正); REQ-tdcaw_cont-tc06Store-query 同号直用; 是否锁定下拉与 fixed '0' AND 相乘=恒收敛死件如实照抄(旧件不删)">
                 <el-button type="primary" size="small" :loading="q.tc06.busy" @click="q06Load(1)">查询</el-button>
               </wb-dsf-tip>
               <el-button size="small" @click="q06Reset()">重置</el-button>
@@ -541,7 +543,7 @@
             <el-date-picker v-model="tdx.d2" type="date" value-format="YYYY-MM-DD" style="width:130px"/>
           </el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金(27)" page="td/d/x tddx_cont" area="历史查询弹窗" btn="查询"
-            note="旧 doQuery tddx_dialog_query.js: 四文本件 sqlopera 缺省 eq(实为 like 包含语义·新前缀=有意差异)+aae114 eq+aae036 ge/lt(旧 <+ 客户端+1 天→新 lt(d2+1day) 同形); REQ-470a33091c684a4b80e2f943a8297c44/td04Store_L 同号直用; 码表 aae114 0=未确认/1=已确认(tddx_dialog_query.js:1-19 ds4 源级锚)">
+            note="旧 doQuery tddx_dialog_query.js: 四文本件 sqlopera:'like'=包含(JSP :42/:48/:56/:62 实锚·单301 T1.1 like 回旧形后=旧同款)+aae114 eq+aae036 ge/lt(旧 <+ 客户端+1 天→新 lt(d2+1day) 同形); REQ-470a33091c684a4b80e2f943a8297c44/td04Store_L 同号直用; 码表 aae114 0=未确认/1=已确认(tddx_dialog_query.js:1-19 ds4 源级锚)">
             <el-button type="primary" size="small" :loading="tdx.busy" @click="tdxLoad(1)">查询</el-button>
           </wb-dsf-tip>
           <el-button size="small" @click="tdxReset()">重置</el-button>

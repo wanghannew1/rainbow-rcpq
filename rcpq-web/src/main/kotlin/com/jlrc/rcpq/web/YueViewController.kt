@@ -60,7 +60,9 @@ class YueViewController(private val jdbc: JdbcTemplate) {
      *  299 批 I107 P3: aac002/aac003 行级过滤域补挂(旧 tdcbj_cont.js doQuery :12-24
      *  createCondition("form_1") 五条件含姓名/身份证——JSP :59-:68 renderType aac003/aac002
      *  亲读; 旧 transport 本=REQ-1758dc2da+tj0c2Store, 新侧保持专建端点最小扩参, 值一律
-     *  绑参(I064 P5 红线), 条件空省略=旧 createCondition 空值不进条件同保守面)。 */
+     *  绑参(I064 P5 红线), 条件空省略=旧 createCondition 空值不进条件同保守面)。
+     *  单301 T1.2: LIMIT 500 帽撤除=旧形回位——旧 REQ-1758dc2da 无行数帽(全量 6697 可达,
+     *  回执 300 §八#7 候办改回旧形裁定), 语义忠实铁律; 299 批帽系自加保守面勘正。 */
     @GetMapping("/tj0c2")
     fun tj0c2(@RequestParam ym: String, @RequestParam aaa030: Long,
               @RequestParam aaa020: String,
@@ -73,7 +75,7 @@ class YueViewController(private val jdbc: JdbcTemplate) {
         if (!aac003.isNullOrBlank()) { where += "aac003=?"; args += aac003 }
         return jdbc.queryForList(
             "SELECT * FROM tj0c2 WHERE ${where.joinToString(" AND ")} " +
-                "ORDER BY atc900 NULLS LAST LIMIT 500",
+                "ORDER BY atc900 NULLS LAST",
             *args.toTypedArray())
     }
 }

@@ -133,7 +133,8 @@
   // REQ-376802645ecf424583ec804a52ef92f6+tb97Store_1 同号直用; 固定 aae011=经办(:23 硬拼
   // verbatim→__fx 绑参·桥单136 收敛面同语义); 条件: aae036_b ge(:11 进页预填当前日)·
   // aae036_e lt+(JSP :54 meta sqlopera'<+'→DataStore.js:203-205 vts+86400000 再'<'=
-  // 客户端 +1day 同义转译)·aab004 rlike(STR 'v%' 前缀·DataStore.js:166-170 → __like 同形);
+  // 客户端 +1day 同义转译)·aab004 rlike(STR 'v%' 前缀·DataStore.js:166-170 → __rlike
+  // 单301 T1.1: like 已回包含 %v% 旧形, 前缀挂点迁独立 rlike 通道);
   // order atb970 asc(:26 verbatim→sort/order)。旧重置=page_init :9-12 双日期回填当前日。
   const aq = reactive({ d1: "", d2: "", aab004: "", rows: [], busy: false,
     page: 1, total: 0, pageSize: 10 });
@@ -152,7 +153,7 @@
     try {
       const r = await api.iquery("REQ-376802645ecf424583ec804a52ef92f6", Object.assign({
         store: "tb97Store_1", sort: "atb970", order: "asc",
-        __fx: JSON.stringify(fx), aab004__like: aq.aab004,
+        __fx: JSON.stringify(fx), aab004__rlike: aq.aab004,
         page: String(aq.page), pageSize: String(aq.pageSize) }));
       aq.rows = r.rows || []; aq.total = r.totalCount || 0;
       arrivals.value = aq.rows; // 认领池/删除键共用行源(与 /wb/arrivals 面同消费)
@@ -444,7 +445,7 @@
         <el-form-item label="派遣单位名称"><el-input v-model="aq.aab004" style="width:160px"/></el-form-item>
         <el-form-item>
           <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="查询条件" btn="查询"
-            note="doQuery(tdly_cont.js:21-36): REQ-376802645 同号直用·aae011=经办固定(__fx 绑参)·aae036 区间('<+'→+1day 同义转译)·aab004 前缀 like(rlike STR 'v%' 同形)·atb970 asc">
+            note="doQuery(tdly_cont.js:21-36): REQ-376802645 同号直用·aae011=经办固定(__fx 绑参)·aae036 区间('<+'→+1day 同义转译)·aab004 前缀 rlike(STR 'v%'·单301 T1.1 回旧形分形)·atb970 asc">
             <el-button type="primary" :loading="aq.busy" @click="arrLoad(1)">查询</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="查询条件" btn="重置"

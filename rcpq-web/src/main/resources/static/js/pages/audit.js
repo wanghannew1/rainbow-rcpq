@@ -27,7 +27,7 @@
    报增报减退费族), 尾链 TB91 盖章(atb912 恒'3'——PRM_ATB912 死参)。
    行级单笔审核按 ATB911 路由子页弹窗(数据实证: PG tb91 存量 11/13/14/20/21/23/25/26;
    23=员工终止走 PRC_员工终止审核_批量(单键=旧单件 PRC_员工终止审核 等价), 不在分派器)。
-   查询腿 = GET /interaction/{REQ...-Q} → QueryExecutor 等值+前缀 LIKE(page 10 行/页);
+   查询腿 = GET /interaction/{REQ...-Q} → QueryExecutor 等值+模糊 LIKE(单301: like=包含/rlike=前缀; page 10 行/页);
    日期区间参数旧端为 aae036 起止对, 等值通道不生效——tip 注明。
    子页弹窗保存逐键对齐审批.md: doNew/doCbSh/doJbbg/doRenewAll/doJsdy(状态机 8 方法路由)+
    tc90Store-Save(update 通道)+PRC_员工终止审核_批量(+12 单笔走分派器=PRC_协议续签审核等价)。
@@ -158,7 +158,7 @@
     for (const [k, v] of Object.entries(o || {})) if (v !== "" && v != null) u.set(k, v);
     return u.toString();
   }
-  /** 查询腿: GET /interaction/{REQ-Q} → QueryExecutor(等值+前缀, 10 行/页) */
+  /** 查询腿: GET /interaction/{REQ-Q} → QueryExecutor(等值+模糊·单301: like=包含/rlike=前缀, 10 行/页) */
   async function iquery(code, params) {
     const q = qs(params);
     return api.get("/interaction/" + encodeURIComponent(code) + (q ? "?" + q : ""));
@@ -715,7 +715,7 @@
         </el-form>
         <el-form inline size="small">
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询条件" btn="查询"
-            note="GET REQ-tdbd_cont-tb91Store-Q→QueryExecutor 等值+前缀(V_TC90_TB91); 查询域收敛旧域 atb911 in(20,21,23,25,26,27) order by atc900(旧 tdbd_cont.js:493); 提交经办日期起止为区间参数, 等值通道暂不生效">
+            note="GET REQ-tdbd_cont-tb91Store-Q→QueryExecutor 等值+模糊(单301: like=包含/rlike=前缀)(V_TC90_TB91); 查询域收敛旧域 atb911 in(20,21,23,25,26,27) order by atc900(旧 tdbd_cont.js:493); 提交经办日期起止为区间参数, 等值通道暂不生效">
             <el-button type="primary" :loading="st.busy" @click="load()">查询</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询条件" btn="清空条件" note="新系统辅助键">

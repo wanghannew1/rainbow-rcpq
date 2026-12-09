@@ -78,7 +78,7 @@
 
 **子弹窗群**（键件 grep：sm=9=3键＋6表单件；bz=3；view5=2；view2=8；view1/3/4=3/3/4 只读件族）：
 - **sm 说明维护**：id_close／id_save→doSave（sm.js:16）／id_save_1→doSaveDw（:19）；qs_atb931 onSelect→Jsdy（:20）/onClear→clrJsdy（:21）；aa04Store＋v_ab01_tb90_tb93Store REQ-322f3f60… Q＋REQ-fea6979c… save→**AA04 清单说明**。
-- **bz 备注**：btn_add「请先保存再新增！」(:37)／btn_save／btn_del；tc93_bzStore REQ-ebb32353…（:21/:30）＋REQ-87d607c7…（:54/:75）→**TC93 备注列**。
+- **bz 备注**：btn_add「请先保存再新增！」(:37)／btn_save／btn_del；tc93_bzStore REQ-ebb32353…（:21/:30）＋REQ-87d607c7…（:54/:75）→**TC93 备注列**（**单301 勘正：实=TC93_BZ 独立表 pk=id**〔rowSetName=...T.TC93_BZ 亲读〕·③.9b）。
 - **view1 保险差异说明**（只读）：tc07_listStore REQ-93a59903…（:19）。
 - **view2 保险补差明细**：8 connect（query/reset/close/plbt批量不予补退/plht批量回退/del删除手工补退/confirm/back）；tc07Store REQ-6fc94fb9…（:24）＋REQ-9c9aa523… save（:110/:127）「保存成功！」/「撤销成功！」＋**PRC_批量不予补退** ×3（:38/:60/:82）→AC10 补退标记。
 - **view3 保险补缴明细**（只读）：v_ac10_tc90Store REQ-a21339fb…（:19）。
@@ -112,6 +112,8 @@
 > 费用清单窗族合计不单报（-3）、P18-P19 归 A45 查询面批次不占本页申报额（-2），15-3-2=10。
 > 183 验收 §三裁定：不立总账行；P12-P15→二阶段报表引擎池候选（M15/M22 族）、P18-P19→A45 批次、
 > 其余 8 项→修正波候选批次，追踪=③.9 file:line＋00-总表状态列。
+> **单301 批（2026-12-10）随动**：其余 8 项（P6/P7/P8/P10/P11/P16/P17/P20）已实施候验出池
+> （§③.9b·回执 302· salary.js 结算工作窗族＋bz 窗＋v2 窗＋view5＋/wb/settle-sums）＝**余 (a) 1（P2 止步立档维持）**。
 
 | # | 功能 | 旧键［旧·代码锚］ | 新键［新·代码锚］ | 类型 | 判定 |
 |---|---|---|---|---|---|
@@ -120,21 +122,21 @@
 | P3 | 开结算工作窗 | 月费用结算 btn_confirm 主面［:22/:207-259］ | （合并入 P4 直调，无独立开窗键） | ③合并 | 旧「开窗→窗内结算」两段并新一段＝(b) 桥单144 改接备案（R128/R129） |
 | P4 | 结算落账 | 结算 btn_confirm（compute）［compute.js:31/:419, PRC_费用结算 5参］ | 结算确认 settleRun(false)［salary.js:332-335→/proc :77-80］ | ①直映 | 一致（bc09 腿B 全列 diff）；(b) R124/R128 |
 | P5 | 删除结算 | 删除费用结算 btn_delete（compute）［:41/:232-255, PRC_撤销结算 4参］ | 取消结算 settleRun(true)［salary.js:336-339→/proc :77］ | ①直映 | 一致（已确认门＋清欠门＋物理删忠实）；(b) R125/R129 |
-| P6 | 提取上月工资 | jsid_getsygz［:32/:546-569, PRC_提取上月工资 4参］ | 无前端（/proc 在册 TdExtractProc TdSettleLegs.kt:294） | ④旧有新无 | **缺口申报候二阶段**（07册 row7 一致=proc 级）；(c)-无死面，缺口挂账 |
-| P7 | 提交结算清单 | jsid_submit［:40/:179-204, PRC_生成费用清单 lb=1 第4参 atc931］ | 无前端（/proc 在册 TdGenFeeListProc :327） | ④旧有新无 | **缺口申报候二阶段**（07册 row8 结构性修正一致=proc 级，发现5） |
-| P8 | 撤销结算清单 | btn_cancle［:39/:206-231, 同 proc lb=2］ | 无前端（同上） | ④旧有新无 | **缺口申报候二阶段**（R127） |
+| P6 | 提取上月工资 | jsid_getsygz［:32/:546-569, PRC_提取上月工资 4参］ | swGet→PRC_提取上月工资 {atb930,atc931,atc937,aae011}［salary.js 结算工作窗族·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·守卫门文案 verbatim 实弹＋克隆行 aae214='0' 落库·§③.9b） |
+| P7 | 提交结算清单 | jsid_submit［:40/:179-204, PRC_生成费用清单 lb=1 第4参 atc931］ | swFee('1')→PRC_生成费用清单 6 参［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·aae214='1'＋TB96 头插拔实拍·§③.9b） |
+| P8 | 撤销结算清单 | btn_cancle［:39/:206-231, 同 proc lb=2］ | swFee('2')→同 proc lb='2'［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·aae214 回'0'＋删头 atb960 实拍·§③.9b） |
 | P9 | 工资信息导入 | jsid_import（compute）→imp 弹窗 doImport［imp.js:18-52, tc95_bp→PRC_工资导入提交 5参 一段式］ | tddg 标签 导入 Excel＋提交［salary.js:108-124/:125-137, /import/sys/tc95_bp＋同名 proc］ | ③合并 | 通道同链归并（08册 row17 一致，R163；怪癖 DELETE+INSERT 忠实 R059）；(b) |
-| P10 | 结算行内编辑保存 | btn_save（compute）［:30/:256-269, REQ-3e6d4df5 save UPDATE TC93］ | 无 | ④旧有新无 | **缺口申报候二阶段**（TC93 行内编辑面缺） |
-| P11 | 单笔重新结算窗 | 结算信息修改 btn_view→view5［:33/:56-74；view5.js:11/:18/:21 REQ save＋PRC_单笔重新结算］ | 无前端（/proc 在册 TdSettleMisc.kt:671） | ④旧有新无 | **缺口申报候二阶段** |
+| P10 | 结算行内编辑保存 | btn_save（compute）［:30/:256-269, REQ-3e6d4df5 save UPDATE TC93］ | swSave→REQ-3e6d4df5 store=tc93Store_grid 显式［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·⭐候选序视图 store 坑 run2 实弹定谳＝显式 store 修复·常驻输入件形制差异申报·§③.9b） |
+| P11 | 单笔重新结算窗 | 结算信息修改 btn_view→view5［:33/:56-74；view5.js:11/:18/:21 REQ save＋PRC_单笔重新结算］ | swView/v5Save→REQ-c952dec9＋PRC_单笔重新结算［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·v5 无修改取内层文案申报·§③.9b） |
 | P12 | 费用清单窗（确认/撤销/说明＋报表） | 费用清单 btn_view1→tddd_dialog［:32/:75-134；dialog.js:44/:40/:51 三键＋报表 iframe reportId=bdeb761c…（:113）］ | 无 | ④旧有新无 | **缺口申报候二阶段**；报表 iframe 依赖入**二阶段报表引擎池候选**（同 M15/M22 族，12册 §10.5 形态） |
 | P13 | 费用清单确认 | jsid_comfirm（dialog）［dialog.js:44/:64-100, confirm 文案 ：79＋lb=1→TB96/TB9A 联动］ | 无（随 P12） | ④旧有新无 | 缺口随 P12；(b) 07册 row8 发现5 结构性修正已裁决 |
 | P14 | 费用清单撤销 | jsid_cancle（dialog）［:40/:35-62, aae314 过月门＋TC8V 冲减门＋lb=2 第4参 aae002］ | 无（随 P12） | ④旧有新无 | 缺口随 P12；(b) R127（垫付/清欠双门） |
 | P15 | 清单说明维护 | id_qd→sm［dialog.js:51/:24-34；sm.js:16/:19/:20-21, AA04］ | 无（随 P12） | ④旧有新无 | 缺口随 P12 |
-| P16 | 备注 | 备注 btn_bz→bz［compute.js:39/:304-317；bz.js:37/:54-75, TC93 备注列］ | 无 | ④旧有新无 | **缺口申报候二阶段** |
-| P17 | 保险补差明细（含批量不予补退） | jsid_bxmx→view2［compute.js:40/:332-345；view2.js 8 connect＋PRC_批量不予补退 ×3 :38/:60/:82＋REQ-9c9aa523 :110/:127, AC10］ | 无前端（/proc 在册 TdSettleMisc.kt:706） | ④旧有新无 | **缺口申报候二阶段** |
+| P16 | 备注 | 备注 btn_bz→bz［compute.js:39/:304-317；bz.js:37/:54-75, **单301 勘正：TC93_BZ 独立表**（原记「TC93 备注列」系误·tc93_bzStore rowSetName=...T.TC93_BZ pk=id 亲读）］ | bz 三键→REQ-ebb32353 查＋REQ-87d607c7 存［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·seq_tc93_bz_id 地板抬段＋增改删全链实弹·物理删=铁律8 候选·§③.9b） |
+| P17 | 保险补差明细（含批量不予补退） | jsid_bxmx→view2［compute.js:40/:332-345；view2.js 8 connect＋PRC_批量不予补退 ×3 :38/:60/:82＋REQ-9c9aa523 :110/:127, AC10］ | v2 窗→REQ-6fc94fb9＋REQ-9c9aa523＋PRC_批量不予补退 flag 三态［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·flag 三态实弹＋flag 守卫 aae214·§③.9b） |
 | P18 | 保险补缴明细（只读） | jsid_bxbjmx→view3［:41/:346-359, REQ-a21339fb］ | salary.js tddb 页签 bxbjmx 弹窗（REQ-a21339fb 同号只读明细） | ④旧有新无→**已实施候验**（299 批） | 已实施候验（299 批摘池·清册 P18 行随动） |
 | P19 | 扣税明细（只读） | jsid_ksmx→view4［:42/:360-373, REQ-0f4468ee］ | salary.js tddb 页签 ksmx 弹窗（REQ-0f4468ee 同号只读明细） | ④旧有新无→**已实施候验**（299 批） | 已实施候验（299 批摘池·清册 P19 行随动） |
-| P20 | 合计条 | 查询合计 sum(atc93bf/atc93z1)［compute.js:528-530］ | 无 | ④旧有新无 | 展示件缺口（随 P6-P8 批次） |
+| P20 | 合计条 | 查询合计 sum(atc93bf/atc93z1)［compute.js:528-530］ | GET /wb/settle-sums［WorkbenchController 承接·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·新端点申报＋三键不含 aac002 行过滤同旧·§③.9b） |
 | P21 | 保险差异说明 | jsid_bxsm［connect :37 活但 js:36 display='none' 隐藏］ | 无 | ⑥旧死新无 | **(c) 死面结案**（静态 js:36＋运行时探针 hidden_confirmed 双证） |
 | P22 | 结算信息维护 | jsid_mod［compute.jsp 零元素＋connect :38 注释死］ | 无 | ⑥旧死新无 | **(c) 死面结案**（双锚＋运行时 absent_confirmed） |
 | P23 | 个人欠费窗 | grqf［grqf.js:29 调 PRC_GRQF 不存在＋全库零引用］ | 无 | ⑥旧死新无 | **(c) 死面结案**（菜单文档风险清单 2 同判） |
@@ -161,8 +163,22 @@ P7×1＋P8×1＋P9×1＋P10×1＋P11×1＋P12×1＋P16×1＋P17×1＋P18×1＋P1
 - **P8（I033 键位）消费面随动**：见 I033 ③.9b——②⑦两侧复用同一 feelistOpen（side=tddd/tddae 分叉仅 aab004_1＋atb930 取数源）。
 - **实弹**：probe_ddcp283 run15/16 幂等双跑 VERDICT PASS（48 PASS+12 CMP-OK：S 链 P13 确认态 TB96 头+TC93 六件套九行+TC05 联动双侧 CMP/P14 双门三态/P15 AA04 双页签写读/O 链 8091 重放对称含 O08 P5 恒死实拍 8 支）；norm283 真跑+pg-only 双 PASS 4/4（ddcp257_norm 血统）；smoke_fee283 run4 33/33；三绿 284 前缀全鲜（work/284_e2e_*.log）。
 
+### ③.9b 单301 批结算工作窗族落定（2026-12-10，回执 302）——P6/P7/P8/P10/P11/P16/P17/P20 八行清池·窗族全键实弹
+
+- **宿主**：salary.js 结算工作窗族（sw 状态群·swLoad/swLoadForm/swGet/swSave/swView/v5Save/swFee/bzLoad/bzAdd/bzSave/bzDel/v2 窗族/settle-sums）。**实弹探针**＝work/ddcp301/probe301_settle.py run5 全绿（S0 重入自清→R1-R6 读面→F1 roster 夹具〔roster 零行形制=297 先例〕→W1 P6→W2 P10→W3 P11→W6 P7→G1 守卫门→W7 P8→F2b/F3b tc07 夹具→W4 P17 v2 件→W5 P16 bz 三键→S9 终清场＋八表 sweep 全零＋现月真实行守恒 2=2；勘 B 数字当场 tee＝probe301_settle_run3/4/5.log）。
+- **P6 提取上月工资＝落定**：swGet→PRC_提取上月工资 {atb930,atc931,atc937,aae011}（守卫 aae214='1' 计数＋prevYm 克隆＋新 atc930 走 seq＋尾调 feeSettle）——确认态守卫门「月费用清单已确认，无法提取上月工资」verbatim 实弹（probe G1 appCode=-1 文案逐字）。⭐**run2 课**：tc07 夹具前置于 P6 被 feeSettle 补退链消费（补退计算清场重建 ds30 atc07z='0' 行＝「后端实现全写集」认知课）→探针夹具次序恒行=tc07 夹具移至 P8 后（aae214 回'0' 后 flag 守卫同时成立）。
+- **P7/P8 生成/撤销费用清单＝落定**：swFee('1'/'2')→PRC_生成费用清单 6 参 lb 分形——'1' 支 aae214='1,1' 落库＋**TB96 头插拔实拍**（W6p head=1·atb960=10000051 seq 键·P8 删头按 atb960 TdSettleLegs.kt:243·W7p 回 0）；⭐**tb96 月份键勘正＝aae002 numeric**（:123 COUNT 与 :186-187 dup-UPDATE WHERE 键实锚——勘A 勘正：:185 系绑参行非键行）·atb931=结算单元名称（head['atb931']=tb93.atb931 直插 :170·实拍「吉林省林业科学研究院U」）＝**勘正本批 pre-compaction「tb96 月份列=atb931 varchar」误记**（run3 读 0 系探针读错列非头未插·P7 插→P8 删终态净）。
+- **P10 保存＝落定＋⭐全站唯一候选序视图 store 坑**：swSave→REQ-3e6d4df5 **显式传 store=tc93Store_grid**——run2 实弹定谳：缺 store 参时候选序（interactions.json REQ-3e6d4df5 stores 首支=v_ab01_tb90_tb93Store）经 metadataRegistry 解析=V_AB01_TB90_TB93 视图→UpdateExecutor UPDATE 视图→PG「cannot update view」=HTTP 500（work/ddcp301/w2_view500_repro301.log＝app301.log :25586-:25596 抽件·勘A 复现盘档）；旧面 getDS().save() 自带网格 ds 身份故无此病。**全站普查**＝无 store 参 rows-POST 面 34 REQ（salary/approval/audit/query 四页 grep＋xa-metadata.json 候选序×meta 表静态全查）仅此一处候选[0]=视图，余 33 面全落物理表。常驻输入件=形制差异申报（旧 rowEdit singleClickEdit）；updated=1 落库 atc93ad=999.99（run3-5 三轮复现）。
+- **P11 单笔重新结算＝落定**：swView 单选门→v5Save→REQ-c952dec9〔tc93Store_view5 候选[0]=TC93 自然解析·无 store 参安全面〕＋PRC_单笔重新结算 [atc930]——updated=1＋重算后 atc93aa=atc93x=888.88 落库面如实记（roster 零行金额全 0 形下单笔重算语义）·**v5 无修改取内层文案**＝有意差异申报（旧 view5.js :21-:47 外层门文案 vs 新内层）。
+- **P16 备注＝落定＋⭐TC93_BZ 独立表勘正**：bz 三键→REQ-ebb32353（读腿）＋REQ-87d607c7（存腿）＝增/改/删全链实弹（W5a generatedPks=['10000003']→W5b 改→W5c 物理删 pg_after=0）。⭐勘正：本册 ②.2/③.9 原记「TC93 备注列」系误——tc93_bzStore rowSetName=com.neusoft.lemis.apps.entities.baseDB.T.TC93_BZ＝**独立表 pk=id 流水号**（tddd_dialog_bz.js doAdd addRow{atc931,atb930,atc937,aae100:'1'} 无主键＋doQuery atb930+aae100='1' order id desc＋doDel 逻辑删后保存链亲读）；PG tc93_bz 14 列＋TC93_BZ 实体 @GeneratedValue(SEQUENCE,"SEQ_TC93_BZ_ID")。**seq_tc93_bz_id 地板抬段**＝scripts/db/seq_offset.sql 单301 段（原 last_value=3424<max(id)=3480 撞 pk 实弹防〔255 课 seq_tc95 同族〕·GREATEST 不回落式·已执行=10000001；Oracle 键域实拍 count=491/max_id=3480/SEQ_TC93_BZ_ID last_number=3484·work/ddcp301/ora_tc93bz_id301.log）。**申报**：bz 物理删=铁律8 改造清单候选＋pageSize 200 一次性拉取（旧分页形制收窄）。
+- **P17 保险补差明细＝落定**：v2 窗→REQ-6fc94fb9 读腿（tc07Store→TC07）＋REQ-9c9aa523 v2Set 整行 modified（atc07z 置'9' updated=1）＋PRC_批量不予补退 **flag 三态实弹**——flag'1' '0'→'9'（ds30·pg_z=90123458:9,90123459:0）·flag'2' '9'→'0' 反向·flag'3' 物理删 datasource='10' 行（旧忠实·90123459 消失 ds30 残 1 行）；flag 守卫「该月第一次工资已确认」aae214='1' 计数＝P8 后施行（run2 课同 P6）。
+- **P20 合计条＝落定（新端点申报）**：GET /wb/settle-sums（WorkbenchController 承接）{atb930,atc931,atc937}——三键不含 aac002 行过滤（旧 queryTc93 :535-537 同）·实测 10062.28/6000.0 vs PG SUM 10062.28/6000.00 全等（BigDecimal compareTo 语义 scale 无涉·铁律3）。**有意差异申报**＝旧前端合计条直算 vs 新服务端绑参端点。
+- **窗内复用承接申报**：P4/P5（窗头 结算/删除费用结算 两键复用主面 settleRun 直调 proc）、P9（工资信息导入 disabled=tddg 页签承接·08册 row17）、bxbjmx/ksmx（窗内明细双键复用 299 批只读弹窗件）＝不另立新面。
+- **G1 守卫门＋真实月守恒**：确认态 P6 拒门文案逐字命中；40807@202611 真实行 2 行 S0/S9 前后等值零扰动。
+
 ## ④ 判定（完整句，每句回指③.9）
 - 〔299 批回执 300：②P18/P19 已实施摘池＝2 行（bxbjmx/ksmx 只读明细弹窗）〕
+- 〔**单301 批回执 302：③.9b 结算窗族八行已实施摘池**＝P6/P7/P8/P10/P11/P16/P17＋P20（extractPriorMonth/genFeeList/piliangBuyubuitui proc 在册＋REQ 交互通道三件＋/wb/settle-sums 新端点·probe301_settle run5 全绿）——④类 15 行余 (a) 1（P2 止步立档维持）＋已实施 14〕
 
 1. 旧主面「查询/清空条件」两键在新侧收窄为结算单元下拉（P1）——通道通路替换，59 列单元网格浏览
    面暂缺，随 A45 查询面批次候二阶段；「导出应发花名册」的下载面（tddd_export_hmc）暂缺（P2），
@@ -173,6 +189,8 @@ P7×1＋P8×1＋P9×1＋P10×1＋P11×1＋P12×1＋P16×1＋P17×1＋P18×1＋P1
    （P10）、单笔重新结算窗（P11）、保险补差明细含批量不予补退（P17）——**后端 /proc 全在册而前端
    零挂**，合计缺口申报候二阶段；费用清单窗整族（P12-P15，含 AA04 说明维护与报表 iframe）同缺，
    其报表面入二阶段报表引擎池候选。
+   **【单301 补记】**上句六件（P6/P7/P8/P10/P11/P17）＋P16/P20 全部落定出池（③.9b）——
+   前端零挂状态终结·本判定句历史原貌保留。
 4. tddd imp 一段式导入通道（P9）已归并至新 tddg 标签同链（08册 row17 一致，R163）。
 5. 旧死件五件（P21-P25）新侧不接线=忠实，全部 (c) 死面结案——其中 mod/grqf/tc93_check 与菜单
    文档风险清单同判，双锚（静态＋运行时/零引用）在案。

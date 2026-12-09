@@ -823,6 +823,21 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             "db_ym" to jdbcTemplate.queryForObject("SELECT to_char(now(),'yyyyMM')", String::class.java))
     }
 
+    /** 结算窗合计条(单301 T3·I028 P20): 旧 tddd_dialog_compute.js queryTc93 :535-537 查后合计
+     *  =getValueByHql("select sum(nvl(atc93bf,0)),sum(nvl(atc93z1,0)) from TC93 where
+     *  atc931=? and atc937='?' and atb930=?")——三键合计【不含】 aac002 行过滤(queryTc93 的
+     *  aac002 只进行集条件不进合计)=旧语义忠实; nvl→COALESCE 同形。读面零写。 */
+    @GetMapping("/settle-sums")
+    fun settleSums(@RequestParam atb930: Long, @RequestParam atc931: String,
+                   @RequestParam atc937: String): Map<String, Any?> {
+        val r = jdbcTemplate.queryForList(
+            "SELECT COALESCE(SUM(COALESCE(atc93bf,0)),0) AS bf, COALESCE(SUM(COALESCE(atc93z1,0)),0) AS z1 " +
+                "FROM tc93 WHERE atc931=?::numeric AND atc937=? AND atb930=?",
+            atc931.toBigDecimal(), atc937, atb930)
+        val m = r.firstOrNull() ?: emptyMap()
+        return mapOf("bf" to m["bf"], "z1" to m["z1"])
+    }
+
     /** 银行报盘导出 8 分支(283 批 T4 P5; 旧 tddae_cont.js doExpot :125-215 specialExport2→
      *  FileDownLoadServlet2): 前置双门=isempty>0 拒/!bbb002 拒(旧前端 :137-144·新端前端同形),
      *  本端点按 bbb2(=前端 bbb002.substr(0,2) 产物)选支, 分支表(user 实文 :178-:210 逐字):

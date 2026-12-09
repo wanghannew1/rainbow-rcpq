@@ -43,7 +43,7 @@ WB.ui = WB.ui || {};
   function wb(path, body) { return body === undefined ? get("/wb" + path) : post("/wb" + path, body); }
   /** 交互网关行编辑保存(整行提交) */
   function interaction(code, body) { return post("/interaction/" + encodeURIComponent(code), body); }
-  /** 交互网关查询腿(GET → QueryExecutor 等值+前缀, 10 行/页); 桥单 071 审核台 */
+  /** 交互网关查询腿(GET → QueryExecutor 等值+模糊(单301: like=包含/rlike=前缀), 10 行/页); 桥单 071 审核台 */
   function iquery(code, params) {
     const u = new URLSearchParams();
     for (const [k, v] of Object.entries(params || {})) if (v !== "" && v != null) u.set(k, v);
