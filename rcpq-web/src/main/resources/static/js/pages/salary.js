@@ -122,8 +122,11 @@
       fl.dlg = true;
     } catch (e) { ElMessage.error(e.message); }
   }
-  function feelistChannel() {  // 旧 iframe 通道参数串(tddd_dialog.js :111/tddae_dialog.js :21)
-    const base = "/Report-ResultAction.do?reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac" +
+  function feelistChannel() {  // 287 批接线(286 验收裁定① R2=M22 正选): 旧 iframe 通道参数串(tddd_dialog.js :111/tddae_dialog.js :21)
+    // 转实调 M22 静态复刻路由 /wb/report-pilot/static(参数 reportId/atb930/atc931/atc937/atc932/aae002 原样传·
+    // reportId 为旧通道映射登记参数·新端该支路由即 bdeb761c 定义转译件);
+    // aab004_1 面按现状呈报注记维持(M22 不含参数面板=已申报分歧①⑨·旧 tddd 侧 :111 多 aab004_1=(1,2)/tddae :21 无)
+    const base = "/wb/report-pilot/static?reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac" +
       `&atb930=${fl.unit}&atc931=${fl.atc931}&atc937=${fl.atc937}&atc932=${fl.atc932}&aae002=${fl.aae002}`;
     return fl.side === "tddd" ? base + "&aab004_1=(1,2)" : base;  // tddd 侧多 aab004_1(:111·tddae :21 无)
   }
@@ -609,11 +612,15 @@
             单元 {{ fl.unit }} · 费用年月 {{ fl.atc931 }} · 次第 {{ fl.atc937 }} · 结算月 {{ fl.aae002 }}
             <span v-if="fl.side === 'tddd'">(写面三键)</span><span v-else>(tddae 只读·旧 tddae_dialog 无三键)</span>
           </div>
-          <!-- R2 报表通道候裁占位区(183 验收 §三池候选口径·禁静默失踪): iframe 实挂待 R2 报表引擎裁决,
-               参数串先实组装展示=通道可达性候选方案呈报 -->
-          <div style="border:1px dashed #dcdfe6;padding:8px;background:#fafafa">
-            <div style="font-size:12px;color:#909399;margin-bottom:4px">报表通道(R2 候裁·参数串实组装): <code>{{ feelistChannel() }}</code></div>
-            <div style="font-size:12px;color:#909399">reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac · 候选: M15 服务端渲染直出 / M22 报表引擎桥接(183 验收 §三)</div>
+          <!-- 287 批接线(286 验收裁定① R2=M22 正选): 候裁占位区转 /wb/report-pilot/static 实挂 iframe
+               (参数原样传·M15 保留样例不进生产·旧 Report-ResultAction 通道随旧端退役注记留档);
+               aab004_1 面呈报注记维持=M22 不含参数面板(已申报分歧①⑨) -->
+          <div style="border:1px solid #dcdfe6;padding:8px;background:#fafafa">
+            <div style="font-size:12px;color:#909399;margin-bottom:4px">报表通道(R2 已裁 M22 静态复刻·287 批接线): <code>{{ feelistChannel() }}</code></div>
+            <div style="font-size:12px;color:#909399;margin-bottom:4px">reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac(旧通道映射登记参数·新端=该定义转译件) · 旧 Report-ResultAction 通道随旧端退役(M15 样例 /wb/report-pilot/proxy 保留作对照不进生产)</div>
+            <div style="font-size:12px;color:#909399" v-if="fl.side === 'tddd'">aab004_1=(1,2) 旧参数面板面呈报注记维持: M22 不含参数面板(已申报分歧①⑨·旧 tddd_dialog.js :111)</div>
+            <iframe data-wb="feelist-frame" :src="feelistChannel()" style="width:100%;height:560px;border:1px solid #ebeef5;background:#fff"
+                    title="费用清单报表(bdeb761c·M22 静态复刻)"></iframe>
           </div>
           <template #footer>
             <template v-if="fl.side === 'tddd'">

@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""283 批·费用清单窗族+银行报盘 前端只读冒烟(浏览器级·playwright·零写操作)。
+"""283 批初版+287 批接线扩展·费用清单窗族+银行报盘 前端只读冒烟(浏览器级·playwright·零写操作)。
 断言面: ②check 页签 费用清单键(P12 入口)+无单元拒「请选择一条数据。」verbatim(旧 doView1 :78)/
-选单元开窗=ElDialog 费用清单+R2 通道占位参数串(reportId=bdeb761c+aab004_1=(1,2))+写面三键(确认/
-撤销/说明维护)+说明维护子窗双页签(通用配置/单位个性化·P15 入口·iquery 只读)/⑦tddae 银行报盘
-P5 活键(281 disabled→283 活)+费用清单 P8 键活+两键无选择拒 verbatim+alert 随动注记(「本批不派」
-旧文摘除)/wb-dsf-tip 两页签计数(7+8)+悬停漂浮/查询腿 iquery 200/wire500=0/无 pageerror。
+选单元开窗=ElDialog 费用清单+**287 接线=M22 通道实挂**(code 呈报=/wb/report-pilot/static 参数串
+reportId=bdeb761c+aab004_1=(1,2)+iframe data-wb=feelist-frame 实调 static 路由 200+渲染行数与
+单元 tc93 数据一致)+写面三键(确认/撤销/说明维护)+说明维护子窗双页签(通用配置/单位个性化·P15
+入口·iquery 只读)/⑦tddae 银行报盘 P5 活键+费用清单 P8 键活+两键无选择拒 verbatim/wb-dsf-tip
+两页签计数(7+8)/查询腿 iquery 200/wire500=0/无 pageerror。
 零写: 不点 确认/撤销/保存(写面=探针 S/O 链已实弹)。
-输出: EXIT 0=全过。日志重定向 work/ddcp283/smoke_fee283_runN.log。"""
-import sys
+输出: EXIT 0=全过。日志重定向 work/ddcp287/smoke_fee287_runN.log。"""
+import sys, re, subprocess, os
 from playwright.sync_api import sync_playwright
 
 NEW = "http://localhost:8080"
@@ -29,13 +30,15 @@ with sync_playwright() as p:
     b = p.chromium.launch(headless=True)
     ctx = b.new_context(viewport={"width": 1780, "height": 1150})
     pg = ctx.new_page()
-    errors, wire5, iq = [], [], []
+    errors, wire5, iq, static_hits = [], [], [], []
     pg.on("pageerror", lambda e: errors.append(str(e)[:200]))
     def _resp(r):
         if r.status >= 500:
             wire5.append(f"{r.status} {r.url[:120]}")
         if "/interaction/" in r.url and r.request.method == "GET":
             iq.append(r.url[:160])
+        if "/wb/report-pilot/static" in r.url:
+            static_hits.append((r.status, r.url[:170]))
     pg.on("response", _resp)
 
     # ══ ②check 页签: 费用清单窗族 ══
@@ -76,10 +79,18 @@ with sync_playwright() as p:
     code_txt = dlg.locator("code").first.inner_text() if dlg.locator("code").count() else ""
     step("M6_channel_param_str",
          "reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac" in code_txt and "aab004_1=(1,2)" in code_txt
-         and "Report-ResultAction.do" in code_txt, code_txt[:150])
-    step("M7_report_placeholder_zone",
-         "R2 候裁" in dlg.inner_text() and "M15" in dlg.inner_text() and "M22" in dlg.inner_text(),
-         "占位区+候选 M15/M22 注记=禁静默失踪")
+         and "/wb/report-pilot/static?" in code_txt and "Report-ResultAction.do" not in code_txt,
+         code_txt[:150])
+    frame_el = dlg.locator("iframe[data-wb='feelist-frame']").first
+    step("M7_channel_wired_m22",
+         "R2 已裁 M22" in dlg.inner_text() and "M15" in dlg.inner_text() and frame_el.is_visible()
+         and "/wb/report-pilot/static" in (frame_el.get_attribute("src") or ""),
+         "287 接线=占位区转 static 路由实挂 iframe+M15 保留样例注记")
+    # 接线断言①: static 路由实调用(200)——iframe 加载即打路由(行数一致性断言见 M14·数据驱动置月后)
+    pg.wait_for_timeout(2000)
+    step("M7b_static_route_called_200",
+         len(static_hits) >= 1 and static_hits[0][0] == 200,
+         f"static 路由调用={static_hits[:2]}")
     for label in ["费用清单确认", "撤销确认", "费用清单说明维护", "关 闭"]:
         bb = dlg.locator("button", has_text=label).first
         step(f"M8_footer_btn_{label}", bb.is_visible(), "")
@@ -101,6 +112,45 @@ with sync_playwright() as p:
     pg.wait_for_timeout(400)
     dlg.locator("button", has_text="关 闭").first.click()
     pg.wait_for_timeout(400)
+
+    # ══ 287 接线断言②: iframe 渲染行数与单元 tc93 数据一致(数据驱动=开窗读参数→无数月则置有数月重开)
+    def _q(sql):
+        return subprocess.run(["psql", "-h", "localhost", "-U", "rcpq", "-d", "rainbow_rcpq", "-t", "-A", "-c", sql],
+                              capture_output=True, text=True,
+                              env={**os.environ, "PGPASSWORD": "rcpq_dev"}).stdout.strip()
+    ok14, detail14 = False, "参数串解析失败"
+    btn_fl.click(); pg.wait_for_timeout(2500)
+    code_txt = dlg.locator("code").first.inner_text() if dlg.locator("code").count() else ""
+    m = re.search(r"atb930=(\d+)&atc931=(\d+)&atc937=(\d+)", code_txt)
+    if m:
+        atb930, atc931, atc937 = m.groups()
+        exp = _q(f"SELECT count(*) FROM tc93 WHERE atb930={atb930} AND atc931={atc931} "
+                 f"AND atc932={atc931} AND atc937='{atc937}'")
+        if exp == "0":  # 该月无数据→查该单元最近有数月, 关窗置年月选择器重开(数据驱动)
+            ym2 = _q(f"SELECT max(atc931) FROM tc93 WHERE atb930={atb930}")
+            if ym2.isdigit() and len(ym2) == 6:
+                dlg.locator("button", has_text="关 闭").first.click(); pg.wait_for_timeout(400)
+                minp = body.locator(".el-form-item").filter(has_text="费用年月").first.locator("input").first
+                minp.click(); pg.wait_for_timeout(300)
+                minp.fill(f"{ym2[:4]}-{ym2[4:]}")
+                pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
+                btn_fl.click(); pg.wait_for_timeout(2500)
+                code_txt = dlg.locator("code").first.inner_text()
+                m = re.search(r"atb930=(\d+)&atc931=(\d+)&atc937=(\d+)", code_txt)
+                if m: atb930, atc931, atc937 = m.groups()
+                exp = _q(f"SELECT count(*) FROM tc93 WHERE atb930={atb930} AND atc931={atc931} "
+                         f"AND atc932={atc931} AND atc937='{atc937}'")
+        if m and exp.isdigit() and int(exp) > 0:
+            fl_frame = dlg.frame_locator("iframe[data-wb='feelist-frame']")
+            rendered = fl_frame.locator("table tr").evaluate_all(
+                "rows => rows.filter(r => { const t = r.querySelectorAll('td');"
+                " return t.length >= 20 && /^\\d+$/.test(t[0].textContent.trim()); }).length")
+            ok14 = int(rendered) == int(exp)
+            detail14 = f"单元 {atb930}/{atc931} iframe 渲染数据行={rendered} vs tc93 实数={exp}"
+        else:
+            detail14 = f"该单元无有数月可驱动(atb930={m.group(1) if m else '?'})"
+    step("M14_wired_frame_rows_match", ok14, detail14)
+    dlg.locator("button", has_text="关 闭").first.click(); pg.wait_for_timeout(400)
 
     # ══ ⑦tddae 页签: P5/P8 活键 ══
     pg.goto(NEW + "/?tab=salary&sub=tddae", wait_until="networkidle", timeout=60000)
