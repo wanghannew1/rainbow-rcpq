@@ -73,22 +73,22 @@
 | ④真缺口 | P12 | **主面 store 视图域**（v_ab01_tb90_tb93Store_L 联查：atb930/atb931/atb90aa/atb90ae/aab00e/atb906/atb90t 列域；新侧 TB90 裸表 7 列＝**store 错挂根因行**） | TB90 直查 | 真缺口（缺陷申报同 §一） |
 | ④真缺口 | P13 | 选行带出 doCheckSelect（connect :30＋:38-55 atb90ae 三支/atb90aa 两支推算） | 无 | 真缺口 |
 | ④真缺口 | P14 | doConfirm 六道闸（:116-175 六门+文案×2+form_2 带出） | 无（仅「先选结算单元行」「先勾选员工」自创门） | 真缺口 |
-| ④真缺口 | P15 | 弹窗 AA90 acb208='0' 门（:82-89）＋tc90 列表条件区间串/16 列（:65/:139）＋后三步链（导出保存 flag='0' :108＋生成名头 :120＋specialExport2 :137＝**三 proc 未移植**）＋「模板细项存在变动」提示 :105 | 无 | 真缺口（导出族主行；池① 候） |
-| ④真缺口 | P16 | btn_excel「导出全部工资名册」整链（隐藏但连接活双证齐：connect :21＋display:none :20＋doExcel :157-305；flag='1' 全量；8 列 tc90 联查 :181） | 无 | 真缺口（隐藏键双证申报；池① 候） |
-| ④真缺口 | P17 | id_choose「勾选导出名册」整链（隐藏但连接活双证齐：connect :23＋display:none :39＋doChoose :311-354；prc_工资名册勾选保存 8 司未移植；alert :335 调试残留） | 无（勾选交互形态被新侧弹窗 checkbox 吸收，proc 未接） | 真缺口（隐藏键双证申报；池① 候） |
+| ④真缺口→**已实施候验**（297 批） | P15 | 弹窗 AA90 acb208='0' 门（:82-89）＋tc90 列表条件区间串/16 列（:65/:139）＋后三步链（导出保存 flag='0' :108＋生成名头 :120＋specialExport2 :137＝三 proc 297 批全移植）＋「模板细项存在变动」提示 :105 | salary.js tddbExportNew〔FLAG 门文案 verbatim→导出保存 isall'0'→名头→CSV 重建〔specialExport2 恒死四象定谳＝A55 已裁〕〕＋两 proc＝TdWageCases.kt daochuBaocun/shengchengMingtou〔黄金对拍名头 header 逐字全等＋导出全量 1613=1613〕 | 已实施候验（297 批摘池·清册 P15 行随动·有意差异四条申报） |
+| ④真缺口→**已实施候验**（297 批） | P16 | btn_excel「导出全部工资名册」整链（隐藏但连接活双证齐：connect :21＋display:none :20＋doExcel :157-190〔⭐文件名归属勘正＝实在 tddb_dialog_export.js·295 判定表注记 tddb_cont.js :157-305 勘正〕；flag='1' 全量；8 列 tc90 联查 :181） | salary.js tddbExportAll〔导出保存 isall'1' 全量→CSV·文件名 unitName+atc931+「工资名册.csv」〕＋导出保存 proc＝daochuBaocun〔旧 display:none 隐藏活键＝新侧三键全可见可用重建·A55 同族〕 | 已实施候验（297 批摘池·清册 P16 行随动） |
+| ④真缺口→**已实施候验**（297 批） | P17 | id_choose「勾选导出名册」整链（隐藏但连接活双证齐：connect :23＋display:none :39＋doChoose :311-354；prc_工资名册勾选保存 8 参 297 批移植；alert :335 调试残留不复刻） | salary.js tddbExport〔勾选串→勾选保存 8 参→勾选过滤 CSV〕＋gouxuanBaocun〔游标 NOT EXISTS 五条件防重 verbatim·xiugaiMuban 方言改写 EXCEPT/LIMIT 1·黄金对拍两支落行 diff=0/178×2·多值串报错同构〕 | 已实施候验（297 批摘池·清册 P17 行随动） |
 | ④真缺口 | P18 | jsid_all「显示全部」＋jsid_quick 快查（:37-38 connect；quick 同喂 :74-75） | 无 | 真缺口 |
 | ④真缺口→**已实施候验**（295 批） | P19 | 主面 grid toolbar export="1" print="0"（tddb_cont.jsp :136，读面导出工具栏） | salary.js tddb 页签「导出」split-button 双支〔tddbExpServer :404＋tddbExpClient :411·TDDB_COLS 7 列 :402·模板 :753-759〕→POST /interaction/export-csv（REQ-tddb_cont-tb90Store-Q·tb90Store）全量 CSV＋客户端当前页 Blob；实弹 tb90 929 行形状逐支验证〔BOM/表头/="58202"/"" NULL/前导零="01"/日期 2019/08/08/文件名 verbatim export.csv/audit 留痕〕 | 已实施候验（295 批摘池·清册 P19 行随动·导出族承接件同族共用） |
 | ④真缺口（附件级） | P20 | 弹窗 foot 提示行「如果发上个月的工资…」:164＋jsid_form_tb93 只读带出 15 字段＋js_titlepane 动态标题 :73 | 无（log 面板代偿展示） | 附件级缺口 |
 | ⑤新增 | P21 | — | 工作台化形态（atc931/atc932 默认 _now＋atc937 1-9 手输＋log 面板＋wb-pager＋wb-dsf-tip 标注） | 形态新增（无旧对应） |
 | ⑥死 | P22 | 死件组：doChangeAtc931/doChangeAtc932 死函数（connect :24-25 注释态）＋死 DS×2（tc93/tc94Store_save JSP :21-22）＋死 REQ（tc93Store-Q XML :48 无挂）＋注释死块 4 段（:129-133/:135-141/:179-188/dialog :191-223+:227-298） | 无（零复活） | 死面结案 |
 
-计数：①3＋②1＋④10（型④ 9＋附件级 1）＋⑤1＋⑥1＝16 行；**④表行 9＋附件级 1＝10**。
+计数：①3＋②1＋④10（型④ 9＋附件级 1；已实施候验 4＝P19〔295 批〕＋P15/P16/P17〔297 批〕·真缺口余 5＋附件级 1）＋⑤1＋⑥1＝16 行；**④表行 9＋附件级 1＝10**。
 
 ## 四 判定
 
-- **已接·半链**（发现 7 维持）：主面查询/弹窗打开/关闭直映，弹窗 tc90 列表通路替换；导出面只接检测腿（PRC_修改工资细项模板），后三步 proc 三件未移植（212 ✗×3），btn_excel/id_choose 双隐藏键整链未接。
+- **已接·半链**（发现 7 维持）：主面查询/弹窗打开/关闭直映，弹窗 tc90 列表通路替换；导出面只接检测腿（PRC_修改工资细项模板），后三步 proc 三件未移植（212 ✗×3），btn_excel/id_choose 双隐藏键整链未接。〔**297 批更新＝半链升全链**：三 proc 全移植＋三导出键真接〔落库面 verbatim＋下载面 CSV 重建＝specialExport2 恒死定谳 A55 已裁〕·AA90 细项空门前端门省略＝有意差异申报〕
 - **有意差异备案（维持 04册 :144 行 13 判语）**：tddb 三导出键串联→新侧单键单腿。
-- **本批新申报缺陷 2 件**（§一）：store 错挂（根因）＋atb900/atb930 错位（下游）——Q 通道对照实证（41501→3 行/61434→0 行）；因 PRM_FLAG 恒'0' 怪癖 + 检测单腿，错位在现行面**症状静默**（无导出落库），候导出族施工批一并修（修法：主面改挂视图 store 或显式联查，弹窗/proc 取 sel.atb930）。
+- **本批新申报缺陷 2 件**（§一）：store 错挂（根因）＋atb900/atb930 错位（下游）——Q 通道对照实证（41501→3 行/61434→0 行）；因 PRM_FLAG 恒'0' 怪癖 + 检测单腿，错位在现行面**症状静默**（无导出落库），候导出族施工批一并修（修法：主面改挂视图 store 或显式联查，弹窗/proc 取 sel.atb930）〔**297 批兑现**＝tddbDlg 经联合视图 v_ab01_tb90_tb93Store_Q 以 atb900 反查 atb930（salary.js :373-383·真发现12 根修落码）〕。
 - **新发现考据勘误申报 1 件**：04册 :45 DECODE 归属张冠李戴（§二 2.3）——候标注式追记，原文不动。
 - **02册微勘申报 1 件**：:89「debugger js:96,112,335」→ 实为 debugger×2（:96/:112）＋alert(paraIn)×1（:335）；:76/:281 等 tddb/tddaf 行号系快照漂（±1~±22），语义均准。
 

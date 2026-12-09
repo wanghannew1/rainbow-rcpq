@@ -30,6 +30,16 @@ import java.time.LocalDate
  * - PRC_修改工资细项模板(5参, L193): **A 档怪癖: PRM_FLAG 恒 '0'**(两差集死码, 保留执行面=错误面) 照抄
  * - PRC_工资花名册前台(4参, L2752): TC93_CHECK 重建(UNION 双支合同族 ORDER BY AAE036, checkid=seq,
  *   atc937 恒 1), '2'待审阻断面
+ * - PRC_生成工资名头(2+3OUT, 源:94·297 批): AA90 acb208='0' 拼串 V_HEADER 前导逗号形态+前缀 8 项
+ *   (大段八分类循环=死码注释不实现; P_ATB900 死参; AA90 行集数据驱动·37312/37516 双形态实拍)
+ * - PRC_工资名册勾选保存(8+2OUT, 源:278·297 批): 游标单值 IN 怪癖照抄; 有上月支 52 列(金额挂上月
+ *   ·ATC93P 硬编码'0')/else 支 29 列(ATC93P=DECODE(ATB90Y)); TC94 门=ATB90Y='1' 三支(复制/AA90 全0
+ *   ×2); 上月=参数月-1; ISALL 调模板(flag 恒'0'重建段死码); 'ATC932，'全角逗号=词法分隔符实证
+ *   (ccrcpq INVALID=视图级联环境性·RCPQ_TEST VALID+8091 三支实调=双轨互证)
+ * - PRC_工资名册导出保存(7+2OUT, 源:797·297 批): N_MONTH=参数月; 确认门/DELETE 挂 V_ATC931 疑点
+ *   照抄; 三 UNION 游标(活合同 ATC90AV 口径/TB91 离职/ATC90C) ORDER BY AAE036; 80 列 INSERT
+ *   (ATC932=V_ATC931+AAE002=P_ATC932+ATC93N='1' 恒+金额全 0); DUP_VAL 吞续→ON CONFLICT; TC94
+ *   补段无条件; 物理删忠实(铁律 8 改造候选)
  * - F_PARSE_MONEY Kotlin 化: TO_CHAR 13 位域溢出面+逐位 DECODE(反序拼装)+TRANSTYPE=0 十七步清洗+
  *   前导字素剥离+首'整'→'零元整'
  */
@@ -403,14 +413,14 @@ class TdWageCases(
                            AND atc931=?::numeric AND atc932=?::numeric AND atc937=?
                            AND atc930=(SELECT MIN(atc930) FROM tc93 WHERE atc93w='0'
                              AND atb930=?::numeric AND atc931=?::numeric AND atc932=?::numeric AND atc937=?))
-                       MINUS SELECT aaa900 FROM aa90 WHERE acb208='0' AND atb930=?::numeric""",
+                       EXCEPT SELECT aaa900 FROM aa90 WHERE acb208='0' AND atb930=?::numeric""",
                     atb930, atc931, atc932, atc937, atb930, atc931, atc932, atc937, atb930)
                 jdbc.queryForList(
                     """SELECT aaa900 FROM aa90 WHERE acb208='0' AND atb930=?::numeric
-                       MINUS SELECT aaa900 FROM tc94 WHERE atc930=(
+                       EXCEPT SELECT aaa900 FROM tc94 WHERE atc930=(
                          SELECT atc930 FROM tc93 WHERE atc93w='0' AND atb930=?::numeric
                            AND atc931=?::numeric AND atc932=?::numeric AND atc937=?
-                           AND ROWNUM=1)""",
+                           LIMIT 1)""",
                     atb930, atb930, atc931, atc932, atc937)
                     .let { it } // 差集结果弃置(源 IF 双支均 FLAG='0')
             }
@@ -486,6 +496,332 @@ class TdWageCases(
             return fail(err, emsg(em1(e)))
         }
     }
+
+    // ---------- PRC_生成工资名头 (源 work/pkg_gongzi_fafang_297.sql :94-193·RCPQ_TEST VALID 运行版同源) ----------
+    /**
+     * 2 入+3 OUT(P_ATB900 死参数零引用照抄收下不读·源 :94)。活体=AA90 拼串(源 :177-183,
+     * :105-175 八分类循环整段死码注释不实现): V_HEADER 逐项 ','||AAA902 前导逗号形态;
+     * 题头=前缀 8 项||V_HEADER(源 :185-187, V_HEADER 空时=纯前缀·37312 实拍带'应发工资'/37516
+     * 纯前缀=AA90 acb208='0' 行集数据驱动·probe2/probe3 双形态在档)。
+     * OUT 面映射: P_HEADER→header 键; OTHERS→-1 '生成工资名头信息出错…'(源 :192)。
+     */
+    fun shengchengMingtou(params: Map<String, Any?>): Map<String, Any?> {
+        val atb930 = params["atb930"]?.toString()
+        val emsg = { d: String? -> "生成工资名头信息出错，错误信息：$d，请将错误信息发给维护工程师" }
+        try {
+            val vh = jdbc.queryForList(
+                "SELECT aaa902 FROM aa90 WHERE atb930=?::numeric AND acb208='0' ORDER BY aaa901, aaa900",
+                atb930)
+                .joinToString(",") { it["aaa902"]?.toString() ?: "" }
+            val header = "主键,姓名,身份证号,职工号,工资所属年月,所属用人单位,是否包含上月工资,基本工资" +
+                (if (vh.isEmpty()) "" else ",$vh")
+            return mapOf("appCode" to ok, "errMsg" to null, "header" to header)
+        } catch (e: Exception) {
+            return fail(err, emsg(em1(e)))
+        }
+    }
+
+    // ---------- PRC_工资名册勾选保存 (源 :278-796·RCPQ_TEST VALID 运行版同源+8091 三支实调实证) ----------
+    /**
+     * 8 入+2 OUT。定谳链(297 批·probe2-probe5 在档): ccrcpq 版 BODY INVALID=环境性(依赖视图
+     * SYS_ORG_USER_UNIT/V_AB01_TB90_TB93 在 ccrcpq schema INVALID 级联 19 错)·RCPQ_TEST 版 VALID
+     * (11-30 编译态)+8091 实调三支全通=双轨互证; 源 :602 'ATC932，'全角逗号=词法层视为分隔符
+     * (运行时实证: else 支落行 atc932 正确在位)→29 列=29 值自洽, 无需修复。
+     * 顶部两查(源 :313/:319): R_USER=sys_org_user_unit WHERE aae011(登录名域·8091 实拍 jiaq 行)
+     * ·R_DW=v_ab01_tb90_tb93 六列; TB93_CBJ NVL 查询 OTHERS→0(源 :330-340)。
+     * 游标(源 :346-361): 活合同三形+aae002<=月+NOT EXISTS(tc93 同月同次同单元同人)+atc900 IN(P_ATC900)
+     * ——IN 挂单绑定=单值语义照抄(多值串恒不命中=源怪癖如实申报)。
+     * 有上月支判定(源 :386): last 非空 AND P_ATC937='1' AND (aae003 空 OR >=月); INSERT 52 列
+     * (金额 16 项挂上月值·ATC93P 硬编码 '0'·AAE013='导出名册生成'·AAE002=AAE001=N_MONTH=SYSDATE 当月
+     * ·ATC93U=DECODE(ATB90AC,'01','2',NULL)·AAE036=SYSDATE)。
+     * else 支 INSERT 29 列(ATC93P=DECODE(ATB90Y,'0','0','1')·金额列缺席=库默认·其余同上)。
+     * TC94(源 :501-699): 门=ATB90Y='1'; 有上月支内按上月 TC94 有无→复制(ATC941 挂上月值)/AA90 全 0
+     * ·else 支→AA90 全 0; 三处 AA90 支 ATB930 挂 ITEM.ATB930(源 :586/:696 在 ITEM2 循环引用外层
+     * ITEM=源怪癖照抄); TC94 经办日期=LAST_DAY(SYSDATE)+1。
+     * ISALL='1'→调 PRC_修改工资细项模板(flag 恒'0'→V_FLAG='1' 重建段死码·075 批定谳·保留调用面)
+     * (源 :705-790)。尾 P_APCODE:=1; OTHERS→-1 '保存导出工资信息出错…'(源 :795)。
+     */
+    fun gouxuanBaocun(params: Map<String, Any?>): Map<String, Any?> {
+        val atb930 = params["atb930"]?.toString()
+        val atc931 = params["atc931"]?.toString()
+        val atc932 = params["atc932"]?.toString()
+        val atc937 = params["atc937"]?.toString()
+        val isall = params["isall"]?.toString()
+        val aae011 = params["aae011"]?.toString()
+        val atc900 = params["atc900"]?.toString()
+        val emsg = { d: String? -> "保存导出工资信息出错，错误信息：$d，请将错误信息发给维护工程师" }
+        try {
+            val rUser = jdbc.queryForList("SELECT * FROM sys_org_user_unit WHERE aae011=?", aae011)
+                .firstOrNull() ?: throw WageException(emsg("ORA-01403: 未找到任何数据"))
+            val rDw = jdbc.queryForList(
+                "SELECT atb90a, atb90b, atb90ac, aab004, atb931, atb90y FROM v_ab01_tb90_tb93 WHERE atb930=?::numeric",
+                atb930).firstOrNull() ?: throw WageException(emsg("ORA-01403: 未找到任何数据"))
+            // 源 :330-340 TB93_CBJ NVL 查询(N_ATB90Z_2 查询后零使用=死变量·保留查询执行面·结果弃置;
+            // SUBSTR(x,0,4) Oracle 0 视同 1·PG COALESCE=NVL 同义·288 批 substr 伪差异课已验)
+            try {
+                jdbc.queryForObject(
+                    "SELECT COALESCE(atb90z_2,0) FROM tb93_cbj WHERE aae001=SUBSTR(?,1,4)::numeric AND atb930=?::numeric",
+                    BigDecimal::class.java, atc931, atb930)
+            } catch (e: Exception) {
+                /* 源 :336-339 OTHERS→0(值弃置同构) */
+            }
+            val atc931n = atc931?.toBigDecimalOrNull()
+            val atc932n = atc932?.toBigDecimalOrNull()
+            val nMonth = java.time.YearMonth.now().let { it.year * 100 + it.monthValue }.toBigDecimal()
+            // 源 :342-345: 上月=参数月-1(ADD_MONTHS(V_ATC931/-V_ATC932))·非 SYSDATE 口径
+            val nLastGz = java.time.YearMonth.of(atc931!!.substring(0, 4).toInt(), atc931.substring(4, 6).toInt())
+                .minusMonths(1).let { it.year * 100 + it.monthValue }.toString()
+            val nLastSb = java.time.YearMonth.of(atc932!!.substring(0, 4).toInt(), atc932.substring(4, 6).toInt())
+                .minusMonths(1).let { it.year * 100 + it.monthValue }.toString()
+            val lastDayPlus1 = java.time.LocalDate.now().withDayOfMonth(1)
+                .plusMonths(1) // LAST_DAY(SYSDATE)+1 = 次月 1 日
+            val items = jdbc.queryForList(
+                """SELECT * FROM tc90 WHERE (atb90r='3'
+                     OR (atb90r='5' AND aae003>=?::numeric)
+                     OR (SUBSTR(aaa110,3,2)='99' AND INSTR(aac008,'80')>0))
+                   AND aae002<=?::numeric
+                   AND NOT EXISTS (SELECT 1 FROM tc93 WHERE atc937=?
+                     AND atc931=?::numeric AND atc932=?::numeric
+                     AND atb930=?::numeric AND atc900=tc90.atc900)
+                   AND atb930=?::numeric AND atc900 IN (?::numeric)""",
+                atc931n, atc931n, atc937, atc931n, atc932n, atb930, atb930, atc900)
+            for (item in items) {
+                var last = jdbc.queryForList(
+                    """SELECT * FROM tc93 WHERE atc93g='1' AND atc937='1'
+                       AND atc931=?::numeric AND atc932=?::numeric
+                       AND atb930=?::numeric AND atc900=?::numeric""",
+                    nLastGz, nLastSb, item["atb930"], item["atc900"]).firstOrNull()
+                val vAtc930 = jdbc.queryForObject("SELECT nextval('seq_tc93_atc930')", Long::class.java)!!
+                val aae003 = item["aae003"]?.toString()?.toBigDecimalOrNull()
+                if (last != null && atc937 == "1" && (aae003 == null || aae003 >= atc931n)) {
+                    // 有上月支: INSERT 52 列(源 :389-499)
+                    val row = linkedMapOf<String, Any?>(
+                        "atc930" to vAtc930, "atb900" to item["atb900"], "atc900" to item["atc900"],
+                        "aab001" to item["aab001"], "aab004" to rDw["aab004"],
+                        "atb930" to item["atb930"], "atb931" to rDw["atb931"],
+                        "atc931" to atc931n, "atc932" to atc932n, "atc937" to atc937,
+                        "aac001" to item["aac001"], "aac003" to item["aac003"], "aac002" to item["aac002"],
+                        "atb90a" to 0, "atb90z" to 0, "atc9p2" to 0, "atc9p3" to 0, // N_ATB90Z 循环头置 0(源 :364)
+                        "atc93g" to "0", "atc93n" to "1", "atc93p" to "0", "atc93w" to "0",
+                        "aae114" to "0", "aae214" to "0", "aae314" to "0",
+                        "aae036" to java.sql.Date.valueOf(java.time.LocalDate.now()),
+                        "atc93x" to last["atc93x"], "atc933" to last["atc933"],
+                        "atc934" to last["atc934"], "atc935" to last["atc935"],
+                        "atc936" to last["atc936"], "atc93k" to last["atc93k"],
+                        "atc93l" to last["atc93l"], "atc93m" to last["atc93m"],
+                        "atc93y" to last["atc93y"], "atc938" to last["atc938"],
+                        "atc939" to last["atc939"], "atc93a" to last["atc93a"],
+                        "atc93b" to last["atc93b"], "atc93h" to last["atc93h"],
+                        "atc93i" to last["atc93i"], "atc93j" to last["atc93j"],
+                        "atc93z" to last["atc93z"], "atc93aa" to last["atc93aa"],
+                        "aae013" to "导出名册生成", "aae002" to nMonth,
+                        "atc93u" to (if (rDw["atb90ac"]?.toString() == "01") "2" else null),
+                        "aae001" to nMonth,
+                        "aae011" to rUser["aae011"], "aae017" to rUser["aae017"],
+                        "aae019" to rUser["aae019"], "aae020" to rUser["aae020"],
+                        "aae022" to rUser["aae022"])
+                    jdbc.update(
+                        """INSERT INTO tc93 (atc930, atb900, atc900, aab001, aab004, atb930, atb931,
+                           atc931, atc932, atc937, aac001, aac003, aac002, atb90a, atb90z, atc9p2, atc9p3,
+                           atc93g, atc93n, atc93p, atc93w, aae114, aae214, aae314, aae036,
+                           atc93x, atc933, atc934, atc935, atc936, atc93k, atc93l, atc93m, atc93y,
+                           atc938, atc939, atc93a, atc93b, atc93h, atc93i, atc93j, atc93z, atc93aa,
+                           aae013, aae002, atc93u, aae001, aae011, aae017, aae019, aae020, aae022)
+                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                        *row.values.toTypedArray())
+                    // TC94 有上月支(源 :501-590): 门=ATB90Y='1'
+                    if (rDw["atb90y"]?.toString() == "1") {
+                        val lastAtc930 = last["atc930"]
+                        val nCnt = jdbc.queryForObject(
+                            "SELECT COUNT(1) FROM tc94 WHERE atc930=?::numeric",
+                            Long::class.java, lastAtc930)!!
+                        if (nCnt > 0) {
+                            // 复制上月 TC94(源 :507-546·:508 内层 FOR ITEM 遮蔽外层→:545 挂 TC94 行自身 atb930)
+                            for (t in jdbc.queryForList(
+                                "SELECT * FROM tc94 WHERE atc930=?::numeric", lastAtc930)) {
+                                insertTc94(vAtc930, t["aaa901"], t["aaa902"], t["atc941"],
+                                    rUser, lastDayPlus1, t["aaa900"], atc931n, atc932n, atc937,
+                                    t["atb930"])
+                            }
+                        } else {
+                            // AA90 全 0(源 :547-589·:586 挂 ITEM.ATB930=源怪癖照抄)
+                            for (a in aa90Rows(atb930)) {
+                                insertTc94(vAtc930, a["aaa901"], a["aaa902"], 0,
+                                    rUser, lastDayPlus1, a["aaa900"], atc931n, atc932n, atc937,
+                                    item["atb930"])
+                            }
+                        }
+                    }
+                } else {
+                    // else 支: INSERT 29 列(源 :593-656)
+                    val row = linkedMapOf<String, Any?>(
+                        "atc930" to vAtc930, "atb900" to item["atb900"], "atc900" to item["atc900"],
+                        "aab001" to item["aab001"], "aab004" to rDw["aab004"],
+                        "atb930" to item["atb930"], "atb931" to rDw["atb931"],
+                        "atc931" to atc931n, "atc932" to atc932n, "atc937" to atc937,
+                        "aac001" to item["aac001"], "aac003" to item["aac003"], "aac002" to item["aac002"],
+                        "atb90a" to 0, "atb90z" to 0, "atc9p2" to 0, "atc9p3" to 0, // N_ATB90Z 循环头置 0(源 :364)
+                        "atc93g" to "0", "atc93n" to "0",
+                        "atc93p" to (if (rDw["atb90y"]?.toString() == "0") "0" else "1"),
+                        "atc93w" to "0", "aae114" to "0", "aae214" to "0", "aae314" to "0",
+                        "aae036" to java.sql.Date.valueOf(java.time.LocalDate.now()),
+                        "aae013" to "导出名册生成", "aae002" to nMonth,
+                        "atc93u" to (if (rDw["atb90ac"]?.toString() == "01") 2 else null),
+                        "aae001" to nMonth)
+                    jdbc.update(
+                        """INSERT INTO tc93 (atc930, atb900, atc900, aab001, aab004, atb930, atb931,
+                           atc931, atc932, atc937, aac001, aac003, aac002, atb90a, atb90z, atc9p2, atc9p3,
+                           atc93g, atc93n, atc93p, atc93w, aae114, aae214, aae314, aae036,
+                           aae013, aae002, atc93u, aae001)
+                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                        *row.values.toTypedArray())
+                    // TC94 else 支(源 :657-699): 门=ATB90Y='1'→AA90 全 0(:696 挂 ITEM.ATB930 照抄)
+                    if (rDw["atb90y"]?.toString() == "1") {
+                        for (a in aa90Rows(atb930)) {
+                            insertTc94(vAtc930, a["aaa901"], a["aaa902"], 0,
+                                rUser, lastDayPlus1, a["aaa900"], atc931n, atc932n, atc937,
+                                item["atb930"])
+                        }
+                    }
+                }
+            }
+            // ISALL='1'→调细项模板(源 :705-790; flag 恒'0'→重建段死码·保留调用面=错误面同 075 批)
+            if (isall == "1") xiugaiMuban(mapOf(
+                "atb930" to atb930, "atc931" to atc931, "atc932" to atc932, "atc937" to atc937))
+            return fail(ok, null)
+        } catch (e: WageException) {
+            return fail(err, e.msg)
+        } catch (e: Exception) {
+            return fail(err, emsg(em1(e)))
+        }
+    }
+
+    /** AA90 acb208='0' 行集(TC94 全 0 支数据源·源 :548-551/:658-661) */
+    private fun aa90Rows(atb930: String?): List<Map<String, Any?>> =
+        jdbc.queryForList(
+            "SELECT aaa901, aaa902, aaa900 FROM aa90 WHERE acb208='0' AND atb930=?::numeric", atb930)
+
+    /** TC94 落行(源 16 列形制: :512-528/:553-569/:663-679) */
+    private fun insertTc94(atc930: Long, aaa901: Any?, aaa902: Any?, atc941: Any?,
+                           rUser: Map<String, Any?>, lastDayPlus1: java.time.LocalDate,
+                           aaa900: Any?, atc931: BigDecimal?, atc932: BigDecimal?,
+                           atc937: String?, atb930: Any?) {
+        jdbc.update(
+            """INSERT INTO tc94 (atc940, atc930, aaa901, aaa902, atc941, aae011, aae017, aae036,
+               aae019, aae020, aae022, aaa900, atc931, atc932, atc937, atb930)
+               VALUES (nextval('seq_tc94_atc940'), ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::numeric, ?::numeric, ?, ?::numeric)""",
+            atc930, aaa901, aaa902, atc941, rUser["aae011"], rUser["aae017"],
+            java.sql.Date.valueOf(lastDayPlus1), rUser["aae019"], rUser["aae020"], rUser["aae022"],
+            aaa900, atc931, atc932, atc937, atb930)
+    }
+
+    // ---------- PRC_工资名册导出保存 (源 :797-1172·8091 实调 200 落 1613 行实证) ----------
+    /**
+     * 7 入+2 OUT。N_MONTH=P_ATC931 参数月(源 :819·与勾选保存 SYSDATE 当月=有意差异照抄)。
+     * 确认门+物理 DELETE(源 :852-874): 门/DELETE 两处 ATC932 挂 V_ATC931=源文疑点(社保月位误用
+     * 工资月)照抄; 物理删=忠实移植(铁律 8 改造候选申报)。三 UNION 游标(源 :908-932):
+     * ①活合同(ATB90R='3'/('5' AND ATC90AV>=月·与勾选保存 AAE003 口径异)/特种) ②TB91 离职
+     * (atb90r='2'+atb911='23'+atb912='2'·无 NOT EXISTS) ③ATB90R='3' AND TO_CHAR(atc90c)<=月
+     * ORDER BY AAE036。INSERT 80 列(源 :943-1109·52+ATC93W1-28 全 0): ATC932 列=V_ATC931
+     * (源 :1036 社保月挂工资月=照抄)+AAE002=P_ATC932+ATC93N='1' 恒+金额 16 项全 0(不挂上月
+     * ·R_TC93_LAST 声明未用=源 :936 死变量); DUP_VAL_ON_INDEX→APCODE=1 吞续(源 :1110-1113
+     * →PG ON CONFLICT DO NOTHING 同构); TC94 补段无条件(源 :1119-1166·无 ATB90Y 门·ATC941=0
+     * ·AAE036=LAST_DAY+1·:1164 挂 P_ATB930); 尾 APCODE=1; OTHERS→-1 同文案(源 :1171)。
+     */
+    fun daochuBaocun(params: Map<String, Any?>): Map<String, Any?> {
+        val atb930 = params["atb930"]?.toString()
+        val atc931 = params["atc931"]?.toString()
+        val atc932 = params["atc932"]?.toString()
+        val atc937 = params["atc937"]?.toString()
+        val isall = params["isall"]?.toString()
+        val aae011 = params["aae011"]?.toString()
+        val emsg = { d: String? -> "保存导出工资信息出错，错误信息：$d，请将错误信息发给维护工程师" }
+        try {
+            val rUser = jdbc.queryForList("SELECT * FROM sys_org_user_unit WHERE aae011=?", aae011)
+                .firstOrNull() ?: throw WageException(emsg("ORA-01403: 未找到任何数据"))
+            val rDw = jdbc.queryForList(
+                "SELECT atb90a, atb90b, atb90ac, aab004, atb931, atb90y FROM v_ab01_tb90_tb93 WHERE atb930=?::numeric",
+                atb930).firstOrNull() ?: throw WageException(emsg("ORA-01403: 未找到任何数据"))
+            val atc931n = atc931?.toBigDecimalOrNull()
+            val atc932n = atc932?.toBigDecimalOrNull()
+            val nMonth = atc931n // 源 :819 N_MONTH:=TO_NUMBER(P_ATC931) 参数月
+            val nCnt = jdbc.queryForObject(
+                """SELECT COUNT(1) FROM tc93 WHERE aae214='1' AND atc937=?
+                   AND atc931=?::numeric AND atc932=?::numeric AND atb930=?::numeric""",
+                Long::class.java, atc937, atc931n, atc931n, atb930)!! // 源 :858 atc932=V_ATC931 疑点照抄
+            if (nCnt > 0) return fail(err, "当月工资表已经确认，无法重新导出工资")
+            // 物理删(源 :865-874·忠实照抄·铁律 8 改造候选申报)
+            jdbc.update(
+                """DELETE FROM tc93 WHERE aae214='0' AND atc937=?
+                   AND atc931=?::numeric AND atc932=?::numeric AND atb930=?::numeric""",
+                atc937, atc931n, atc931n, atb930)
+            jdbc.update(
+                "DELETE FROM tc94 WHERE atc937=? AND atc931=?::numeric AND atb930=?::numeric",
+                atc937, atc931n, atb930)
+            // 三 UNION 游标(源 :908-932)
+            val items = jdbc.queryForList(
+                """SELECT * FROM (
+                     SELECT * FROM tc90 WHERE (atb90r='3'
+                       OR (atb90r='5' AND atc90av>=?::numeric)
+                       OR (SUBSTR(aaa110,3,2)='99' AND INSTR(aac008,'80')>0))
+                       AND aae002<=?::numeric AND atb930=?::numeric
+                     UNION
+                     SELECT a.* FROM tc90 a, tb91 b WHERE a.atc900=b.atb91z
+                       AND a.atb90r='2' AND b.atb911='23' AND b.atb912='2'
+                       AND a.aae002<=?::numeric AND a.atb930=?::numeric
+                     UNION
+                     SELECT * FROM tc90 WHERE atb90r='3'
+                       AND TO_CHAR(atc90c,'yyyymm')<=? AND atb930=?::numeric
+                   ) ORDER BY aae036""",
+                atc931n, atc931n, atb930, atc931n, atb930, atc931, atb930)
+            for (item in items) {
+                val vAtc930 = jdbc.queryForObject("SELECT nextval('seq_tc93_atc930')", Long::class.java)!!
+                // 80 列(源 :943-1109)·DUP_VAL→吞续(源 :1110-1113)→ON CONFLICT DO NOTHING 同构
+                jdbc.update(
+                    """INSERT INTO tc93 (atc930, atb900, atc900, aab001, aab004, atb930, atb931,
+                       atc931, atc932, atc937, aac001, aac003, aac002, atb90a, atb90z, atc9p2, atc9p3,
+                       atc93g, atc93n, atc93p, atc93w, aae114, aae214, aae314, aae036,
+                       atc93x, atc933, atc934, atc935, atc936, atc93k, atc93l, atc93m, atc93y,
+                       atc938, atc939, atc93a, atc93b, atc93h, atc93i, atc93j, atc93z, atc93aa,
+                       aae013, aae002, atc93u, aae001, aae011, aae017, aae019, aae020, aae022,
+                       atc93w1, atc93w2, atc93w3, atc93w4, atc93w5, atc93w6, atc93w7, atc93w8,
+                       atc93w9, atc93w10, atc93w11, atc93w12, atc93w13, atc93w14, atc93w15,
+                       atc93w16, atc93w17, atc93w18, atc93w19, atc93w20, atc93w21, atc93w22,
+                       atc93w23, atc93w24, atc93w25, atc93w26, atc93w27, atc93w28)
+                       VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,0,0,0,0,'0','1','0','0','0','0','0',?,
+                       0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,
+                       ?,?::numeric,?,?,?,?,?,?,?,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0,0)
+                       ON CONFLICT DO NOTHING""",
+                    vAtc930, item["atb900"], item["atc900"], item["aab001"], rDw["aab004"],
+                    item["atb930"], rDw["atb931"], atc931n, atc931n, atc937, // :1036 atc932=V_ATC931 照抄
+                    item["aac001"], item["aac003"], item["aac002"],
+                    // 14-24 位=SQL 字面(0/旗标)不绑定; 25=AAE036
+                    java.sql.Date.valueOf(java.time.LocalDate.now()),
+                    // 44=AAE013 45=AAE002 46=ATC93U 47=AAE001 48-52=审计五件(26-43 位=SQL 字面 0)
+                    "导出名册生成", atc932, // AAE002=P_ATC932
+                    if (rDw["atb90ac"]?.toString() == "01") "2" else null,
+                    nMonth,
+                    rUser["aae011"], rUser["aae017"], rUser["aae019"], rUser["aae020"], rUser["aae022"])
+            }
+            // TC94 补段无条件(源 :1119-1166)
+            for (rec in jdbc.queryForList(
+                """SELECT atc930 FROM tc93 WHERE atc931=?::numeric AND atc932=?::numeric
+                   AND atc937=? AND atb930=?::numeric""",
+                atc931, atc931, atc937, atb930)) { // :1122 atc932=P_ATC931 疑点照抄
+                for (a in aa90Rows(atb930)) {
+                    insertTc94((rec["atc930"] as Number).toLong(), a["aaa901"], a["aaa902"], 0,
+                        rUser, java.time.LocalDate.now().withDayOfMonth(1).plusMonths(1),
+                        a["aaa900"], atc931n, atc932n, atc937, atb930) // :1164 挂 P_ATB930
+                }
+            }
+            // 源 :802 P_ISALL 导出段内零使用=死参数(勾选保存 :705 才有 ISALL 段)→收下不读·勿调细项模板
+            return fail(ok, null)
+        } catch (e: WageException) {
+            return fail(err, e.msg)
+        } catch (e: Exception) {
+            return fail(err, emsg(em1(e)))
+        }
+    }
 }
 
 /** 六个 /proc 注册面 */
@@ -529,4 +865,25 @@ class TdWageQiantaiProc(private val c: TdWageCases) : ProcHandler {
     override fun procName() = "PKG_工资发放.PRC_工资花名册前台"
     @Transactional
     override fun handle(params: Map<String, Any?>) = c.huamingceQiantai(params)
+}
+
+@Component
+class TdWageMingtouProc(private val c: TdWageCases) : ProcHandler {
+    override fun procName() = "PKG_工资发放.PRC_生成工资名头"
+    @Transactional
+    override fun handle(params: Map<String, Any?>) = c.shengchengMingtou(params)
+}
+
+@Component
+class TdWageGouxuanProc(private val c: TdWageCases) : ProcHandler {
+    override fun procName() = "PKG_工资发放.PRC_工资名册勾选保存"
+    @Transactional
+    override fun handle(params: Map<String, Any?>) = c.gouxuanBaocun(params)
+}
+
+@Component
+class TdWageDaochuProc(private val c: TdWageCases) : ProcHandler {
+    override fun procName() = "PKG_工资发放.PRC_工资名册导出保存"
+    @Transactional
+    override fun handle(params: Map<String, Any?>) = c.daochuBaocun(params)
 }

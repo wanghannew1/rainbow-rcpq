@@ -378,20 +378,108 @@
         { store: "v_ab01_tb90_tb93Store_Q", atb900: tddb.sel.atb900 });
       const unit = (rv.rows || [])[0] && (rv.rows[0].atb930 != null ? rv.rows[0].atb930 : tddb.sel.atb900);
       tddb.unit = unit;
-      const r = await iquery("REQ-tddb_dialog_export-tc90Store-Q",
-        { store: "tc90Store", atb930: unit });
-      tddb.c90 = r.rows || [];
+      tddb.unitName = (rv.rows || [])[0] ? rv.rows[0].atb931 : ""; // 旧 excelTitle=atb931+atc931+…(:86/:161)
+      tddb.c90 = await tddbQall("REQ-tddb_dialog_export-tc90Store-Q",
+        { store: "tc90Store", atb930: unit }); // 旧 tc90Store_grid 全单元行(1786 行实拍·10 行/页截断根修)
     } catch (e) { tddb.c90 = []; }
   }
-  async function tddbExport() {
-    if (!tddb.c90sel.length) { ElMessage.warning("先勾选员工(导出名册)"); return; }
+  // ── 弹窗三键真接(297 批 T3·P15/P16/P17 解锁: 三 proc 已移植入 src) ──
+  // 旧源=tddb_dialog_export.js 连线 :21-23(勘A亲读): btn_excel→doExcel(:157 导出保存 isall'1'全量)
+  // /btn_excel_new→doExcelNew(:80 细项模板 FLAG 门→导出保存'0'→生成工资名头)/id_choose→doChoose
+  // (:315 勾选串→勾选保存 8 参)。落库面=三 proc verbatim; 下载面=旧 specialExport2(common.js:3100)
+  // →FileDownLoadServlet2 恒死(283 四证族·A55 已裁·297 T2 同日四象复拍在档 work/ddcp297/
+  // t2_specialExport2_297.log)→新端=tc93Store-Q 拉行+csvDownload(可用重建通道)。
+  // 有意差异申报: ①F_GET_AAA103 码表转译不复刻(296 先例)=atc93n 原值列 ②xls→CSV(UTF-8 BOM)
+  // ③AA90 细项空门前端门省略(旧 getCountByHql·新端无 aa90 通用 REQ·proc 面本无此门=旧后端同)
+  // ④doExcel/doChoose hqlTitle 尾缀",atb930,tddb_exportAll"=旧调试残留不复刻(CSV 列数=数据列数)。
+  const TDB8_COLS = ["atc930", "aac003", "aac002", "e00", "atc931", "atb931", "atc93n", "atc93x"];
+  const TDB8_TITLES = ["主键", "姓名", "身份证号", "职工号", "工资所属年月", "所属用人单位", "是否包含上月工资", "基本工资"]; // 旧 :168/:331 title verbatim(勘A实文抽验)
+  const _currMonth = () => { const d = new Date(); return d.getFullYear() * 100 + d.getMonth() + 1; }; // 旧 :17 currMonth
+  // 全量拉行(交互面默认 10 行/页·旧 hqlExport=服务端全量→客户端按 200/页循环拉全·296 批 cap 口径)
+  async function tddbQall(code, params) {
+    const out = [];
+    for (let page = 1; ; page++) {
+      const r = await iquery(code, Object.assign({ page: String(page), pageSize: "200" }, params));
+      const rows = r.rows || [];
+      out.push(...rows);
+      const total = Number(r.totalCount || 0);
+      if (!rows.length || out.length >= total) break;
+    }
+    return out;
+  }
+  async function tddbCsvRows(byChoose) {
+    const unit = String(tddb.unit != null ? tddb.unit : tddb.sel.atb900);
+    // hqlExport 谓词 verbatim(勘A实文抽验: P15 :131/P16 :181 aae001/aae002=atc931·P17 :345=currMonth 当月):
+    // atb930+atc931+atc937+aae001/aae002——P15/P16(全量)按工资月·P17(勾选)按当月
+    const e01e02 = byChoose ? _currMonth() : tddb.atc931;
+    let rows = await tddbQall("REQ-tddb_dialog_export-tc93Store-Q",
+      { store: "tc93Store_save", atb930: unit, atc931: tddb.atc931,
+        atc937: String(tddb.atc937), aae001: e01e02, aae002: e01e02 });
+    // P16 :181 order by tc93.atc900·P17 :345 无序(Oracle 物理序)→下载面统一 atc900 序=确定性重建申报
+    rows = rows.slice().sort((a, b) => (Number(a.atc900) > Number(b.atc900) ? 1 : -1));
+    if (byChoose) { // 旧 :346 atc900 in (勾选串)→客户端同构过滤
+      const sel = new Set(tddb.c90sel.map(x => String(x.atc900)));
+      rows = rows.filter(x => sel.has(String(x.atc900)));
+    }
+    return rows;
+  }
+  function tddbCsvE0(rows, key) { // 列4(勘A): P15=tc90.aae00b(旧 :131 b.aae00b)·P16/P17=tc90.aae00a(旧 :181/:345)
+    const m = {};
+    (tddb.c90 || []).forEach(x => { m[String(x.atc900)] = x[key]; });
+    return rows.map(x => Object.assign({}, x, { e00: m[String(x.atc900)] }));
+  }
+  // P15 doExcelNew「导出工资名册」(旧 :80-153): FLAG 门→导出保存 isall'0'→名头→下载(列头=proc 动态名头)
+  async function tddbExportNew() {
+    if (!tddb.c90.length) { ElMessage.warning("没有可操作的数据"); return; }
+    const unit = String(tddb.unit != null ? tddb.unit : tddb.sel.atb900);
     try {
-      const r = await api.proc(W + "PRC_修改工资细项模板",
-        { atb930: String(tddb.unit != null ? tddb.unit : tddb.sel.atb900),
-          atc931: tddb.atc931, atc932: tddb.atc932,
+      const v = await api.proc(W + "PRC_修改工资细项模板",
+        { atb930: unit, atc931: tddb.atc931, atc932: tddb.atc932,
           atc937: String(tddb.atc937), aae011: api.store.oper.aae011 });
-      tddb.log = "工资名册导出面完成: " + JSON.stringify(r).slice(0, 120);
-      ElMessage.success("导出完成(细项模板面)");
+      if (String(v.flag) === "1") { // 旧 :104 门判(FLAG 恒'0'=源怪癖·门保持·勘A实文抽验)
+        ElMessage.warning("工资模板细项存在变动,请点击【导出全部工资名册】!"); return; // 旧 :105 半角标点 verbatim
+      }
+      await api.proc(W + "PRC_工资名册导出保存",
+        { atb930: unit, flag: "", atc931: tddb.atc931, atc932: tddb.atc932,
+          atc937: String(tddb.atc937), isall: "0", aae011: api.store.oper.aae011 }); // 旧 :108-109 7 参 isall'0'
+      const h = await api.proc(W + "PRC_生成工资名头",
+        { atb900: String(tddb.sel.atb900), atb930: unit }); // 旧 :120-121 2 参
+      const rows = await tddbCsvRows(false);
+      const titles = String(h.header || "主键,姓名,身份证号,职工号,工资所属年月,所属用人单位,是否包含上月工资,基本工资").split(",");
+      api.csvDownload(tddbCsvE0(rows, "aae00b"), TDB8_COLS, titles,
+        (tddb.unitName || "") + tddb.atc931 + "工资.csv"); // 旧 :119 excelTitle=atb931+atc931+"工资"
+      tddb.log = "导出完成: 落库=导出保存(isall0)+名头·下载=CSV 重建(A55)";
+    } catch (e) { tddb.log = "导出失败: " + e.message; }
+  }
+  // P16 doExcel「导出全部工资名册」(旧 :157-190): 导出保存 isall'1'→下载(全量·order by atc900)
+  async function tddbExportAll() {
+    if (!tddb.c90.length) { ElMessage.warning("没有可操作的数据"); return; } // 旧 :158 门 verbatim
+    const unit = String(tddb.unit != null ? tddb.unit : tddb.sel.atb900);
+    try {
+      await api.proc(W + "PRC_工资名册导出保存",
+        { atb930: unit, flag: "", atc931: tddb.atc931, atc932: tddb.atc932,
+          atc937: String(tddb.atc937), isall: "1", aae011: api.store.oper.aae011 }); // 旧 :170-171 7 参 isall'1'
+      const rows = await tddbCsvRows(false);
+      api.csvDownload(tddbCsvE0(rows, "aae00a"), TDB8_COLS, TDB8_TITLES,
+        (tddb.unitName || "") + tddb.atc931 + "工资名册.csv"); // 旧 :169 excelTitle=atb931+atc931+"工资名册"
+      tddb.log = "导出全部完成: 落库=导出保存(isall1)·下载=CSV 重建(A55)";
+    } catch (e) { tddb.log = "导出失败: " + e.message; }
+  }
+  // P17 doChoose「勾选导出名册」(旧 :311-354): 勾选保存 8 参(isall'1'·atc900 勾选串=源单绑定
+  // 怪癖: proc IN(P_ATC900) 多值串→旧 ORA-01722→OTHERS→-1/新 invalid numeric→-1 报错同构
+  // (实弹勘正·probe3-5 vs t3_fekeys·单值才落行)·下载面客户端过滤=行集同构)
+  async function tddbExport() {
+    if (!tddb.c90sel.length) { ElMessage.warning("无可导出数据!"); return; } // 旧 :314 verbatim
+    const unit = String(tddb.unit != null ? tddb.unit : tddb.sel.atb900);
+    const atc900s = tddb.c90sel.map(x => String(x.atc900)).join(","); // 旧 :317-321 串形
+    try {
+      await api.proc(W + "PRC_工资名册勾选保存",
+        { atb930: unit, flag: "", atc931: tddb.atc931, atc932: tddb.atc932,
+          atc937: String(tddb.atc937), isall: "1", aae011: api.store.oper.aae011, atc900: atc900s });
+      const rows = await tddbCsvRows(true);
+      api.csvDownload(tddbCsvE0(rows, "aae00a"), TDB8_COLS, TDB8_TITLES,
+        (tddb.unitName || "") + tddb.atc931 + "工资名册.csv");
+      tddb.log = "勾选导出完成: 落库=勾选保存·下载=CSV 重建(A55)";
     } catch (e) { tddb.log = "导出失败: " + e.message; }
   }
 
@@ -789,9 +877,17 @@
             <el-table-column v-for="c in ['atc900','aac003','aac002','atc905','atb90r']" :key="c" :prop="c" :label="c" min-width="90"/>
           </el-table>
           <div style="margin-top:6px">
-            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_dialog_export" area="派遣员工信息" btn="导出工资名册"
-              note="PKG_工资发放.PRC_修改工资细项模板(atb930+atc931+atc932+atc937) — 名字叫模板实为名册导出面(审批清单原文)">
-              <el-button type="primary" @click="tddbExport">导出工资名册</el-button>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_dialog_export" area="导出生成工资名册" btn="导出工资名册(btn_excel_new)"
+              note="doExcelNew :80-153: PRC_修改工资细项模板 FLAG 门→PRC_工资名册导出保存(isall'0')→PRC_生成工资名头→下载(specialExport2 恒死→CSV 重建)">
+              <el-button type="primary" @click="tddbExportNew">导出工资名册</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_dialog_export" area="导出生成工资名册" btn="导出全部工资名册(btn_excel)"
+              note="doExcel :157-190: PRC_工资名册导出保存(isall'1' 全量)→下载(specialExport2 恒死→CSV 重建)">
+              <el-button type="warning" @click="tddbExportAll">导出全部工资名册</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_dialog_export" area="导出生成工资名册" btn="勾选导出名册(id_choose)"
+              note="doChoose :311-354: PRC_工资名册勾选保存 8 参(isall'1'·atc900 勾选串=源单绑定怪癖)→下载(specialExport2 恒死→CSV 重建)">
+              <el-button @click="tddbExport">勾选导出名册</el-button>
             </wb-dsf-tip>
             <el-button @click="tddb.dlg=false">关闭</el-button>
           </div>
@@ -946,7 +1042,7 @@
         fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
-        tddb, tddbLoad, tddbDlg, tddbExport, tddbExpServer, tddbExpClient,
+        tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
         tdix, tdixRun, tdixLoad,
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,
