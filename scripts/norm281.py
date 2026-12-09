@@ -12,6 +12,9 @@ harness(ddcp257_norm compare_rows 血统·277 norm 形制)
       详见 verdict 附注)。
 用法: python3 scripts/norm281.py [--pg-only 自测(镜像假 ora=深拷 pg·管线无害验证)]
 输出: work/ddcp281/norm281_verdict.json
+注: 本 norm 判据行全在 1e9 显式夹具键域(双侧同值 INSERT·无 proc 发号面)——ORA 原序列域
+    逐轮 nextval 递变勿作恒锚之课(282 验收 Z0·37550 残行)不暴露于本 norm; 探针
+    probe_ddcp281.py 清场/Z0 谓词已升格 ∪ atb931 LIKE '281%' 标签谓词防复发(单 283 T1)。
 """
 import copy, json, os, sys
 

@@ -260,7 +260,9 @@ def step(name, ok, detail):
 
 # ---------- PG 夹具 ----------
 def pg_clean_all():
-    pg(f"DELETE FROM tc8m WHERE (atc8m0={T8M_PRE}) OR atc8m0>={SEQ_FLOOR}")
+    # Z0 谓词升格(282 验收防复发·单 283 T1): 域段 ∪ 夹具标签 atb931 LIKE '281%'
+    # ——标签谓词锚住 proc 发号跨轮新行(ORA 侧原域逐轮递变·单值锚钉不住 37549→37550→…课)
+    pg(f"DELETE FROM tc8m WHERE atc8m0={T8M_PRE} OR atc8m0>={SEQ_FLOOR} OR atb931 LIKE '281%'")
     pg(f"DELETE FROM tc93 WHERE atc930 IN ({T93A},{T93B})")
     pg(f"DELETE FROM tc90 WHERE atc900 IN ({TC90H},{TC90H2})")
     pg(f"DELETE FROM tb93 WHERE atb900={TB95}")
@@ -291,7 +293,9 @@ def pg_fixtures():
 
 # ---------- ORA 夹具 ----------
 def ora_clean_all():
-    ora(f"DELETE FROM tc8m WHERE atc8m0={T8M_PRE} OR atc8m0 BETWEEN {SEQ_FLOOR} AND 10999999")
+    # Z0 谓词升格(282 验收防复发·单 283 T1): 域段 ∪ 夹具标签——P1 生成行 atb931=NB('281P14探针单元')
+    # 随 tb93 联动带标签, LIKE '281%' 锚住跨轮原域新行(指导方宽谓词复扫同形)
+    ora(f"DELETE FROM tc8m WHERE atc8m0={T8M_PRE} OR atc8m0 BETWEEN {SEQ_FLOOR} AND 10999999 OR atb931 LIKE '281%'")
     ora(f"DELETE FROM tc93 WHERE atc930 IN ({T93A},{T93B})")
     ora(f"DELETE FROM tc90 WHERE atc900 IN ({TC90H},{TC90H2})")
     ora(f"DELETE FROM tb93 WHERE atb900={TB95}")
@@ -346,12 +350,12 @@ def cmp_chain(pgst, orast):
 def final_clean():
     pg_clean_all()
     ora_clean_all()
-    np_ = int(pg_scalar(f"SELECT count(*) FROM tc8m WHERE atc8m0={T8M_PRE} OR atc8m0>={SEQ_FLOOR}") or "0") \
+    np_ = int(pg_scalar(f"SELECT count(*) FROM tc8m WHERE atc8m0={T8M_PRE} OR atc8m0>={SEQ_FLOOR} OR atb931 LIKE '281%'") or "0") \
         + int(pg_scalar(f"SELECT count(*) FROM tc93 WHERE atc930 IN ({T93A},{T93B})") or "0") \
         + int(pg_scalar(f"SELECT count(*) FROM tc90 WHERE atc900 IN ({TC90H},{TC90H2})") or "0") \
         + int(pg_scalar(f"SELECT count(*) FROM tb93 WHERE atb900={TB95}") or "0") \
         + int(pg_scalar(f"SELECT count(*) FROM ab01 WHERE aab001={UNIT}") or "0")
-    no_ = int(ora(f"SELECT count(*) FROM tc8m WHERE atc8m0={T8M_PRE} OR atc8m0 BETWEEN {SEQ_FLOOR} AND 10999999") or "0") \
+    no_ = int(ora(f"SELECT count(*) FROM tc8m WHERE atc8m0={T8M_PRE} OR atc8m0 BETWEEN {SEQ_FLOOR} AND 10999999 OR atb931 LIKE '281%'") or "0") \
         + int(ora(f"SELECT count(*) FROM tc93 WHERE atc930 IN ({T93A},{T93B})") or "0") \
         + int(ora(f"SELECT count(*) FROM tc90 WHERE atc900 IN ({TC90H},{TC90H2})") or "0") \
         + int(ora(f"SELECT count(*) FROM tb93 WHERE atb900={TB95}") or "0") \

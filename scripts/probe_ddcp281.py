@@ -76,7 +76,10 @@ def ora_row(atc8m0):
     return {c.lower(): (None if v == "~N~" else v) for c, v in zip(cols, vals)}
 
 def ora_clean():
-    ora(f"DELETE FROM tc8m WHERE atc8m0 BETWEEN 10991500 AND 10991999")
+    # Z0 谓词升格(282 验收防复发·单 283 T1): 域段 ∪ 夹具标签 atb931 LIKE '281%'(NB='281探针单元')
+    # ——自查: 主探针无 proc 发号 INSERT tc8m 路径(P6/P7 五支 flag 全 UPDATE·无跨轮 nextval 新行面),
+    #   原域 10991500-10991999 谓词本自洽; 标签谓词为防御并轨(p14 同课 37550 残行教训)
+    ora(f"DELETE FROM tc8m WHERE atc8m0 BETWEEN 10991500 AND 10991999 OR atb931 LIKE '281%'")
 
 def ora_seed():
     # NOT NULL 四列具名+键域值; 经办/发放十二件 NULL 清底(对照面干净)
@@ -118,7 +121,7 @@ def pg_scalar(sql):
     return lines[0] if lines else None
 
 def pg_clean():
-    pg("DELETE FROM tc8m WHERE atc8m0 BETWEEN 10991500 AND 10991999")
+    pg("DELETE FROM tc8m WHERE atc8m0 BETWEEN 10991500 AND 10991999 OR atb931 LIKE '281%'")
 
 def pg_seed():
     # bbb002 逐行异值(UK_TC8M 四列·同 ora_seed)
@@ -438,9 +441,10 @@ def cmp_chain(pgdump, oradump):
 def final_clean():
     pg_clean()
     ora_clean()
-    np_ = int(pg_scalar("SELECT count(*) FROM tc8m WHERE atc8m0 BETWEEN 10991500 AND 10991999") or "0")
-    no_ = int(ora("SELECT count(*) FROM tc8m WHERE atc8m0 BETWEEN 10991500 AND 10991999") or "0")
-    step("Z0_final_clean", np_ == 0 and no_ == 0, {"pg_residue": int(np_), "ora_residue": no_})
+    np_ = int(pg_scalar("SELECT count(*) FROM tc8m WHERE atc8m0 BETWEEN 10991500 AND 10991999 OR atb931 LIKE '281%'") or "0")
+    no_ = int(ora("SELECT count(*) FROM tc8m WHERE atc8m0 BETWEEN 10991500 AND 10991999 OR atb931 LIKE '281%'") or "0")
+    step("Z0_final_clean", np_ == 0 and no_ == 0, {"pg_residue": int(np_), "ora_residue": no_,
+         "verdict": "谓词=域段∪标签 atb931 LIKE '281%'(282 验收 Z0 课升格·指导方宽谓词复扫同形)"})
 
 def fetch_u11():
     try:
