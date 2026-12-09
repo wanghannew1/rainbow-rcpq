@@ -32,7 +32,8 @@ package com.jlrc.rcpq.web
  *    T0/B0+L/R 缺席等)照定义+缺席=ON 编码(不渲染, 记录用)。
  * 8. ATC90I_DATE=TO_CHAR(ATC90I,'yyyy')||'年'||...: Oracle 空串接语义(atc90i NULL→'年月日')
  *    → PG coalesce 每段同形声明(本基准行 atc90i 非空, 面为声明忠实)。
- * 9. 空格→&nbsp;(spaceNbsp=true·三证同 10fdedb7 头注 8): 标题「协    议   书」/「甲    方」
+ * 9. 空格→&nbsp;(293 起引擎恒行为·T2 源级定谳 HtmlExporter.escapePreserveSpace, 开关
+ *    已退役): 标题「协    议   书」/「甲    方」
  *    /「乙    方」/「年   月  日」族空格串旧产物全 &nbsp; 实拍。
  * 10. 「甲方:」半角冒号 verbatim(定义实文·产物同)。
  *

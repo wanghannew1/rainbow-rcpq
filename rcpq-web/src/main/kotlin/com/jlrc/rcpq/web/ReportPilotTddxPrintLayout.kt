@@ -30,8 +30,8 @@ package com.jlrc.rcpq.web
  *    引擎缺省 45pt 近似面(bdeb 同族声明)不适用本支。
  * 7. ds1_TD04 旧 SQL 无 ORDER BY=物理任意序(旧产物序 郝建龙/吴宏波/吴畏·预检 P4 实拍);
  *    新译 ORDER BY atd040=确定性 UI 序, 声明分歧(efe ds2 同族)·CMP 行多重集全等。
- * 8. 空格→&nbsp;(spaceNbsp=true): 本批考据定谳旧引擎转义面(10f/xy 两产物 + bdeb 扣款格
- *    nbsp 实拍三证)·bdeb/efe 维持 false 保 285/289 基准字节(单 291 T3 零漂移门)。
+ * 8. 空格→&nbsp;(293 起引擎恒行为·T2 源级定谳 HtmlExporter.escapePreserveSpace·四支
+ *    统一, 291 时 bdeb/efe=false 保基准字节的历史形随 293 重基线退役)。
  *
  * 转译规则(三支同法): FormatPattern 缺席=fmt null; FontStyle '1'=bold; HoriAlign
  * 1=center/2=right/0·缺席=left; VertAlign 1=center/缺席=top; FontSize 缺席=引擎默认 9pt。

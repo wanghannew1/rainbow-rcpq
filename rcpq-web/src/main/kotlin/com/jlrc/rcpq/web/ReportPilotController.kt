@@ -521,40 +521,39 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
     }
 
     // ---- 网格定义束(289 引擎参数化: 四定义共用渲染管线·异构要素声明面) ----
-    // 291 批: expandBand:Int? → expandBands 由调用方数据传入(renderGrid 第 4 参·键=带号);
-    // 新增 spaceNbsp(空格→&nbsp;·本批考据定谳旧引擎转义面, bdeb/efe=false 保 285/289 基准字节)。
+    // 291 批: expandBand:Int? → expandBands 由调用方数据传入(renderGrid 第 4 参·键=带号)。
+    // ⭐293 批: 291 引入的 spaceNbsp 支级开关退役——T2 源级定谳(HtmlExporter
+    // escapePreserveSpace·makeTD 主干无条件调用)证明引擎转义恒在、无支级开关,
+    // esc 已按引擎规则恒转义(见 renderGrid), 开关参数失去语义即删除(GridDef 八要素)。
     private class GridDef(val title: String,
                           val cols: List<ReportPilotLayout.ColDef>,
                           val bands: Map<Int, List<ReportPilotLayout.CellDef>>,
                           val heights: Map<Int, String>,
                           val gates: Map<Int, String>,   // 行带→门取值列(取数=gateDs 首行)
                           val gateDs: String?,           // 行门数据集名(efe/10f/xy 无行门=null)
-                          val expandEmpty: Boolean,      // 扩展带空数据形: false=照渲染一次(bdeb
+                          val expandEmpty: Boolean)      // 扩展带空数据形: false=照渲染一次(bdeb
                                                          // 285 旧形·产物基准形)/true=整带不渲染
                                                          // (引擎 Extend 0 实例语义·efe/10f/xy 声明)
-                          val spaceNbsp: Boolean)        // 单元格文本空格→&nbsp;(10f/xy 两产物
-                                                         // +bdeb 扣款格 nbsp 实拍三证=旧引擎
-                                                         // 转义面; bdeb/efe=false 保基准字节)
 
     private val BDEB_DEF = GridDef(
         "Report Pilot 285 (M22 静态复刻样例·bdeb761c)",
         ReportPilotLayout.COLS, ReportPilotLayout.BANDS, ReportPilotLayout.ROW_HEIGHTS,
-        ReportPilotLayout.ROW_GATES, "ds8", false, false)
+        ReportPilotLayout.ROW_GATES, "ds8", false)
 
     private val EFE_DEF = GridDef(
         "Report Pilot 289 (M22 静态复刻·efe54027 员工经济补偿金清单)",
         ReportPilotEfeLayout.COLS, ReportPilotEfeLayout.BANDS, ReportPilotEfeLayout.ROW_HEIGHTS,
-        emptyMap(), null, true, false)
+        emptyMap(), null, true)
 
     private val TDDX_PRINT_DEF = GridDef(
         "Report Pilot 291 (M22 静态复刻·10fdedb7 经济补偿金支付表)",
         ReportPilotTddxPrintLayout.COLS, ReportPilotTddxPrintLayout.BANDS,
-        ReportPilotTddxPrintLayout.ROW_HEIGHTS, emptyMap(), null, true, true)
+        ReportPilotTddxPrintLayout.ROW_HEIGHTS, emptyMap(), null, true)
 
     private val TDDX_PRINT2_DEF = GridDef(
         "Report Pilot 291 (M22 静态复刻·0d265e32 终止劳动合同协议书)",
         ReportPilotXieyiLayout.COLS, ReportPilotXieyiLayout.BANDS,
-        ReportPilotXieyiLayout.ROW_HEIGHTS, emptyMap(), null, true, true)
+        ReportPilotXieyiLayout.ROW_HEIGHTS, emptyMap(), null, true)
 
     // ---- 网格渲染: 可见列 + 定义跨距(隐藏列收缩) + rowspan 占位 ----
     // 289 参数化面: 列数/带数/行门/扩展带改由 GridDef 驱动; bdeb761c 全参数原值传入
@@ -574,63 +573,71 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
             cssList.add(cssOf(id, k))
             return "u_r0$id"
         }
-        // 291: spaceNbsp=true 支(10fdedb7/0d265e32)空格→&nbsp;(旧引擎转义面三证实拍);
-        // bdeb/efe=false 原样(285/289 基准字节面)。
+        // 293 T2 源级定谳(unieap-report.jar HtmlExporter.escapePreserveSpace·逐字符
+        // lookupswitch 5 分支, 盘档 work/ddcp293/HtmlExporter.jasm:3629): 空格0x20/TAB
+        // 0x09/CR 0x0D→&nbsp;·LF 0x0A→<br/>·'&'→&amp;·其余原样(< > 不转义)——引擎转义
+        // 无支级开关(makeTD 主干无条件调用)。291 曾按 artifact 反推"& < > 全转+支级开关"
+        // =非忠实形, 本批按源级规则重译; bdeb/efe 翻 true(293 T3)四支汇合。
         fun esc(s: String?): String {
-            val e = (s ?: "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
-            return if (def.spaceNbsp) e.replace(" ", "&nbsp;") else e
+            val v = s ?: ""
+            val sb = StringBuilder(v.length)
+            for (ch in v) when (ch) {
+                ' ', '\t', '\r' -> sb.append("&nbsp;")
+                '\n' -> sb.append("<br/>")
+                '&' -> sb.append("&amp;")
+                else -> sb.append(ch)
+            }
+            return sb.toString()
         }
 
-        val out = StringBuilder()
-        out.append("<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n")
-        out.append("<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n")
-        out.append("<title>").append(def.title).append("</title>\n")
-        out.append("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n")
-        // 引擎 chrome(11 外链 JS/CSS/导出条/iframe/隐藏表单域)不复刻 = 通道替换面声明
-        out.append("<!-- 285 批 M22 静态复刻样例: 引擎 chrome 不复刻(通道替换面); 版式=定义转译同形再生 -->\n")
-        out.append("<style type=\"text/css\">\n")
-        cssList.forEach { out.append(it).append('\n') }
-        out.append("</style>\n</head>\n<body>\n")
-
+        // ⭐293 T1(292 验收裁定②) cssList 发射序修复: 285 批误置 style 块发射先于表格
+        // 渲染=classOf 首现去重填充未发生=产物 style 块恒空·类 CSS 定义文本从未入产物
+        // (285 血统三批同形; 292 验收 pg 四产物 .u_r 规则 0 条 vs 旧 15/11/9/4 定谳)。
+        // 引擎同形(HtmlExporter.buildHtml): 先渲染表格再发射 style(产物位置仍在 head,
+        // 与旧产物同形)。修复形=表格先渲入 body 缓冲, 后以收集完的 cssList 拼装整页。
+        val body = StringBuilder()
         val totalWidth = def.cols.filter { vis[it.idx] == true }
             .sumOf { (it.widthPt?.toDoubleOrNull() ?: 45.0) }
-        out.append("<div id='reportContent'><div id='Sheet_0' class=\"URSheet selectedSheet\"><div class='outerDiv'><div id='innerDiv0' class='innerDiv'>\n")
-        out.append("<table id=\"dateTable\" class='dataTable' style=' border-collapse: collapse;table-layout: fixed;margin: 0px;padding: 0px;width:")
-        out.append(String.format(Locale.US, "%.1f", totalWidth)).append("pt;'>\n")
+        body.append("<div id='reportContent'><div id='Sheet_0' class=\"URSheet selectedSheet\"><div class='outerDiv'><div id='innerDiv0' class='innerDiv'>\n")
+        body.append("<table id=\"dateTable\" class='dataTable' style=' border-collapse: collapse;table-layout: fixed;margin: 0px;padding: 0px;width:")
+        body.append(String.format(Locale.US, "%.1f", totalWidth)).append("pt;'>\n")
 
         // 列宽承载行(引擎同形: 每 td 一可见列宽; 定义无宽=45pt 近似, 引擎默认宽推导不透明, 声明)
-        out.append("<tr>")
+        body.append("<tr>")
         def.cols.filter { vis[it.idx] == true }.forEach { c ->
-            out.append("<td style='width:${c.widthPt ?: "45"}pt; height:0pt;'/>")
+            body.append("<td style='width:${c.widthPt ?: "45"}pt; height:0pt;'/>")
         }
-        out.append("</tr>\n")
+        body.append("</tr>\n")
 
         val occupied = HashMap<Int, Int>()   // colIdx → 尚被上方 rowspan 覆盖的行数(跨带延续)
         fun emitRow(cells: List<ReportPilotLayout.CellDef>, rowCtx: Map<String, String?>?,
                     height: String, seq: Int) {
-            out.append("<tr style='height:${height}pt;'>")
+            body.append("<tr style='height:${height}pt;'>")
             val byLeft = cells.associateBy { it.l }
             var c = 1
             while (c <= def.cols.size) {
                 if (vis[c] != true) { c++; continue }
                 if ((occupied[c] ?: 0) > 0) { occupied[c] = occupied[c]!! - 1; c++; continue }
                 val cell = byLeft[c]
-                if (cell == null) { out.append("<td></td>"); c++; continue }   // 定义满覆盖, 兜底
+                if (cell == null) { body.append("<td></td>"); c++; continue }   // 定义满覆盖, 兜底
                 // 有效跨列 = 定义跨距内可见列数(引擎对隐藏列收缩跨距, 产物 colspan=11 实证)
                 var effCs = 0
                 for (k in c until c + cell.cs) if (vis[k] == true) effCs++
                 val raw = evalCell(cell.value ?: "", single, rowCtx, seq)
-                val shown0 = if (cell.fmt != null) fmtNum(raw, cell.fmt) else esc(raw)
-                // 291: Indent 属性 → &nbsp;×n 前缀(0d265e32 Row4/8/9/10 旧产物实拍同形)
-                val shown = if (cell.indent > 0) "&nbsp;".repeat(cell.indent) + shown0 else shown0
-                out.append("<td class='${classOf(cell)}'")
-                if (effCs > 1) out.append(" colspan=$effCs")
-                if (cell.rs > 1) out.append(" rowspan=${cell.rs}")
-                out.append(">${shown}</td>")
+                // 293 T2 叠加次序定谳: ContentFormater(格式化层)先做 fmt+addIndent——
+                // addIndent=前缀拼 N 个半角空格(常量池 #290=b' ' 实锚·ContentFormater.jasm
+                // addIndent 方法), 导出层 escapePreserveSpace 统一转义→Indent=N 面呈
+                // &nbsp;×N(291 旧产物 Row4/8/9/10 实拍同形); 前缀与文本同过转义=引擎序。
+                val formatted = if (cell.fmt != null) fmtNum(raw, cell.fmt) else raw
+                val shown = esc(" ".repeat(cell.indent) + formatted)
+                body.append("<td class='${classOf(cell)}'")
+                if (effCs > 1) body.append(" colspan=$effCs")
+                if (cell.rs > 1) body.append(" rowspan=${cell.rs}")
+                body.append(">${shown}</td>")
                 if (cell.rs > 1) for (k in c until c + cell.cs) if (vis[k] == true) occupied[k] = cell.rs - 1
                 c += cell.cs
             }
-            out.append("</tr>\n")
+            body.append("</tr>\n")
         }
 
         for (t in 1..def.bands.size) {
@@ -657,7 +664,22 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                 emitRow(cells, null, height, 0)
             }
         }
-        out.append("</table>\n</div></div></div></div>\n</body>\n</html>\n")
+        body.append("</table>\n</div></div></div></div>\n")
+
+        // 渲染完成后拼装整页: style 块此时以填充完的 cssList 发射(T1 修复核心)——
+        // 引擎 chrome(11 外链 JS/CSS/导出条/iframe/隐藏表单域+第二 style 块)不复刻
+        // = 通道替换面声明(旧产物第二 style 块=iframe#printIFrame/icon_td/ul li 等)。
+        val out = StringBuilder()
+        out.append("<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n")
+        out.append("<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n")
+        out.append("<title>").append(def.title).append("</title>\n")
+        out.append("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n")
+        out.append("<!-- 285 批 M22 静态复刻样例: 引擎 chrome 不复刻(通道替换面); 版式=定义转译同形再生 -->\n")
+        out.append("<style type=\"text/css\">\n")
+        cssList.forEach { out.append(it).append('\n') }
+        out.append("</style>\n</head>\n<body>\n")
+        out.append(body)
+        out.append("</body>\n</html>\n")
         return out.toString()
     }
 
