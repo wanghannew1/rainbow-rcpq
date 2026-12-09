@@ -215,3 +215,80 @@ SELECT setval('seq_ab06_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ab
  -- 故未暴露 = 生产即坏面。按 seq_td04_id 同款抬 1e7 段(批次表族惯例·防两库撞号)。
 SELECT setval('seq_tc95_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc95_id),
     (SELECT COALESCE(max(id),0)::bigint+1 FROM tc95_bp), 10000001::bigint));
+
+-- ══ 277 批补册(2026-12-09·指导方裁=seq_offset 九序列缺口顺手件补册·不需呈用户) ══
+-- 探针 preflight 自愈形制成文(W7 波 probe_write_W7.py seq_floor_heal 清单全量 34 序列):
+-- 形制=GREATEST(last_value, max(列)) 抬越式(非 1e7 跳段——主表序列忠实续写旧域,
+-- 每晚同步覆盖主表数据但序列是 PG 侧独立对象·dmp 重置只影响 .60 侧);
+-- 与上段 1e7 段形制的分工: 批次表族(id 列·同部发号器)=1e7 跳段; 主表业务键列
+-- (atc040/atc300 族)=抬越式(新端 proc 忠实走同序列, 落后即撞 pk[255 课实弹],
+-- preflight/本册任一先跑即愈)。可重复执行幂等。
+-- 清单=tax 域 8+专项 5+hz 名册六表+回盘桶九表+tc90_yy/tc08/tc09/aa97_bg/ac01(34 全录)。
+SELECT setval('seq_tc05_atc050', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc05_atc050),
+    (SELECT COALESCE(max(atc050),0)::bigint FROM tc05)), true);
+SELECT setval('seq_tc06_atc060', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc06_atc060),
+    (SELECT COALESCE(max(atc060),0)::bigint FROM tc06)), true);
+SELECT setval('seq_tc07_atc070', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc07_atc070),
+    (SELECT COALESCE(max(atc070),0)::bigint FROM tc07)), true);
+SELECT setval('seq_td04_atd040', GREATEST((SELECT COALESCE(last_value,0) FROM seq_td04_atd040),
+    (SELECT COALESCE(max(atd040),0)::bigint FROM td04)), true);
+SELECT setval('seq_tc30_atc300', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc30_atc300),
+    (SELECT COALESCE(max(atc300),0)::bigint FROM tc30)), true);
+SELECT setval('seq_tc31_atc310', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc31_atc310),
+    (SELECT COALESCE(max(atc310::bigint),0)::bigint FROM tc31)), true);
+SELECT setval('seq_tc30_bp01_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc30_bp01_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc30_bp01)), true);
+SELECT setval('seq_tc30_bp02_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc30_bp02_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc30_bp02)), true);
+SELECT setval('seq_tc30_bp03_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc30_bp03_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc30_bp03)), true);
+SELECT setval('seq_tc93_ss_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc93_ss_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc93_ss)), true);
+SELECT setval('seq_tc93_db_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc93_db_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc93_db)), true);
+SELECT setval('seq_tc32_atc320', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc32_atc320),
+    (SELECT COALESCE(max(atc320),0)::bigint FROM tc32)), true);
+SELECT setval('seq_ac01_aac001', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac01_aac001),
+    (SELECT COALESCE(max(aac001),0)::bigint FROM ac01)), true);
+SELECT setval('seq_tc9w_atc9w0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_atc9w0),
+    (SELECT COALESCE(max(atc9w0),0)::bigint FROM tc9w)), true);
+SELECT setval('seq_tc9w1_atc9w0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w1_atc9w0),
+    (SELECT COALESCE(max(atc9w0),0)::bigint FROM tc9w1)), true);
+SELECT setval('seq_tc9w2_atc9w0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w2_atc9w0),
+    (SELECT COALESCE(max(atc9w0),0)::bigint FROM tc9w2)), true);
+SELECT setval('seq_tc9w3_atc9w0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w3_atc9w0),
+    (SELECT COALESCE(max(atc9w0),0)::bigint FROM tc9w3)), true);
+SELECT setval('seq_tc9w4_atc9w0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w4_atc9w0),
+    (SELECT COALESCE(max(atc9w0),0)::bigint FROM tc9w4)), true);
+SELECT setval('seq_tc9u_atc9u0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9u_atc9u0),
+    (SELECT COALESCE(max(atc9u0),0)::bigint FROM tc9u)), true);
+SELECT setval('seq_tc9w_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp)), true);
+SELECT setval('seq_tc9w_bp01_atc9w0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_bp01_atc9w0),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp01)), true);
+SELECT setval('seq_tc9w_bp02_atc9u0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_bp02_atc9u0),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp02)), true);
+SELECT setval('seq_tc9w_bp04_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_bp04_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp04)), true);
+SELECT setval('seq_tc9w_bp06_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_bp06_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp06)), true);
+SELECT setval('seq_tc9w_bp07_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_bp07_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp07)), true);
+SELECT setval('seq_tc9w_bp08_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_bp08_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp08)), true);
+SELECT setval('seq_tc9w_bp09_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_bp09_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp09)), true);
+SELECT setval('seq_tc9w_bp10_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9w_bp10_id),
+    (SELECT COALESCE(max(id),0)::bigint FROM tc9w_bp10)), true);
+SELECT setval('seq_tc9u_bp01_atc9u0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9u_bp01_atc9u0),
+    (SELECT COALESCE(max(atc9u0),0)::bigint FROM tc9u_bp01)), true);
+SELECT setval('seq_tc9u_bp02_atc9u0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9u_bp02_atc9u0),
+    (SELECT COALESCE(max(atc9u0),0)::bigint FROM tc9u_bp02)), true);
+SELECT setval('seq_tc9u_bp03_atc9u0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc9u_bp03_atc9u0),
+    (SELECT COALESCE(max(atc9u0),0)::bigint FROM tc9u_bp03)), true);
+SELECT setval('seq_tc90_yy_tc90yyid', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_yy_tc90yyid),
+    (SELECT COALESCE(max(tc90yyid),0)::bigint FROM tc90_yy)), true);
+SELECT setval('seq_tc08_atc080', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc08_atc080),
+    (SELECT COALESCE(max(atc080),0)::bigint FROM tc08)), true);
+SELECT setval('seq_tc09_atc090', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc09_atc090),
+    (SELECT COALESCE(max(atc090),0)::bigint FROM tc09)), true);

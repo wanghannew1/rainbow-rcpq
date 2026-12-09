@@ -13,10 +13,12 @@
 
   // ── 回盘/导入五路(与 special.js 同构: 上传→校验→批次预览→提交) ──
   const IMPORTS = [
-    { key: "aq", id: "tc30_bp", label: "累计附加扣除回盘", sheet: "薪金所得回盘",
+    { key: "aq", id: "tc30_bp_a", label: "累计附加扣除回盘", sheet: "薪金所得回盘",
       pkg: PKG_TAX, check: "PRC_薪金所得回盘校验", commit: "PRC_薪金所得回盘提交",
       page: "td/c/aq 累计附加扣除(07 §2)", twoParam: false,
-      note: "Excel→TC30_BP; 校验回填 ATC900/户头/AAE002(所得期间起 ABP003 必填 yyyy-mm-dd, 宽容斜分隔/紧凑)" },
+      note: "Excel→TC30_BP(旧 importId=tc30_bp_a verbatim[tdcaq_dialog_import.js doImport 实文], "
+          + "277 件①修复: 原误绑 tc30_bp 7 列映射无所得期间列恒拒); 校验回填 ATC900/户头/AAE002"
+          + "(所得期间起 ABP003 必填 yyyy-mm-dd, 宽容斜分隔/紧凑)" },
     { key: "ap", id: "tc30_bp04", label: "新个税回盘", sheet: "新个税回盘",
       pkg: PKG_TAX, check: "PRC_新个税回盘校验", commit: "PRC_新个税回盘提交",
       page: "td/c/ap 新个税(07 §1)", twoParam: false,

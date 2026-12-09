@@ -56,6 +56,10 @@ class SysImportController(private val jdbcTemplate: JdbcTemplate, private val au
         // 税务回盘五件(桥单 20261130-056, 07-税务组; hbm SEQ_TC30_ID/SEQ_TC30_BP04_ID/
         // SEQ_TC31_ID/SEQ_TC32_ID/SEQ_TC93_SSBP_ID — 序列按 seq_offset 1e7 地板核对后启用)
         "tc30_bp" to "seq_tc30_id", "tc30_bp04" to "seq_tc30_bp04_id", "tc31_bp" to "seq_tc31_id",
+        // tc30_bp_a=累计附加扣除回盘真 importId(旧 tdcaq_dialog_import.js doImport/模板下载
+        // module=tc30_bp_a verbatim; 277 件①)——同落 TC30_BP 批次表, 发号器同 seq_tc30_id;
+        // sys_import_mapping tc30_bp_a=29 列全(含所得期间起止 abp003/004), 前端 tax.js 同批改绑
+        "tc30_bp_a" to "seq_tc30_id",
         "tc32_bp" to "seq_tc32_id", "tc93_ssbp01" to "seq_tc93_ssbp_id",
         // 税收导入批次表真名=tc93_ssbp(≠import_id tc93_ssbp01): idSeq 按目标表名查(:143),
         // 键名错位致引擎层即拒「未配置目标表ID序列」——i 路通道不可用(275 批 W6 实弹发现,
