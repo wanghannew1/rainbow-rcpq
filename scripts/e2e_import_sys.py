@@ -348,6 +348,10 @@ for sp in SPECIALS:
         reason = sql(f"SELECT COALESCE(ace10b, '') FROM {tbl} WHERE ace100={ace_s} LIMIT 1")
         print(f"  {tid}: appCode={pr.get('appCode')} ace10a={st_row} 原因={reason[:60]}")
         check(f"专项 {tid} 校验过程可执行(appCode=1)", pr.get("appCode") == 1)
+        # td04_bp 方差口径(306 回执 §三.8 净发现⑥·307 批成文): PRC_补偿金导入校验
+        # 重入态 ace10a='2' vs 净态 '3'(全新批校验全过)——两态 appCode=1 均绿·口径差非缺陷。
+        # 故本段不断言 ace10a 具体值(仅验过程可执行+提交结构化返回;
+        # 仅 st_row=='3' 时加验提交全过=重入态自然降级跳过该断言)。
         # 提交段(2026-11-24 覆盖补齐): 校验全过(ace10a=3)的批次走提交; 未过批次验结构化拒绝
         commit_name = {"tc04_bp": "PRC_生育补贴提交", "tc05_bp": "PRC_意外险导入提交",
                        "tc06_bp": "PRC_特殊情况导入提交", "tc07_bp": "PRC_保险补贴导入提交",

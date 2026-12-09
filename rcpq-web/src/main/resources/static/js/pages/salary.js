@@ -699,20 +699,20 @@
     if (aa === "01") tddb.atc931 = _now();            // 当月发当月工资
     else if (aa === "02") tddb.atc931 = _ymShift(-1); // 当月发上个月工资
   }
-  // I025 P14(303 批): 工资名册确认门——旧 doConfirm(tddb_cont.js :106-:207 亲读)八活门:
-  // 门1 选行「请选择一条结算单元信息！」(:207·原「先选结算单元行」系自创文案勘正 verbatim);
+  // I025 P14(303 批): 工资名册确认门——旧 doConfirm(tddb_cont.js :106-:205 亲读)八活门:
+  // 门1 选行「请选择一条结算单元信息！」(:202·原「先选结算单元行」系自创文案勘正 verbatim·307 锚勘正=旧书 :207 系误书·实文 else 支 showMsg 落 :202〔:201-:204〕·回执 308);
   // 门2 atc931「请输入工资所属年月！」(:116-118); 门3 form_atc932.setValue(atc931) 自动同步
   // 后校验「请输入社保所属年月！」(:120-124·旧 atc932 readonly=只由同步而来 jsp:161);
-  // 门4 atc937「请选择是工资发放次数！」(:148-150); 门5-8 计数门走 /wb/tddb-confirm-gate
+  // 门4 atc937「请选择是工资发放次数！」(:145·307 锚勘正=旧书 :148-150 系误书·实文 showMsg 落 :145〔:144-:146〕·回执 308); 门5-8 计数门走 /wb/tddb-confirm-gate
   // (服务端 first-hit 门序 5→6→7→8·文案 verbatim·count 键域忠实=端点注释); 注释死块(flag
   // 门/max atc937 已核算导出门/首月险金校验)=旧源注释代码不搬如实记。
   async function tddbDlg() {
-    if (!tddb.sel) { ElMessage.warning("请选择一条结算单元信息！"); return; } // 旧 :207 verbatim
+    if (!tddb.sel) { ElMessage.warning("请选择一条结算单元信息！"); return; } // 旧 :202 verbatim(307 勘正)
     if (tddb.atc931 == null || tddb.atc931 === "") { ElMessage.error("请输入工资所属年月！"); return; } // 旧 :116-118
     tddb.atc932 = tddb.atc931; // 旧 :120 setValue 同步(先同步再校验, 旧 :121-124)
     if (tddb.atc932 == null || tddb.atc932 === "") { ElMessage.error("请输入社保所属年月！"); return; }
     const atc937 = String(tddb.atc937 == null ? "" : tddb.atc937);
-    if (atc937 === "") { ElMessage.error("请选择是工资发放次数！"); return; } // 旧 :148-150
+    if (atc937 === "") { ElMessage.error("请选择是工资发放次数！"); return; } // 旧 :145(307 勘正)
     const atb930 = Number(tddb.sel.atb930); // 主面行=v_ab01_tb90_tb93 视图行自带 atb930(:707 注)
     if (!atb930) { ElMessage.error("请选择一条结算单元信息！"); return; }
     try {
