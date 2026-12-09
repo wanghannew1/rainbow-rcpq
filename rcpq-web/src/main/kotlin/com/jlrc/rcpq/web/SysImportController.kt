@@ -57,6 +57,10 @@ class SysImportController(private val jdbcTemplate: JdbcTemplate, private val au
         // SEQ_TC31_ID/SEQ_TC32_ID/SEQ_TC93_SSBP_ID — 序列按 seq_offset 1e7 地板核对后启用)
         "tc30_bp" to "seq_tc30_id", "tc30_bp04" to "seq_tc30_bp04_id", "tc31_bp" to "seq_tc31_id",
         "tc32_bp" to "seq_tc32_id", "tc93_ssbp01" to "seq_tc93_ssbp_id",
+        // 税收导入批次表真名=tc93_ssbp(≠import_id tc93_ssbp01): idSeq 按目标表名查(:143),
+        // 键名错位致引擎层即拒「未配置目标表ID序列」——i 路通道不可用(275 批 W6 实弹发现,
+        // tb99_bp 138 T2 同款先例修复); 序列地板按 seq_offset 1e7 段核对后启用
+        "tc93_ssbp" to "seq_tc93_ssbp_id",
     )
 
     @PostMapping("/{importId}")
