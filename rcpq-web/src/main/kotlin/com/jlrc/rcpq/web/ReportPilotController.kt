@@ -1,0 +1,497 @@
+package com.jlrc.rcpq.web
+
+import jakarta.servlet.http.HttpServletRequest
+import jakarta.servlet.http.HttpServletResponse
+import org.springframework.jdbc.core.JdbcTemplate
+import org.springframework.web.bind.annotation.*
+import java.math.BigDecimal
+import java.math.RoundingMode
+import java.net.HttpURLConnection
+import java.net.URL
+import java.net.URLEncoder
+import java.util.Locale
+
+/**
+ * 285 批池① R1 报表引擎双候选样例控制器(单 285 T1/T2/T3; 独立路由, 不接线 feelistChannel
+ * 占位区=主窗维持 284 形零改动)。
+ *
+ * T1 M15 代理转发样例  GET /wb/report-pilot/proxy
+ *   —— 8080 侧最小反代: 透传查询串到旧 8090/8091 Report-ResultAction.do(reportId=
+ *   bdeb761c-8e76-42c0-801f-53fa79b0fcac 费用清单 tddd_dialog2 支), 回传产物。
+ *   依赖面(实测记录, 详见回执 286): 旧 Tomcat 存活 / 上游会话鉴权(JSESSIONID, 懒登录
+ *   j_unieap_security_check, 凭据只取环境变量 REPORT_PILOT_USER/REPORT_PILOT_PASS,
+ *   代码零字面量) / 网络路径(本机回环) / Cookie 形制(JSESSIONID 单值) / 失败形态
+ *   (未配凭据=诚实 JSON 错·上游不可达=502 JSON·上游会话失效=重登一次)。
+ *
+ * T2 M22 静态复刻样例  GET /wb/report-pilot/static
+ *   —— bdeb761c 定义(CCRCPQU33.UNIEAP_REPORT_DEFINE DEFINE BLOB RDL_V3.0)逐格转译
+ *   (ReportPilotLayout) + 十数据集 SQL PG 翻译 + 表达式求值 + 网格渲染(95 列可见性门/
+ *   跨距收缩/样式类首现去重)→ HTML。引擎 chrome(11 外链 JS/CSS/导出条/隐藏表单域)
+ *   不复刻=通道替换面如实声明。
+ *   数据集名映射以定义格表达式引用为权威(普查 94/5/1/1/2/83/2): ds1 主网格·ds2 表头·
+ *   ds3 非零计数(仅列门)·ds5 AAA103·ds6 TC93_BZ·ds8 TB96·ds9 SUM 合计·ds10 经办人·
+ *   ds4/ds7(AA04) 零引用=定义未挂格不渲染(忠实)。
+ *
+ * T3 导出族样例(M22 形深入)  GET /wb/report-pilot/static-export-td04
+ *   —— I031 P4 object2ExcelTd04(IOUtilTxt.class, FileDownLoadServlet module=tddy_export
+ *   通道)重建: SELECT verbatim 摘自 class 常量池 + HSSF 程序生成(旧=模板填充, 模板不可考
+ *   =通道替换面)。三 servlet 通道旧端恒死(285 探针 run2 三支 access log 500 实锚)→
+ *   代理候选对导出族无源可转, 择 M22 形深入(择形理由见回执; A55 判例: 重建=恢复设计意图)。
+ */
+@RestController
+@RequestMapping("/wb")
+class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
+                            private val audit: AuditLog) {
+
+    companion object {
+        /** bdeb761c(tddd_dialog2)定义主键 — tddd_dialog.js:100-121 initPage URL 逐字同源 */
+        const val PILOT_REPORT_ID = "bdeb761c-8e76-42c0-801f-53fa79b0fcac"
+        const val UPSTREAM_ENV = "REPORT_PILOT_UPSTREAM"
+        const val USER_ENV = "REPORT_PILOT_USER"
+        const val PASS_ENV = "REPORT_PILOT_PASS"
+    }
+
+    // =====================================================================
+    // T1 M15 代理转发样例
+    // =====================================================================
+
+    /** 上游 JSESSIONID 内存缓存(懒会话) */
+    @Volatile private var upstreamSid: String? = null
+
+    @GetMapping("/report-pilot/proxy")
+    fun reportPilotProxy(request: HttpServletRequest, response: HttpServletResponse) {
+        val upstream = (System.getenv(UPSTREAM_ENV) ?: "http://localhost:8091/rcpq").trimEnd('/')
+        val user = System.getenv(USER_ENV)
+        val pass = System.getenv(PASS_ENV)
+        val qs = request.queryString ?: ""
+        val target = "$upstream/Report-ResultAction.do" + if (qs.isEmpty()) "" else "?$qs"
+
+        if (user == null || pass == null) {
+            // 依赖面数据: 未配置凭据 = 上游会话鉴权不可用 = 样例如实报错(不静默)
+            response.status = 503
+            response.contentType = "application/json;charset=UTF-8"
+            response.writer.write("""{"appCode":-1,"error":"代理样例未配置上游凭据: 需环境变量 $USER_ENV / $PASS_ENV (依赖面: 8090/8091 会话鉴权)","upstream":"$upstream"}""")
+            audit.log(null, "report:pilot-proxy", "reportId=${request.getParameter("reportId")}",
+                mapOf("result" to "no-credentials", "upstream" to upstream))
+            return
+        }
+
+        val t0 = System.currentTimeMillis()
+        val res = try {
+            var r = fetchUpstream(target, upstreamSid)
+            if (isSessionExpired(r)) {
+                // 会话失效 → 懒登录一次再试(302/登录页形态)
+                val sid = loginUpstream(upstream, user, pass)
+                if (sid == null) {
+                    response.status = 502
+                    response.contentType = "application/json;charset=UTF-8"
+                    response.writer.write("""{"appCode":-1,"error":"上游登录失败(j_unieap_security_check)","upstream":"$upstream"}""")
+                    return
+                }
+                upstreamSid = sid
+                r = fetchUpstream(target, sid)
+            }
+            r
+        } catch (e: Exception) {
+            // 上游不可达 → 502 JSON(依赖面: 旧 Tomcat 存活性)
+            val ms = System.currentTimeMillis() - t0
+            audit.log(null, "report:pilot-proxy", "reportId=${request.getParameter("reportId")}",
+                mapOf("result" to "upstream-down", "upstream" to upstream, "ms" to ms))
+            response.status = 502
+            response.contentType = "application/json;charset=UTF-8"
+            val msg = (e.message ?: e.javaClass.simpleName).replace("\"", "'")
+            response.writer.write("""{"appCode":-1,"error":"上游不可达: $msg","upstream":"$target","phase":"connect"}""")
+            return
+        }
+        val ms = System.currentTimeMillis() - t0
+        audit.log(null, "report:pilot-proxy", "reportId=${request.getParameter("reportId")}",
+            mapOf("upstreamCode" to res.code, "bytes" to res.body.size, "ms" to ms))
+
+        response.setHeader("X-Upstream-Code", res.code.toString())
+        response.setHeader("X-Upstream-Ms", ms.toString())
+        response.setHeader("X-Upstream-Url", target)
+        response.status = if (res.code >= 400) res.code else 200
+        response.contentType = res.contentType.ifEmpty { "text/html;charset=UTF-8" }
+        response.outputStream.use { it.write(res.body) }
+    }
+
+    private class UpRes(val code: Int, val contentType: String, val body: ByteArray)
+
+    private fun fetchUpstream(url: String, sid: String?): UpRes {
+        val conn = URL(url).openConnection() as HttpURLConnection
+        conn.connectTimeout = 10_000
+        conn.readTimeout = 180_000   // 无参数形=引擎全表扫(96s 实测), 超时须宽
+        conn.instanceFollowRedirects = false
+        if (sid != null) conn.setRequestProperty("Cookie", "JSESSIONID=$sid")
+        val code = conn.responseCode
+        val stream = if (code in 200..299) conn.inputStream else conn.errorStream
+        val body = stream?.readBytes() ?: ByteArray(0)
+        return UpRes(code, conn.contentType ?: "", body)
+    }
+
+    private fun loginUpstream(upstream: String, user: String, pass: String): String? {
+        val body = "j_username=${URLEncoder.encode(user, "UTF-8")}" +
+                "&j_password=${URLEncoder.encode(pass, "UTF-8")}"
+        val conn = URL("$upstream/j_unieap_security_check.do").openConnection() as HttpURLConnection
+        conn.requestMethod = "POST"
+        conn.doOutput = true
+        conn.connectTimeout = 10_000
+        conn.readTimeout = 30_000
+        conn.instanceFollowRedirects = false
+        conn.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+        val code = conn.responseCode
+        val cookies = conn.headerFields.entries
+            .firstOrNull { it.key?.equals("Set-Cookie", ignoreCase = true) == true }?.value
+            ?: return null
+        return cookies.firstNotNullOfOrNull { c ->
+            Regex("JSESSIONID=([^;]+)").find(c)?.groupValues?.get(1)
+                ?.takeIf { code in 200..399 }
+        }
+    }
+
+    private fun isSessionExpired(res: UpRes): Boolean {
+        if (res.code in 301..399) return true
+        val head = String(res.body, 0, minOf(3000, res.body.size), Charsets.UTF_8)
+        val low = head.lowercase()
+        return res.code == 200 && ("<html" in low) &&
+                ("j_unieap_security_check" in low || "登录" in head || "login" in low)
+    }
+
+    // =====================================================================
+    // T2 M22 静态复刻样例
+    // =====================================================================
+
+    /** 数据集引用列(自布局格表达式反查, 定义驱动, 不重复手抄列单) */
+    private fun cellRefs(ds: String): Set<String> {
+        val rx = Regex("""(?:select|get)\(\s*'($ds)'\s*,\s*'([A-Za-z0-9_]+)'\s*\)""")
+        return ReportPilotLayout.BANDS.values.flatten()
+            .flatMap { rx.findAll(it.value ?: "").map { m -> m.groupValues[2] }.toList() }
+            .toSet()
+    }
+
+    @GetMapping("/report-pilot/static")
+    fun reportPilotStatic(@RequestParam atb930: Long,
+                          @RequestParam atc931: String,
+                          @RequestParam atc937: String,
+                          @RequestParam atc932: String,
+                          @RequestParam(required = false) aae002: String?,
+                          response: HttpServletResponse) {
+        val t0 = System.currentTimeMillis()
+        // ── 十数据集 PG 翻译(旧 SQL 逐条出处=dataset_sqls.txt; 格表达式引用普查定名) ──
+        // ds2 表头: substr(AAE001,0,4) Oracle 0 起始≡1 → PG 1 起始(quirk 声明); rownum<2 → LIMIT 1;
+        // aae001 Oracle VARCHAR2 vs PG numeric → ::text 显式转(277 课类型化列同族)
+        val ds2 = normRow(jdbcTemplate.queryForList(
+            """SELECT atb930 AS "ATB930", atb931 AS "ATB931", atc931 AS "ATC931",
+               aab004 AS "AAB004", aae002 AS "AAE002",
+               substr(aae001::text,1,4)||'年'||substr(aae001::text,5,6)||'月' AS "AAE001",
+               to_char(current_date,'yyyy-mm-dd') AS "SJ"
+               FROM tc93 WHERE atb930=? AND atc931=?::numeric AND atc937=?
+                 AND atc932=?::numeric AND atb931 IS NOT NULL LIMIT 1""",
+            atb930, atc931.toBigDecimal(), atc937, atc932.toBigDecimal()
+        ).firstOrNull())
+        // ds3 可见性计数: 列门(ColGroup Decode)∪ 格直接引用; 绑定正确形 ATC932=$ATC932
+        val ds3Cols = (ReportPilotLayout.COLS.mapNotNull { it.gate }.filter { it != "!" } +
+                cellRefs("ds3").toList()).distinct()
+        val ds3Sel = ds3Cols.joinToString(", ") {
+            "sum(case when ${it.lowercase()} <> 0 then 1 else 0 end) AS \"$it\""
+        }
+        val ds3 = normRow(jdbcTemplate.queryForList(
+            "SELECT $ds3Sel FROM tc93 WHERE atc931=?::numeric AND atb930=? AND atc932=?::numeric AND atc937=?",
+            atc931.toBigDecimal(), atb930, atc932.toBigDecimal(), atc937
+        ).firstOrNull())
+        // ds1 主网格: 定义 quirk verbatim — WHERE ATC932 = $ATC931(绑参异态, 忠实保留);
+        // RM=TO_CHAR(rownum): Oracle rownum=排序前取号, PG row_number() OVER (ORDER BY
+        // atc900)=排序后编号(多人单元序号列可观察分歧, 声明见回执对照表)
+        val ds1Cols = (cellRefs("ds1") - "RM" - "SJ").map { it.lowercase() }.sorted().joinToString(", ")
+        val ds1 = jdbcTemplate.queryForList(
+            """SELECT row_number() OVER (ORDER BY atc900) AS rm, $ds1Cols
+               FROM tc93 WHERE atc931=?::numeric AND atb930=? AND atc932=?::numeric AND atc937=?
+               ORDER BY atc900""",
+            atc931.toBigDecimal(), atb930, atc931.toBigDecimal(), atc937
+        ).map { normRow(it) }
+        // ds9 合计(SUM 全列, 绑定正确形; TO_CHAR(SUM(x)) Oracle 剥尾零 → normVal 同形)
+        val ds9Sel = cellRefs("ds9").map { it.lowercase() }.distinct()
+            .joinToString(", ") { "sum($it) AS \"${it.uppercase()}\"" }
+        val ds9 = normRow(jdbcTemplate.queryForList(
+            "SELECT $ds9Sel FROM tc93 WHERE atc931=?::numeric AND atb930=? AND atc932=?::numeric AND atc937=?",
+            atc931.toBigDecimal(), atb930, atc932.toBigDecimal(), atc937
+        ).firstOrNull())
+        // ds8 TB96(定义 quirk verbatim — WHERE AAE002 = $ATC931); _1 别名=TO_CHAR(T.ATB96x) 原样
+        val ds8 = normRow(jdbcTemplate.queryForList(
+            """SELECT atb964 AS "ATB964_1", atb961 AS "ATB961_1"
+               FROM tb96 WHERE aae002=?::numeric AND atc937=? AND atb930=?""",
+            atc931.toBigDecimal(), atc937, atb930
+        ).firstOrNull())
+        // ds6 备注: WM_CONCAT(AAE013) → string_agg(',')(分隔符同 Oracle; 序=聚合输入序, 声明)
+        val ds6 = normRow(jdbcTemplate.queryForList(
+            """SELECT string_agg(aae013, ',') AS "BZ" FROM tc93_bz WHERE atb930=?""", atb930
+        ).firstOrNull())
+        // ds10 经办人: rownum='1' → LIMIT 1(无 ORDER BY, 两端同为任意行, 声明)
+        val ds10 = normRow(jdbcTemplate.queryForList(
+            """SELECT aae219 AS "AAE219", aae019 AS "AAE019" FROM tc93
+               WHERE atb930=? AND atc931=?::numeric AND atc932=?::numeric AND atc937=?
+               LIMIT 1""",
+            atb930, atc931.toBigDecimal(), atc932.toBigDecimal(), atc937
+        ).firstOrNull())
+        // ds5 费率名(标题用): Oracle 逗号连接+WHERE → JOIN ON; 引擎取值=数据集首行 → LIMIT 1
+        val ds5 = normRow(jdbcTemplate.queryForList(
+            """SELECT a.aaa103 AS "AAA103" FROM aa10 a JOIN tb93 b ON a.aaa102 = b.atb90ae
+               WHERE a.aaa100='ATB90AE' AND b.atb930=? LIMIT 1""",
+            atb930
+        ).firstOrNull())
+        // ds4(AA04 type='1')/ds7(AA04 type='2') 定义内零格引用 = 未挂格不渲染(忠实, 考据见回执);
+        // 其 SQL 绑定参数($ATB930/$AAE002)与本路由 aae002 参数消解面在此如实声明(未执行)
+
+        // ── 可见性模型: 列门(Decode: '0'→隐, 其余含 NULL→显) + 行门(仅 Top8/9, ds8) ──
+        val vis = ReportPilotLayout.COLS.associate { c ->
+            c.idx to when {
+                c.gate == null -> true
+                c.gate == "!" -> false
+                else -> (ds3[c.gate] ?: "null").let { it != "0" }
+            }
+        }
+
+        // single = 静态带取数源(各数据集首行); ds1 首行入册兜底静态带 ds1 引用
+        val single = mapOf(
+            "ds1" to ds1.firstOrNull(),
+            "ds2" to ds2, "ds3" to ds3, "ds5" to ds5, "ds6" to ds6,
+            "ds8" to ds8, "ds9" to ds9, "ds10" to ds10,
+        )
+        val html = renderGrid(vis, single, ds1)
+        val ms = System.currentTimeMillis() - t0
+        audit.log(null, "report:pilot-static", "atb930=$atb930 atc931=$atc931 atc937=$atc937",
+            mapOf("rows" to ds1.size, "ms" to ms))
+        response.contentType = "text/html;charset=UTF-8"
+        response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
+    }
+
+    /** Oracle TO_CHAR(NUMBER) 剥尾零同形('0.00'→'0'); null 通道保留 */
+    private fun normRow(r: Map<String, Any?>?): Map<String, String?> =
+        r?.mapKeys { (k, _) -> k.uppercase() }?.mapValues { (_, v) -> normVal(v) } ?: emptyMap()
+
+    private fun normVal(v: Any?): String? = when (v) {
+        null -> null
+        is BigDecimal -> v.stripTrailingZeros().toPlainString()
+        else -> v.toString()
+    }
+
+    // ---- 表达式求值(定义内全部形制: select/get·Concat·'字面量'·+ 串接) ----
+    // 行上下文带(扩展带)内: get 解析当前行(select 同行为, 定义两形混用=行 603-607 实文);
+    // 静态带: 解析数据集首行(=填报时间 get('ds2','SJ') 行 276 实文同形)
+    private class ExprEval(val s: String,
+                           val single: Map<String, Map<String, String?>?>,
+                           val rowCtx: Map<String, String?>?) {
+        var i = 0
+        fun eval(): String {
+            var acc = term()
+            while (i < s.length && s[i] == '+') { i++; acc += term() }
+            return acc
+        }
+        private fun term(): String = when {
+            s.startsWith("Concat(", i) -> {
+                i += 7                       // 越过 "Concat("
+                val a = term(); skip(); expect(','); skip()
+                val b = term(); skip(); expect(')'); a + b
+            }
+            s.startsWith("select(", i) || s.startsWith("get(", i) -> {
+                val isGet = s[i] == 'g'
+                i += (if (isGet) "get(" else "select(").length
+                skip(); expect('\''); val ds = readUntil('\''); expect('\''); skip()
+                expect(','); skip(); expect('\''); val col = readUntil('\''); expect('\''); skip()
+                expect(')')
+                val row = if (isGet) rowCtx else null   // get: 优先当前行; select: 数据集源
+                (row?.get(col) ?: single[ds]?.get(col)) ?: ""
+            }
+            s[i] == '\'' -> { i++; val v = readUntil('\''); i++; v }   // 消费闭引号
+            else -> throw IllegalArgumentException("未知表达式形制@$i: ${s.take(60)}")
+        }
+        private fun skip() { while (i < s.length && s[i].isWhitespace()) i++ }
+        private fun expect(c: Char) { check(i < s.length && s[i] == c) { "表达式语法错@$i: $s" }; i++ }
+        private fun readUntil(c: Char): String {
+            val b = StringBuilder()
+            while (i < s.length && s[i] != c) { b.append(s[i]); i++ }
+            return b.toString()
+        }
+    }
+
+    private fun evalCell(expr: String, single: Map<String, Map<String, String?>?>,
+                         rowCtx: Map<String, String?>?): String =
+        if (expr.startsWith("=")) ExprEval(expr.substring(1), single, rowCtx).eval() else expr
+
+    private fun fmtNum(raw: String, pattern: String): String {
+        if (raw.isEmpty()) return ""
+        val bd = raw.toBigDecimalOrNull() ?: return raw
+        return if (pattern == "0") bd.setScale(0, RoundingMode.HALF_UP).toPlainString()
+        else bd.setScale(2, RoundingMode.HALF_UP).toPlainString()   // "0.00" 形
+    }
+
+    // ---- 样式类: 五元组首现去重(引擎同形), CSS 同形再生 ----
+    private data class StyleKey(val fs: Int, val bold: Boolean, val ha: String,
+                                val va: String, val borders: String)
+
+    private fun styleKeyOf(c: ReportPilotLayout.CellDef): StyleKey = StyleKey(
+        fs = c.fs?.toIntOrNull() ?: 9,
+        bold = c.bold == "1",
+        ha = when (c.ha) { "1" -> "center"; "2" -> "right"; else -> "left" },
+        va = if (c.va == "1") "center" else "top",
+        borders = c.borders,   // TLRB 四位 0/1('1'=on)
+    )
+
+    private fun cssOf(idx: Int, k: StyleKey): String {
+        val b = StringBuilder(".u_r0$idx{padding:0;background-color:rgb(255,255,255);color:rgb(0,0,0);font-size:${k.fs}pt;font-family:宋体;")
+        if (k.bold) b.append("font-weight:bold;")
+        b.append("text-align:${k.ha};vertical-align:${k.va};text-decoration:none;word-break:normal;;word-wrap:break-word;overflow:hidden;")
+        // borders 位序 TLRB; CSS 发射序 left,top,right,bottom(引擎同形)
+        val on = { p: Int -> k.borders.getOrNull(p) == '1' }
+        if (on(1)) b.append("border-left:1pt solid rgb(0,0,0);")
+        if (on(0)) b.append("border-top:1pt solid rgb(0,0,0);")
+        if (on(2)) b.append("border-right:1pt solid rgb(0,0,0);")
+        if (on(3)) b.append("border-bottom:1pt solid rgb(0,0,0);")
+        b.append("}")
+        return b.toString()
+    }
+
+    // ---- 网格渲染: 可见列 + 定义跨距(隐藏列收缩) + rowspan 占位 ----
+    private fun renderGrid(vis: Map<Int, Boolean>,
+                           single: Map<String, Map<String, String?>?>,
+                           ds1: List<Map<String, String?>>): String {
+        val styleIdx = HashMap<StyleKey, Int>()
+        val cssList = ArrayList<String>()
+        fun classOf(c: ReportPilotLayout.CellDef): String {
+            val k = styleKeyOf(c)
+            val existing = styleIdx[k]
+            if (existing != null) return "u_r0$existing"
+            val id = styleIdx.size + 1
+            styleIdx[k] = id
+            cssList.add(cssOf(id, k))
+            return "u_r0$id"
+        }
+        fun esc(s: String?): String =
+            (s ?: "").replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;")
+
+        val out = StringBuilder()
+        out.append("<!DOCTYPE html PUBLIC \"-//W3C//DTD XHTML 1.0 Transitional//EN\" \"http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd\">\n")
+        out.append("<html xmlns=\"http://www.w3.org/1999/xhtml\">\n<head>\n")
+        out.append("<title>Report Pilot 285 (M22 静态复刻样例·bdeb761c)</title>\n")
+        out.append("<meta http-equiv=\"Content-Type\" content=\"text/html; charset=UTF-8\" />\n")
+        // 引擎 chrome(11 外链 JS/CSS/导出条/iframe/隐藏表单域)不复刻 = 通道替换面声明
+        out.append("<!-- 285 批 M22 静态复刻样例: 引擎 chrome 不复刻(通道替换面); 版式=定义转译同形再生 -->\n")
+        out.append("<style type=\"text/css\">\n")
+        cssList.forEach { out.append(it).append('\n') }
+        out.append("</style>\n</head>\n<body>\n")
+
+        val totalWidth = ReportPilotLayout.COLS.filter { vis[it.idx] == true }
+            .sumOf { (it.widthPt?.toDoubleOrNull() ?: 45.0) }
+        out.append("<div id='reportContent'><div id='Sheet_0' class=\"URSheet selectedSheet\"><div class='outerDiv'><div id='innerDiv0' class='innerDiv'>\n")
+        out.append("<table id=\"dateTable\" class='dataTable' style=' border-collapse: collapse;table-layout: fixed;margin: 0px;padding: 0px;width:")
+        out.append(String.format(Locale.US, "%.1f", totalWidth)).append("pt;'>\n")
+
+        // 列宽承载行(引擎同形: 每 td 一可见列宽; 定义无宽=45pt 近似, 引擎默认宽推导不透明, 声明)
+        out.append("<tr>")
+        ReportPilotLayout.COLS.filter { vis[it.idx] == true }.forEach { c ->
+            out.append("<td style='width:${c.widthPt ?: "45"}pt; height:0pt;'/>")
+        }
+        out.append("</tr>\n")
+
+        val occupied = HashMap<Int, Int>()   // colIdx → 尚被上方 rowspan 覆盖的行数(跨带延续)
+        fun emitRow(cells: List<ReportPilotLayout.CellDef>, rowCtx: Map<String, String?>?,
+                    height: String) {
+            out.append("<tr style='height:${height}pt;'>")
+            val byLeft = cells.associateBy { it.l }
+            var c = 1
+            while (c <= 95) {
+                if (vis[c] != true) { c++; continue }
+                if ((occupied[c] ?: 0) > 0) { occupied[c] = occupied[c]!! - 1; c++; continue }
+                val cell = byLeft[c]
+                if (cell == null) { out.append("<td></td>"); c++; continue }   // 定义满覆盖, 兜底
+                // 有效跨列 = 定义跨距内可见列数(引擎对隐藏列收缩跨距, 产物 colspan=11 实证)
+                var effCs = 0
+                for (k in c until c + cell.cs) if (vis[k] == true) effCs++
+                val raw = evalCell(cell.value ?: "", single, rowCtx)
+                val shown = if (cell.fmt != null) fmtNum(raw, cell.fmt) else esc(raw)
+                out.append("<td class='${classOf(cell)}'")
+                if (effCs > 1) out.append(" colspan=$effCs")
+                if (cell.rs > 1) out.append(" rowspan=${cell.rs}")
+                out.append(">${shown}</td>")
+                if (cell.rs > 1) for (k in c until c + cell.cs) if (vis[k] == true) occupied[k] = cell.rs - 1
+                c += cell.cs
+            }
+            out.append("</tr>\n")
+        }
+
+        for (t in 1..12) {
+            // 行门(Decode 三参形: '0'/NULL → 整行不渲染; 仅 Top8/9)
+            val gateCol = ReportPilotLayout.ROW_GATES[t]
+            if (gateCol != null) {
+                val v = single["ds8"]?.get(gateCol)
+                if (v == null || v == "0") continue
+            }
+            val cells = ReportPilotLayout.BANDS[t] ?: emptyList()
+            val height = ReportPilotLayout.ROW_HEIGHTS[t] ?: "15"
+            if (t == 6 && ds1.isNotEmpty()) {
+                // 扩展带: 随 ds1 逐行展开(引擎 Extend 语义, 模板不单渲染)
+                for (row in ds1) emitRow(cells, row, height)
+            } else {
+                emitRow(cells, null, height)
+            }
+        }
+        out.append("</table>\n</div></div></div></div>\n</body>\n</html>\n")
+        return out.toString()
+    }
+
+    // =====================================================================
+    // T3 导出族样例(M22 形·object2ExcelTd04 重建)
+    // =====================================================================
+
+    /** I031 P4 经济补偿金导出(IOUtilTxt.object2ExcelTd04 重建)。
+     *  旧 SQL verbatim(class 常量池 ldc):
+     *  SELECT ROWNUM,TD04.AAC003, NVL(ATD043,0)-NVL(ATC93D,0), NVL(ATD043,0), NVL(ATC93D,0),
+     *         NVL(ATD043,0)-NVL(ATC93D,0), TC90.BBB001, TD04.AAC002
+     *  FROM TD04, TC90 WHERE TD04.ATC900=TC90.ATC900 AND TD04.ATB930={f0} AND TD04.AAE002={f1}
+     *  ROWNUM→ROW_NUMBER() OVER ()(无 ORDER BY, 两端同为取数序, 声明);
+     *  列归属考据: ATD043/ATC93D 均为 TD04 列(旧 SQL 未限定, TC90 仅出 BBB001);
+
+     *  标题行=atb931 单位名(class ldc 同源: select atb931 from TB93 where atb930=);
+     *  旧=模板 xls 填充(fileToBeReadTd04, 模板不可考) → 新=程序生成 8 列(通道替换面)。
+     *  旧端三 servlet 通道恒死(285 run2 E01-E03 实锚)→ 无旧产物可比, CMP=SQL 逐字对拍。 */
+    @GetMapping("/report-pilot/static-export-td04")
+    fun reportPilotExportTd04(@RequestParam atb930: Long,
+                              @RequestParam aae002: String,
+                              @RequestParam(required = false) aae011: String?,
+                              response: HttpServletResponse) {
+        val unit = jdbcTemplate.queryForObject(
+            "SELECT atb931 FROM tb93 WHERE atb930=?", String::class.java, atb930)
+        val rows = jdbcTemplate.queryForList(
+            """SELECT row_number() OVER () AS rn, t.aac003,
+               coalesce(t.atd043, 0) - coalesce(t.atc93d, 0) AS diff,
+               coalesce(t.atd043, 0) AS atd043, coalesce(t.atc93d, 0) AS atc93d,
+               coalesce(t.atd043, 0) - coalesce(t.atc93d, 0) AS diff2,
+               tc.bbb001, t.aac002
+               FROM td04 t JOIN tc90 tc ON t.atc900 = tc.atc900
+               WHERE t.atb930=? AND t.aae002=?::numeric""",
+            atb930, aae002.toBigDecimal())
+        audit.log(aae011, "export:pilot-td04", "atb930=$atb930 aae002=$aae002",
+            mapOf("count" to rows.size, "unit" to (unit ?: "")))
+        val wb = org.apache.poi.hssf.usermodel.HSSFWorkbook()
+        val sheet = wb.createSheet("sheet1")
+        val hr = sheet.createRow(0)
+        listOf("序号", "姓名", "经济补偿金差额", "应缴经济补偿金", "已缴经济补偿金", "差额", "账号", "身份证号")
+            .forEachIndexed { i, h -> hr.createCell(i).setCellValue(h) }
+        if (!unit.isNullOrBlank()) sheet.createRow(1).createCell(0).setCellValue(unit)
+        rows.forEachIndexed { r, row ->
+            val dr = sheet.createRow(r + 2)
+            row.values.toList().forEachIndexed { j, v ->
+                dr.createCell(j).setCellValue(if (v == null) "" else normVal(v) ?: "")
+            }
+        }
+        val baos = java.io.ByteArrayOutputStream()
+        wb.write(baos); wb.close()
+        // 文件名=atb931(单位名)+aae002+经济补偿金(旧 specialExport1 filename 旧 bug 后值,
+        // I031 册在案; unit 缺查兜底 atb930)
+        val filename = "${unit ?: atb930.toString()}${aae002}经济补偿金.xls"
+        response.contentType = "application/vnd.ms-excel"
+        response.setHeader("Content-Disposition",
+            "attachment; filename*=UTF-8''" + URLEncoder.encode(filename, "UTF-8"))
+        response.outputStream.use { it.write(baos.toByteArray()) }
+    }
+}

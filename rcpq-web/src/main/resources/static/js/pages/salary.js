@@ -111,14 +111,14 @@
     const atb930 = side === "tddd" ? stl.atb930 : row && row.atb930;
     const atc931 = side === "tddd" ? stl.atc931 : row && row.atc931;
     const atc937 = String(side === "tddd" ? stl.atc937 : (row && row.atc937));
-    if (!atb930) { ElMessage.warning("请选择一条数据。"); return; }  // 旧 doView1 :78 verbatim
+    if (!atb930) { ElMessage.warning("请选择一条数据。"); return; }  // 旧 tddd_dialog_compute.js doView1 :78 verbatim
     try {
       const g = await api.wb(`/feelist-gate?atb930=${atb930}&atc931=${atc931}&atc937=${encodeURIComponent(atc937)}`);
-      if (Number(g.notpass_cnt) > 0) {  // 旧 doView1 :88-91 atc93p='1' 门 verbatim
+      if (Number(g.notpass_cnt) > 0) {  // 旧 tddd_dialog_compute.js doView1 :91-92 atc93p='1' 门 verbatim(285 勘正: 旧记 :88-91 行号误·tddd_cont.js 无此锚)
         ElMessage.warning("有未审核通关的工资信息,不能导出费用清单。"); return; }
       fl.side = side; fl.unit = atb930; fl.atc931 = atc931; fl.atc932 = atc931; fl.atc937 = atc937;
       fl.aae002s = g.aae002s || []; fl.dbYm = g.db_ym || "";
-      fl.aae002 = fl.aae002s[0] || atc931;  // 行上下文反提(旧 doView1 :95 行 aae002→dialogData)
+      fl.aae002 = fl.aae002s[0] || atc931;  // 行上下文反提(旧 tddd_dialog_compute.js doView1 :87 行 aae002→dialogData·285 勘正: 旧记 :95 误)
       fl.dlg = true;
     } catch (e) { ElMessage.error(e.message); }
   }
