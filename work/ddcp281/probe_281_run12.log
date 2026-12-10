@@ -1,5 +1,0 @@
-PASS O00_session_user :: {"aae011": "jiaq", "verdict": "会话经办人 index.jsp 直抓(双侧同 U11=逐列对照前提)"}
-PASS S00_clean_pg :: {"verdict": "批始重入自清(1e9 段谓词禁业务值匹配)"}
-PASS S00b_clean_pg_ok :: {"residue": 0}
-FAIL S1_flag1_rollback_on_reject :: {"resp": {"appCode": -1, "errMsg": "操作失败，原因为选中记录中存在银行卡号不正确的人员"}, "A": {"atc8m3": "0", "aae111": "∅"}, "verdict": "B 拒「银行卡号不正确」→当次回滚 A 不落('0'/经办 NULL)=与旧端 500+回滚落库面同构;回包面差异=新端 errMsg 文案可见·旧端 500 静默(有意差异呈报)"}
-FAIL-FAST @ S1_flag1_rollback_on_reject

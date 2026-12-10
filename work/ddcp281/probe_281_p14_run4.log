@@ -1,3 +1,0 @@
-PASS O00_session_user :: {"aae011": "jiaq", "verdict": "会话经办人 index.jsp 直抓(双侧同 U11=逐列对照前提)"}
-FAIL SP0a_seq_floor :: {"floor_before": 10000000, "floor_after": 10000000, "tc8m_sync_max": 10000000, "verdict": "seq_tc8m_atc8m0 37705<1e7 → RESTART 1e7(seq_offset 恒行·P1 生成行落保留域=可清场)"}
-FAIL-FAST @ SP0a_seq_floor
