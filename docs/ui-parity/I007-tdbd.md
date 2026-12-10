@@ -121,7 +121,7 @@ COMFIRM_SH 17 支＋尾链 TB91 六件盖章＝02册 §6（csh_main.txt L4852-54
 | M17 | '25' 基本信息保存 | btn_save [tdbd_dialog_jbbgsh.js；REQ-f6dcdbe7e8d1] | DLGS['25'].save [audit.js:102 doJbbg→:307-310] | ①直映 | R016/R045 列级在册 |
 | M18 | '26' 结算单元保存 | jsid_save [tdbd_dialog_dzjsdy.js；REQ-3a8e273a00af＋REQ-0ccf1c0a605441] | DLGS['26'].save [audit.js:105 doJsdy→:313-314] | ①直映 | atb930←row.atb900（R017/R035） |
 | M19 | '22' 续签保存（atb91z 空·批量续签） | btn_save [tdbd_dialog_renewall.js；REQ-tdbd_dialog_renewall-query/-save；旧路由 doLeader :571-590] | DLGS['22'].save [audit.js:89 doRenewAll→:311-312] | ③拆分成员1·直映 | 旧 '22' 双分支空值侧直映（170 §九.3④） |
-| M20 | '22' 续签保存（atb91z 非空·续签审核） | btn_save [tdbd_dialog_xuqsh.js；REQ-…-tb91Store-Q/tc90Store-Q/-Save；旧路由 doLeader :591-609] | DLGS['X'] [audit.js:106-108 **冗余不可达**：路由 :276 无 'X' 值域] | ④旧有新无→**(a) 修正波候选** | 旧活分支（'22' 非空行走 xuqsh）新侧无路由＝单笔续签审核不可达；候裁修正波（openDlg 需 atb91z 空判分支） |
+| M20 | '22' 续签保存（atb91z 非空·续签审核） | btn_save [tdbd_dialog_xuqsh.js；REQ-…-tb91Store-Q/tc90Store-Q/-Save；旧路由 doLeader :591-609] | DLGS['X'] [audit.js:106-108 **冗余不可达**：路由 :276 无 'X' 值域] | ④旧有新无→**(a) 修正波候选**→**已实施候验（321 批勘正摘池·回执 322）** | 旧活分支（'22' 非空行走 xuqsh）新侧无路由＝单笔续签审核不可达；候裁修正波（openDlg 需 atb91z 空判分支）；**〔321 批勘正〕史注两锚系立档时点陈旧面勿删史＝全链已在码（179 修正波 7ba80fc 落地·回执 179 已验收签收）**：DLGS['X'] 完整 config :129-132〔q 双腿 renew/temp＋save kind=doXuqsh〕＋openDlg 路由分支 :304-305〔rk==="22"&&!(row.atb91z==null)→"X"＝旧 doLeader :571-614 双分支复刻〕＋saveDlg :412-419〔payload{renew,temp,tb91=stamp91}〕＋弹窗模板 :909〔atb912 下拉＋aae013 备注〕＋服务端 doXuqsh TdbdStateMachineCases :482-523＋网关特征节 InteractionGatewayController :508-519〔缺 temp/tb91→-30001〕；勘A 实录 tee work/ddcp321/321_kanA.log；**净发现＝新旧同构数据域不可达**〔旧 tdbd doQuery :493 硬条件 in('20','21','23','25','26','27') 排除 '22'＋注释旧块 :489/:491 曾含 22＝历史收窄实锚·旧 tdbf :75 同形·新侧 load() :179 atb911__in 同构＝'22' 单笔双分支两页正常查询域均不可达·行为等价维持·UI 实达 xuqsh 窗经正常查询路径不可行〕 |
 | M21 | '27' 清单后减少保存 | jsid_save [tdbd_dialog_zhongzhi_sh.js:6 close/:7 print；REQ-a2095f1b762c；proc PKG_人才派遣.PRC_员工终止审核；旧路由 doLeader :698-705 当月门活] | DLGS['27'] [audit.js:94-96 **在册**：q 同 REQ-a2095f1b762c＋proc 单键；当月门 :270-275] | ①直映 | **勘正：I007 旧②.3/③「DLGS 无 '27' 回落 '23'」不实**——DLGS['27'] 4e3773b（桥单120 T5，2026-12-04）即在，早于 I007 成文；170 §九.3④ 裁决对象（旧侧活路由）不受影响；单件→批量单键等价同 M14 |
 | M22 | 打印生活补助表（zhongzhi_sh） | jsid_print [tdbd_dialog_zhongzhi_sh.js:7 connect doPrint；doPrint :130-144 同 reportId=2ce3db7c] | 无 | ④旧有新无→**(a) 修正波候选** | 同 M15（报表引擎依赖） |
 | M23 | 明细查看（mx 二级） | mx 弹窗数据面 [tdbd_dialog_mx.js:7 ac10Store←REQ-6fba876ae3094f92bcac7efba29646fb；zzsh.js :23-24 活打开] | 无（新弹窗 descriptions 区 :683-687 系 tc90 字段摘要≠ac10 明细面） | ④旧有新无→**(a) 修正波候选** | 关闭成员已入 M10；明细数据面新侧无对应；候裁修正波；双证运行时随弹窗级批 |
@@ -140,7 +140,7 @@ COMFIRM_SH 17 支＋尾链 TB91 六件盖章＝02册 §6（csh_main.txt L4852-54
 一致（M11/M16/M17/M18）；撤销终止＝一致（M3，桥单121 重裁）；'21'/'22'/'23'/'27' 四支活路由
 发现**已裁决准（170 §九.3①-④，见②.3）**：'21'→bgsh 错位（M12，**修正波挂账：174 验收二.5 裁
 改随旧行为 bgsh 通道，牵连面 176 §三，随下批回执实施申报不静默**）/'22' 双分支（M19 直映＋M20
-(a) 候选）/'23' 当月门死（M14，A28/R037 补强差异维持）/'27' zhongzhi_sh（M21 直映——旧③「DLGS
+(a) 候选→**〔321 批勘正〕M20 已实施候验摘池＝全链 179 修正波 7ba80fc 落地·回执 179 已验收签收·本批勘A 定谳（史文「(a) 候选」勿删史·勘A 实录 work/ddcp321/321_kanA.log）**）/'23' 当月门死（M14，A28/R037 补强差异维持）/'27' zhongzhi_sh（M21 直映——旧③「DLGS
 回落 '23'」勘正为在册）；弹窗关闭族 11:1 合并等价（M10）；打印生活补助表×2/明细 mx/过件 mxjs×2
 ＝④(a) 修正波候选（M15/M22/M23/M24/M25，候裁申报不静默，报表引擎/明细面依赖已注；**179 验收
 (d38012f) 裁：M23/M24/M25＋决策字段族余五 kind＋stamp91 缺口=180 批**）；DLGS['B']
@@ -211,4 +211,29 @@ COMFIRM_SH 17 支＋尾链 TB91 六件盖章＝02册 §6（csh_main.txt L4852-54
   Report-ResultAction reportId=2ce3db7c，牵连二阶段报表引擎替代候选）、M20 '22' xuqsh 分支路由
   缺失（atb91z 空判）、M23 mx 明细面、M24/M25 mxjs 过件对（PRC_PASS_JS 未移植）——均 ④(a)
   修正波候选候裁；双证运行时随 tdbd 弹窗级隔离月批（174 §二.7）补。
+- 指导方抽检：（待填）
+
+## ⑨ 实施备案（321 批·2026-12-10）
+
+- **M20 勘正摘池定谳**（回执 322·基线 069f820）：单 321 T1 前提「DLGS['X'] 冗余不可达
+  audit.js:106-108·路由 :276 无 'X' 值域」系立档时点（170 批）陈旧面——**全链已在码**：
+  git log -S 双锚（`rk = "X"` 与 `fun doXuqsh`）同指 7ba80fc（2026-12-07 179 修正波批），
+  回执 179 已验收签收（read/20261207-179·e2e_bc179 23 断言三支＋守卫实证·「179 验收通过
+  签收」原文在档）。按 I037 判例①（299/315/317/319 先例）＝勘正摘池**不入已实施**·本批
+  零代码改动（除非 probe/ui 逮出缺陷）。
+- **与单 321 预期差异如实申报候裁**：单面预期 (a) 159 恒/已实施 91→92＝实施摘池预期；
+  本批实勘正摘池＝(a) 159→**158**（唯勘正动总数）/pending 68→67/**已实施 91 恒**/池④
+  54→53（强 17→16）——池数与单面「强 16/池④ 53」恰合·归因不同如实记。
+- **净发现族**：①新旧同构数据域不可达（旧 tdbd :493/旧 tdbf :75 grid 硬条件均排除 '22'，
+  注释旧块曾含 22＝历史收窄实锚；新侧 load() :179 atb911__in 同构 T6 收敛）＝'22' 单笔
+  双分支两页正常查询域均不可达·行为等价维持·UI 实达 xuqsh 窗经正常查询路径不可行·
+  验收标准 2 的 ui 半边以 probe API 全链＋码锚＋域同构三证替代申报候裁。②'X' 决策必录门
+  补强差异（新端 saveDlg :330-334 门 applies to '21'/'X'：请选择审核标志＋审核不通过必须
+  录入审核意见 vs 旧 xuqsh.jsp 全文 required=0＋doChangeAae013 connect 注释死 xuqsh.js :7
+  ＝179 批照 bgsh 锚 bundled 采信·xuqsh 特定忠实性本批如实申报）。③audit 留痕断言列名
+  information_schema 实查（277 课·wb_audit_log 实列 id/aae036/aae011/action/target/
+  detail/app_ip）。
+- **本批自产物**：probe321 夹具行（2099 段 TC90 renew/temp＋TB91 '22'·9e7 显式键域·零
+  序列消耗·S0 批始重入自清带定界谓词＋S9 终清＋SWEEP 全零盘档·audit 行留痕不清场＝317
+  先例）·ui321 回归腿（tdbd 页加载/查询域 6 值/网格正常/'22' 域不可达如实录）。
 - 指导方抽检：（待填）
