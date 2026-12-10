@@ -68,3 +68,53 @@ verdict=true·证据 work/probe216_live.json＋p216_old_tdhac.png：旧 tdhac（
 - 单 353 预书四数＝(a) 158 恒/pending 53→52/已实施 105→106/池④41→40 强 4→3·池①6·池②1·池③3 恒/五段和 6+1+3+40+2=52——实施后册面恰合（353_v3_checks＋353_final_count_check 机械断言背书）。
 - 发号抬段先查兑现＝单 353 预书「本批预期无新激活序列面」**落空＝净发现① 实锚一条**（seq_tc90_list_ikey 系既有写面序列地板落后·非新激活面·如实申报）。
 - ledger 链：.pre 期望＝97c2d759（==351 批 .post 精确等·开工亲算）＋.post(working) committed 后双等复核＋trajectory 双实拍 HEAD 四数锚。
+
+## ⑬ 单361 活面实拍备案（2026-12-11·hac report 渲染接线件②·declare-only 零池动）
+
+单361 纯考据 declare-only（活面静态基线抽查·azad 已 357/358 结案·iwFp 件①见 I063 册 §⑬）。
+探针＝scripts/ddcp361/probe361.py（run7 权威 24/24 ALL PASS·log＝work/ddcp361/361_probe_run7.log）。
+
+**旧源锚（grep -n 实测）**：tdhac_cont.js＝page_init :3-5（三 connect）·:11 aae002 预填
+（setValue(dateFormat(lemis.util.getCurrentDBTime(),"yyyyMM"))）·doTj :34-57（统计键·写重灌
+红线零调用）·initPage :59-76＝查询消费链：form_1.validate 门（:74-76 else showMsg
+「请校验必录项目!」半角）→:61/:62 取值→:66 para="&aae002="+aae002+"&aaa030="+aaa030+
+"&aae011="+getUserInfo()["aae011"]→:67 reportId="4a530736-cf27-4b14-abe2-dbb6290372a2"
+（//tddd_dialog2表报 注释 verbatim）→:68 url=unieap.WEB_APP_NAME+"/Report-ResultAction.do?
+reportId="+reportId→:70 iframe.domNode.style.height="540px"→:71 iframe.setSrc(url)。
+JSP＝:41 jsid_aae002·:47 jsid_aaa030_bz（QuickSearch qs_aa03·popup 550×200 三列）·:64
+jsid_query·:68 iframe（lemis.layout.Iframe）。
+
+**实拍定谳（旧端 4a530736 产出形态＝本批定谳点）**：
+- 旧 iframe src 实拍 verbatim＝`/rcpq/Report-ResultAction.do?reportId=4a530736-cf27-4b14-
+  abe2-dbb6290372a2&aae002=202612&aaa030=1&aae011=undefined`（:66-68 参数形逐段吻合·
+  **aae011=undefined＝getUserInfo() 键面运行态缺第三证**〔与 I063 册 §⑬ aae019/aae020
+  恒空同根因〕）
+- 旧端产出＝**真实报表渲染在册**：iframe body inner_text 实拍「2026年2月末劳务派遣单位
+  经营情况统计表·制表时间：2026年12月11日·序号/用工…」完整统计表 HTML——旧端报表引擎
+  对 4a530736 活（标题月「2026年2月末」与 aae002=202612 不同＝报表内部取数形制·如实录
+  不解读）
+- 达成路径申报＝**JS 注入降级**（dijit.byId('jsid_aaa030_bz').setValue('1')＝aaa030 主键·
+  新侧实拍 hac.src aaa030=1 同值域）＋真点击 jsid_query＝initPage 真链路——**非真点击选行**
+  如实申报：险金户 QS（吉林+Enter 真键盘路径）服务端响应 code -30010「QuickSearch[qs_aa03]
+  错误: null」NPE@QuickSearchService.java:44＝**与 tc90_2 双 configId 独立实测同死**（277 课
+  负向断言双腿定谳不单腿外推）＝旧 QuickSearch 通用检索组件运行态死链→险金户选行经 UI
+  不可达（353 批 probe/ui 侧 hac QS 通路 totalCount=4 系**新端 aa03Store 通路**·旧端 QuickSearch
+  通道两形分记勿混）
+- 空态门＝点查询 body 含「请校验必录项目!」＋提示信息框（提示信息/请校验必录项目!/确定
+  verbatim·run2 body 文本实锚）＝:74-76 showMsg 运行态活证
+
+**新侧对照实拍**：hac.src＝/wb/report-pilot/static?reportId=4a530736-cf27-4b14-abe2-dbb
+6290372a2&aae002=202612&aaa030=1&aae011=jiaq（参数形 verbatim·通道替换 287 批接线先例形）
+·产出＝Whitelabel 400 诚实错误页（GET http=400 实锚·不在 static 分发四支·ReportPilotController
+:223 O04b）·QS 险金户选行＝**活**（弹窗检索吉林 4 行→点行 aaa031 带回＝旧 doSelectAa03Bz
+:13-19 同态）·空态门「请校验必录项目!」verbatim 一致。
+
+**裁决＝已知差异维持＋运行态双实拍强化**：通道替换面申报（353 批·回执 354）维持·
+池① R 系报表模板迁移批候（只注记不并批）维持——本批新增运行态双证：旧端渲染在册
+（报表 HTML 实拍）＋新端 400 诚实（http 状态实锚）＝「旧活新缺」形态定谳·候裁勿径改。
+附带差异如实记：aae011 旧=undefined（getUserInfo 键面运行态缺）vs 新=jiaq（oper 在册）
+——统计键 paraIn :39 getUserInfo 同键面（353 批「getUserInfo→oper.aae011 等价」系源码
+形等价·运行态值面旧 undefined 新有值＝差异如实补记）。
+
+**恒行申报**：同 I063 册 §⑬（零 DB 写·统计键零 /proc POST=0 probe CAP 实锚·旧侧零提交·
+零 DDL·rainbowpq 仓零写·8091 只读·凭据先例形·文案 verbatim·inner_text 量纲）。

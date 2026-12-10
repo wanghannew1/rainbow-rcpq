@@ -63,3 +63,65 @@ tdiw 短码 word-boundary 从严三查全过：①find 全域 `*tdiw*` 仅 td/i/
 - **取材课九件**（probe/ui 五连败真因全录·后继批次防复发）：①**URL 双前缀**＝qurl() 已含 BASE 而 get()/post() 再拼 BASE→netloc='127.0.0.1:8080http:'→getaddrinfo ENOTFOUND 四连炸（环境 DNS 假象·炸点 debug-print URL repr 定谳）→get/post 全 URL 语义；②**Vue 模板属性裸双引号**＝wb-dsf-tip note 属性内 dialogData{flag:"A"} 裸双引号→HTML 属性提前截断→Vue 运行时模板编译 new Function SyntaxError→整页零渲染（node --check 过=JS 语法与模板语法两回事·浏览器内 Vue.compile 分段二分定谳）→内层改单引号；③**323 课 setup return 再现×2**＝IW_MONEY/IW_EDIT 模板引用未进 setup return→undefined.includes→表单子树静默不渲染（console warning 非 pageerror）；④**IW_EDIT 形制定谳**＝kanA【4】回源实文：plain div 无 meta readonly=可编辑八件＋aae013·meta readonly:'true'=只读六件·首版 IW_MONEY 四件=联动输入位非可编辑全集；⑤**闸3 id 基线**＝count 基线当 id 阈值→明细显示错→AU0=max(id)；⑥**EQ2 基线时点**＝W1 前拍照→合法新增污染→改断言 cnt==基线+1 AND 被删行值域精断；⑦**S dict bool 化**＝真值链尾返回字符串混入 S→sum TypeError→check 内 bool(ok)；⑧**列表差同码 dedup**＝[x not in snapshot] 对同码多次 POST 误吞（U4 REQ-0b280d12 与 U3 同串）→len 计数差；⑨**EP toast 3 秒栈存＋locator 惰性求值**＝U4 残留「保存成功。」被 U5 .first 误抓（iwDel 实写无句号 verbatim 在册=产品面无恙）→先 detached 排空再断言精确文本＋title count 须弹窗开时当场拍（check 时已关=恒 0）。
 - **恒行**：本批自产物=probe/ui 测试夹具行（tc40 atc400 显式 9e8 键域零序列消耗＋S0 带定界重入自清＋S9 终清＋SWEEP 全零盘档·用毕即清）＋audit 行留痕不清场（probe+5/ui+3 如实累计）＋零真域写面（写面全经前端同款 /proc＋/interaction 通道＋ui 真点击·夹具 tc90 悬空 atc900 隔离）＋DDL 面=仅 rainbow_rcpq tc40 bae_void 加列（RCPQ_TEST/旧库零 DDL=边界铁线）＋rainbowpq 仓零写＋零部署树写＋凭据零字面量（PGPASSWORD env 不入 git）＋文案 verbatim 零杜撰（七门文案全 kanA 亲读实录在册）＋seq 烧号如实账（run5 约束回滚 attempt 烧 seq_tc40_atc400 若干=序列非事务性·S0 snap 吸收如实申报）＋SX 同步面如实（TC40∈同步族·UPSERT 列交集不含 bae_void=同步不复位判据在册）。
 - **复测指引**：python3 scripts/ddcp349/probe349.py → python3 scripts/ddcp349/ui349.py（自仓根可复跑·stdout-only）＋bash scripts/ddcp349/seq_lineage349.sh > work/ddcp349/349_seq_lineage.log（四 gate≈3 分钟）＋python3 scripts/ddcp349/349_v3_checks.py＋python3 scripts/ddcp349/349_final_count_check.py。
+## ⑬ 单361 活面静态基线抽查备案（2026-12-11·iwFp 预填值件①·declare-only 零池动）
+
+单361＝活面静态基线抽查批（普查终态 2026-12-12 待核 3 件余 2 件之一·azad 已 357/358 结案）·
+纯考据 declare-only：旧侧只读亲引＋8091 只读实拍（零写入）＋新侧只读对照（app54·8080）·
+零径改零池动。探针＝scripts/ddcp361/probe361.py（run7 权威 24/24 ALL PASS·log＝work/ddcp361/
+361_probe_run7.log·废跑谱系 run1 evaluate Array.from 覆写返 None 课/run2 fill 不触发逐键课/
+run3-4 popup 未达课/run5-6 MessageBox 挡焦点课·dbg361_frame/frame2/frame3/qs/qs2-qs10 诊断链
+在 work/ddcp361/ gitignore）。
+
+**旧源锚（grep -n 实测·勘C 段锚+点锚分层）**：tdiw_dialog_addmodify.js＝page_init :3·
+七 connect :5-12（btn_add :8 活）·flag=="M" :13-19（setCondition atc400+REQ-26f2b364 重查
+bind）·qsSelectAac002 :23-33（resetForm :24＋tc90Store setCondition atc900 :26＋setInteraction
+REQ-26f2b364799842588b187e82d4beb77d :27＋**copyFrom(getRow("tc40Store",0),getRow
+("tc90Store",0),"all","all",["system"]) :29**＝全列对拷除 system）·xmChange :34-40（atc409=
+parseFloat 四额和·toFixed(2)）·resetForm :58-66（getRS("tc40Store").reset :59＋addRow 三件
+:60-63＝aae019:getUserInfo()["aae019"]＋aae020:getUserInfo()["aae020"]＋aae036:lemis.util.
+getCurrentDBTime()＋form_1 bind :64）·doSave :67-74（REQ-0b280d12＋「保存成功。」）·
+doClose :76。JSP＝:42 aac002 QuickSearch meta（editorClass lemis.form.QuickSearch·configId
+tc90_2·iconEnable false·popup 500×200 三列 身份证号 200/姓名 100/单位名称 200）·:138/:144/
+:150 三件 readonly div。
+
+**实拍定谳（P1 经办三件预填）**：
+- 旧运行态＝**唯 aae036 预填有值（date-only 形「2026-12-11」·readonly input 实拍）·
+  aae019/aae020 恒空**（jiaq＋zhanghsh 两会话独立实测同形＝双用户定谳）——getUserInfo()
+  键面运行态缺 aae019/aae020（第三证＝hac src aae011=undefined·见 I048 册 §⑬）——
+  **源码三件字面 vs 运行态一件有值＝源在运行态缺差异申报面**
+- 新运行态＝三件有值（aae019=贾悫·aae020=吉林省彩虹人才开发咨询服务有限公司·aae036=
+  datetime 形「2026-12-11 05:14:15」＝iwTpl query.js api.store.oper 在册）
+- 裁决＝**差异申报候裁勿径改**：①值面（旧两件空 vs 新两件有值＝新侧 oper 在册＝可用性增强）
+  ②形制（aae036 旧 date-only vs 新 datetime 全形）·候选处置＝维持（建议）·候指导方裁
+
+**实拍定谳（P2 选人带出列集）**：
+- 旧 copyFrom("all","all",["system"])＝全列对拷——**运行态死链**：QS 检索（2201+Enter
+  真键盘路径）服务端响应 code -30010「QuickSearch[tc90_2]错误: null」
+  NPE@QuickSearchService.query(QuickSearchService.java:44)（经 LemisBusinessDispatcher.
+  dispatch :101）·popup 零候选行→copyFrom 带出面**不可达**（三证互洽：真键盘路径响应
+  verbatim＋同步直调 requestData 响应无 quickSearch store＋检索前后非空控件 1→1 恒）
+  ·触发机制实文＝form/QuickSearch.js _onKeyDown keyCode 13→_queryData（:302-316）·
+  请求通道 RIA_POJO_URL=/ria_pojo.do?method=action
+- 新＝12 列白名单（atc900/aac001/aac002/aac003/aac004/aab001/aab004/aaa030/aaa031/atb930/
+  atb931/atb900）＋iwTpl 三件不覆盖＋iwSum 联动——带出面实测 7 字段变更
+  （aac002/aac003/aac004/aab004 四带出＋atc409 ""→"0.00" iwSum＋检索串自变更）
+- L7 表级实算（PG information_schema）：tc90 203 列∩tc40 32 列＝18 列——旧上界带出而新
+  白名单不带 9 列（aae011/aae013/aae017/aae019/aae020/aae022/aae036/baz001/baz002）·
+  新白名单在交集外 3 列（aaa030/aaa031/atb931＝tc90 表无此三列＝白名单三列带出恒空·
+  如实申报）——copyFrom 实际生效面＝store 查回行列集⊆表级交集（运行态 dump 因死链未拍·
+  表级上界为主判据·两形并报）
+- 裁决＝**差异申报（死链系）**：旧 QS 选人主路径运行态死（服务端 NPE）→新检索选人系
+  **可用重建**（347 批 azaa 判例形「可用重建 vs 严格复刻锚」同构）·列集形制差异（全列上界
+  vs 12 列白名单）随死链申报·候选处置＝维持活面（建议）·旧死面候选（门关形 vs 维持活件）
+  候裁勿径改
+
+**P3 一致维持**：xmChange :34-40 vs 新 iwSum＝parseFloat 四额和→toFixed(2) 同形
+（iwNum isNaN→0 防御等价）·atc409 0.00 联动实测互洽。
+
+**恒行申报**：本批零 DB 写零夹具带零 DDL（双侧纯读·全程未点保存/统计·旧侧零提交）·
+audit 留痕不清场（新侧纯读零 POST＝audit delta 0·probe CAP 实锚）·hac 统计键零 /proc
+（353 批红线裁定继承·N3-redline-zero-post POST /proc=0 实锚）·RCPQ_TEST/旧库零 DDL＝
+边界铁线·rainbowpq 仓零写（只读亲读＋8091 playwright 只读实拍·8090 零触碰）·零部署树写·
+凭据形制＝357_legacy_page_probe.py 先例形（jiaq 换用户＝新侧免登录态同源对照增强·
+dbg361_user 实锚可登）·文案 verbatim 零杜撰（NPE 响应/门文案/预填值全实锚）·
+可见性断言锚 inner_text 量纲（360 ⑦）。
