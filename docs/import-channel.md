@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # 通用导入通道业务逻辑文档（/import/sys + 合同批量导入）
 
 > 读者: 后续维护本系统的开发。业务操作视角请看 operations-manual.md §10。
@@ -187,7 +189,7 @@ tb97_bp 工商(head=1)/tb97_bp01 建行(5列)/tb97_bp02 吉林银行(4列), id �
    大额(14)分支曾 `num(abp007) ?: ZERO` 把**空列当 0**→激活 AA94 查参(参数缺时误拒行
    "大病险参数设置有误")/失业代缴(17)曾六项 `?: ZERO` 求和把**空行当和=0**→误旗标——
    旧侧 TO_NUMBER(NULL)=NULL 两处皆未知不进入(卷61 实证: 空大额列行只出'11'不查参)。
-   修为 null 直通短路; 冒烟 `scripts/e2e_import_tc9w_bp04.py`(卷61 直接镜像, 9 断言)
+   修为 null 直通短路; 冒烟 `work/backup_tidy_20261210/scripts/e2e_import_tc9w_bp04.py（327批挪入备份）`(卷61 直接镜像, 9 断言)
    实证: 修复前拒行→修复后过(告警仅'11')。**移植定律: Kotlin 补零惯用法 `?:ZERO` 是
    PL/SQL 数值语义的头号忠实性杀手——求和与比较处一律显式 null 传播。**
 7. e2e_import_sys **§11 重写为卷61 同构黄金夹具**(首版实样 6604 行会淹校验+触发全库副作用,
@@ -213,11 +215,11 @@ tb97_bp 工商(head=1)/tb97_bp01 建行(5列)/tb97_bp02 吉林银行(4列), id �
 tc93 域与之零交集) / 209905=e2e_bc09_settle(费用结算链, 上月域=209904)。
 202611 等真实月份域有 Oracle 同步行, 校验类测试禁用真月份(全量重验+副作用), 一律走本表隔离月。
 
-`scripts/e2e_import_tc9w_bp04.py` — tc9w_bp04 通道独立冒烟(2026-11-26): 旧侧战役卷61 端到端
+`work/backup_tidy_20261210/scripts/e2e_import_tc9w_bp04.py（327批挪入备份）` — tc9w_bp04 通道独立冒烟(2026-11-26): 旧侧战役卷61 端到端
 9/9 的直接镜像(9 断言一一对应: 夹具→xls→导入→暂存盖章→校验告警'11'→提交→TC90 回写
 209901/0/6000→AA97_BG→清场), 幂等; V19 种子/空值惰性修复的快速回归门。
 
-`scripts/e2e_bc06_jdqr.py` — BC-06 基数确认族(社保/医保/公积金/工伤)同链五腿复跑(2026-11-27,
+`work/backup_tidy_20261210/scripts/e2e_bc06_jdqr.py（327批挪入备份）` — BC-06 基数确认族(社保/医保/公积金/工伤)同链五腿复跑(2026-11-27,
 桥单 029): 旧侧 jdqr_family_test.py(卷36)镜像走新通道——TC-001/002(REQ-tdba_cont-save/commit
 拆形状)→TC-003(doxinq 等价通道)→AA97 批次(REQ-tdcl_dialog_mod-U)→核对/确认×4(/proc)→
 清场(PKG_人才派遣.PRC_删除员工, W-A 删前备份 rcpq_del_backup(V21)), 28 断言全绿;

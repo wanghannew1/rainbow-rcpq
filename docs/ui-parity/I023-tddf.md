@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # I023-tddf 工资细项模板维护——B1 第 53 份全键级（235 批·2026-12-08）
 
 > worklist 位 52 `{"in":"I023","code":"tddf","n":1,"title":"工资细项模板维护","risk":"结合部","vols":["09"],"rns":["R207"]}`

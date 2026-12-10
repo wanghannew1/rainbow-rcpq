@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # I147-tdla 工资发放 — 全键级册（B1 第 25 份）
 
 > 页身份：人才派遣管理→资金管理→工资发放｜旧页 `td/l/a/tdla_cont.jsp`（cont js 616 行·无自有弹窗〔费用清单弹窗跨域复用 td/d/ae〕·ds 2）

@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # I129-tdcbr 实际纳税回盘（B1 第 38 份·221 批·回盘族三联甲）
 
 > 项定位：旧 td/c/br/tdcbr_cont.jsp＋tdcbr_dialog.jsp（菜单登记「实际纳税回盘」·员工异动/补退费管理域）｜新工作台「税务回盘 / 报盘」br 页签（tax.js :25-28 `key:"br", id:"tc31_bp", label:"实际纳税回盘"`·index.html :98 tax 一级页签）。

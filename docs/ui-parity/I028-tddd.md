@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # I028-tddd — 派遣单位月费用结算（td/d/d，全键级）
 
 > B1 第 5 份（5/63，worklist 序；回执 176 验收指定 next=tddd）。2026-12-07，执行方 rcpq-main。

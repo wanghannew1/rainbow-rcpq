@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # I032-tddab 工资账号维护（B1 第 52 份·233 批·派遣费用域工资账号面·R206）
 
 > 项定位：旧 td/d/ab/ 3 文件（tddab_cont.jsp 153 行＋tddab_cont.js 46 行＋tc90Store.ds.js :17 rowSetName **T.TC90**·2 键＋QS 五列 popup＋**表单页非网格页**〔17 字段：16 readonly＋bbb001 工资帐号唯一可编辑〕·**进页无自动查询** page_init :1-:9 只 connect＋resetForm 预填）｜新工作台 query 页 TABS dab 页签（:44-:45 `{ key:"dab", label:"工资账号维护", page:"派遣工资 tddab_cont", note:"TC90 工资账号(SERVICE)", sort:"aae036", q:"REQ-470083e72d86488fb7a69019c3361af1" }`·**q 键同号直用**·无 store pin〔registry stores 单支 tc90Store 恰合〕）。菜单：派遣费用管理→工资账号维护（09册 :36 行 15·02-派遣费用管理.md:5/:241）。worklist 位 50：`{"in":"I032","code":"tddab","n":1,"title":"工资账号维护","risk":"结合部","vols":["09"],"rns":["R206"]}`。

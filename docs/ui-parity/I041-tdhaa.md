@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # I041-tdhaa 工资发放查询（B1 第 50 份·231 批·查询域月费用面·R211·title 裁决）
 > **勘误批 u1（232 验收新发现·233 批随落·标注式引号重钉）**：query.js 行号 ±2 漆三处更正——项定位/①段/③段「TABS tdhaa 项（~~:58-:59~~）」→实锚 **:60-:61**（:60 tdhaa 行＋:61 q+store 行·query.js 152 波/104 波补面插行后引号时点未重钉·grep -n 机械钉三处全过〔232 验收单记两处 ：3/:11·233 批 grep 复核实钉三处含 :20·随批如实申报〕）。**新恒行收编**：引 query.js 行号随批 grep 重钉＋册面插段后行号重钉（232 微漂 t1 之课）。
 

@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # DC save 框架审计回填 考据与移植对照（桥单 20261127-036-dc-audit-backfill，2026-11-27）
 
 ## 一、源码考据（反编译面：cp33.jar 自带 .java 源码，本地 8091 Tomcat WEB-INF/lib）
@@ -46,7 +48,7 @@ aae011（='jiaq'）与 aae036（时间戳）前端与上下文同值，实证不
 - `UpdateExecutor.execute(store, rows, aae011)`（新重载，控制器传请求经办人）：`__state=new`
   行回填；modify 行不动（实证）。
 - `TddCases.doSaveAa80/doSaveAa81`（定制）：insert 行回填审计六列+baz。
-- 探针实证（scripts/e2e_bc11_wage_dict.py）：前端传假审计值（00000000000/测试工资族/测试
+- 探针实证（work/backup_tidy_20261210/scripts/e2e_bc11_wage_dict.py（327批挪入备份））：前端传假审计值（00000000000/测试工资族/测试
   机构/209900000000）→落库=登录上下文真值（4101/贾悫/吉林省彩虹人才开发咨询服务有限公司/
   410100000000），改后行审计列保留——9/9 绿。
 

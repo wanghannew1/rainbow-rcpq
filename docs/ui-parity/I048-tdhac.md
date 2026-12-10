@@ -1,3 +1,5 @@
+> 【327 批整理注记 2026-12-10】本文所引历史脚本（scripts/ 下 e2e_bc*/probe_ddcp*/probe_write*/w*_smoke·norm*/census*/norm281*/uat_* 族）与历史批盘档（work/ddcp257~ddcp321 系·含 _auto）已于 327 整理批挪入 `work/backup_tidy_20261210/`（原相对路径镜像保留·全程零删除·映射表 `work/ddcp327/327_move_plan.tsv`）；六绿脚本、scripts/db|replay、work/ddcp305|ddcp323 及种子迁移数据族留原位未动。按原路径经映射可溯。
+
 # I048-tdhac 经营情况统计表（按单位）（B1 第 48 份·229 批·统计报表域写重灌面·R291）
 
 > 项定位：旧 td/h/ac/ **3 文件**（tdhac_cont.jsp 75 行＋tdhac_cont.js 76 行＋tj0z1Store.ds.js 1 ds：**rowSetName T.TJ0Z1**〔ds :17 verbatim＝统计结果表〕·页面形制：3 键〔统计 jsid_tj/查询 jsid_query/清空 btn_reset〕2 条件〔aae002 业务年月＋aaa030 险金户主键 QS 三列 popup〕**统计结果 TitlePane=lemis.layout.Iframe jsid=iframe :68**＝消费面本体〔报表呈现〕）｜新侧 **前端零面**（静态 grep tdhac static/js **0 行**＋probe216 运行时 query 页签 31 键枚举零 hac＝**消费面缺如双证**〔229 单 §一.乙〕）×**过程侧 /proc 在册**（PKG_统计报表.PRC_劳务派遣单位经营情况统计表＝ProcGatewayController 清单在册·TdStatCases.kt :1422 procName 注册→:773 jyqkTjb 四参）。09册 :329 登记语境：tdhac 系「只过一证/未展开项（如实申报）」〔079 台账目录级·本批全键级展开〕。worklist 位 46：`{"in":"I048","code":"tdhac","n":1,"title":"经营情况统计表（按单位）","risk":"结合部","vols":["09","12"],"rns":["R291"]}`。
