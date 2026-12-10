@@ -34,6 +34,19 @@
   `"QuickSearch["+configid+"]错误: "+e.getMessage()`——NPE.getMessage()=null→
   **「错误: null」verbatim 与 configId 无关＝全族同死机制**。
 
+〔364 验收勘B 勘正注·追加不抹·单365·回执 20261215-366〕上条归位有偏，勘正（grep -n
+仓源实文亲证·rainbowpq src/main/java/com/neusoft/lemis/cp33/service/QuickSearchService.java）：
+- catch wrap 归位＝`QuickSearchService.query` **本类 :125-129**（:125 `catch (Exception ex)`·
+  :129 `throw new LemisBusinessException("QuickSearch[" + configid + "]错误: " + ex.getMessage(), ex, -30010L)`
+  ＝wrap 串**全仓唯一构造点**〔grep -rn 全 java 零第二命中〕——上条「外层 LemisBusinessDispatcher.dispatch
+  :101 catch wrap」系运行态栈帧中间帧（jar 内类·反编译仓无源实体 grep 零命中·勘B 亲证），catch 不在 dispatcher；
+  wrap 串变量名 verbatim＝`ex.getMessage()`（上条 `e.getMessage()` 非实文）。
+- ⭐本节上行号量纲勘正（365 随批·grep -n 仓源亲证）：上面三条 bullet 行号（:47-49 / :53-54 / :58-60）
+  系 jar 原编译行号量纲（363 批取材体系·与 362 备案「漂 6」同源）——**仓源（反编译源）真行号**＝
+  configid null 门 :53-55（throw :54）·NPE 候选点 get("value")/get("vars") **:59-60**·
+  qs==null 门 :63-65（throw :64）·query 方法起 :50（与下行 362 备案一致）。
+  单365 勘注参数作「反编译源 :61-62」与 grep -n 亲读 :59-60 差 2＝以实文为准·如实申报候裁。
+
 ⭐栈行号量纲注记（362 备案沿用）：运行态栈 `QuickSearchService.java:44` 系 jar 原编译行号，
 反编译/仓源 query 方法起于 :50 附近（漂 6 行=E4 课族）——**源级锚注方法级勿注行级**。
 

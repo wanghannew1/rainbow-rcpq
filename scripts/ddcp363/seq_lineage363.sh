@@ -20,6 +20,10 @@
 #   INVENTORY 注记非完备面。
 # ⚠谱系段归因洁净=三重放(b46tr2wcf)跑毕后才可起本脚本(277 课 O·S 段归因互斥)
 cd /home/ubuntu/github/rainbow-rcpq
+# ⭐单365 参数化勘正(回执 20261215-366): FLOOR 行批次字样「361 随批」系 361 版模板 sed 派生残留(史实件辨析=363 版运行时以 BATCH_TAG 默认值 363 渲染·363 log 之「361 随批」为史实不动)——
+#   本版起 tee 路径/分析段 log/FLOOR 批次字样全部走 BATCH_TAG, 下批复制后 export BATCH_TAG=<批号> 即自动跟随防再犯;
+#   默认 BATCH_TAG=363 → frame run log 落 work/ddcp363/363_*_frame_run.log·分析段读 work/ddcp363/363_seq_lineage.log(363 版史实件)
+BATCH_TAG="${BATCH_TAG:-363}"
 export PGPASSWORD=rcpq_dev
 SEQS="seq_tb91_atb910 seq_tc90_list_ikey seq_tc90_atc900 seq_tc93_atc930 seq_tb99_atb990 wb_audit_log_id_seq seq_tb96_atb960 seq_tb97_atb970 seq_tb9a_atb9a0 seq_aa04_aaa040 seq_sys_baz001 seq_sys_baz002"
 FLOOR_SEQS="$SEQS seq_tc06_atc060 seq_ab01_aab001 seq_ab01_child_seq seq_ac10_id seq_tc40_atc400 seq_ac0d_aac0d0 seq_ac0b_aac0b0"
@@ -34,19 +38,19 @@ snap() {
 snap T0_frame_start
 
 echo "== GATE smoke_fee283 $(date '+%F %T')"
-python3 scripts/smoke_fee283.py 2>&1 | tee work/ddcp363/363_smoke283_frame_run.log | tail -2
+python3 scripts/smoke_fee283.py 2>&1 | tee work/ddcp${BATCH_TAG}/${BATCH_TAG}_smoke283_frame_run.log | tail -2
 snap T1_after_smoke283
 
 echo "== GATE e2e_business $(date '+%F %T')"
-python3 scripts/e2e_business.py 2>&1 | tee work/ddcp363/363_e2eB_frame_run.log | tail -2
+python3 scripts/e2e_business.py 2>&1 | tee work/ddcp${BATCH_TAG}/${BATCH_TAG}_e2eB_frame_run.log | tail -2
 snap T2_after_e2e_business
 
 echo "== GATE e2e_import_sys $(date '+%F %T')"
-python3 scripts/e2e_import_sys.py 2>&1 | tee work/ddcp363/363_e2eI_frame_run.log | tail -2
+python3 scripts/e2e_import_sys.py 2>&1 | tee work/ddcp${BATCH_TAG}/${BATCH_TAG}_e2eI_frame_run.log | tail -2
 snap T3_after_e2e_import_sys
 
 echo "== GATE api_coverage $(date '+%F %T')"
-python3 scripts/e2e_api_coverage.py 2>&1 | tee work/ddcp363/363_coverage_frame_run.log | tail -2
+python3 scripts/e2e_api_coverage.py 2>&1 | tee work/ddcp${BATCH_TAG}/${BATCH_TAG}_coverage_frame_run.log | tail -2
 snap T4_after_api_coverage
 
 echo "== LINEAGE-DONE"
@@ -89,8 +93,9 @@ echo "== FLOOR-HEALTH-DONE"
 sync
 
 python3 - << 'EOF'
-import re, pathlib
-txt = pathlib.Path("work/ddcp363/363_seq_lineage.log").read_text()
+import re, pathlib, os
+TAG = os.environ.get("BATCH_TAG", "363")
+txt = pathlib.Path(f"work/ddcp{TAG}/{TAG}_seq_lineage.log").read_text()
 snaps = {}
 cur = None
 for ln in txt.splitlines():
@@ -120,7 +125,7 @@ fl = [ln for ln in txt.splitlines() if ln.startswith("  [")]
 fpass = sum(1 for ln in fl if "[PASS]" in ln)
 finv = sum(1 for ln in fl if "[INVENTORY]" in ln)
 ffail = [ln for ln in fl if "[FAIL]" in ln]
-print(f"\n== 地板健康断言(352 裁④成规·361 随批): PASS={fpass} INVENTORY={finv} FAIL={len(ffail)}"
+print(f"\n== 地板健康断言(352 裁④成规·{TAG} 随批): PASS={fpass} INVENTORY={finv} FAIL={len(ffail)}"
       + ("".join("\n  !! "+ln for ln in ffail)))
 assert not ffail, "地板健康 FAIL=同步族地板回落实弹雷·如实申报勿静默"
 print("== FLOOR-HEALTH 全过(352 裁④ 成规随批兑现)")
