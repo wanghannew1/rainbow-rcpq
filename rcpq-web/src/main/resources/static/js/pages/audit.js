@@ -633,7 +633,7 @@
     try {
       const r = await iquery("REQ-tdae_cont-tb91Store-Q",
         Object.assign({ store: "tb91Store_grid", page: String(st.page3), pageSize: String(st.size3),
-          atb911__in: "11,12,13,14", atb912__nin: "1,2",
+          atb911__in: "11,12,13,14", atb912__nin: "1,2", bae_void: "0", // 337 列改造逻辑删隐藏面(旧物理删=行不存在; 白名单列=metadata 337 增)
           atb911: st.f3.atb911, atb912: st.f3.atb912, aae019: st.f3.aae019,
           aab004: st.f3.aab004, aab00e: st.f3.aab00e }, advp));
       // 旧域收敛(tdae_cont.js:45-47): atb911 in(11,12,13,14) and atb912<>'1' and atb912<>'2';
@@ -822,6 +822,12 @@
   // bgcl:153/zzcl:57 逐字)
   const TCLR = { "11": "是否确认再次提交新签信息进行审核。", "12": "是否确认再次提交续签信息进行审核。",
     "13": "是否确认再次提交变更信息进行审核。", "14": "是否确认再次提交终止信息进行审核。" };
+  // 取消提交腿 confirm 文案(337 勘A 实录=work/ddcp337/337_kanA_p5_src.log 逐字; 旧
+  // tdae_dialog_qxcl.js:348/xqcl:334/bgcl:182/zzcl:76)
+  const TCAN = { "11": "取消新签将删除新签信息，该操作不能回退，是否继续。",
+    "12": "取消续签将删除续签信息，恢复续签前协议信息，该操作不能回退，是否继续。",
+    "13": "取消变更将删除变更信息，协议信息不变，该操作不能回退，是否继续。",
+    "14": "取消终止将恢复原协议信息有效，该操作不能回退，是否继续。" };
   /** 再次提交回炉(桥单 121 T3; 旧 tdae_dialog_qxcl.js:322-340 doConfirm 三件套忠实):
    *  tb90.atb90r='2'(:323)+tb91.atb912='2'(:324)+aae013='于yyyy-MM-dd再次提交'(:325-326,
    *  客户端当日日期)→ confirm → tb90Store-Save 主 store+saveWithOther(tb91Store)双 store 保存。
@@ -832,7 +838,7 @@
   async function saveDlg3() {
     const { d, row } = st.dlg;
     // 单335 P6 必录门(旧 isModifiedAndValidate([form_2]): qxcl :327/xqcl :312/zzcl :55·bgcl :151
-    // form_2.validate() 无 required=恒过不设门): zzcl atb90u/v 静态必录(js :16-17 setRequired)恒臂;
+    // form_2.validate() 无 required=恒过不设门): zzcl atb90u/v 静态必录(js :14-15 setRequired·337 勘正=原注 :16-17 行号误·勿删史)恒臂;
     // qxcl/xqcl atb90aa 必录=旧只在 doChangeAtb90y onChange 臂闸, 初始 bind 不触发→同形仅
     // aaReq 臂闸后拦。框架函数源不在备份树=旧提示文案不可回源→门阻断面忠实+新侧形文案
     // 「必录项未录入：<jsp desc 逐字>」如实申报(非旧文案)。key 13(bgcl)=无门(旧 validate 恒过)。
@@ -858,6 +864,36 @@
       ElMessage.success("处理完成！"); // 旧 onComplete tdae_cont.js:91 同文+doQuery
       st.dlg = null; load3();
     } catch (e) { ElMessage.error("提交失败: " + e.message); }
+    st.dlgBusy = false;
+  }
+
+  /** 取消提交腿(337 批 P5; 旧 doCancel qxcl:346-364/xqcl:332-359/bgcl:180-199/zzcl:74-104):
+   *  11 取消新签=tb90+tb91 逻辑删(bae_void='1·列改造清单=回执338); 12 取消续签=
+   *  PKG_人才派遣.PRC_取消协议续签(包体:965-989·NDF 支 errMsg='未获取到审核信息');
+   *  13 取消变更=tb90 恢复 atb90r='3'+tb92(atb920 键)/tb91 逻辑删; 14 取消终止=tb90 八字段
+   *  置 null+atb90r='3'+aae100='1'+atb90p='1'+tb91 逻辑删。等价面=主查询 bae_void='0'
+   *  固定过滤(行不见)+物理 COUNT 不减。成功关窗+load3(旧 setReturn(1)+close+外层 doQuery
+   *  同效·旧无成功文案=忠实不造); 失败 errMsg 透出(旧 xqcl vx.errMsg:349 未定义支死不搬=
+   *  可用重建面, 如实申报)。 */
+  async function cancelDlg3() {
+    const { row } = st.dlg;
+    try {
+      await ElMessageBox.confirm(TCAN[row.atb911] || TCAN["11"], "提示信息", { type: "warning" });
+    } catch (e) { return; }
+    st.dlgBusy = true;
+    try {
+      if (st.dlg.key === "12") {
+        await api.proc("PKG_人才派遣.PRC_取消协议续签", { atb910: row.atb910 });
+      } else {
+        const code = { "11": "REQ-tdae_dialog_qxcl-tb90Store-Cancel",
+          "13": "REQ-tdae_dialog_bgcl-tb90Store-Cancel",
+          "14": "REQ-tdae_dialog_zzcl-tb90Store-Cancel" }[st.dlg.key];
+        const body = { atb900: d3Row().atb900, atb910: row.atb910, ...api.operBae() };
+        if (st.dlg.key === "13") body.atb920 = row.atb91z;
+        await api.interaction(code, body);
+      }
+      st.dlg = null; load3();
+    } catch (e) { ElMessage.error("取消失败: " + e.message); }
     st.dlgBusy = false;
   }
 
@@ -1207,7 +1243,7 @@
           </el-form>
 
           <!-- 14 协议信息 ro(zzcl jsp:146 open=false 折叠→常显=承载形变申报·列头同 qxcl verbatim)
-               + 终止解除信息可编(zzcl jsp:432 verbatim 段题; atb90u/v setRequired js:16-17 必录;
+               + 终止解除信息可编(zzcl jsp:432 verbatim 段题; atb90u/v setRequired js:14-15 必录(337 勘正=原注 js:16-17 行号误·勿删史);
                atb90u onChange 拼串 js:14 尾串 :24 verbatim) -->
           <template v-if="st.dlg.key==='14'">
             <el-descriptions title="协议信息" :column="3" border size="small" style="margin-bottom:8px">
@@ -1311,8 +1347,8 @@
               <el-button type="primary" :loading="st.dlgBusy" @click="saveDlg3">再次提交</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip :menu="'人才派遣管理(审批角色)'" :page="st.dlg.d.page" area="审核信息" :btn="DLG3_CANCEL[st.dlg.key]"
-              :note="'P5 取消提交腿未移植挂账(旧 doCancel: qxcl/bgcl/zzcl 物理删链+xqcl PRC_取消协议续签 未移植·单335 边界铁线); 键置禁用态候 P5 批'">
-              <el-button :disabled="true">{{ DLG3_CANCEL[st.dlg.key] }}</el-button>
+              :note="'337批P5取消提交腿已落地(旧 doCancel qxcl:346-364/xqcl:332-359/bgcl:180-199/zzcl:74-104; 旧物理删→列改造 bae_void 逻辑删·清单=回执338); confirm 四文案=勘A实录 work/ddcp337/337_kanA_p5_src.log 逐字; 12 腿=PKG_人才派遣.PRC_取消协议续签(包体:965-989); 旧报错支 vx.errMsg:349 未定义支死不搬如实申报'">
+              <el-button :loading="st.dlgBusy" @click="cancelDlg3">{{ DLG3_CANCEL[st.dlg.key] }}</el-button>
             </wb-dsf-tip>
             <el-button @click="st.dlg=null">关闭</el-button>
           </div>
@@ -1349,7 +1385,7 @@
         load, clearF, batchPass, batchNoPass, delError, expbz, terminateCancle, openDlg, saveDlg,
         load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api, passJs,
         d3CheckAtb904, d3Echo913, d3Chick906, d3Chick907, d3ChangeAtb90y, bgDiff, DLG3_CANCEL,
-        DLG3_T3, d3Row, d3Bind3 };
+        DLG3_T3, d3Row, d3Bind3, cancelDlg3 };
     },
   };
 })();

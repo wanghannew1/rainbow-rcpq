@@ -13,6 +13,7 @@ import com.jlrc.rcpq.service.td.TdbdStateMachineCases
 import com.jlrc.rcpq.service.td.TdbeTdblCases
 import com.jlrc.rcpq.service.td.TdboAjaxCase
 import com.jlrc.rcpq.service.td.TdbfAuditCases
+import com.jlrc.rcpq.service.td.TdaeCancelCases
 import com.jlrc.rcpq.service.td.TdcAhCases
 import com.jlrc.rcpq.service.td.TdcBatchCases
 import com.jlrc.rcpq.service.td.TddCases
@@ -47,6 +48,7 @@ class InteractionGatewayController(
     private val tdbdCases: TdbdStateMachineCases,
     private val tdbeTdblCases: TdbeTdblCases,
     private val tdbfAuditCases: TdbfAuditCases,
+    private val tdaeCancelCases: TdaeCancelCases,
     private val tdboAjaxCase: TdboAjaxCase,
     private val tdckCases: TdckCases,
     private val tdcjCases: TdcjCases,
@@ -262,6 +264,30 @@ class InteractionGatewayController(
                         ?: return mapOf("error" to "缺少 tc9w", "code" to -30001)
                     val r = tdckCases.doSave(tc9w)
                     return mapOf("interaction" to code, "doSave" to r)
+                }
+            }
+        }
+
+        // td/a/e tdae 四弹窗取消提交腿路由(337 批 P5·铁律8 逻辑删列改造首批; 旧 doCancel
+        // qxcl :346-364/bgcl :180-199/zzcl :74-104 物理删链+xqcl 走 /proc PRC_取消协议续签;
+        // 逻辑删等价面=tdae 主查询 bae_void='0' 固定过滤+物理 COUNT 不减·清单=回执 338)
+        if (spec.bean?.endsWith("tdaeService") == true) {
+            when (spec.method) {
+                "cancelQxcl", "cancelBgcl", "cancelZzcl" -> {
+                    val atb900 = body["atb900"]?.toString()?.toLongOrNull()
+                        ?: return mapOf("error" to "缺少 atb900", "code" to -30001)
+                    val atb910 = body["atb910"]?.toString()?.toLongOrNull()
+                        ?: return mapOf("error" to "缺少 atb910", "code" to -30001)
+                    val r = when (spec.method) {
+                        "cancelQxcl" -> tdaeCancelCases.cancelQxcl(atb900, atb910)
+                        "cancelBgcl" -> {
+                            val atb920 = body["atb920"]?.toString()?.toLongOrNull()
+                                ?: return mapOf("error" to "缺少 atb920", "code" to -30001)
+                            tdaeCancelCases.cancelBgcl(atb900, atb910, atb920)
+                        }
+                        else -> tdaeCancelCases.cancelZzcl(atb900, atb910)
+                    }
+                    return mapOf("interaction" to code, "cancelled" to r)
                 }
             }
         }

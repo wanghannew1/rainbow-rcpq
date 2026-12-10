@@ -198,3 +198,8 @@ COMMENT ON COLUMN tb99.atb995 IS '核销标识(死字段): 申请通道(tdlx/tdl
 -- ===== 协议族状态字段(2026-12-07 桥单155/T8, 出处=回执154验收定谳值域+旧源四dialog doSave verbatim 锚; 铁律8) =====
 COMMENT ON COLUMN tb90.atb90r IS '协议状态: 1=暂存(tdaa_cont.js:57 qsSelect判) 2=提交待审核(tdaa_cont.js:143/tdac_cont.js:342/tdab_dialog_zz.js:44载入即置) 3=审核通过生效(合并aae100=1; xinqsh.js:80/bgsh.js:226审核通过支) 4=审核不通过(非终态,可回炉重提; xinqsh.js:83/bgsh.js:228/zzsh.js:75不通过支,无aae100写) 5=终/中止审核通过终态(合并aae100=0; zzsh.js:72; 续签审核通过时原协议同置5+0=PRC_协议续签审核dump:947-948)';
 COMMENT ON COLUMN tb91.atb912 IS '审核标志: 1=暂存(TdaProtocolCases saveAgreement=旧tdaaService) 2=提交待审核(申请链四入口verbatim) 3=审核通过(批量SH分派器/单笔弹窗doList下拉仅载3,4=xinqsh.js:40) 4=审核不通过(tdae处理键仅对4行启用=tdae_cont.js:20-30)';
+
+-- ===== 逻辑删作废标记 bae_void(337批铁律8列改造首批 2026-12-10; 出处=单337/回执338 列改造清单; 值含义经 TdaeCancelCases 取消提交腿实现验证) =====
+COMMENT ON COLUMN tb90.bae_void IS '逻辑删作废标记(337批铁律8列改造首批,2026-12-10): 0=有效(默认) 1=作废; 写面唯一入口=TdaeCancelCases 取消提交腿(qxcl void 协议行+xqcl proc PRC_取消协议续签 void 续签新行; bgcl/zzcl 恢复腿不 void 协议行只恢复 atb90r); 物理行保留=旧物理删等价面(查询不见+COUNT不减); 出处=单337/回执338 列改造清单';
+COMMENT ON COLUMN tb91.bae_void IS '逻辑删作废标记(337批铁律8列改造首批,2026-12-10): 0=有效(默认) 1=作废; 取消提交腿四腿均 void 审核单行(atb910 键); 物理行保留=旧物理删等价面; 出处=单337/回执338 列改造清单';
+COMMENT ON COLUMN tb92.bae_void IS '逻辑删作废标记(337批铁律8列改造首批,2026-12-10): 0=有效(默认) 1=作废; bgcl 取消变更 void 变更行(atb920 键=tb91.atb91z); 物理行保留=旧物理删等价面; 出处=单337/回执338 列改造清单';

@@ -9923,6 +9923,43 @@
   ]
  },
  {
+  "code": "REQ-tdae_dialog_qxcl-tb90Store-Cancel",
+  "page": "tdae_dialog_qxcl.jsp",
+  "type": "M",
+  "bean": "tdae_tdaeService",
+  "method": "cancelQxcl",
+  "metadataValidate": false,
+  "stores": [
+   "tb90Store",
+   "tb91Store"
+  ]
+ },
+ {
+  "code": "REQ-tdae_dialog_bgcl-tb90Store-Cancel",
+  "page": "tdae_dialog_bgcl.jsp",
+  "type": "M",
+  "bean": "tdae_tdaeService",
+  "method": "cancelBgcl",
+  "metadataValidate": false,
+  "stores": [
+   "tb90Store",
+   "tb91Store",
+   "tb92Store"
+  ]
+ },
+ {
+  "code": "REQ-tdae_dialog_zzcl-tb90Store-Cancel",
+  "page": "tdae_dialog_zzcl.jsp",
+  "type": "M",
+  "bean": "tdae_tdaeService",
+  "method": "cancelZzcl",
+  "metadataValidate": false,
+  "stores": [
+   "tb90Store_zz",
+   "tb91Store"
+  ]
+ },
+ {
   "code": "REQ-tdae_dialog_qxcl-tb90Store-Q",
   "page": "tdae_dialog_qxcl.jsp",
   "type": "Q",

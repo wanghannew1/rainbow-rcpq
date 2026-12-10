@@ -42394,6 +42394,15 @@
     "jdbcType": 12
    },
    {
+    "name": "bae_void",
+    "label": "作废标记",
+    "nullable": false,
+    "primaryKey": false,
+    "precision": 3,
+    "scale": 0,
+    "jdbcType": 12
+   },
+   {
     "name": "atb913",
     "label": "审核内容",
     "nullable": true,
