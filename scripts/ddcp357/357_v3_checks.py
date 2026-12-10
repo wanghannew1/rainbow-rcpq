@@ -104,8 +104,8 @@ checks = [
      "U1-tabs-gate-closed" in u345 and "U4-tab2-closed" in u345
      and "U5-jybj-entry-closed" in u345 and "[357 修订]" in u345),
     ("〔357〕seq_lineage357 脚本在册", pathlib.Path("scripts/ddcp357/seq_lineage357.sh").exists()),
-    ("〔357〕legacy_page_probe 脚本在册(azaa/azad 实拍)",
-     pathlib.Path("work/ddcp357/357_legacy_page_probe.py").exists()),
+    ("〔357〕legacy_page_probe 脚本在册(azaa/azad 实拍·〔359 挪正〕work/→scripts/ddcp357/)",
+     pathlib.Path("scripts/ddcp357/357_legacy_page_probe.py").exists()),
     ("史 bracket N355=1 续守", doc.count("〔**355 批 -1 实施摘池不动总数（判例形·299 先例·唯勘正/结案动总数·本批系实施）") == 1),
     ("史 bracket N353=1 续守", doc.count("〔**353 批 -1 实施摘池不动总数（判例形·299 先例·唯勘正/结案动总数·本批系实施）") == 1),
     ("史 bracket N351=1 续守", doc.count("〔**351 批 -3 摘池不动总数（判例形·299 先例·唯勘正/结案动总数）") == 1),

@@ -119,3 +119,29 @@ page_init（cont.js:10-33）：connect 全活 10 条零注释死（:12-:30 逐�
 
 - **L1〔348 批对照表 row3＋裁③ 追认件·在册零落点·本批补注〕aaa031 承载形变申报候裁**：azaa 新增预填六段中 aaa031＝旧 required＋QuickSearch enabled（可改可弹选）→新侧只读展示框（347 批 root 分支 newRoot 条件渲染·ui347 U6「aaa031 只读 verbatim 零 POST」实锚）＝承载形变申报候裁（348 批裁③ face 形变申报=追认件之一·348 验收时未随册落点·本批初扫逮补）。
 - **L4〔348 批 kanA【7】恒行申报尾·如实记类〕aab00a 旧注释文案漂移如实记**：旧 azaa_cont.js doNew 注释自书「不足 6 位」而实现 `lpad(nvl(max(aab00a),'0')+1,8,'0')` 补 8 位＝旧侧自身注释与实现漂移（kanA【7】实文亲读）——照旧形 lpad 8 移植＝非缺陷如实记（同 347 批 §⑩ bdfj.jsp「10M」漂移先例形）。
+
+## ⑫ 单359 门关备案〔回执 358 候裁 2 终裁案 b·回执 20261214-360〕
+
+- **终裁依据**：回执 358 候裁 2＝azaa E4 死面处置**案 b 门关**（案 a「维持 347 批=可用重建」系终裁前旧教义已被翻案覆盖不采）；理由链＝用户 2026-12-12 终裁「复刻锚＝旧系统运行态行为·**没有特殊情况**」＋补充裁定「保留不保留按实测对比结果为准」；处置动作收窄＝UI 门关＋探针修订＋册面注记（**非 AzCases 后端回撤**·数据面通道活维持教义适用 357 先例）＝纯 UI+文档批·零池动·与 357 同体量。
+- **死证双证（在册勿再证）**：①静态=getRootTree 200 空 body 三形谱系（顶层四参 POST=200 空 body／包裹形=500 NPE@ConstructTree.java:53 源文 :49-54 getBytes null 即炸／裸 GET=500·work/ddcp357/357_legacy_probe.log）＋init_tree 死链；②运行态=8091 旧页实拍 7/7 ALL PASS（页开 body 可见文本 216 空壳＋保存键 DOM=1 而点击零响应＋树 DOM=0＋pageerror=`userTrees.getDataStore is not a function`·work/ddcp357/357_legacy_page_probe.log·指导方独立复现）；③源级=azaa_cont.js page_init :10-35 亲读＝init_tree :12 **第一句** throw→:13 page_render＋:15-30 八 dojo.connect（jsid_save :15/jsid_del :16/qs_aab004 :20/jsid_concat :21/jsid_file :22/jsid_aaa031 :27-28/jsid_bae011 :29-30）**全部未挂**＝保存/删除/检索/联系人/附件/QuickSearch 全不可达＋:31 `debugger;` 死语句（如实列报非缺陷）＝**整页死面·活件零**。
+- **门关形落地（T1·approval.js 三落点）**：state `azaaOn: false`（:85·休眠 flag）＋onTab 短路 `else if (name === "azaa" && st.az.azaaOn && !st.az.rows.length) loadAz();`（:931＝门关后进页签零 GET·旧运行态 connect 全未挂零业务请求一致）＋`<template v-if="st.az.azaaOn">`（:1040）包裹面内全部活件（检索表单/六列 grid/wb-pager/AZCOLS 表单/四键/联系人弹窗）＝**面壳可见态与旧 8091 实拍精确一致**（页签开+面内活件零·旧=页开整页空壳）。复活＝azaaOn 改 true 一处（零删除律休眠资产全保留）。
+- **新旧两侧可见件逐件对照表（T4 考据申报·declare-only 零径改）**：
+
+| 件 | 旧侧（8091 实拍+cont.js 源级） | 新侧（approval.js·azaaOn=false） | 归类 |
+|---|---|---|---|
+| 页壳（页签「单位维护」可点开面） | 活（页开 body 216 空壳） | 活（#pane-azaa 面壳在） | 与旧一致 |
+| 单位树（init_tree/createNode） | 死（throw→树 DOM=0） | 休眠（v-if 不渲染·树面零） | 门关=旧运行态一致 |
+| 保存键 jsid_save | 死（DOM 在·connect 未挂点击零响应） | 休眠（键不在 DOM·v-if 同旨异形如实记） | 门关 |
+| 删除键 jsid_del | 死（同上·TimeoutError 不可达实锚） | 休眠 | 门关 |
+| 联系人键 jsid_concat＋ab07 弹窗 | 死（同上） | 休眠（弹窗休眠资产零删除） | 门关 |
+| 附件管理 jsid_file | 死（同上·347 批前已 disabled tip） | 休眠 | 门关 |
+| 检索 qs_aab004＋查询腿 | 死（:20 onSelect connect 未挂·选择零响应；loadAz 类查询旧侧 page_init 即断） | 休眠（检索表单不渲染·零 GET） | 门关 |
+| QuickSearch jsid_aaa031/jsid_bae011 | 死（:27-30 connect 未挂） | 休眠（P6 候选件域） | 门关 |
+| getRootTree widget parse 自动取数 | 预期分记（E4 200 空 body 复现源·非按键交互） | 无此域（Vue 面无 dojo widget） | 形变如实记 |
+| 数据面通道（REQ-azaa_cont-ab01Store-query/Update·contact save/query·/wb/azaa-next-aab00a） | — | **活维持**（registry 在册·probe347 21/21 API 层照跑=351 M23 判死同构） | 活 |
+
+- **数据面通道活维持**：REQ-azaa_cont-ab01Store-query/REQ-azaa_cont-ab01Store-Update/REQ-azaa_dialog_contact-ab07Store-query/REQ-azaa_dialog_contact-ab07Store-save 四 REQ registry 在册＋GET /wb/azaa-next-aab00a 通道 200＝probe347 **API 数据面零修订照跑 21/21**（UI 入口死≠数据面死·357 先例）。
+- **T2 探针修订**：ui347 修订＝全腿门关形纯读面（S0 纯读基线/U0 面壳+活件全零/U1 零 GET 零 POST/U2 入口不可达/U3 数据面活维持申报/U12 零 pageerror/S9 只读不变式+seq 账平全零+audit 0）——修订前原版留底 work/ddcp359/ui347_pre359.py.bak（md5=6a95477d422adf9a67a1f7988f3ff6e7）＋diff 留痕 work/ddcp359/ui347_359.diff；probe347＝纯 API 层（urllib 直发无 playwright）逐条定谳全 API 数据面断言＝**零修订照跑**（申报随回执）。修订前暴露面实锚＝ui347_359_run1.log 5/8（app53 未含门关：网格载行 10＋loadAz GET＋四键 DOM 在＝判别力证明）。
+- **T5 挪正＋勘误申报**：357_legacy_page_probe.py 已挪 work/ddcp357/→scripts/ddcp357/（work/ 系 gitignore 未追踪＝mv 非 git mv·357_v3_checks.py:108 路径锚随动）；**轻a 名目中 357_legacy_probe.py 无脚本实体**＝回执 358 申报误差（该三形谱系探针当时 heredoc 内联执行只落 357_legacy_probe.log 未存脚本·find 全仓仅 log）——如实申报候裁；359_azaa_widgets_probe.py 落 scripts/ddcp359/（新惯例：批脚本归 scripts/ddcpN·log 盘档归 work/ddcpN）。
+- **四数不动（判例形预书）**：(a) 158／pending 51／已实施 107／池④ 39强2 零池动（347 批 P3 摘池状态不回池＝azba P3-1/P3-2 判例形·回执 358 同构）；ledger 链 .pre=d31ff0bf（==357 批 .post 精确等）。
+- **取材课（如实记）**：①359_azaa_widgets_probe run1 f-string 内嵌转义 SyntaxError→`'#'+b` 拼接修；②run2 两 FAIL 甄别＝AZAA-btns-click-dead 捕获 `POST ...treeStore=userTrees` 系树 widget dojo parse 生命周期自动 getRootTree 取数（E4 200 空 body 复现源=expected 分记·非按键交互）→断言改「零业务 POST（getRootTree 域除外分记）」；AZAA-body-shell innerHTML 19826 vs 357 实拍 216＝**量纲混用**（innerHTML=markup 总长／inner_text=可见文本）→改 inner_text 同量纲（run3 7/7 权威）；③ui347 修订版 run1 IndentationError（check( 调用行误删）补回即跑。

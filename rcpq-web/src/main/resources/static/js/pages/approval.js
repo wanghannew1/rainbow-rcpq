@@ -73,6 +73,16 @@
           // 347 批 I065 P3 新增腿: isNew=新增模式(父=选中行)·newRoot=父为 45 零根行(一级单位
           // aaa030='1'+aaa031 默认只读展示)·extra=隐藏列(经办三件套 aae019/020/036)
           isNew: false, newRoot: false, extra: {},
+          // 单359 门关休眠 flag(回执 358 候裁 2 终裁＝案 b 门关·用户 2026-12-12 终裁「复刻锚=
+          // 旧系统运行态行为·没有特殊情况」+补充裁定「保留不保留按实测对比结果为准」): azaa 旧侧
+          // 运行态=整页死面——azaa_cont.js page_init :12 init_tree() 第一句 throw
+          // userTrees.getDataStore is not a function→:13 page_render+:15-30 八 dojo.connect
+          // (jsid_save/jsid_del/qs_aab004/jsid_concat/jsid_file/jsid_aaa031×2/jsid_bae011×2)
+          // 全部未挂=保存/删除/检索/联系人/附件/QuickSearch 全不可达·8091 实拍 body 216 空壳
+          // (work/ddcp357/357_legacy_page_probe.log 7/7 ALL PASS·指导方独立复现)——面内活件
+          // 默认不渲染; 复活=改 true 一处·数据面通道活维持(REQ-azaa_cont-ab01Store-Query/
+          // Update/saveContact+/wb/azaa-next-aab00a registry 在册=probe347 API 层实弹)
+          azaaOn: false,
           c: { rows: [], sel: null, form: {}, open: false } },
     azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {} },
     azad: { q: { aab004: "" }, rows: [], busy: false,
@@ -918,7 +928,7 @@
   }
   const onTab = (name) => {
     if (GRIDS[name] && !st.grids[name][0].rows.length) loadG(name);
-    else if (name === "azaa" && !st.az.rows.length) loadAz();
+    else if (name === "azaa" && st.az.azaaOn && !st.az.rows.length) loadAz(); // 单359 门关=进页签零 GET(旧运行态 connect 全未挂零请求·work/ddcp357/357_legacy_page_probe.log)·复活随 azaaOn
     else if (name === "azab" && !st.azab.rows.length) loadAzab();
     else if (name === "azad" && !st.azad.rows.length) loadAzad();
     else if (name === "tdaa" && !st.tdaa.rows.length) loadTdaa();
@@ -1021,6 +1031,13 @@
         </el-tab-pane>
 
         <el-tab-pane name="azaa" label="单位维护">
+          <!-- 单359 门关(回执 358 候裁 2 终裁＝案 b·复刻锚旧运行态): azaaOn=false 面内活件默认
+               不渲染＝旧 8091 运行态精确一致(page_init :12 init_tree throw→八 connect 全未挂·body 216
+               空壳·work/ddcp357/357_legacy_page_probe.log 7/7)·〔单359 原申报语句保留: 347 批建面
+               =树 createNode→平铺承载形变+新增腿+联系人弹窗——门关后休眠资产零删除〕·复活=azaaOn
+               改 true 一处·数据面通道活维持(REQ-azaa_cont-ab01Store-query/Update/saveContact+
+               /wb/azaa-next-aab00a registry 在册=probe347 API 层实弹维持) -->
+          <template v-if="st.az.azaaOn">
           <el-form inline size="small" @submit.prevent>
             <el-form-item label="单位名称"><el-input v-model="st.az.q.aab004__like" style="width:140px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="查询"
@@ -1065,6 +1082,7 @@
               <el-button type="success" @click="saveContact">保存</el-button>
             </el-form>
           </el-dialog>
+          </template>
         </el-tab-pane>
 
         <el-tab-pane name="azab" label="单位变更">
