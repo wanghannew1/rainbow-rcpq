@@ -156,7 +156,7 @@
           aae002: fl.aae002, lb: "2", aae011: api.store.oper.aae011 });  // 旧 :48 第4参=aae002
       ElMessage.success("撤销成功!");  // :57 verbatim
     } catch (e) { ElMessage.error(e.message); }
-    fl.busy = false;
+    finally { fl.busy = false; }  // 317 批勘正: 门拦 return 路径原漏复位=按钮永久 loading(ui317 run1 实锚)
   }
 
   // ── ②c 只读明细双窗 (单299 池② I028 P18/P19·旧 tddd_dialog_compute doView5 :346-359/

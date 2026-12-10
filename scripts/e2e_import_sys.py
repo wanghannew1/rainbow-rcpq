@@ -356,11 +356,26 @@ for sp in SPECIALS:
         commit_name = {"tc04_bp": "PRC_生育补贴提交", "tc05_bp": "PRC_意外险导入提交",
                        "tc06_bp": "PRC_特殊情况导入提交", "tc07_bp": "PRC_保险补贴导入提交",
                        "td04_bp": "PRC_补偿金导入提交"}[tid]
+        pre_td04_max = (sql("SELECT COALESCE(max(atd040),0) FROM td04")
+                        if tid == "td04_bp" else None)
         pr2 = proc("PKG_派遣批量导入." + commit_name, dict(body))
         check(f"专项 {tid} 提交过程结构化返回", pr2.get("appCode") in (1, -1)
               and ("errMsg" in pr2), f"appCode={pr2.get('appCode')} {str(pr2.get('errMsg'))[:60]}")
         if st_row == "3":
             check(f"专项 {tid} 提交全过批次 appCode=1", pr2.get("appCode") == 1, str(pr2)[:100])
+        if tid == "td04_bp":
+            # 317 批 T6①(316 验收令①·导入成功行用毕即清): 提交全过批在 td04 落业务行
+            # (atd040=SEQ_TD04_ATD040 真发号·每行另耗 seq_sys_baz001/baz002 各 1=TdbpImportCases
+            # commitCompensation :2109 实锚)+本批 td04_bp 批次行置'1'——原脚本无清场=逐 run 滞留。
+            # 自清键=atd040>前置 max 且 aac002=本套件合成证号(gen_id 每 run 新号零跨 run 撞)
+            # +ace100=本批; 删后断言零残留。
+            sql(f"DELETE FROM td04 WHERE atd040>{pre_td04_max} AND aac002='{ID18}'")
+            sql(f"DELETE FROM td04_bp WHERE ace100={ace_s}")
+            resid = sql(f"SELECT (SELECT COUNT(*) FROM td04 WHERE atd040>{pre_td04_max}"
+                        f" AND aac002='{ID18}')||'/'||(SELECT COUNT(*) FROM td04_bp"
+                        f" WHERE ace100={ace_s})")
+            check("专项 td04_bp 自清场(导入成功行用毕即清·316 令①)", resid == "0/0",
+                  f"残留={resid}")
     except Exception as e:
         check(f"专项 {tid} 全链", False, str(e)[:100])
 

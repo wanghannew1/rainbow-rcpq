@@ -114,6 +114,11 @@
 > 其余 8 项→修正波候选批次，追踪=③.9 file:line＋00-总表状态列。
 > **单301 批（2026-12-10）随动**：其余 8 项（P6/P7/P8/P10/P11/P16/P17/P20）已实施候验出池
 > （§③.9b·回执 302· salary.js 结算工作窗族＋bz 窗＋v2 窗＋view5＋/wb/settle-sums）＝**余 (a) 1（P2 止步立档维持）**。
+> **317 批（2026-12-10）随动**：P12-P15 四行 283 批已实施候验→**终验态**（probe317+ui317 双层实弹·
+> M22 pilot iframe 接线实拍·busy 缺陷修复·回执 318·册 ③.9c）；顶表四行原「无｜缺口申报候二阶段」
+> 陈旧记未随 283 同步＝本批勘正（勿删史·单 317 开单取材此陈旧面＝文档缺漏类归因如实申报）＝
+> **四数 (a)159/pending 71/已实施 88/池④ 55 全恒**（P12-P15 已在已实施 88 内·无池行可摘·
+> 单面预期 pending-4/池④-4/已实施+3 无对应池行·按实情不强凑计数·P8/I037 判例①形制·候验收裁）。
 
 | # | 功能 | 旧键［旧·代码锚］ | 新键［新·代码锚］ | 类型 | 判定 |
 |---|---|---|---|---|---|
@@ -128,10 +133,10 @@
 | P9 | 工资信息导入 | jsid_import（compute）→imp 弹窗 doImport［imp.js:18-52, tc95_bp→PRC_工资导入提交 5参 一段式］ | tddg 标签 导入 Excel＋提交［salary.js:108-124/:125-137, /import/sys/tc95_bp＋同名 proc］ | ③合并 | 通道同链归并（08册 row17 一致，R163；怪癖 DELETE+INSERT 忠实 R059）；(b) |
 | P10 | 结算行内编辑保存 | btn_save（compute）［:30/:256-269, REQ-3e6d4df5 save UPDATE TC93］ | swSave→REQ-3e6d4df5 store=tc93Store_grid 显式［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·⭐候选序视图 store 坑 run2 实弹定谳＝显式 store 修复·常驻输入件形制差异申报·§③.9b） |
 | P11 | 单笔重新结算窗 | 结算信息修改 btn_view→view5［:33/:56-74；view5.js:11/:18/:21 REQ save＋PRC_单笔重新结算］ | swView/v5Save→REQ-c952dec9＋PRC_单笔重新结算［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·v5 无修改取内层文案申报·§③.9b） |
-| P12 | 费用清单窗（确认/撤销/说明＋报表） | 费用清单 btn_view1→tddd_dialog［:32/:75-134；dialog.js:44/:40/:51 三键＋报表 iframe reportId=bdeb761c…（:113）］ | 无 | ④旧有新无 | **缺口申报候二阶段**；报表 iframe 依赖入**二阶段报表引擎池候选**（同 M15/M22 族，12册 §10.5 形态） |
-| P13 | 费用清单确认 | jsid_comfirm（dialog）［dialog.js:44/:64-100, confirm 文案 ：79＋lb=1→TB96/TB9A 联动］ | 无（随 P12） | ④旧有新无 | 缺口随 P12；(b) 07册 row8 发现5 结构性修正已裁决 |
-| P14 | 费用清单撤销 | jsid_cancle（dialog）［:40/:35-62, aae314 过月门＋TC8V 冲减门＋lb=2 第4参 aae002］ | 无（随 P12） | ④旧有新无 | 缺口随 P12；(b) R127（垫付/清欠双门） |
-| P15 | 清单说明维护 | id_qd→sm［dialog.js:51/:24-34；sm.js:16/:19/:20-21, AA04］ | 无（随 P12） | ④旧有新无 | 缺口随 P12 |
+| P12 | 费用清单窗（确认/撤销/说明＋报表） | 费用清单 btn_view1→tddd_dialog［:32/:75-134；dialog.js:44/:40/:51 三键＋报表 iframe reportId=bdeb761c…（:113）］ | salary.js feelistOpen/feelistChannel→iframe /wb/report-pilot/static?reportId=bdeb761c…［283 窗面落定→287 批 M22 pilot 接线→**317 批终验**＝iframe src 全参数精确断言+渲染实拍（ui317 U1/U2）］ | ④旧有新无→**已实施终验**（283 批候验·317 批终验） | 已实施终验（317 批·R2 候裁兑现＝286 裁定① M22 正选接线实拍·probe R2 GET 200+ui U2 渲染双证；史值「**缺口申报候二阶段**；报表 iframe 依赖入**二阶段报表引擎池候选**（同 M15/M22 族，12册 §10.5 形态）」＝陈旧记未随 283 同步·本批勘正勿删史；§③.9c） |
+| P13 | 费用清单确认 | jsid_comfirm（dialog）［dialog.js:44/:64-100, confirm 文案 ：79＋lb=1→TB96/TB9A 联动］ | feelistConfirm→PRC_生成费用清单 lb="1" 第4参=atc931＋「确认成功!」［salary.js·283 落定→**317 终验**＝msgbox verbatim+取消支零写面+放行落库五面（aae214='1,1'+tb96 头+tb9a 清欠+tb97 扣减·ui317 U3 双支+probe W2/G2）］ | ④旧有新无→**已实施终验**（283 批候验·317 批终验） | 已实施终验（317 批·双层实弹；史值「缺口随 P12；(b) 07册 row8 发现5 结构性修正已裁决」勿删史；§③.9c） |
+| P14 | 费用清单撤销 | jsid_cancle（dialog）［:40/:35-62, aae314 过月门＋TC8V 冲减门＋lb=2 第4参 aae002］ | feelistCancel→双门 feelist-gate（aae314_cnt/tc8v_cnt）＋lb="2" 第4参=aae002＋「撤销成功!」［salary.js·283 落定→**317 终验+busy 勘正**＝两门 verbatim+放行回滚四面（ui317 U4/probe W3/G1/G3/G4）＋finally 修复（门拦 return 漏 fl.busy 复位=按钮永久 loading·ui317 run1 实锚）］ | ④旧有新无→**已实施终验**（283 批候验·317 批终验+缺陷修复） | 已实施终验（317 批·R127 垫付/清欠双门亲读＝probe G3/G4 文案 verbatim；史值「缺口随 P12；(b) R127（垫付/清欠双门）」勿删史；§③.9c） |
+| P15 | 清单说明维护 | id_qd→sm［dialog.js:51/:24-34；sm.js:16/:19/:20-21, AA04］ | smOpen/smLoadCommon/smSaveCommon/smPickUnit/smSaveUnit→REQ-fea6979 save［salary.js·283 落定→**317 终验**＝双页签弹窗（通用读面+单位行真存「保存成功。」·ui317 U5+probe W4·AA04 save 283 形制=无 store 无显式键 run1 定谳）］ | ④旧有新无→**已实施终验**（283 批候验·317 批终验） | 已实施终验（317 批·史值「缺口随 P12」勿删史；§③.9c） |
 | P16 | 备注 | 备注 btn_bz→bz［compute.js:39/:304-317；bz.js:37/:54-75, **单301 勘正：TC93_BZ 独立表**（原记「TC93 备注列」系误·tc93_bzStore rowSetName=...T.TC93_BZ pk=id 亲读）］ | bz 三键→REQ-ebb32353 查＋REQ-87d607c7 存［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·seq_tc93_bz_id 地板抬段＋增改删全链实弹·物理删=铁律8 候选·§③.9b） |
 | P17 | 保险补差明细（含批量不予补退） | jsid_bxmx→view2［compute.js:40/:332-345；view2.js 8 connect＋PRC_批量不予补退 ×3 :38/:60/:82＋REQ-9c9aa523 :110/:127, AC10］ | v2 窗→REQ-6fc94fb9＋REQ-9c9aa523＋PRC_批量不予补退 flag 三态［salary.js·单301］ | ④旧有新无→**已实施候验**（单301 批） | 已实施候验（单301 批摘池·flag 三态实弹＋flag 守卫 aae214·§③.9b） |
 | P18 | 保险补缴明细（只读） | jsid_bxbjmx→view3［:41/:346-359, REQ-a21339fb］ | salary.js tddb 页签 bxbjmx 弹窗（REQ-a21339fb 同号只读明细） | ④旧有新无→**已实施候验**（299 批） | 已实施候验（299 批摘池·清册 P18 行随动） |
@@ -176,6 +181,50 @@ P7×1＋P8×1＋P9×1＋P10×1＋P11×1＋P12×1＋P16×1＋P17×1＋P18×1＋P1
 - **窗内复用承接申报**：P4/P5（窗头 结算/删除费用结算 两键复用主面 settleRun 直调 proc）、P9（工资信息导入 disabled=tddg 页签承接·08册 row17）、bxbjmx/ksmx（窗内明细双键复用 299 批只读弹窗件）＝不另立新面。
 - **G1 守卫门＋真实月守恒**：确认态 P6 拒门文案逐字命中；40807@202611 真实行 2 行 S0/S9 前后等值零扰动。
 
+### ③.9c 317 批费用清单窗族终验（2026-12-10，回执 318）——P12-P15 候验→终验·R2 候裁兑现＋busy 勘正＋失败路径语义勘正
+
+- **终验前提勘正（归因申报）**：P12-P15 非本批新实施——窗面+三写面 283 批已落定（③.9a·回执 284）、
+  iframe M22 pilot 接线 287 批已落（feelistChannel→/wb/report-pilot/static 真接线·头条在网注记
+  「R2 已裁 M22 静态复刻·287 批接线」）。单 317 按池④ pending 四行预期（pending-4/已实施+3/池④-4），
+  册面实态＝四行已在已实施 88 内（283 摘池·分族节在案）＝**四数全恒 159/71/88/55·无池行可摘·
+  不强凑计数（P8/I037 判例①形制）**；归因＝册顶表 P12-P15 行陈旧面未随 283 同步（文档缺漏类·
+  本批勘正勿删史）。
+- **T1 P12 终验**：iframe src 全参数精确断言（reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac&
+  atb930=40807&atc931=209903&atc937=1&atc932=209903&aae002=209903&aab004_1=(1,2)·ui317
+  U1-window-open 逐参相等）＋M22 转译件渲染实拍（iframe body「吉林省林业科学研究院2099年03月
+  人才派遣人员工资发放表」·ui317 U2 双特征判据）＋GET /wb/report-pilot/static 200（probe R2·
+  20908 bytes）。
+- **T2/T3 P13/P14 终验＋净发现两件**：①**feelistCancel busy 产品缺陷**＝门 1/门 2 拦截 return
+  跳过 fl.busy=false→「撤销确认」按钮永久 loading（ui317 run1 30s 超时实锚·probe 层断 gate JSON
+  逮不到＝勘A 课 API 探针盲区再现·UI 层必要双实证）·修复＝finally 形制（salary.js 1 行·run3
+  实证门 1 拦后按钮可再点→门 2→放行全过）。②**283 批 KDoc「失败路径整批回滚」失实**＝回源
+  :9563 COMMIT 前置于 nCnt 门＋全门/报错点（:9570/:9635/:9691/:9738/:9747＋撤销三门
+  :9775/:9786/:9797）一律 P_ERRMSG+RETURN 无 RAISE 无 ROLLBACK＝已写部分保留；新端 SettleRet
+  catch-in-place＝旧源忠实非缺陷（TdSettleLegs.kt KDoc 勘正＋probe G5a/G5p 残留形实锚＝tb9a
+  100 部分清欠+tb97 0.00/100.00 全保留·116 课「注释转述只作线索」再现）。
+- **T4 P15 终验**：sm 弹窗双页签（通用配置读面 type='1' 生产行禁改＋单位个性化真存「保存成功。」·
+  aae001=真月＝sm.js :42 当月同源·ui317 U5 两腿）＋AA04 save 形制勘正（probe run1 显式键+store=500
+  →283 形制定谳＝无 store 无显式键·seq_aa04_aaa040 发号 generatedPks 回读）。
+- **实弹**：probe317 run4（对 app20 fresh jar 全鲜·S0 重入自清+seq_snap 先拍＋R 读面 3 腿＋F 夹具
+  ＋W1-W4 写腿落库验真〔TC93 六件套/TB96 头/TB9A 清欠行/TC8V 冲减夹具/tb97 扣减-回滚五面〕＋G 门族
+  七支〔notpass/重复确认/aae314 过月/tc8v 冲减/垫付/清欠/未提交〕＋G5a 余额不足文案人名插值
+  verbatim＋G5p 保留形＋S9 SWEEP 11 面全零＋真月守恒 40807@202611=2＋seq 只进不退·deltas 账平
+  tc93+4/tb96+2/baz+4/+4/tb9a+2/aa04+1）＋ui317 run3（playwright 真点击 24/24·S0/F/U1 门+窗/
+  U2 渲染/U3 确认双支/U4 撤销三门+落库/U5 说明双页签/U6 tip 悬浮/S9 三面·console 零 pageerror·
+  CAP feelist POST=2·busy 修复实证）双层全绿；六绿全鲜对 app20（smoke_fee283 46/46＋e2e_business
+  24/24＋e2e_import_sys 113/113〔td04_bp 自清场腿+1·316 令①〕＋api_coverage 全 PASS·
+  seq_lineage 十一序列段级谱系逐点录在盘 work/ddcp317/317_seq_lineage.log·316 令②）。
+- **净发现申报族**：①自毁谓词课＝probe run1/run2 tb9a 清场谓词依赖同 DELETE 列表先删表子查询
+  （tc93 先删→子查询空→tb9a 永删不到）＝双批假绿·run3 发号带定界〔ukey>=批始 seq_tc93 OR
+  atb9a0>=批始 seq_tb9a〕修复＝S0 seq_snap 先拍后清恒行成文；②TC93 roster 新行走共享发号器
+  baz001/002 每行各 1·提取克隆行抄源行零消耗（probe run1 账平定谳·run2/3/4 deltas 全吻合）；
+  ③tc8v 无 aae013/dstatus 列（夹具列清单勘正）；④e2e_import_sys 历史滞留族＝td04 153 行
+  〔9e7 带 27＋低段 126〕＋tc06 155 行＋tb97 银行 3 行/run＋bp 批次表 167-171 行/表——TD04/TC06/
+  TB97 同步族（TC06/TB97 在静态 specs21·TD04 在全量自动发现 ~172）＝PG 只读不碰＋同步自愈·
+  本批只落 td04_bp 腿自清场向前修复（令①面）·历史面候裁；⑤G5a 文案含人名 aac003 动态插值
+  ＝旧 :9748 同形；⑥seq_td04_atd040 等十一序列 standing-gates 段级谱系（smoke283 全零明示声明·
+  e2eB/e2eI/coverage 逐段实拍·只进不退 PASS）。
+
 ## ④ 判定（完整句，每句回指③.9）
 - 〔299 批回执 300：②P18/P19 已实施摘池＝2 行（bxbjmx/ksmx 只读明细弹窗）〕
 - 〔**单301 批回执 302：③.9b 结算窗族八行已实施摘池**＝P6/P7/P8/P10/P11/P16/P17＋P20（extractPriorMonth/genFeeList/piliangBuyubuitui proc 在册＋REQ 交互通道三件＋/wb/settle-sums 新端点·probe301_settle run5 全绿）——④类 15 行余 (a) 1（P2 止步立档维持）＋已实施 14〕
@@ -199,6 +248,10 @@ P7×1＋P8×1＋P9×1＋P10×1＋P11×1＋P12×1＋P16×1＋P17×1＋P18×1＋P1
 7. **【283 补记】**P12-P15 窗族清池（③.9a）：窗面+三写面全落定（前端 salary.js ②b＋通道
    /wb/feelist-gate＋genFeeList 忠实化），iframe 报表通道 R2 候裁呈报（占位呈现）——④类
    15 行中 P12-P15 四行出池，余 11 行（P2/P6/P7/P10/P11/P16/P17/P18/P19/P20 及 P1 缺口半）不动。
+8. **【317 补记】**P12-P15 终验态（③.9c）：283 候验两悬项全兑现——R2 报表通道候裁＝M22 pilot
+   真接线渲染实拍（286 裁定①正选·287 接线本批终验）、双层实弹补证＋feelistCancel busy 缺陷修复
+   ＋genFeeList 失败路径语义勘正（catch-in-place=旧源忠实）；四数全恒无池行可摘（归因申报见
+   ③.9c·候指导方验收裁）。
 
 ## ⑤ 测试数据（隔离铁律）
 

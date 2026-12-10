@@ -104,7 +104,12 @@ class TdSettleLegs(
 
     /** PRC_生成费用清单(L9449-9805): LB='1' 确认(TC93 六件套+TB96 自插头+意外险/经济补偿/补发/欠费联动)
      *  LB='2' 撤销(垫付/清欠守卫→删头→回'0'+联动复位)。源内 COMMIT 段在 PG 单事务内合并(铁律4)，
-     *  成功路径可观测行为一致, 失败路径整批回滚(结构性修正, 回执注明)。 */
+     *  成功路径可观测行为一致。
+     *  ⭐失败路径语义勘正(317 批 run1 实弹+旧源实文定谳, 原注「整批回滚」失实): 旧源确认支
+     *  :9563 COMMIT 前置于 nCnt 门, 门/报错点(:9570/:9635/:9691/:9738/:9747 及撤销三门
+     *  :9775/:9786/:9797)一律 P_ERRMSG+RETURN 无 RAISE 无 ROLLBACK=已写部分保留;
+     *  本实现 SettleRet catch-in-place 不回滚=旧源忠实(317 批 G5a/G5p 残留形实锚)。 */
+
     @Transactional
     fun genFeeList(atb930: String, atc931: String, atc937: String, aae002: String,
                    lb: String, aae011: String): Map<String, Any?> {
