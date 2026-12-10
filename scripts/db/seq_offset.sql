@@ -369,3 +369,19 @@ SELECT setval('seq_ac0b_aac0b0', GREATEST((SELECT COALESCE(last_value,0) FROM se
 -- 不回落式抬段(幂等·305 勘A 倒退实证教义)。
 SELECT setval('seq_tc40_atc400', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc40_atc400),
     (SELECT COALESCE(max(atc400),0)::bigint FROM tc40), 10000001), true);
+
+-- 20261211 单351批(波D tdbd 弹窗级批)净发现: 同步族序列地板回落实弹双雷——AB01_CHILD/AC10
+-- 均属全量自动发现同步族(OracleSyncJob.kt :99-103 Oracle∩PG 双方带主键共有表全量纳入;
+-- wb_sync_log 夜间 FULL 到港史 12-01..12-10 AB01_CHILD 615→620/AC10 21936→21949 实拍),
+-- 行带 Oracle 原生 seq/id(3519/246274), PG 地板不动被爬升的 nextval 写面追上:
+-- (a) seq_ab01_child_seq=3458 < 表 max(seq)=3519——probe347 重放 13/21 FAIL 实爆(W2 rebuild
+--     INSERT..SELECT nextval issued 3457+3458·3458 撞 12-10 到港同步行「吉林长白山森工白河
+--     林业有限公司」→pk_ab01_child 冲突·事务回滚烧号如实账), 生产单音位维护(AzCases :286
+--     rebuild·真用户 zhanghsh/weihx 活跃面)同路径即地雷; (b) seq_ac10_id=245966 < 表 max(id)
+--     =246274(245967..246274 已占 63 行)——BbfCalc.kt :100 nextval('seq_ac10_id') 保险盘
+--     首插即撞(255 seq_tc95 课族再现)。两序列抬 1e7 段(Oracle 键域 3.5e3/2.5e5 外推安全余量
+--     极大·探针夹具 9e8 显式键域不相交)。不回落式抬段(幂等·305 勘A 教义)。
+SELECT setval('seq_ab01_child_seq', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ab01_child_seq),
+    (SELECT COALESCE(max(seq),0)::bigint+1 FROM ab01_child), 10000001), true);
+SELECT setval('seq_ac10_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac10_id),
+    (SELECT COALESCE(max(id),0)::bigint+1 FROM ac10), 10000001), true);
