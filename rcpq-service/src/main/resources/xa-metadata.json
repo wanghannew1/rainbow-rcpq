@@ -51275,6 +51275,15 @@
     "precision": 100,
     "scale": 0,
     "jdbcType": 12
+   },
+   {
+    "name": "bae_void",
+    "label": "作废标记",
+    "nullable": false,
+    "primaryKey": false,
+    "precision": 3,
+    "scale": 0,
+    "jdbcType": 12
    }
   ]
  },
@@ -58478,6 +58487,15 @@
     "precision": 12,
     "scale": 2,
     "jdbcType": 2
+   },
+   {
+    "name": "bae_void",
+    "label": "作废标记",
+    "nullable": false,
+    "primaryKey": false,
+    "precision": 3,
+    "scale": 0,
+    "jdbcType": 12
    }
   ]
  },

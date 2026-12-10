@@ -303,8 +303,8 @@
       // 299 池② I081 P3: 旧 page_init :35-36 qs_1 硬拼「atb90r = '1' and atb90t='1' and
       // atb90p <> '0'」(暂存协议域=picker 可选集)→工作台网格面 __fx 绑参(形态改铸如实注记:
       // 旧面无主网格, picker 语义落网格=旧面只见暂存行的语义保持)
-      const r = await iquery("REQ-tdaa_cont-tb90Store-Q", { store: "tb90Store", page: String(st.tdaa.page), pageSize: String(st.tdaa.pageSize),
-        __fx: JSON.stringify([{ c: "atb90r", o: "eq", v: "1" }, { c: "atb90t", o: "eq", v: "1" }, { c: "atb90p", o: "ne", v: "0" }]) });
+      const r = await iquery("REQ-tdaa_cont-tb90Store-Q", { store: "tb90Store", bae_void: "0", page: String(st.tdaa.page), pageSize: String(st.tdaa.pageSize),
+        __fx: JSON.stringify([{ c: "atb90r", o: "eq", v: "1" }, { c: "atb90t", o: "eq", v: "1" }, { c: "atb90p", o: "ne", v: "0" }]) }); // bae_void=339 ghost 隐藏面(状态域 r=1+t=1 虽天然不含 void 行·双重保险)
       st.tdaa.rows = r.rows || []; st.tdaa.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.tdaa.busy = false;
@@ -741,7 +741,8 @@
     st.tdac.busy = true; st.tdac.page = page || 1;
     st.tdac.pageSize = size || st.tdac.pageSize || 10;
     try {
-      const r = await iquery("REQ-tdac_cont-tb90Store-Q", { store: "tb90Store", page: String(st.tdac.page), pageSize: String(st.tdac.pageSize) });
+      // 339 ghost 隐藏面: 协议管理列表补 bae_void=0(338 裁①挂账清偿·旧物理删=行不可见·probe337 D1 实锚面)
+      const r = await iquery("REQ-tdac_cont-tb90Store-Q", { store: "tb90Store", bae_void: "0", page: String(st.tdac.page), pageSize: String(st.tdac.pageSize) });
       st.tdac.rows = r.rows || []; st.tdac.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.tdac.busy = false;
@@ -781,7 +782,7 @@
       // 299 池② I083 P4: 旧 page_init :16 qs_1 预置过滤 verbatim「atb90r <> '5' and
       // atb90p <> '0' and aae100='1'」→查询弹窗 __fx 绑参(probe213d 936 全量恰证之缺补齐)
       const r = await iquery("REQ-tdac_dialog_query-tb90Store-Q",
-        Object.assign({ store: "tb90Store_query",
+        Object.assign({ store: "tb90Store_query", bae_void: "0", // 339 ghost 隐藏面(void 行 r=2 本可穿过三 fx 条件)
           __fx: JSON.stringify([{ c: "atb90r", o: "ne", v: "5" }, { c: "atb90p", o: "ne", v: "0" }, { c: "aae100", o: "eq", v: "1" }]) },
           st.tdac.qq.q));
       st.tdac.qq.rows = r.rows || [];

@@ -544,7 +544,7 @@
     try {
       const r = await iquery("REQ-tdad_cont-tb91Store-Q",
         Object.assign({ store: "tb91Store_grid", page: String(st.page2), pageSize: String(st.size2),
-          atb911__in: "11,12,13,14" }, st.f2)); // 旧域收敛(tdad_cont.js:67, 硬条件无 order by)
+          atb911__in: "11,12,13,14", bae_void: "0" }, st.f2)); // 旧域收敛(tdad_cont.js:67, 硬条件无 order by); bae_void=339 ghost 隐藏面(tb91 审批列表族·旧物理删=行不存在; 列已在 metadata 337 增)
       st.rows2 = r.rows || [];
       st.total2 = r.totalCount || 0;
       if (st.page2 > 1 && !st.rows2.length) { st.page2 = 1; load2(); }
@@ -774,7 +774,7 @@
     const tb90 = st.dlgRows.tb90Store || {};
     const aab001 = tb90.aab001;
     if (!aab001) { ElMessage.error("请先选择单位基本信息!"); st.d3.atb904 = null; return; } // 旧 :250-252
-    const p = { store: "tb90Store", atb904, aab001, atb90r__nin: "5" };
+    const p = { store: "tb90Store", atb904, aab001, atb90r__nin: "5", bae_void: "0" }; // 339 ghost: 已取消协议不参与唯一性冲突(旧 :219-233 HQL 物理删=查不到·不滤则「提交审核」假冲突)
     if (tb90.atb900) p.atb900__ne = tb90.atb900; // 旧 :224-228 两支
     try {
       const r = await iquery("REQ-tdae_dialog_qxcl-tb90Store-Q", p);
