@@ -133,3 +133,9 @@ work/probe197_live.json＋work/probe197_tab2.json（probe197_live.py＋tab2 补�
 **恒行**：本批自产物＝probe/ui 夹具行（tc06 atc060 显式 9e8 键域零序列消耗·S0 带定界重入自清＋S9 终清＋SWEEP 全零·两子带互斥）＋audit 行留痕不清场（probe+4/ui+2 如实累计·UI 通道 aae011=␀ 如实）＋零真域写面（写面全经前端同款 /interaction 通道＋ui 真点击）＋**DDL 面＝零**（铁律8 原生＝旧 aae100 本系逻辑删标记＝「本腿无列改造需求」如实申报）＋RCPQ_TEST/旧库零 DDL＝边界铁线＋rainbowpq 仓零写＋零部署树写＋凭据零字面量＋文案 verbatim 零杜撰（六门文案全 kanA 亲读实录）＋seq 烧号如实账（probe W3n 负支零烧号·废跑零残）＋SX 同步面如实（TC06∈同步族＝PG 自建 1e7 段行 UPSERT 零触碰·FULL=UPSERT 非 DELETE+INSERT）。
 
 **复测指引**：python3 scripts/ddcp355/probe355.py＋ui355.py（对 app52+）；seq_lineage355.sh 六绿可复跑；wb_audit_log 段内锚 action='interaction:REQ-tdcaw_cont-tc06Store-S'。
+
+## 十一 勘B/勘C 随件备案〔单357·回执 20261213-358〕
+
+**勘B（回执 356 置标表述勘正·随件备案）**：回执 356 row1 曾述「旧侧系后端 bean save 面写入」——指导方勘B 勘正＝**旧源 tdcaw_cont.js doSave 系前端 setItemValue 显式置标**（grep -n 实测·路径 td/c/aw/：`getRow("tc06Store", 0).setItemValue("atc06z", "0")` :113＋`setItemValue("aae100", "1")` :114＝保存置标在前端面完成随 save 请求上送），两侧机制同形；真形异仅在请求承载（旧整行 REQ-S vs 新 modified 子集）＝253 课形制。**本册经全文核查不含该错表述**（置标三处 :57/:82/:119 均未述执行侧）——条件句「若载」不成立·备案照立防后患·原文零改动。
+
+**勘C（行号锚段锚微漂勘正·grep -n 实测·md5=1fdd8d6c7a762154cc19a39ef5976f4c）**：§十所书段锚「doSave :105-122」实为 **:110-123**、「doDel :125-147」实为 **:126-148**（原文保留勿改·以本节实测为准·356 验收勘C 同源）；点锚精确值＝setItemValue("atc06z","0") :113／setItemValue("aae100","1") :114／「保存成功！」:117／「无可操作数据！」:128／aae100→'0' :134／「删除成功！」:137／confirm message「此操作不能回退，是否确认删除该条数据?」:146。恒行（356 勘C 收编）＝行号锚以 grep -n 实测为准·段锚＋点锚分层书写。

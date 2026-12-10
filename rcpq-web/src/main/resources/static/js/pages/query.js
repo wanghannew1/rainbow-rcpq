@@ -1211,6 +1211,8 @@
   // 「工作简历」三页签)＋删除腿+导入弹窗壳+jybj/gzjl 弹窗(承载形变·旧弹窗 500×800)
   const azba = reactive({ field: "aac003", q: "", rows: [], row: null, busy: false, saving: false,
     tab: "1", d0: [], b0: [], sel0: [], selB: [], codes: {}, imp: false,
+    // 单357 门关休眠 flag(346 裁③翻案=复刻锚旧运行态): tab2/tab3 默认不渲染; 复活=改 true 一处
+    tabsOn: false,
     dlg: { open: false, kind: null, row: {}, busy: false } });
   function azbaSearch() {
     if (!azba.q) { ElMessage.warning("先输入姓名/身份证前缀"); return; }
@@ -1250,6 +1252,13 @@
   // jybj/gzjl 弹窗 500×800·【12改】jsp 按键/tab 标题实锚) ═══
   // 旧 page_init :33-34 removeChild(tab2/tab3)=旧运行态 tab 族不可达死支实锚; 新侧按单面
   // T2 建面激活=有意差异申报(候追认)。门/confirm/提示文案全部 verbatim 零杜撰。
+  // 〔单357 翻案·2026-12-12〕346 裁③「建面激活」翻案改裁门关形(用户终裁「做实测对比就是
+  // 为了重写不跑偏, 否则重写可能与原系统不一致, 没有特殊情况」=复刻锚=旧运行态行为):
+  // tab2/tab3 默认不渲染(azba.tabsOn=false 休眠 flag·代码全保留=旧侧 tab2addButtonEvent
+  // 等在而不可达镜像·复活=改一处 flag)。旧源实锚勘正=removeChild 在 page_init :30-31
+  // (上注 :33-34 系 346 取材行号微漂·主题同段·346 验收追记在案·铁律10 grep -n 亲读复验
+  // work/ddcp357/357_azba_legacy_probe.log·三副本 md5=748dbc69 同一); display:none 注释
+  // :28-29=先藏后摘演进痕迹。azbaGate/before-leave 单页签形=永不触发=预期(自核申报)。
   // grid2/grid3 列族=旧 azba_cont.jsp :490-:521/:522-:570 renderType 18/15 列 verbatim;
   // label=弹窗 jsp desc 同源(亲读实录【jybj/gzjl descs】段·铁律10)。
   const AZBA_D0_COLS = [["aac045", "毕业院校"], ["aac0d2", "学校性质"], ["aac0d3", "培养方式"],
@@ -2435,7 +2444,7 @@
           </el-dialog>
         </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
-          <div class="kv">azba/azbb/azbd 同族一次表单化(桥单 104): 个人基本信息变更 changeJbxx→AC01/TC90/TC90_LIST 留痕; 查询后编辑保存。单345 扩面: 三页签(tab1 个人基本信息/tab2 教育背景/tab3 工作简历·旧 jsp title verbatim)+删除腿(铁律8 逻辑删·bae_void)+导入弹窗壳(候查挂账)+jybj/gzjl 弹窗(承载形变)。旧 page_init :33-34 removeChild tab2/tab3=旧运行态 tab 族不可达死支实锚, 新侧建面激活=有意差异申报候追认</div>
+          <div class="kv">azba/azbb/azbd 同族一次表单化(桥单 104): 个人基本信息变更 changeJbxx→AC01/TC90/TC90_LIST 留痕; 查询后编辑保存。单345 扩面: 三页签(tab1 个人基本信息/tab2 教育背景/tab3 工作简历·旧 jsp title verbatim)+删除腿(铁律8 逻辑删·bae_void)+导入弹窗壳(候查挂账)+jybj/gzjl 弹窗(承载形变)。旧 page_init :33-34 removeChild tab2/tab3=旧运行态 tab 族不可达死支实锚, 新侧建面激活=有意差异申报候追认。【单357 翻案】346 裁③「建面激活」翻案改裁门关形(用户 2026-12-12 终裁「复刻锚=运行态·没有特殊情况」): tab2/tab3 默认不渲染(azba.tabsOn=false 休眠·与旧运行态精确一致=页签栏仅存「个人基本信息」), 代码全保留=旧侧 tab2addButtonEvent 等在而不可达镜像, 复活=改一处 flag; 旧源实锚勘正=removeChild 实在 page_init :30-31(:33-34 系 346 行号微漂·已在 346 验收追记备案)</div>
           <el-form inline style="margin-top:8px" @submit.prevent>
             <el-form-item label="检索">
               <el-select v-model="azba.field" style="width:110px">
@@ -2476,7 +2485,7 @@
           </el-form>
           <div v-else class="kv">先检索并载入员工行</div>
             </el-tab-pane>
-            <el-tab-pane label="教育背景" name="2">
+            <el-tab-pane v-if="azba.tabsOn" label="教育背景" name="2">
               <div style="margin-top:4px">
                 <wb-dsf-tip menu="人才派遣管理›员工管理›个人基本信息变更" page="az/b/a azba_cont" area="tab2 教育背景" btn="新增(tab2add)"
                   note="旧 tab2addButtonEvent(:352-370): 弹窗 azba_dialog_jybj「教育背景」500×800+initNullValue 模板(aae019/aae020/aae036)→REQ-azba_dialog_jybj_save">
@@ -2494,7 +2503,7 @@
                   :formatter="AZBA_CODE_CATS[c[0]] ? azbaFmt(AZBA_CODE_CATS[c[0]]) : undefined"/>
               </el-table>
             </el-tab-pane>
-            <el-tab-pane label="工作简历" name="3">
+            <el-tab-pane v-if="azba.tabsOn" label="工作简历" name="3">
               <div style="margin-top:4px">
                 <wb-dsf-tip menu="人才派遣管理›员工管理›个人基本信息变更" page="az/b/a azba_cont" area="tab3 工作简历" btn="新增(tab3add)"
                   note="旧 tab3addButtonEvent(:372-383): 弹窗 azba_dialog_gzjl「工作经历」500×800+initNullValue 模板→REQ-azba_dialog_gzjl_save">

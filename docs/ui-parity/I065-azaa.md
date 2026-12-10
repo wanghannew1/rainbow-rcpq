@@ -114,3 +114,8 @@ page_init（cont.js:10-33）：connect 全活 10 条零注释死（:12-:30 逐�
 - **自产物注类**（329 规范）：probe347/ui347/seq_lineage347/347_t4_apply/347_v3_checks/347_final_count_check 六脚本＝类 2 落 scripts/ddcp347；work/ddcp347 盘档（kanA 十段/三证/run1-5 失败史如实留档）＝类 1 gitignore。
 - **恒行**：本批自产物=probe/ui 测试夹具行（ab01 树 id 显式键域·夹具 aab001 9e8 显式键零序列消耗·S0 带定界重入自清＋S9 终清＋SWEEP 全零盘档·用毕即清·两带互斥）＋audit 行留痕不清场（probe +3·ui +2 如实累计）＋零真域写面（写面全经前端同款 /proc+/interaction 通道+ui 真点击·夹具悬空 parentid 隔离＝rebuild 只触夹具子树生产 ab01_child 零触碰）＋DDL 面=零（铁律8 判定＝「本腿无列改造需求」如实申报＝insert 面无新列）＋RCPQ_TEST/旧库零 DDL＋rainbowpq 仓零写＋零部署树写＋凭据零字面量＋seq 烧号如实账（失败 attempt 烧 seq_ab01_aab001 90000012-19＋child_seq 若干＝序列非事务性·S0 snap 吸收如实申报）。
 - **复测指引**：`python3 scripts/ddcp347/probe347.py`（21/21 权威档 work/ddcp347/347_probe_run6.log）；`python3 scripts/ddcp347/ui347.py`（17/17·347_ui_run4.log）；三重放 scripts/ddcp345/probe345.py＋scripts/ddcp337/probe337.py＋scripts/ddcp341/probe341.py；v3 机械断言 `python3 scripts/ddcp347/347_v3_checks.py`＋`python3 scripts/ddcp347/347_final_count_check.py`。
+
+## ⑪ 单357 漏项初扫随批补注〔T4 普查·回执 20261213-358〕
+
+- **L1〔348 批对照表 row3＋裁③ 追认件·在册零落点·本批补注〕aaa031 承载形变申报候裁**：azaa 新增预填六段中 aaa031＝旧 required＋QuickSearch enabled（可改可弹选）→新侧只读展示框（347 批 root 分支 newRoot 条件渲染·ui347 U6「aaa031 只读 verbatim 零 POST」实锚）＝承载形变申报候裁（348 批裁③ face 形变申报=追认件之一·348 验收时未随册落点·本批初扫逮补）。
+- **L4〔348 批 kanA【7】恒行申报尾·如实记类〕aab00a 旧注释文案漂移如实记**：旧 azaa_cont.js doNew 注释自书「不足 6 位」而实现 `lpad(nvl(max(aab00a),'0')+1,8,'0')` 补 8 位＝旧侧自身注释与实现漂移（kanA【7】实文亲读）——照旧形 lpad 8 移植＝非缺陷如实记（同 347 批 §⑩ bdfj.jsp「10M」漂移先例形）。

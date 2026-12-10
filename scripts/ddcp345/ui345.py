@@ -8,15 +8,18 @@
   S0  带定界重入自清+夹具: ac01[531 张UAT345C=TC90 拦目标/532 李UAT345D=UI 删目标]
       +tc90[541 aac001=531=门拦夹具]+ab01[533 夹具单位甲345 parentid 非占位=azad 面]
       +T0/audit maxid/seq snap 先拍
-  U0  深链接 ?tab=query&sub=azba+内层三页签激活态=个人基本信息
-  U1  tab 族静默门(azba.row=null): 点教育背景→静默强回 tab1(旧 tabControl verbatim 零提示)
-      +零 ac0dStore 查询 GET
+  U0  深链接 ?tab=query&sub=azba+内层激活态=个人基本信息(单357 起页签栏仅存此一页签)
+  U1  [357 修订] tab 族门关断言: 页签 pane 数=1+教育背景/工作简历 tab 计数=0
+      (346 裁③翻案·旧 page_init :30-31 无条件 removeChild=运行态不可达→默认不渲染;
+      原「点教育背景→静默强回」断言随翻案休眠: azbaGate 单页签形永不触发=预期自核)
   U2  检索 张UAT345C→「命中 1 行」+表单自动载入首行(姓名 input disabled=旧 jsid setDisabled)
   U3  ★TC90 门拦腿真点击: 删除→error toast「该人员已经签订了派遣协议，不能删除基本信息！」
       (旧 azba_cont.js :61-67 verbatim)+零 POST+psql void 恒 '0'(零真域写面实证)
-  U4  检索 李UAT345D→tab2 教育背景激活+ac0dStore 查询 GET+空网格(建面激活腿)
-  U5  jybj 弹窗保存链: 新增→弹窗「教育背景」→填毕业院校→保存→「保存成功！」
-      +POST=REQ-azba_dialog_jybj_save(__isNew→服务端发号)+poll 网格行现+psql aac0d0>=1e7
+  U4  [357 修订] 检索 李UAT345D→表单载入(检索腿保留)+教育背景 tab 不存在(计数=0)
+      +零新 GET(原「tab2 激活+ac0dStore 查询」随翻案休眠: azbaLoad0 永不可达)
+  U5  [357 修订] jybj 弹窗 UI 入口不可达: tab2「新增」按钮计数=0+窗口期零 POST
+      (原「弹窗保存链+__isNew 发号」随翻案休眠: 死 tab 内 tab2add=旧侧镜像;
+      数据面 REQ-azba_dialog_jybj_save 通道仍在册=probe345 W1 API 层实弹维持·351 M23 形)
   U6  ★删除腿 confirm 链真点击: 删除→mbox「该操作不能回退，确定删除该人员信息？」(verbatim)
       →确定→「删除成功！」+POST=恰 1×REQ-e6b5df95+psql bae_void='1'+重检索「命中 0 行」
       +空态 div 先检索并载入员工行=EQ1 UI 级实拍
@@ -25,8 +28,10 @@
   U8  azad 单位查询 夹具单位甲345→1 行→点行→tab2 激活+ab06Store GET→详细→弹窗
       「单位基本信息查询--详细」(建面激活·旧死弹窗申报面)+ab01Store_detail GET→关闭
   U12 console 零 pageerror
-  S9  终清(带定界+ac0d/ac0b 子行按 aac001 域)+SWEEP 全零+audit 留痕窗(段内 delta=2 POST
-      ·user 值如实陈列)+seq 账平(ac0d+1=U5 服务端发号·audit+2 余零)
+  S9  终清(带定界+ac0d/ac0b 子行按 aac001 域)+SWEEP 全零+audit 留痕窗(段内 delta=1 POST
+      ·user 值如实陈列)+seq 账平([357 修订] ac0d 0=U5 休眠零发号·audit+1=仅 U6 删除 POST)
+修订史: 20261213-358 单357 T2=U1/U4/U5/S9 四断言随 azba tab 族门关翻案修订
+      (修订前原版留底 work/ddcp357/ui345_pre357.py.bak·diff 随回执)
 运行: python3 scripts/ddcp345/ui345.py (自仓根可复跑·stdout-only)
 """
 import json, pathlib, re, subprocess, urllib.parse, urllib.request
@@ -121,14 +126,18 @@ with sync_playwright() as p:
           f"?tab=query→真点击顶层「员工档案变更(azba)」·#pane-azba visible={pane.is_visible()}"
           f"·内层激活页签={active_tab(pane)}(预期 个人基本信息=azba.tab 初始 '1')")
 
-    # ══ U1 tab 族静默门(row=null): 点教育背景→静默强回+零查询 GET ══
-    gets0 = list(CAP.get("GET", []))
-    pane.get_by_role("tab", name="教育背景").click()
-    pg.wait_for_timeout(800)
-    ac0d_gets = [g for g in CAP.get("GET", []) if g not in gets0 and g[1] == "ac0dStore"]
-    check("U1-tab-gate-silent", active_tab(pane) == "个人基本信息" and not ac0d_gets,
-          f"点教育背景(row=null)后激活页签={active_tab(pane)}(预期 静默强回 个人基本信息·"
-          f"旧 tabControl verbatim 零提示)·ac0dStore 查询 GET={len(ac0d_gets)}(预期 0)")
+    # ══ U1 tab 族门关断言(单357 翻案: 346 裁③建面激活→门关形·旧 page_init :30-31
+    #    无条件 removeChild=运行态 tab 族不可达→新侧默认不渲染·原「点教育背景→静默强回」
+    #    断言随翻案休眠: azbaGate/before-leave 单页签形永不触发=预期自核·rev 20261213-358) ══
+    n_tab = pane.locator(".el-tabs__item").count()
+    n_edu = pane.get_by_role("tab", name="教育背景").count()
+    n_gz = pane.get_by_role("tab", name="工作简历").count()
+    check("U1-tabs-gate-closed", n_tab == 1 and n_edu == 0 and n_gz == 0
+          and active_tab(pane) == "个人基本信息",
+          f"tab 栏 pane 数={n_tab}(预期 1=仅个人基本信息·旧运行态精确一致·用户旧侧实测"
+          f"「页面能开·学历/工作经历两 tab 打不开」)·教育背景 tab={n_edu}(预期 0)"
+          f"·工作简历 tab={n_gz}(预期 0)·激活页签={active_tab(pane)}"
+          f"(azbaGate 永不触发=单页签形自核·零代码改动)")
 
     # ══ U2 检索 张UAT345C→命中 1 行+表单自动载入(姓名 disabled) ══
     pane.locator("input[placeholder*='前缀']").fill("张UAT345C")
@@ -152,45 +161,35 @@ with sync_playwright() as p:
           f"门拦 toast={n3}(>=1·旧 azba_cont.js :61-67 verbatim)·POST={posts_u3}"
           f"(预期 0=门拦即 return 零请求)·ac01[{FX03}].bae_void={v3}(恒 '0'=零真域写面)")
 
-    # ══ U4 检索 李UAT345D+tab2 教育背景激活(建面激活腿) ══
+    # ══ U4 检索 李UAT345D+表单载入(检索腿保留)＋tab2 门关不存在断言
+    #    (原「教育背景激活+ac0dStore GET+空网格」随翻案休眠: tab 不在→azbaLoad0 永不可达
+    #    =零查询·rev 20261213-358) ══
     pane.locator("input[placeholder*='前缀']").fill("李UAT345D")
     pane.get_by_role("button", name="查询").click()
     toast("命中 1 行"); pg.wait_for_timeout(600)
     gets4 = list(CAP.get("GET", []))
-    pane.get_by_role("tab", name="教育背景").click()
-    pg.wait_for_timeout(1000)
-    gets_u4 = [g for g in CAP.get("GET", []) if g not in gets4]
-    d0rows = pane.locator(".el-table__row").count()
-    check("U4-tab2-activate", active_tab(pane) == "教育背景"
-          and any(g[1] == "ac0dStore" for g in gets_u4) and d0rows == 0,
-          f"激活页签={active_tab(pane)}(预期 教育背景)·GET={gets_u4}(含 ac0dStore=azbaLoad0)"
-          f"·教育网格行数={d0rows}(预期 0=夹具无教育行)")
-
-    # ══ U5 jybj 弹窗保存链(__isNew→服务端发号; run2 课: 旧 save1ButtonEvent=showMsg 后
-    #    不关弹窗(关闭仅经 close1Button=kanA【10】实锚)→新侧忠实不关=关闭腿须真点击关闭键) ══
-    posts5 = list(CAP.get("POST", []))
-    pane.get_by_role("button", name="新增", exact=True).first.click()
+    n_edu4 = pane.get_by_role("tab", name="教育背景").count()
+    nm4 = pane.locator(".el-form-item").filter(has_text=re.compile(r"^姓名$")).first.locator("input")
     pg.wait_for_timeout(800)
-    d = pg.locator(".el-dialog:visible").filter(has_text="教育背景")
-    d_ok = d.count() >= 1
-    d.locator(".el-form-item").filter(has_text="毕业院校").first.locator("input").fill("probe345UI大学")
-    d.get_by_role("button", name="保存").click()
-    n5 = toast("保存成功！")
-    rowin = False
-    for _ in range(30):
-        if pane.locator(".el-table__row").filter(has_text="probe345UI大学").count() >= 1:
-            rowin = True; break
-        pg.wait_for_timeout(500)
-    d.get_by_role("button", name="关闭", exact=True).click()  # 305 课: 弹窗双关闭键(header aria-label=关闭此对话框+footer=关闭)→exact 区分
+    gets_u4 = [g for g in CAP.get("GET", []) if g not in gets4]
+    check("U4-tab2-closed", n_edu4 == 0 and active_tab(pane) == "个人基本信息"
+          and nm4.is_disabled() and not gets_u4,
+          f"教育背景 tab={n_edu4}(预期 0=pane 不存在)·激活页签={active_tab(pane)}"
+          f"(预期仍 个人基本信息=检索载入不换页签)·姓名 input disabled={nm4.is_disabled()}"
+          f"(检索腿保留=载入成功实锚)·窗口期 GET={gets_u4}(预期空=azbaLoad0 永不可达)")
+
+    # ══ U5 jybj 弹窗 UI 入口不可达(单357 修订: 原「新增→弹窗→保存→POST jybj+__isNew 发号」
+    #    随翻案休眠: 死 tab 内 tab2add 键不可达=旧侧镜像·数据面 REQ-azba_dialog_jybj_save
+    #    通道仍在册(interactions.json·probe345 W1 API 层实弹维持)=数据面活·UI 入口死
+    #    =351 M23 判死形同构·rev 20261213-358) ══
+    n_add5 = pane.get_by_role("button", name="新增", exact=True).count()
+    posts5 = list(CAP.get("POST", []))
     pg.wait_for_timeout(600)
-    closed = d.count() == 0 or not d.first.is_visible()
     posts_u5 = [x for x in CAP.get("POST", []) if x not in posts5]
-    gpk = psql(f"SELECT aac0d0 FROM ac0d WHERE aac001={FX04} AND aac045='probe345UI大学'")
-    check("U5-jybj-dialog-save", d_ok and n5 >= 1 and rowin and closed
-          and posts_u5 == [(JYBJ, "ac0dStore")] and gpk != "" and int(gpk or 0) >= 10000000,
-          f"弹窗开={d_ok}·保存 toast={n5}·网格行现(poll≤15s·弹窗保持=旧忠实)={rowin}"
-          f"·关闭键关={closed}·POST={posts_u5}(恰 1×jybj·store=ac0dStore)·psql aac0d0={gpk}"
-          f"(>=1e7=服务端发号·255 课 __state:new 翻译)")
+    check("U5-jybj-entry-closed", n_add5 == 0 and not posts_u5,
+          f"tab2「新增」按钮计数={n_add5}(预期 0=死 tab 内 tab2add 不可达=旧侧镜像)"
+          f"·窗口期 POST={posts_u5}(预期 0)·数据面 REQ-azba_dialog_jybj_save 通道仍在册"
+          f"(probe345 W1 API 层实弹维持)")
 
     # ══ U6 ★删除腿 confirm 链(真点击·唯一 UI 写 POST; 先真点击回 tab1=305 形) ══
     pane.get_by_role("tab", name="个人基本信息").click()
@@ -286,12 +285,12 @@ au = psql(f"SELECT action||'|'||coalesce(aae011,'␀') FROM wb_audit_log WHERE i
           f"AND action LIKE 'interaction:%' ORDER BY id")
 check("S9-sweep", all(v == 0 for v in sweep.values()),
       f"SWEEP={json.dumps(sweep)}(带定界全零·用毕即清)·UI 写面声明: 删除 1×E6(夹具 531 带"
-      f"域键)+jybj 1×服务端发号(aac001={FX04} 带域键)·零真域触碰·audit 留痕不清场")
-check("S9-seq-audit", deltas["seq_ac0d_aac0d0"] == 1 and deltas["wb_audit_log_id_seq"] == 2
+      f"域键)·[357 修订] jybj 弹窗腿随门关翻案休眠=零发号·零真域触碰·audit 留痕不清场")
+check("S9-seq-audit", deltas["seq_ac0d_aac0d0"] == 0 and deltas["wb_audit_log_id_seq"] == 1
       and deltas["seq_ac0b_aac0b0"] == 0 and deltas["seq_ac01_aac001"] == 0
       and deltas["seq_tc90_atc900"] == 0,
-      f"seq 账平={json.dumps(deltas)}(预期 ac0d+1=U5 发号·audit+2=U3 零+U6+U5 各 1 POST"
-      f"·ac0b/ac01/tc90 零消耗)·audit 留痕窗(user 如实): {au}")
+      f"seq 账平={json.dumps(deltas)}([357 修订] 预期 ac0d 0=U5 休眠零发号·audit+1=仅 U6"
+      f"删除 1 POST(U3 门拦零+U5 入口死零)·ac0b/ac01/tc90 零消耗)·audit 留痕窗(user 如实): {au}")
 
 fails = [k for k, v in S.items() if not v]
 print(f"\n== ui345 {len(S) - len(fails)}/{len(S)} " + ("ALL PASS" if not fails else f"FAIL={fails}"))

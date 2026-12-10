@@ -62,3 +62,14 @@ azba 卷 grep `azbb` **零命中**＋azbb 卷 grep `azba` **零命中**（双向
 - **自产物注类**（329 规范）：probe345/ui345/seq_lineage345/345_t5_apply/345_v3_checks/345_final_count_check 六脚本＝类 2 落 scripts/ddcp345；work/ddcp345 盘档＝类 1 gitignore。
 - **恒行**：本批自产物=probe/ui 测试夹具行（9e8 显式键域零序列消耗·S0 带定界重入自清＋S9 终清＋SWEEP 全零盘档·用毕即清·三带互斥）＋audit 行留痕不清场（probe 段 +6·ui 段 +2 如实累计·aae011=␀ 如实=UI body 无 aae011）＋零真域写面（写面全经前端同款 /interaction+/proc 通道+ui 真点击）＋DDL 面=仅 rainbow_rcpq ac01 bae_void 加列（RCPQ_TEST/旧库零 DDL=边界铁线）＋rainbowpq 仓零写＋零部署树写＋凭据零字面量（PGPASSWORD env 不入 git）。
 - **复测指引**：`python3 scripts/ddcp345/probe345.py`（16/16 权威档 work/ddcp345/345_probe_run4.log）；`python3 scripts/ddcp345/ui345.py`（13/13·345_ui_run6.log）；三重放 `scripts/ddcp337/probe337.py`＋`scripts/ddcp335/probe335.py`＋`scripts/ddcp341/probe341.py`；`bash scripts/ddcp345/seq_lineage345.sh`；`python3 scripts/ddcp345/345_v3_checks.py`＋`345_final_count_check.py`。
+
+## 单357 翻案备案〔2026-12-12 用户终裁·回执 20261213-358〕
+
+- **翻案裁定**：单 357＝azba tab 族运行态门关形翻案批——346 裁③『tab2add/tab3add 建面激活』**翻案**改裁**门关形**（用户终裁「做实测对比就是为了重写不跑偏……**复刻锚＝旧系统运行态行为·没有特殊情况**」＝回执 346 所裁『建面激活』系有意差异申报候追认件·经旧侧死证双证+运行态实拍翻案）。
+- **死证双证（勿再证）**：①旧源 azba_cont.js page_init **:30-31** 无条件 `unieap.byId("tabObj").removeChild(unieap.byId("tab2"/"tab3"))`（grep -n 实锚·**346 所书 :33-34 系行号微漂·勘C 教义 grep -n 实测为准**·三副本 md5=748dbc69 亲验）②用户实测旧页「页面能开·学历/工作经历两 tab 打不开」＋消费面弹窗无第二通路＝死支不可达。
+- **门关形落地**：query.js azba 面 tab2/tab3 两 el-tab-pane 默认不渲染（`azba.tabsOn=false` 休眠 flag＋`v-if` 条件渲染·复活＝改 true 一处）；**零删除铁律**＝AZBA_D0_COLS/AZBA_B0_COLS/AZBA_DLG_JYBJ/AZBA_DLG_GZJL/AZBA_CODE_CATS/azbaDlgOpen/azbaTabDel/azbaGate 等全保留源码＝旧侧镜像（旧 tab2addButtonEvent 等亦在而不可达同形）；azbaGate/before-leave 单页签形永不触发＝自核预期。
+- **数据面通道活维持**（UI 入口死≠数据面死＝351 M23 判死形同构）：REQ-azba_dialog_jybj_save/gzjl_save/ac0dStore/ac0bStore 通道 registry 在册＝probe345 W2/W3/W4 API 层实弹维持。
+- **azad 对照实拍**（旧 8091 replay·work/ddcp357/357_legacy_page_probe.log 7/7 ALL PASS）：azad page_init 无 removeChild（grep 零命中 :14-20）→旧侧运行态**三 tab 全活**（.dijitTab＝结果列表/变更历史/联系人列表全 visible）＋未选中点「变更历史」→alert「请先选择一条基本信息！」verbatim 触发＋tab2 仍 dijitHidden（门拦未切换）＝tabButtonEvent :71-80 运行态活证＝新侧 ui345 U7 断言同款＝azad 与旧一致维持。azaa 实拍＝E4 死面全链实锚（树节点 DOM=0＋保存键 DOM 计数=1 而点击零响应＋pageerror=`userTrees.getDataStore is not a function`＝getRootTree 200 空 body→init_tree throw→dojo.connect 未挂）。
+- **探针修订**：probe345 零修订定谳（全部断言系 API 数据面零 UI pane 断言＝门关不触及）；ui345 四断言修订门关形（U1 tabs-gate-closed 计数=1/U4 tab2-closed/U5 jybj-entry-closed/S9-seq-audit ac0d==0·audit==1）＋修订前 diff 留痕 work/ddcp357/ui345_357.diff（151 行）；修订后全绿＋probe347 哨兵 21/21。
+- **ac0d/ac0b 铁律8 候选休眠注**：tab2del/tab3del 物理删族的 ac0d/ac0b 列改造候选——**面已门关·候选休眠**（UI 入口不可达＝写腿零触发面·数据面通道在册维持；候选复活随 tabsOn 翻活一并复裁）。
+- **四数不动**（判例形预书·零池动）：本单纯 UI＋文档批＝账面 (a)158/pending 51/已实施 107/池④ 39 强 2 恒（356 落地现值基）。
