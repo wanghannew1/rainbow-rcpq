@@ -55,8 +55,9 @@
       q: "REQ-9c6f77fe53364b35b8048cedb13bd54a", fixed: [{ c: "dstatus", o: "gt", v: "-1" }] },
     { key: "lx", label: "发票申请(个人)", page: "财务管理 tdlx_cont", note: "V_TB97_GR 个人发票申请(旧 tdlx 主网格同款 store; 原 TB99 路由系候选序错位已修); dstatus='1' 预置与旧网格同款默认(152, 用户可清)", sort: "aae036",
       q: "REQ-daf9edafd2b341239366d2873b945c79", store: "v_tb97_grStore_1", preset: { col: "dstatus", val: "1" } },
-    { key: "bl", label: "变更结算单元调转", page: "员工信息查询 tdbl_cont", note: "TC90 合同行选人调转(旧 tdbl 主网格 tc90Store_old 同款; 原 TB93 路由系候选序错位已修); 归档路由 tdblService.archiveForTransfer 在网关", sort: "aae036",
-      q: "REQ-3d16cfb28ee6419a821b1b43f255eb0a", store: "tc90Store_old" },
+    { key: "bl", label: "变更结算单元调转", page: "员工信息查询 tdbl_cont", note: "TC90 合同行选人调转(旧 tdbl 主网格 tc90Store_old 同款; 原 TB93 路由系候选序错位已修); 归档路由 tdblService.archiveForTransfer 在网关; 调转操作整面=325 批 I009 P4(穿梭四键+提交到审核: 穿梭四门+confirm「是否确定调转？」+atb913 拼串两形+atb900='旧;新'分号串+REQ-047bd90c→archiveForTransfer+alert verbatim=tdbl_cont.js :64-119; 调转前单元必选门「请先选择原结算单元!」=旧 doQueryTc90ForOld :236; 空选自动查=旧 doSelectTb93Old :218-229 同构; TB91 申请信息面板 4 字段全只读=旧 jsp :173/:179/:187/:193 readonly 同形; hql V_AB01_TB93 atb931 无 registry REQ→下拉行同源 atb931=通路替换申报)", sort: "aae036",
+      q: "REQ-3d16cfb28ee6419a821b1b43f255eb0a", store: "tc90Store_old",
+      fields: [{ col: "atb930", label: "调转前结算单元", kind: "unit", unitFilter: "leader" }] },
     { key: "bo", label: "劳动合同终止查询", page: "员工信息查询 tdbo_cont", note: "V_TC90_ZZ 终止合同宽视图(旧 tdbo 主网格同款; 原 V_TC90 路由=全量合同含待审, 候选序错位已修)", sort: "aae036",
       q: "REQ-e5dfd051a90e4de8ac84804906cc3d59", store: "v_tc90_zzStore" },
     { key: "da", label: "工资项目细项设置", page: "派遣工资 tdda_cont", note: "V_AB01_TB90_TB93 单位宽视图(旧 tdda 主网格 v_ab01_tb90_tb93Store_L 同款, 152 pin; 原 tb90 基表路由系候选序错位)→AA90 细项(updateAa90 路由在网关族)", sort: "aae036",
@@ -129,7 +130,7 @@
       q: "REQ-319992e09e47431190f4a55f6d04dbc0" },
   ];
 
-  const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null,
+  const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
     // mod1=基本信息变更审核申请·htb=合同信息变更审核申请(106 字段 7 FieldSet 双轨)
     bod: { open: false, busy: false, row: {}, tb93: {}, note: "", fls3: false },
@@ -196,11 +197,16 @@
   function load(k, page, size) {
     const t = TABS.find(x => x.key === k);
     const g = st.grids[k]; g.page = page || 1;
+    // fields unit 下拉数据先行(325 run1 课: bl 门拦查询不拦下拉装载——units 空则下拉无选项)
+    if (t.fields && t.fields.some(f => f.kind === "unit")) loadUnits(k);
+    // bl 必选门(325 批 I009 P4): 旧 doQueryTc90ForOld :235-237 verbatim「请先选择原结算单元!」
+    // (半角叹号; atb930 空→showMsg 拦查询) — fields unit 下拉选值后 buildQ 等值参数 atb930=旧
+    // con "  atb930="+atb930(:239 两空格拼串同效)
+    if (k === "bl" && !g.fv.atb930) { ElMessage.error("请先选择原结算单元!"); return; }
     // 必录门(299 I035 P4): 旧 form_1.validate() 拦「请校验必录项!」(旧 tddag_cont.js:37-39 文案逐字)
     if (t.fields) {
       const miss = t.fields.filter(f => f.required && (g.fv[f.col] === undefined || g.fv[f.col] === null || g.fv[f.col] === ""));
       if (miss.length) { ElMessage.error("请校验必录项!"); return; }
-      if (t.fields.some(f => f.kind === "unit")) loadUnits(k);
     }
     if (size || !g.pageSize) g.pageSize = size || 10; g.busy = true;
     const q = Object.assign(buildQ(k), { page: String(g.page), pageSize: String(g.pageSize) });
@@ -217,7 +223,14 @@
       g.busy = false;
     }).catch(e => { ElMessage.error(e.message); g.busy = false; });
   }
-  function clearF(k) { const g = st.grids[k]; g.f = { col: "", val: "", mode: "eq" }; load(k); }
+  function clearF(k) {
+    const g = st.grids[k]; g.f = { col: "", val: "", mode: "eq" };
+    if (k === "bl") { // 旧 resetForm :292-317 verbatim: 全面板复位+tc90Store_old reset(:298-300
+      blResetFace(); g.fv = {}; st.blSel = []; g.rows = []; g.total = 0; // 左网格静默清·不重查)
+      blCodeLoad(); return;
+    }
+    load(k);
+  }
   // 默认列族(303 I041 P4 列族漂移收敛): TABS 项 cols=旧网格列序 verbatim, 缺省=前 12 列(既有页签行为不变)
   function defCols(t, g) {
     if (t.cols) { const c = t.cols.filter(x => g.allCols.includes(x)); if (c.length) return c; }
@@ -441,6 +454,126 @@
   }
   function lvMod() { lvWrite("-2", "请确认是否作废此发票?"); } // 旧 :111 verbatim·不限原状态忠实
   function lvCon() { lvWrite("0", "请确认是否取消开具此发票?"); } // 旧 :145 verbatim·不限原状态忠实
+  // ── 325 批 T1/T2 (I009 P4·旧 tdbl_cont.js doConfirm :64-119/穿梭四键 :121-216·
+  // doSelectTb93Old :218-229/doSelectTb93New :55-62/resetForm :292-317/resetForm2 :321-351 活块·
+  // 勘A 实录 work/ddcp325/325_kanA_tdbl_src.log) ──
+  // 调转操作整面: 左网格=通用查询网格加 bl 勾选列(旧 jsid_grid_old SelectionManager 多选同形)+
+  // 右网格 bl.newRows(旧 jsid_grid_new tc90Store_new 承载形变=本地行集); 穿梭四键迁移=行对象
+  // push/过滤(旧 addRow(getData())+deleteSelectedRows/deleteAllRows 同构)+清两侧勾选(旧
+  // clearSelection :176-177/:211-212 同构)。六门文案 verbatim 全半角叹号按实文(showMsg 族=半角)。
+  // doConfirm 链 verbatim: atb930_new 门(:116)→cnt 门(:112)→hql V_AB01_TB93 atb931(:70 两空格
+  // 拼串·无 registry REQ→下拉行同源 atb931=通路替换申报)→confirm「是否确定调转？」(:75)→
+  // atb913 拼串两形(:79 cnt>1『等以上N名员工于』/:83 cnt=1『于』·【从 userStore.atc90x=调转前
+  // 单元名称=选中行 atb931 旧 doSelectTb93Old :221-222 回填同构】【到 tb93Store_new.atb931】·
+  // sysdate=yyyy-MM-dd(:78)·半角逗号「,请审核」)→atb900=userStore.atb930+";"+atb930_new(:97
+  // 分号串·第一段=fields 选值·06册 :16『审核按 SUBSTR(INSTR+1)取第二段』故第一段不影响审核)→
+  // REQ-047bd90ca8f54b798ed71d49ba3fab1e(:98 type M tdblService.update→网关 archiveForTransfer;
+  // 旧 dc parameters 嵌套 atc900="$"串(律⑬)=新网关 atc900s 数组通路形变申报·06册 8091 实弹同族
+  // 重放已验)→alert「您当前申请的《员工调转结算单元审核》已经提交成功，请等待审核！」(:101 全角
+  // 叹号)→resetForm2 活块(:321-351=右单元清+右网格清+tb91 重置预置五件 atb911:'26'/atb912:'2'/
+  // aae019/aae020/aae036 :336-342 verbatim·左网格不动=旧同形不自动刷新)。
+  // TB91 申请信息面板 4 字段全只读(旧 jsp :173/:179/:187/:193 readonly:'true' 同形·码表转译
+  // atb911=lemis_codelist_atb911/atb912=lemis_codelist_atb912→api.codes ATB911/ATB912·缺件
+  // 原值回落=319 先例族); aae013 备注恒空(旧 tb91Store addRow 预置五件无 aae013=null·tb91
+  // payload 不带=同效)。
+  const bl = reactive({ newRow: null, newRows: [], newSel: [], atb913: "", codes11: [], codes12: [] });
+  function blCodeLoad() { // 码表转译(旧 renderType codelist dataProvider 同源·ATB911/ATB912 白名单在册)
+    if (!bl.codes11.length) api.codes("ATB911").then(v => bl.codes11 = lxOpts(v));
+    if (!bl.codes12.length) api.codes("ATB912").then(v => bl.codes12 = lxOpts(v));
+  }
+  function blZh(arr, v) { // 「代码-名称」串转译显示(缺件原值回落)
+    const it = (arr || []).find(x => x.v === v);
+    return it ? (it.v + "-" + it.zh) : (v || "");
+  }
+  function blOldName() { // 调转前单元名称(旧 userStore.atc90x=doSelectTb93Old :222 选中行 atb931 同构:
+    const u = st.units.find(x => String(x.atb930) === String(st.grids.bl.fv.atb930));
+    return u ? u.atb931 : ""; // fields unit 行同源; 未选=""=登录上下文装载体 oper 无单元归属件差异申报)
+  }
+  function onUnitChange(k) { // bl 选中即查=旧 doSelectTb93Old :227 doQueryTc90ForOld() 自动查询同构
+    blCodeLoad();
+    if (k === "bl") load(k);
+  }
+  function onGridSelAll(k, rows) { // bl 左网格多选(旧 SelectionManager getSelectedRowIndexs 同构)
+    if (k === "bl") st.blSel = rows;
+  }
+  function blToNew() { // 旧 doToNew :160-187 verbatim 门序: 同单元门(:164)先→new 门(:184)→选中门(:180)
+    const atb930_new = bl.newRow ? bl.newRow.atb930 : "";
+    const atb930_old = st.grids.bl.fv.atb930; // 旧 userStore.atb930=选中调转前单元(:221 同构)
+    if (atb930_new && atb930_old && String(atb930_old) === String(atb930_new)) {
+      ElMessage.error("无法在同一结算单元内调转!"); return;
+    }
+    if (atb930_new) {
+      if (st.blSel.length > 0) {
+        bl.newRows = bl.newRows.concat(st.blSel);
+        const sel = st.blSel;
+        st.grids.bl.rows = st.grids.bl.rows.filter(r => !sel.includes(r)); // 旧 deleteSelectedRows
+        st.blSel = [];
+      } else { ElMessage.error("请选择一条员工信息!"); return; } // 旧 :180 半角叹号
+    } else { ElMessage.error("请选择调转后的结算单元!"); return; } // 旧 :184 半角叹号
+  }
+  function blToNewAll() { // 旧 doToNewAll :189-216 verbatim: 同单元门(:190)→new 门(:213)→cnt 门(:209)
+    const atb930_new = bl.newRow ? bl.newRow.atb930 : "";
+    const atb930_old = st.grids.bl.fv.atb930;
+    if (atb930_new && atb930_old && String(atb930_old) === String(atb930_new)) {
+      ElMessage.error("无法在同一结算单元内调转!"); return;
+    }
+    if (atb930_new) {
+      if (st.grids.bl.rows.length > 0) {
+        bl.newRows = bl.newRows.concat(st.grids.bl.rows);
+        st.grids.bl.rows = []; // 旧 deleteAllRows
+      } else { ElMessage.error("无可调转员工!"); return; } // 旧 :209 半角叹号
+    } else { ElMessage.error("请选择调转后的结算单元!"); return; } // 旧 :213 半角叹号
+  }
+  function blToOld() { // 旧 doToOld :121-138 verbatim: 右网格空选门(:135)
+    if (bl.newSel.length > 0) {
+      st.grids.bl.rows = st.grids.bl.rows.concat(bl.newSel);
+      const sel = bl.newSel;
+      bl.newRows = bl.newRows.filter(r => !sel.includes(r)); // 旧 deleteSelectedRows
+      bl.newSel = [];
+    } else { ElMessage.error("请选择一条员工信息!"); return; } // 旧 :135 半角叹号
+  }
+  function blToOldAll() { // 旧 doToOldAll :140-157 verbatim: 右网格空门(:154)
+    if (bl.newRows.length > 0) {
+      st.grids.bl.rows = st.grids.bl.rows.concat(bl.newRows);
+      bl.newRows = []; // 旧 deleteAllRows
+      bl.newSel = [];
+    } else { ElMessage.error("无可调转员工!"); return; } // 旧 :154 半角叹号
+  }
+  function blConfirm() { // 旧 doConfirm :64-119 verbatim 全链
+    blCodeLoad();
+    const atb930_new = bl.newRow ? bl.newRow.atb930 : "";
+    if (!atb930_new) { ElMessage.error("请选择目标结算单元!"); return; } // 旧 :116 半角叹号
+    const cnt = bl.newRows.length;
+    if (cnt <= 0) { ElMessage.error("无可提交数据!"); return; } // 旧 :112 半角叹号
+    // 旧 :69-71 hql select atb931 from V_AB01_TB93 where atb930 =  +atb930_new(两空格拼串)
+    // →vl[1]=目标单元名称; 新=下拉行同源 atb931(通路替换申报·settle-units 行即 TB93/V 同源)
+    const atb931 = bl.newRow.atb931;
+    ElementPlus.ElMessageBox.confirm("是否确定调转？", "提示", { type: "warning" }).then(() => {
+      const aac003 = bl.newRows[0].aac003;
+      const sysdate = lxNow().slice(0, 10); // 旧 :78 getCurrentDBTime dateFormat 'yyyy-MM-dd'
+      // 旧 :79/:83 拼串两形 verbatim(半角逗号「,请审核」)
+      const atc90x = blOldName(); // 旧 userStore.atc90x(:81/:84·doSelectTb93Old :222 回填同构)
+      bl.atb913 = cnt > 1
+        ? aac003 + "等以上" + cnt + "名员工于" + sysdate + "申请从【" + atc90x + "】调转到【" + atb931 + "】,请审核"
+        : aac003 + "于" + sysdate + "申请从【" + atc90x + "】调转到【" + atb931 + "】,请审核";
+      const u = api.store.oper;
+      const tb91 = { atb911: "26", atb912: "2", atb913: bl.atb913,
+        atb931: atb931, // 旧 :85 setItemValue("atb931", vl[1])
+        atb900: (st.grids.bl.fv.atb930 || "") + ";" + atb930_new, // 旧 :97 分号串
+        aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: lxNow() }; // resetForm 预置五件族
+      api.interaction("REQ-047bd90ca8f54b798ed71d49ba3fab1e",
+        { atc900s: bl.newRows.map(r => r.atc900), atb930: String(atb930_new), tb91: tb91,
+          aae011: u.aae011 }).then(() => {
+        ElementPlus.ElMessageBox.alert("您当前申请的《员工调转结算单元审核》已经提交成功，请等待审核！"); // 旧 :101 全角叹号
+        blResetFace(); // 旧 resetForm2 活块: 右单元/右网格/tb91 重置(左网格不动)
+      }).catch(e => ElMessage.error(e.message));
+    }).catch(() => {}); // 取消支=旧 :107-109 else return 零写面
+  }
+  function blResetFace() { // 旧 resetForm2 :321-351 活块 verbatim: 右单元清(newRow=null)+
+    bl.newRow = null;       // tb93Store_new reset+addRow(:326-328)
+    bl.newRows = []; bl.newSel = []; // tc90Store_new reset(:329-330)
+    bl.atb913 = "";         // tb91Store reset+addRow 预置五件(:336-342)后 atb913 回空=面板回默认
+  }
   // ── I032 P3(303 批): dab 编辑域整腿(旧 tddab_cont.js :20-:46 亲读) ──
   // 旧形=QS 选人→jsid_form_tc90 表单(bbb001 工资帐号唯一可编辑 jsp:129/:132)→btn_save doSave:
   // validate 门「请校验必录项!」(:32)→isModifiedAndValidate 门(:22 无修改静默不 POST)→
@@ -1028,7 +1161,8 @@
           <el-form inline size="small" style="margin:4px 0">
             <el-form-item v-for="fd in (t.fields || [])" :key="fd.col" :label="fd.label">
               <el-select v-if="fd.kind === 'unit'" v-model="st.grids[t.key].fv[fd.col]" clearable filterable
-                         :loading="st.unitsBusy" placeholder="选择结算单元" style="width:240px">
+                         :loading="st.unitsBusy" placeholder="选择结算单元" style="width:240px"
+                         @change="onUnitChange(t.key)">
                 <el-option v-for="u in st.units" :key="u.atb930" :value="String(u.atb930)"
                            :label="u.atb931 + '(' + u.atb930 + ')'"/>
               </el-select>
@@ -1164,7 +1298,9 @@
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px"
             highlight-current-row @current-change="r => onGridSel(t.key, r)"
-            @row-dblclick="(row) => onDbl(t.key, row)">
+            @row-dblclick="(row) => onDbl(t.key, row)"
+            @selection-change="rows => onGridSelAll(t.key, rows)">
+            <el-table-column v-if="t.key === 'bl'" type="selection" width="42"/>
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -1177,6 +1313,57 @@
           <wb-pager :page="st.grids[t.key].page" :page-size="st.grids[t.key].pageSize" :total="st.grids[t.key].total"
             :hint="t.sort ? '按' + zh(t.sort) + '倒序, 最新在前 — 用条件定位最快' : '主键升序同旧系统, 新提交行在尾页 — 用条件定位最快'"
             @change="(p, s) => load(t.key, p, s)"/>
+          <!-- bl 调转操作整面(325 批 I009 P4·旧 tdbl_cont.js :64-216 亲读) -->
+          <div v-if="t.key === 'bl'" style="margin-top:8px">
+            <div class="kv">调转后结算单元与操作 — 左上网格勾选员工经「调转>>」迁入下方待调转清单, 提交到审核后生成 TB91 '26' 申请＋TC90_LIST 克隆行(送审态), 审核台通过后方生效</div>
+            <el-form inline size="small" style="margin:4px 0">
+              <el-form-item label="调转后结算单元">
+                <el-select v-model="bl.newRow" value-key="atb930" clearable filterable
+                           :loading="st.unitsBusy" placeholder="选择结算单元" style="width:260px">
+                  <el-option v-for="u in st.units" :key="u.atb930" :value="u"
+                             :label="u.atb931 + '(' + u.atb930 + ')'"/>
+                </el-select>
+              </el-form-item>
+              <wb-dsf-tip menu="人才派遣管理(员工管理)" :page="t.page" area="调转操作" btn="调转>>"
+                note="旧 jsid_toNew→doToNew(tdbl_cont.js:160-187): 同单元门「无法在同一结算单元内调转!」(:164 先)→「请选择调转后的结算单元!」(:184)→空选「请选择一条员工信息!」(:180)→左网格选中行迁右(tc90Store_new addRow+删源行)+双网格清选">
+                <el-button size="small" type="primary" @click="blToNew()">调转&gt;&gt;</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(员工管理)" :page="t.page" area="调转操作" btn="全部调转"
+                note="旧 jsid_toNew_all→doToNewAll(tdbl_cont.js:189-216): 同单元门(:190)→「请选择调转后的结算单元!」(:213)→左网格空「无可调转员工!」(:209)→全量迁移">
+                <el-button size="small" type="primary" @click="blToNewAll()">全部调转</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(员工管理)" :page="t.page" area="调转操作" btn="<<回退"
+                note="旧 jsid_toOld→doToOld(tdbl_cont.js:121-138): 右网格空选「请选择一条员工信息!」(:135)→选中行回迁左网格+清选">
+                <el-button size="small" @click="blToOld()">&lt;&lt;回退</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(员工管理)" :page="t.page" area="调转操作" btn="全部回退"
+                note="旧 jsid_toOld_all→doToOldAll(tdbl_cont.js:140-157): 右网格空「无可调转员工!」(:154)→全量回迁">
+                <el-button size="small" @click="blToOldAll()">全部回退</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(员工管理)" :page="t.page" area="申请信息" btn="提交到审核"
+                note="旧 btn_confirm→doConfirm(tdbl_cont.js:64-119): 「请选择目标结算单元!」(:116)→「无可提交数据!」(:112)→V_AB01_TB93 hql 取 atb931(:70·两空格拼串; 新=下拉行同源 atb931 通路替换申报)→confirm「是否确定调转？」(:75)→atb913 拼串两形(:79/:83·cnt>1『等以上N名』/cnt=1·sysdate=yyyy-MM-dd·半角逗号「,请审核」verbatim)→atb900=旧;新 分号串(:97)→REQ-047bd90ca8f54b798ed71d49ba3fab1e save(:98; 旧 dc parameters 嵌套=新网关 atc900s 数组通路形变申报)→alert「您当前申请的《员工调转结算单元审核》已经提交成功，请等待审核！」(:101 全角叹号)→resetForm2(:321-351 活块=右单元/右网格/tb91 重置, 左网格不动)">
+                <el-button size="small" type="danger" @click="blConfirm()">提交到审核</el-button>
+              </wb-dsf-tip>
+            </el-form>
+            <el-table :data="bl.newRows" size="small" border height="220" style="margin-top:2px"
+              @selection-change="rows => bl.newSel = rows">
+              <el-table-column type="selection" width="42"/>
+              <el-table-column v-for="c in st.grids.bl.show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+                <template #header>
+                  <div style="line-height:1.15;padding:1px 0">
+                    <div>{{ zh(c) }}<span v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</span></div>
+                  </div>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div class="kv" style="margin-top:6px">申请信息(审核类型/审核内容/审核标志/备注 — 全只读=旧 jsp :173/:179/:187/:193 readonly 同形)</div>
+            <el-form inline size="small" style="margin:2px 0">
+              <el-form-item label="审核类型"><el-input :model-value="blZh(bl.codes11, '26')" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="审核内容"><el-input :model-value="bl.atb913" readonly style="width:420px"/></el-form-item>
+              <el-form-item label="审核标志"><el-input :model-value="blZh(bl.codes12, '2')" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="备注"><el-input :model-value="''" readonly style="width:200px"/></el-form-item>
+            </el-form>
+          </div>
           <!-- df 明细域(305 批 I023 P3: 旧 jsid_grid_aa81 承载形变=el-table 行内编辑·TitlePane「工资细项信息」) -->
           <div v-if="t.key === 'df'" style="margin-top:8px">
             <div class="kv">工资细项信息 — 选中模板: {{ st.grids.df.sel ? (st.grids.df.sel.aaa801 + '(aaa800=' + st.grids.df.sel.aaa800 + ')') : '(点击上方模板行带出明细)' }}</div>
@@ -1609,6 +1796,7 @@
     setup() {
       onMounted(onMountedAll);
       return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, lxFp, lxFpOpen, lxFpSave, lxOpts, FP_DETAIL, FP_DETAIL_ZH, OPS, onSave, api, zh: WB.zh, lvAdd, lvMod, lvCon,
+      bl, blZh, blOldName, blToNew, blToNewAll, blToOld, blToOldAll, blConfirm, blResetFace, onUnitChange, onGridSelAll,
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
         fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,
         dfd, dfDlg, dfdLoad, dfdRowClick, dfdAdd, dfdSave, dfdDel, dfdAaa902, dfdDirty,
