@@ -217,6 +217,28 @@ class AzCases(
         return mapOf("deleted" to aac001)
     }
 
+    /**
+     * azba 删除腿·逻辑删（345 批铁律8 列改造·337 TdaeCancelCases 先例形）。
+     * 旧行为：azba_cont.js doDelAc01 :56-97 deleteRow(0)+REQ-e6b5df95=cp33 基类通用 POJO
+     * 物理删（基类未反编译不可回源·运行态行为面=删除成功+重查不见，亲读实录
+     * work/ddcp345/345_kanA_waveA.log【1】）。铁律8：删除一律逻辑删除 →
+     * ac01.bae_void 置 '1'（DDL=scripts/ddcp345/345_ddl_ac01_bae_void.sql·物理行保留）。
+     * 等价面三断（337 形）：EQ1 查询不见（azbaSearch 带 bae_void='0' 固定过滤）+
+     * EQ2 物理 COUNT 不减 + EQ3 值域正确（bae_void='1'）。
+     * 写面唯一入口：网关 REQ-e6b5df95+ac01Store deleted 行拦截（InteractionGatewayController）。
+     * 范围＝ac01 单行：旧流只删 ac01 主行（子表 ac0d/ac0b/ac07 不级联=基类单 store 删忠实）。
+     */
+    @Transactional
+    fun deleteAc01Logical(ids: List<String>): Map<String, Any?> {
+        var n = 0
+        for (id in ids) {
+            val aac001 = id.toLongOrNull()
+                ?: throw IllegalArgumentException("aac001 非数值: $id")
+            n += jdbcTemplate.update("UPDATE ac01 SET bae_void='1' WHERE aac001=?", aac001)
+        }
+        return mapOf("deleted" to n, "bae_void" to "1")
+    }
+
     /** 人员合并（Azbe.save）：h1 并入 h2（key=h2 新主键），删 h1 留日志，四要素差异广播 */
     @Transactional
     fun mergePerson(h1Aac001: Long, h2Aac001: Long, key: Long): Map<String, Any?> {

@@ -353,7 +353,16 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 承担+结算方式(旧 tdae_dialog_qxcl.jsp :96 aab019/:200 atb90ac/:226 atb90c/:234
             // atb90ad codelist lemis_codelist_* 绑定·PG aa10 在册实拍 AAB019 6/ATB90AC 2/
             // ATB90C 2/ATB90AD 4 行 2026-12-10·audit.js d3 弹窗回显面族)
-            "AAB019", "ATB90AC", "ATB90C", "ATB90AD")
+            "AAB019", "ATB90AC", "ATB90C", "ATB90AD",
+            // 单345 波A az 档案域批 15 类: azba 教育背景(jybj)/工作简历(gzjl)弹窗+grid2/grid3
+            // codelist 绑定(旧 azba_dialog_jybj.jsp renderType codelist lemis_codelist_* 11 类=
+            // aac0d2/aac0d3/aac0d6/atc011/aac037/aac038/aac039/aac041/aac042/aac0d7/aac043+
+            // azba_dialog_gzjl.jsp 4 类=aac0b1/aac015/aac0b6/aac0b8·2026-12-10 亲读实录
+            // work/ddcp345/345_kanA_waveA.log【jybj/gzjl codelists】段; PG aa10 在册实拍
+            // ATC011 9/AAC0D2 4/AAC0D3 3/AAC0D6 7/AAC037 5/AAC038 25/AAC039 3/AAC041 8/
+            // AAC042 4/AAC0D7 8/AAC043 7/AAC0B1 6/AAC015 5/AAC0B6 2/AAC0B8 9 行·query.js azba)
+            "ATC011", "AAC0D2", "AAC0D3", "AAC0D6", "AAC037", "AAC038", "AAC039", "AAC041",
+            "AAC042", "AAC0D7", "AAC043", "AAC0B1", "AAC015", "AAC0B6", "AAC0B8")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

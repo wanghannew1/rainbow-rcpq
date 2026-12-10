@@ -72,7 +72,8 @@
     az: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {},
           c: { rows: [], sel: null, form: {}, open: false } },
     azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {} },
-    azad: { q: { aab004: "" }, rows: [], busy: false },
+    azad: { q: { aab004: "" }, rows: [], busy: false,
+            tab: "1", sel: null, ab06: [], ab07: [], det: { open: false, row: {} } },
     tdaa: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "11", atb912: "2", atb913: "" },
             tb93: { open: false, rows: [], sel: null, form: {}, busy: false } },
     tdab: { rows: [], busy: false, sel: null, q: { aab004__like: "" },
@@ -292,6 +293,66 @@
       st.azad.rows = r.rows || []; st.azad.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.azad.busy = false;
+  }
+  // ═══ 单345 波A T3 I067 P3 azad 三副腿＋detail 弹窗整域(旧 azad_cont.js 亲读实录
+  // work/ddcp345/345_kanA_waveA.log【7】·azad_dialog_detail.jsp/js【8】) ═══
+  // tabButtonEvent :72-115 verbatim 门形: indexs.length!=1→MessageBox.alert title「提示信息」
+  // message「请先选择一条基本信息！」+selectChild(tab1) 强回; tab2→ab06Store setCondition
+  // "aab001 = X"+同码 REQ-azad_cont-ab01Store-Query→grid_2; tab3→ab07Store→grid_3。
+  // 旧 jsp tab title verbatim: tab1 结果列表/tab2 变更历史/tab3 联系人列表(:161/:196/:212);
+  // grid_2 7 列(aae035/aae0b2 fixed+aae0b3/aae0b4/aae019/aae020/aae036·:196-:211)/
+  // grid_3 12 列(aab071/aab078 fixed+aac003/aab072-77/aae019/aae020/aae036·:212-:233)。
+  // 信封打印腿=LODOP 基建缺位腿内拆挂(335 P5 先例形·tip 挂账); 附件腿=SYS_FILE 基建缺位
+  // (I065 P4 挂账批·344 裁③)维持 disabled。
+  const AZAD_AB06_COLS = [["aae035", "变更日期"], ["aae0b2", "变更字段注释"], ["aae0b3", "变更前内容"],
+    ["aae0b4", "变更后内容"], ["aae019", "经办人"], ["aae020", "经办机构"], ["aae036", "经办日期"]];
+  const AZAD_AB07_COLS = [["aab071", "联系人类别"], ["aab078", "是否默认联系人"], ["aac003", "联系人姓名"],
+    ["aab072", "手机号"], ["aab073", "固定电话"], ["aab074", "邮箱"], ["aab075", "传真"], ["aab076", "qq"],
+    ["aab077", "微信号"], ["aae019", "经办人"], ["aae020", "经办机构"], ["aae036", "经办日期"]];
+  function azadSel(row) { st.azad.sel = row; } // 单选=旧 indexs.length==1 同义(highlight-current-row)
+  // 门形=azbaGate 同款(345 ui run2 定谳: tab-change 内同步 reset 模型不生效=watcher 零净变更
+  // ·beforeLeave return false 拦截=旧 selectChild(tab1) 强回同末态)
+  function azadGate(name) {
+    if (name !== "1" && (!st.azad.sel || !st.azad.sel.aab001)) {
+      ElMessage.warning("请先选择一条基本信息！"); // 旧 MessageBox.alert verbatim(EP warning 承载形变)
+      return false;
+    }
+    return true;
+  }
+  function azadTab(name) {
+    if (name === "2") azadLoadAb06(); else if (name === "3") azadLoadAb07();
+  }
+  function azadLoadAb06() {
+    st.azad.ab06 = [];
+    iquery("REQ-azad_cont-ab01Store-Query", { store: "ab06Store", aab001: st.azad.sel.aab001, pageSize: 200 })
+      .then(r => { st.azad.ab06 = r.rows || []; }).catch(e => ElMessage.error(e.message));
+  }
+  function azadLoadAb07() {
+    st.azad.ab07 = [];
+    iquery("REQ-azad_cont-ab01Store-Query", { store: "ab07Store", aab001: st.azad.sel.aab001, pageSize: 200 })
+      .then(r => { st.azad.ab07 = r.rows || []; }).catch(e => ElMessage.error(e.message));
+  }
+  // detail 弹窗(旧 azad_dialog_detail.jsp 275 行 form binding ab01Store_detail 自动渲染 66 字段
+  // +azad_dialog_detail.js【8】: setCondition aab001=X→REQ-azad_dialog_detail-ab01Store_detail-
+  // Query→bind root_1_1+doClose): 旧主页面零打开点(grep azad_dialog_detail az/a/d 全域仅弹窗
+  // 自身两文件命中=旧运行态不可达死弹窗实锚)→新侧建面+显式入口「详细」键=有意差异申报(建面
+  // 激活形·候追认); 66 字段自动表单→AB01 主档列 descriptions 只读=承载形变申报。
+  // 门文案=doFile :66「请先选择单位基本信息!」verbatim 复用(半角叹号·同类单选门文案)。
+  const AZAD_DET_COLS = [["aab004", "单位名称"], ["aab00a", "单位编号"], ["aab998", "统一社会信用代码"],
+    ["aab003", "组织机构代码"], ["aab301", "所在地区划"], ["aab019", "单位性质"], ["aab020", "经济类型"],
+    ["aab048", "经营方式"], ["aab054", "产业类别"], ["aab022", "行业代码"], ["aae007", "邮政编码"],
+    ["aae004", "单位联系人"], ["aae005", "联系电话"], ["aae006", "地址"], ["aab007", "工商登记执照号码"],
+    ["aab010", "工商执照起始日期"], ["aab013", "法定代表人"], ["aab014", "法定代表人身份证号"],
+    ["aab021", "隶属关系"], ["aab052", "主营范围"], ["aab053", "兼营范围"], ["aab023", "主管部门"],
+    ["aab049", "注册资金(万元)"], ["isvalid", "是否有效"], ["parentid", "父节点id"]];
+  async function azadDetOpen() {
+    if (!st.azad.sel || !st.azad.sel.aab001) { ElMessage.warning("请先选择单位基本信息!"); return; }
+    st.azad.det.open = true; st.azad.det.row = st.azad.sel;
+    try {
+      const r = await iquery("REQ-azad_dialog_detail-ab01Store_detail-Query",
+        { store: "ab01Store_detail", aab001: st.azad.sel.aab001 });
+      if ((r.rows || []).length) st.azad.det.row = r.rows[0];
+    } catch (e) { /* 保原行(openDet 同形) */ }
   }
 
   // ── 协议族 tdaa ──
@@ -971,19 +1032,45 @@
               note="只读: GET REQ-azad_cont-ab01Store-Query (ab01Store_QueryList)">
               <el-button type="primary" :loading="st.azad.busy" @click="loadAzad()">查询</el-button>
             </wb-dsf-tip>
-            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="信封打印"
-              note="未接线: 打印域无后端">
+            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="信封打印(jsid_print)"
+              note="腿内拆挂(335 P5 先例形): 旧 doPrint :138-173 v_ab01_ab07Store 多选+PrintCenter LODOP azad_print 模板 PREVIEW——打印域 LODOP 基建缺位=子腿拆挂挂账候后续波次">
               <el-button disabled>信封打印</el-button>
             </wb-dsf-tip>
-            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="附件管理"
-              note="未接线: 附件域无后端">
+            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="附件管理(jsid_upload)"
+              note="腿内拆挂: 旧 doFile :48-69 azaa_dialog_filelist 跨页弹窗(tableName AB01)——SYS_FILE 服务端基建缺位=I065 P4 挂账批(344 裁③)候基建波次">
               <el-button disabled>附件管理</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_dialog_detail" area="单位基本信息查询详细模态" btn="详细(新侧显式入口)"
+              note="旧 azad_dialog_detail(66 字段 ab01Store_detail 自动表单+doClose)旧主页面零打开点=死弹窗实锚; 新侧建面+显式入口=有意差异申报候追认(建面激活形)">
+              <el-button size="small" @click="azadDetOpen">详细</el-button>
+            </wb-dsf-tip>
           </el-form>
-          <el-table :data="st.azad.rows" size="small" border :height="tH(340)">
+          <el-tabs v-model="st.azad.tab" :before-leave="azadGate" @tab-change="azadTab">
+            <el-tab-pane label="结果列表" name="1">
+          <el-table :data="st.azad.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="azadSel">
             <el-table-column v-for="c in ['aab001','aab004','aab019','aab013','aae004','aae005','aae006','aab301']" :key="c" :prop="c" :label="c" min-width="100"/>
           </el-table>
             <wb-pager :page="st.azad.page" :page-size="st.azad.pageSize" :total="st.azad.total" @change="(p, s) => loadAzad(p, s)"/>
+            </el-tab-pane>
+            <el-tab-pane label="变更历史" name="2">
+              <el-table :data="st.azad.ab06" size="small" border height="300">
+                <el-table-column v-for="c in AZAD_AB06_COLS" :key="c[0]" :prop="c[0]" :label="c[1]" min-width="110" show-overflow-tooltip/>
+              </el-table>
+            </el-tab-pane>
+            <el-tab-pane label="联系人列表" name="3">
+              <el-table :data="st.azad.ab07" size="small" border height="300">
+                <el-table-column v-for="c in AZAD_AB07_COLS" :key="c[0]" :prop="c[0]" :label="c[1]" min-width="110" show-overflow-tooltip/>
+              </el-table>
+            </el-tab-pane>
+          </el-tabs>
+          <el-dialog v-model="st.azad.det.open" title="单位基本信息查询--详细" width="720px" append-to-body>
+            <el-descriptions :column="2" border size="small">
+              <el-descriptions-item v-for="c in AZAD_DET_COLS" :key="c[0]" :label="c[1]">{{ st.azad.det.row[c[0]] == null ? "" : st.azad.det.row[c[0]] }}</el-descriptions-item>
+            </el-descriptions>
+            <template #footer>
+              <el-button @click="st.azad.det.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
         </el-tab-pane>
 
         <el-tab-pane name="tdaa" label="新签协议申请">
@@ -1242,6 +1329,7 @@
       onMounted(onMountedAll);
       return { st, GRIDS, gridPane, loadG, pickG, newG, saveG, AZCOLS, TB90COLS,
         loadAz, pickAz, saveAz, loadContacts, saveContact, loadAzab, pickAzab, saveAzab, loadAzad,
+        azadSel, azadGate, azadTab, azadDetOpen, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS,
         loadTdaa, pickTdaa, newTdaa, tdaaSave, loadTb93, pickTb93, saveTb93, syncTb93,
         loadTdab, openXq, tdbContinue, openZz, tdbTerminate, openDet,
         loadTdac, pickTdac, tdacCommit, tdacQueryDlg, TB92CHG, onTab, api,

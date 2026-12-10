@@ -353,3 +353,11 @@ SELECT setval('seq_aa80_aaa800', GREATEST((SELECT COALESCE(last_value,0) FROM se
     (SELECT COALESCE(max(aaa800),0)::bigint FROM aa80), 10000001), true);
 SELECT setval('seq_aa81_aaa810', GREATEST((SELECT COALESCE(last_value,0) FROM seq_aa81_aaa810),
     (SELECT COALESCE(max(aaa810),0)::bigint FROM aa81), 10000001), true);
+
+-- 20261210 单345批(波A az 档案域批)净发现④补漏: ac0d/ac0b 发号器未抬段——本批 jybj/gzjl
+-- 弹窗新增腿首开 ac0d/ac0b 插入通路, 实弹暴露 seq_ac0d_aac0d0 发号=1(同步键域 258 内=撞键
+-- 风险实锚·255 seq_tc95 课族); ac0b 全空同形补抬。不回落教义形(305 勘A·幂等重跑不倒退)。
+SELECT setval('seq_ac0d_aac0d0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac0d_aac0d0),
+    (SELECT COALESCE(max(aac0d0),0)::bigint+1 FROM ac0d), 10000001), true);
+SELECT setval('seq_ac0b_aac0b0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac0b_aac0b0),
+    (SELECT COALESCE(max(aac0b0),0)::bigint+1 FROM ac0b), 10000001), true);

@@ -651,6 +651,35 @@ class InteractionGatewayController(
             val r = xabUnitCases.deleteUnit(id)
             return mapOf("interaction" to code, "store" to store, "deleted" to r)
         }
+        // 铁律8 列改造(345 批·I068 P3-1 azba 删除腿·337 TdaeCancelCases 先例形): ac01 物理删改
+        // 逻辑删。旧 doDelAc01(azba_cont.js :56-97)=deleteRow+REQ-e6b5df95 基类通用 POJO 物理删
+        // (亲读实录 work/ddcp345/345_kanA_waveA.log【1】)→拦截条件=码+store+deleted 行三重齐备:
+        // 同码其它 store(ac0d/ac0b/ac07 删改)不受影响照走通用执行器; ac01 非 deleted 行亦照走。
+        // 写面唯一入口=AzCases.deleteAc01Logical(jdbc UPDATE bae_void='1'·DDL=scripts/ddcp345/
+        // 345_ddl_ac01_bae_void.sql·ac0d/ac0b 列改造候选记清单后续波次)。
+        if (code == "REQ-e6b5df9509a14ad79fb8d57e9e8092e3" && store == "ac01Store") {
+            val delRows = rows.filter { it["__state"] == "deleted" }
+            if (delRows.isNotEmpty()) {
+                val ids = delRows.map { it["aac001"]?.toString() }
+                if (ids.any { it == null || it.isBlank() })
+                    return mapOf("error" to "deleted 行缺 aac001", "code" to -30001)
+                // 计数如实=UPDATE 实际命中行(345 probe run1 W1n 负腿定谳: 不存在键 ids.size 虚报
+                // 1→改 deleteAc01Logical 返回值 n; 旧物理删语义=行不在则删 0)
+                val ndel = (azCases.deleteAc01Logical(ids.filterNotNull())["deleted"] as? Int) ?: ids.size
+                val rest = rows.filterNot { it["__state"] == "deleted" }.map { row ->
+                    if (row["__isNew"] == true && row["__state"] == null)
+                        row + mapOf("__state" to "new") else row
+                }
+                if (rest.isEmpty()) return mapOf(
+                    "interaction" to code, "store" to store,
+                    "inserted" to 0, "updated" to 0, "deleted" to ndel)
+                val r2 = updateExecutor.execute(store, rest,
+                    body["aae011"]?.toString() ?: body["bae011"]?.toString())
+                return mapOf("interaction" to code, "store" to store,
+                    "inserted" to r2.inserted, "updated" to r2.updated,
+                    "deleted" to r2.deleted + ndel)
+            }
+        }
         // az 自定义用例路由 (bean.method → AzCases)
         val azRoute = when ("${spec.bean}.${spec.method}") {
             "azaa_azaaService.update" -> { val r = azCases.saveUnitTree(rows.first()); return mapOf("interaction" to code, "saved" to r) }
@@ -658,8 +687,29 @@ class InteractionGatewayController(
             "azab_azabService.update" -> { val r = azCases.auditUnitUpdate(rows.first()); return mapOf("interaction" to code, "audited" to r) }
             "AzbaSave.save" -> { val r = azCases.savePerson(rows.first()); return mapOf("interaction" to code, "saved" to r) }
             "AzbaService.changeJbxx" -> {
-                val r = azCases.changeJbxx(rows.first())
-                return mapOf("interaction" to code, "changeJbxx" to r)
+                // 345 批 T2 store 分派: 旧 tab2del/tab3del 同码 REQ-azba_cont-ac01Store-Save
+                // 但 body store=ac0dStore/ac0bStore（azba_cont.js tab2delButtonEvent/tab3delButtonEvent
+                // setInteraction 同码+deleteSelectedRows+save·亲读实录 work/ddcp345/345_kanA_waveA.log【3】
+                // :392/:417 实锚）→按 body store 分派: ac01Store=主保存（旧 AzbaService.changeJbxx
+                // :121-208 只处理 ac01Store·亲读实录【20】）; ac0d/ac0b=基类通用 POJO 删改
+                // （旧 changeJbxx 不触 ac0d/ac0b=AzbaService.java :121-208 实锚·新侧通用执行器等价=
+                // 物理删忠实·ac0d/ac0b 列改造候选记清单后续波次）。本码 spec.method=changeJbxx≠
+                // "update"→不能落通用 fallthrough（:680 method 门）→ac0d/ac0b 支就地走执行器
+                // （__isNew→__state:new 翻译与 fallthrough 同形）。
+                if (store == "ac01Store") {
+                    val r = azCases.changeJbxx(rows.first())
+                    return mapOf("interaction" to code, "changeJbxx" to r)
+                }
+                val translatedAz = rows.map { row ->
+                    if (row["__isNew"] == true && row["__state"] == null)
+                        row + mapOf("__state" to "new") else row
+                }
+                val r2 = updateExecutor.execute(store, translatedAz,
+                    body["aae011"]?.toString() ?: body["bae011"]?.toString())
+                val base2 = mapOf("interaction" to code, "store" to store,
+                    "inserted" to r2.inserted, "updated" to r2.updated, "deleted" to r2.deleted)
+                return if (r2.generatedPks.isEmpty()) base2
+                else base2 + mapOf("generatedPks" to r2.generatedPks)
             }
             "AzbaService.doUpdate" -> { val r = azCases.updateLb(rows.first()); return mapOf("interaction" to code, "saved" to r) }
             "azbb_azbbService.update" -> { val r = azCases.auditPersonUpdate(rows.first()); return mapOf("interaction" to code, "audited" to r) }

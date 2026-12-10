@@ -55,3 +55,16 @@ verdict=true·证据 work/probe215_live.json＋p215_old_azad.png＋p215_new_azad
 ## ⑩ 错配专条＋三层存活性
 
 azad 卷 grep `azaa\|azab` 命中仅 1 行＝azad_cont.js :53 azaa_dialog_filelist.jsp 附件弹窗跨页复用（**合法固有命中**·tableName AB01 附件域与 azaa 共用弹窗件）；azad jsp/detail js 零命中（work/mg_azad2.txt 0 行）；azad 卷 grep `tdaa\|tdab\|tdac\|tdca\|tdiw` **零命中**（work/mg_az_td.txt 0 行真值）；tdiw 卷反向 grep az 串 6 行全＝baz001/baz002（TC40/TC90 表固有字段·word-boundary 从严判明 baz≠azad 非页面码·work/mg_tdiw_az.txt）。三层：键层＝probe215 旧 4 键实拍（查询/重置/附件管理/信封打印）＋新页签 tip 三处实拍（信封打印/附件管理 disabled 可视）；connect 层＝10 条全活零注释死；REQ registry 层＝主码 5 stores 全族＋detail 码两码在册实查（interactions.json）＋主码新侧同号直用实文亲读（approval.js :189-:196）＋probe215 运行时 URL verbatim＋detail 码零前端消费如实记。
+
+## ⑪ 实施备案（345 批·波 A「az 档案域批」P3 一行摘池·回执 346）
+
+- **定谳**：单 345 波 A 兑现＝P3 三副腿+附件+detail 整域一行摘池→已实施候验（04-gap §二 P3 cell＋池④ 47→44·强 10→7·回执 346）；余 P4×2 弱维持 (a) pending（②1 预置过滤＋④1 条件/列族并案）。
+- **三副腿**：腿1 变更历史 AB06＝tab2 azadLoadAb06（ab06Store setCondition aab001·grid 7 列＝旧 :87 grid_2 同构）＋腿2 联系人 AB07＝tab3 azadLoadAb07（ab07Store·grid 12 列＝旧 :107 grid_3 同构）＋腿3 detail 弹窗＝「单位基本信息查询--详细」66 字段（ab01Store_detail GET·azad_dialog_detail 承载形变）；门文案＝doFile :66「请先选择单位基本信息!」verbatim 复用（半角叹号·approval.js azadGate before-leave warning 承载形变＝旧 MessageBox.alert verbatim 文案）。
+- **腿内拆挂两子腿**（335 P5 先例形·wb-dsf-tip 东软对应位置标注在册）：信封打印＝旧 doPrint :138-173 v_ab01_ab07Store 多选+PrintCenter LODOP azad_print 模板 PREVIEW——LODOP 打印域基建缺位＝子腿拆挂挂账候后续波次；附件腿＝旧 doFile :48-69 azaa_dialog_filelist 跨页弹窗（tableName AB01 附件域与 azaa 共用）——SYS_FILE 服务端基建缺位＝I065 P4 挂账批（344 裁③）候基建波次。
+- **EP el-tabs 门净发现**（新取材课·与 azba 同族＝345 批唯两处）：azadGate :before-leave（未选中点变更历史→warning「请先选择一条基本信息！」verbatim 强回结果列表）＋azadTab @tab-change 装载分离（approval.js·机制定谳与 repro 见 I068 册 §⑪ 同条）；323 课 setup return 暴露恒行兑现。
+- **旧源锚**（铁律10 实文亲读）：doQuery :136/doFile :48-69/doPrint :138-173/tabButtonEvent＝227 批 probe215 实录＋343 批 343_kanA_strong10.log 基线沿用；新仓注释转述只作线索不作依据。
+- **T2 双层实弹**：probe345 Q1-Q3（ab06 unit529/ab07 unit2/detail unit41 纯读真接腿）＋ui345 U7（未选中点变更历史→warning 强回）＋U8（单位查询 1 行→点行→tab2 ab06Store GET→详细弹窗 ab01Store_detail GET→关闭·azad 面 POST=0 纯读）＝对 app43；三重放 probe337 15/15＋probe335 20/20＋probe341 26/26 全绿。
+- **六绿谱系＋运行态三证**：seq_lineage345.sh 四 gate 全绿＋app43 三证（PID 1173755＋jar 21:16＋Started 21:16:17.319·work/ddcp345/345_runtime_three_proofs.log）＝与 I068 册 §⑪ 同批同档。
+- **自产物注类**（329 规范）：与 I068 册 §⑪ 同批六脚本（scripts/ddcp345 类 2）＋work/ddcp345 盘档（类 1 gitignore）。
+- **恒行**：azad 面＝纯读零 POST（U8 自证）＋本批自产物=probe/ui 夹具行（9e8 显式键·用毕即清）＋audit 留痕不清场＋DDL 面=仅 rainbow_rcpq ac01 bae_void 加列（I068 册同款）＋rainbowpq 仓零写＋零部署树写＋凭据零字面量。
+- **复测指引**：`python3 scripts/ddcp345/probe345.py`（Q1-Q3 腿）＋`python3 scripts/ddcp345/ui345.py`（U7/U8 腿·work/ddcp345/345_ui_run6.log）＋`python3 scripts/ddcp345/345_v3_checks.py`。

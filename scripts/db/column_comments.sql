@@ -203,3 +203,6 @@ COMMENT ON COLUMN tb91.atb912 IS '审核标志: 1=暂存(TdaProtocolCases saveAg
 COMMENT ON COLUMN tb90.bae_void IS '逻辑删作废标记(337批铁律8列改造首批,2026-12-10): 0=有效(默认) 1=作废; 写面唯一入口=TdaeCancelCases 取消提交腿(qxcl void 协议行+xqcl proc PRC_取消协议续签 void 续签新行; bgcl/zzcl 恢复腿不 void 协议行只恢复 atb90r); 物理行保留=旧物理删等价面(查询不见+COUNT不减); 出处=单337/回执338 列改造清单';
 COMMENT ON COLUMN tb91.bae_void IS '逻辑删作废标记(337批铁律8列改造首批,2026-12-10): 0=有效(默认) 1=作废; 取消提交腿四腿均 void 审核单行(atb910 键); 物理行保留=旧物理删等价面; 出处=单337/回执338 列改造清单';
 COMMENT ON COLUMN tb92.bae_void IS '逻辑删作废标记(337批铁律8列改造首批,2026-12-10): 0=有效(默认) 1=作废; bgcl 取消变更 void 变更行(atb920 键=tb91.atb91z); 物理行保留=旧物理删等价面; 出处=单337/回执338 列改造清单';
+
+-- ===== 逻辑删作废标记 ac01.bae_void(345批铁律8列改造 2026-12-10; 出处=单345/回执346 列改造清单; 值含义经 AzCases.deleteAc01Logical 实现验证; 337 批 tb90 形) =====
+COMMENT ON COLUMN ac01.bae_void IS '逻辑删作废标记(345批铁律8列改造,2026-12-10): 0=有效(默认) 1=作废; 写面唯一入口=REQ-e6b5df95+ac01Store deleted 行拦截→AzCases.deleteAc01Logical(azba 删除腿, 旧 doDelAc01 azba_cont.js :56-97 物理删改造); 物理行保留=旧物理删等价面(查询不见+COUNT不减); 出处=单345/回执346 列改造清单';
