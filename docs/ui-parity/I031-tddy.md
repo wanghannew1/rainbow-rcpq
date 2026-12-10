@@ -64,7 +64,7 @@
 
 ### ③.1 接线面：零
 
-- 前端 17 页无 tddy/补偿金清单/发放明细入口；interactions.json 无 REQ-2d62dd84；proc 注册面无 PRC_CONFIRM_TD04。
+- 前端 17 页无 tddy/补偿金清单/发放明细入口；interactions.json 无 REQ-2d62dd84；proc 注册面无 PRC_CONFIRM_TD04。〔**319 批勘正（陈旧面·勿删史）＝本行系 190 批时点如实**——现态＝前端 19 页有 tddy.js（319 落地·「经济补偿金清单」菜单键·index.html 固定日·工资险金组）＋**interactions.json :2509 REQ-2d62dd84c1b54d85a593337c445b3628 已在册**（sed 实锚 2026-12-10·查询腿已通＝probe319 R1 逐行对拍实证）＋PRC_CONFIRM_TD04 仍未注册（P5 挂账维持）〕
 - 近邻在册：TC8U 域 TdFzCases/TdSettleMisc（tddv 测算 TC8U_CS/单笔重新结算/PRC_生成费用清单 族）——tddy 确认路（TC8U '02' 类别）未含其中。
 - 特殊导出路（specialExport1/tddy_export/IOUtilTxt.object2ExcelTd04）新侧无对应（二阶段报盘域）。
 
@@ -72,10 +72,10 @@
 
 | # | 类 | 旧键位 | 新落点 | 判据 |
 |---|---|---|---|---|
-| P1 | ④缺口 | jsid_query 查询（REQ-2d62dd84/V_TD04_TB93 5 列聚合） | 新侧无 | 真缺口申报（整页） |
+| P1 | ④缺口→**已实施候验**（319 批） | jsid_query 查询（REQ-2d62dd84/V_TD04_TB93 5 列聚合） | tddy.js 整页主键面〔api.iquery REQ-2d62dd84·store=v_td04_tb93Store_1 pin·atb931__like 条件（旧 sqlopera:'like'）·5 列 DS label verbatim（结算年月/发放人数/经济补偿金/管理费/费用）·wb-pager 标准件·进页不自动查询照旧 page_init·无 sort=旧 DS order 空→QueryExecutor 回退主键序（atb930 升序 run0 实证）〕·probe319 R1a-d（逐行 6 列 vs psql ORDER BY atb930）＋R2 like 43 行＋ui319 U0-U3 | 已实施候验（319 批摘池·I147 tdla.js 309 整页先例形·回执 320·清册行随动） |
 | P2 | ④缺口→**已实施候验**（295 批·活面先行） | jsid_print_1 发放明细（specialExport1/tddy_export/服务端 object2ExcelTd04 自组） | special.js td04 页签「导出发放明细」键〔exportTd04 :198·模板 :260〕→GET /wb/report-pilot/static-export-td04（285 样例端点·旧 SQL verbatim·xls 8 列）·单选拦「请选择结算单元。」verbatim（tddy_cont.js doExp）·文件名旧 bug 后值如实照抄（285 T3 判例）；实弹 37312/202612→7680B OLE xls 24 数据行＝td04 JOIN tc90 实数〔count 35−11 atc900 孤儿掉行＝SQL 内联语义忠实·如实申报〕 | 已实施候验（295 批摘池·tddy 整页＝池④候波未建＝活面先行行位维持·回执 296） |
-| P3 | ④缺口 | jsid_print_2 经济补偿金清单（→费用清单弹窗） | 新侧无 | 真缺口申报 |
-| P4 | ④缺口 | 弹窗 iframe 报表 efe54027（与 tddx 死键 doExport 同 ID 的活用点） | 新侧无报表后端 | 真缺口申报 |
+| P3 | ④缺口→**已实施候验**（319 批） | jsid_print_2 经济补偿金清单（→费用清单弹窗） | tddy.js tdyPrint 单选拦「请选择结算单元。」verbatim（doPrint :16）→页内自建弹窗「费用清单」〔窗壳同形·旧 width=screen.width 承载形变 960px 申报·feelist 窗系 salary.js 页内联模板不可跨页挂载＝自建同构（A55 族·通路复用申报）〕·ui319 U1 门＋U4a | 已实施候验（319 批摘池·回执 320·清册行随动） |
+| P4 | ④缺口→**已实施候验**（319 批·**「新侧无报表后端」陈旧面勘正＝289 批已从头转译＋挂路由**〔ReportPilotEfeLayout.kt 正本＋ReportPilotController :227 efe54027 支·atb930+aae002 必需缺一 400·EfeLayout 文件头申报更正在案·勿删史〕） | 弹窗 iframe 报表 efe54027（与 tddx 死键 doExport 同 ID 的活用点） | tddy.js 弹窗 iframe src=/wb/report-pilot/static?reportId=efe54027…&atb930&aae002 逐参（参数序 initPage :40-:42 verbatim·iframe 高 540px verbatim）＋CMP 复拍 fail=0〔cmp319_efe_recheck.py·ToString(now(),'yyyy.MM.dd') 渲染时点动态列豁免在案〕·probe319 R3（五特征+落盘）/R3b（缺 aae002=400）＋ui319 U4b-d | 已实施候验（319 批摘池·宿主面接线兑现·后端零改动·回执 320·清册行随动） |
 | P5 | ④缺口 | jsid_comfirm 费用清单确认（PRC_CONFIRM_TD04→UPDATE TD04 ATC9P4='1'＋INSERT TC8U/TC8UMX） | 新侧无（PG 四对象在册可对接） | 真缺口申报（含后端过程移植） |
 | P6 | ⑥死 | jsid_cancle 撤销确认 | 不继承（三重死：connect 注释 :9＋隐藏 :11＋doCancle 函数体不存在） | 死面结案 |
 
@@ -90,6 +90,8 @@
 3. PRC_CONFIRM_TD04 业务语义＝补但书确认进费用清单（TC8U 出生即欠费 '1'＋ATC8U8='02'＋TC8UMX '04'/'07' 两明细）；**编译态候实测**（PKG_RCPQ 系列 INVALID 名单在册，铁律1 双轨：corpus 实文＋候隔离月 e2e）。
 4. 旧 bug 族如实登记不隐没：doExp filename 重复声明（下载文件名格式旧 bug）＋debugger×2 族（tddx :258/tddy :41）＋dialogData.height 死传参。
 5. efe54027 双面性考据：tddx doExport（死）与 tddy initPage（活）同 reportId——死键处报表活着，补面时按 tddy 语义接。
+
+6. 〔**319 批回执 320：④P1/P3/P4 三行已实施摘池（池④波 7·tddy 整页三件：P1 查询腿 REQ-2d62dd84/V_TD04_TB93 5 列〔probe319 R1a-d/R2＋ui319 U0-U3〕·P3 弹窗窗壳同形〔tdyPrint 单选门 verbatim＋页内自建 960px＝旧 screen.width 承载形变申报〕·P4 efe54027 宿主接线〔后端零改动＝289 已挂路由·CMP 复拍 fail=0·probe319 R3/R3b＋ui319 U4b-d〕·双层实弹 probe319 12/12＋ui319 20/20 对最终 jar 态 app21·P5 候过程批勿并入〔PRC_CONFIRM_TD04 确认键 disabled+tip 挂账实拍 ui319 U4d/U4e〕）〕
 
 ## 五、隔离月实测
 
@@ -131,3 +133,17 @@
 | dialogData 取值 | dialog.js :2-3 | **:1-2** | dialog.js :1-2；height 死传参真锚＝**cont.js :32 传入、dialog.js 全文无消费**（原记「:4 传参」误） |
 
 正文各锚已按实文重钉（§②.1/②.2/②.3/③.9/§八＋00-总表 :84 内嵌锚同步）。防复发：旧侧行号锚引前必 grep 锚文本验证行位（sed 分段读数错位族第三形态）。
+
+---
+
+## 十、【319 批实施备案：池④波 7 tddy 三行摘池，2026-12-10】
+
+**T1（P1）整页主键面**：`static/js/pages/tddy.js` 新建（I147 tdla.js 309 整页先例形＝IIFE＋WB.pages 注册＋index.html 挂载「固定日 · 工资险金」组）——查询腿 api.iquery(REQ-2d62dd84, store=v_td04_tb93Store_1 pin)·atb931__like（旧 sqlopera:'like'）·5 列 DS label verbatim·wb-pager 标准件·**进页不自动查询照旧 page_init**（与 tdla 旧形不同分记）·**网格 5 列不含 atb931 列**（旧 JSP :66-:72 亲读·结算单元名称只作条件件＝净发现①）；单选拦双门「请选择结算单元。」verbatim（doExp :41/doPrint :16）；**doQuery validate 恒过死支「请输入查询条件。」：65 不可达照抄无门**；无 sort＝旧 DS order 空→QueryExecutor 回退主键序（atb930 升序实证）。V_TD04_TB93 PG 视图在册（7 列 86 行·先行核通过＝缺则申报条款未触发）。
+
+**T2（P3）弹窗窗壳**：tdyPrint→页内自建 el-dialog「费用清单」（feelist 窗系 salary.js 页内联模板不可跨页挂载＝自建同构·窗壳同形通路复用申报 A55 族·旧 width=screen.width 承载形变 960px）＋确认键 disabled+wb-dsf-tip 挂账（P5 候过程批勿并入·note 含 PRC_CONFIRM_TD04 铁律8）。
+
+**T3（P4）efe54027 宿主接线**：iframe data-wb="efe-frame" src=/wb/report-pilot/static?reportId=efe54027-32fb-4df1-9af0-cd2e6c779d4d&atb930&aae002 逐参（参数序 ：40-:42 verbatim·540px verbatim）——**后端零改动：289 批已挂路由**（ReportPilotController efe54027 支＋ReportPilotEfeLayout.kt 正本）＝**单 319 T3「285 备样在档未挂路由」陈旧面勘正**（EfeLayout 文件头申报更正在案·不强凑）。CMP 复拍抽验 fail=0（cmp319_efe_recheck.py 三层门·ToString(now(),'yyyy.MM.dd') 渲染时点动态列豁免＝双侧各自当拍值语义·289 异构要素 4 在案）。P2 导出腿复用 285/295 端点（文件名旧 bug 后值形 285 T3 判例如实照抄·audit export:pilot-td04 留痕）。
+
+**净发现族**：①旧 face 网格 5 列不含 atb931（ui run1 断言取材错课·改判=行数+通道参+首行对 like 集对拍）②码表 lemis_codelist_aae002→PG aa10 零行缺件＝aae002 列原值直显回落申报③interactions.json :2509 REQ-2d62dd84 已在册（册 ：67「无 REQ」系 190 批陈旧面·本批勘正）④单 319 册文件名笔误（I031-tddd.md→实文 I031-tddy.md·随记）⑤**单 319 预期「池④ 55→52」与册面实态出入如实申报候裁**＝P3/P4 系池① 报表池 iframe 族行非池④（§二 :159-:162＋池① bullet :574 双处实锚）·四数按实情落＝(a)159 恒/pending 71→68/已实施 88→91/池④ 55→54（强 17 恒＋弱 37 恒＋未标 1→0）＋池① 8→6·pending 互恰复算 6+1+5+54+2=68〔若照单面 52 则 8+1+5+52+2 与池① 摘池矛盾＝单面分池定位误·317 同形先例〕⑥池① iframe 族 bullet 计头 8 vs 列名 7 项差 1（297 前已存在·本批 -2 后 6 vs 5 同差保持·不擅改候查）。运行时课：audit 表实列 id/aae036/aae011/action/target/detail/app_ip（277 课列名禁猜再现）＋playwright checkbox 反选课（已勾行再 click=取消）＋frame_locator 正确形 `pg.frame_locator("iframe[data-wb=…]")`。
+
+**双层实弹**（最终 jar 态 app21·纯读面批＝零写腿零夹具零序列消耗）：probe319 12/12 run3（S0 七序列 snap→S9 账平零 delta＋SWEEP 只读不变式·R1a-d 逐行 6 列 vs psql ORDER BY atb930·R2 like·R3 efe 五特征+落盘·R3b 缺参 400·R4 导出 OLE+文件名后值·R4c audit 留痕不清场 317 先例）＋ui319 20/20 run3（playwright 真点击：U0 进页空网格/U1+U1b 单选拦双门/U2 表头 verbatim+首行对拍+store pin/U3 like+码表回落/U4 弹窗 src 逐参+frame 渲染+确认键 disabled+tip 悬浮/U5 下载文件名后值+成功静默/U6 console 零 pageerror/S9 账平+SWEEP·run1→run3 逐 FAIL 逐项归因全为脚本形制零产品缺陷）。**六绿全鲜**：smoke_fee283 46/46＋e2e_business 24/24＋e2e_import_sys 113/113＋api_coverage 全 PASS＋probe305 16/16＋ui305 16/16（11 批引擎专项双探针恒行族）。**seq 谱系段级逐点录**（319_seq_lineage.log·T5② 兑现＝十一序列快照包住四 gate·e2eB 段 tc93+1/baz+5/+5/tb97+1/tb91+2/tb99+1/tc90+1·e2eI 段 tc93+1/baz+21/+21/tb9a+1/tb97+3/td04+1/tb91+2/tb99+1/tc90+3·coverage 段 tc90+2·smoke 段全零·只进不退 PASS 零负·本班零废跑全 run 如实）。**T5① census 落档**（319_orphan_census.log·318 裁② 补课＝挂账波底册）：td04 全表 374〔9e7 带 28＝317 时 27+1·低段 [1e7,9e7) 0＝317 时 126→全量自动发现面同步后归零实锚候查〕＋tc06 全表 289〔317 时 155·夹具证号域 157 行〕＋tb97 全表 33639〔atb971=100 夹具形 25 行累积〕＋bp 族 td04_bp 253/tc06_bp 177/tb97_bp 2882/tc90_bp 174205/tc32_bp 0/tc93_bp 0/tc90_impnew 不在册·口径注记 4 条在档。
