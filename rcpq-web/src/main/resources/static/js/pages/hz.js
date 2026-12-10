@@ -586,7 +586,7 @@
       </el-table>
 
       <el-dialog v-model="dlg.show" title="报增成功(成果确认)" width="380px">
-        <el-form label-width="110px">
+        <el-form label-width="110px" @submit.prevent>
           <el-form-item label="姓名"><span>{{ dlg.name }}</span></el-form-item>
           <el-form-item v-if="!isHf()" label="实际参保时间">
             <el-date-picker v-model="dlg.abp001" type="date" value-format="YYYY-MM-DD" style="width:180px"/>

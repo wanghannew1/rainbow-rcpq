@@ -200,7 +200,7 @@
         area="查询结果网格 TC8M 工资批次" note="309 批 I147 整页移植(旧 tdla_cont.jsp/js 亲读)+T2 费用清单链接死面不搬(挂线不存在·指导方裁定)">
         <h4>工资发放 <span style="color:#909399;font-size:12px">工资批次确认可发放→银行报盘→已发放(TC8M 状态机)</span></h4>
       </wb-dsf-tip>
-      <el-form :inline="true" size="small">
+      <el-form :inline="true" size="small" @submit.prevent>
         <el-form-item label="经办日期从">
           <el-date-picker v-model="tdla.q.aae136b" type="date" value-format="YYYY-MM-DD" style="width:130px"/>
         </el-form-item>

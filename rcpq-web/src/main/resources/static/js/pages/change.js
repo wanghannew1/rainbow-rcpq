@@ -68,7 +68,7 @@
     <div class="page">
       <h4>合同续签(批次 TC90_BP3; 找生效合同 atb90r='3' 带出单位要素)</h4>
       <wb-contract-pick @pick="pickRenew"/>
-      <el-form inline style="margin-top:8px">
+      <el-form inline style="margin-top:8px" @submit.prevent>
         <el-form-item label="身份证"><el-input v-model="renew.aac002" style="width:170px"/></el-form-item>
         <el-form-item label="姓名"><el-input v-model="renew.aac003" style="width:120px"/></el-form-item>
         <el-form-item label="新开始">
@@ -97,7 +97,7 @@
 
       <h4>合同终止(批次 TC90_BP1; 终止日期/工资结束年月, 终止原因固定 09-职工个人原因)</h4>
       <wb-contract-pick @pick="pickTerm"/>
-      <el-form inline style="margin-top:8px">
+      <el-form inline style="margin-top:8px" @submit.prevent>
         <el-form-item label="身份证"><el-input v-model="term.aac002" style="width:170px"/></el-form-item>
         <el-form-item label="姓名"><el-input v-model="term.aac003" style="width:120px"/></el-form-item>
         <el-form-item label="终止日期">

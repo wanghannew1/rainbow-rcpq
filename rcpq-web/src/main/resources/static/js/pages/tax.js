@@ -364,7 +364,7 @@
           </template>
           <template v-if="t.main">
             <h4 style="margin-top:14px">主表查询 ({{ t.label.replace('回盘','') }}主面 · {{ t.main.cols.length }} 列)</h4>
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item :label="t.main.ymLabel">
                 <el-input v-model="mq[t.key].ym" placeholder="6 位, 如 202611" style="width:120px"/>
               </el-form-item>
@@ -399,7 +399,7 @@
         <el-tab-pane v-for="t in baopan" :key="t.key" :name="t.key" :label="t.label">
           <el-alert type="warning" :closable="false" style="margin-bottom:8px"
             title="高危: 生产户头(aaa030&lt;900000)生成报盘=整单元重算该月报盘数据(薪金报盘先清全部报盘行, 含已提交行)。默认仅列隔离户头, 放开需勾选下方高危开关。"/>
-          <el-form inline label-width="100px">
+          <el-form inline label-width="100px" @submit.prevent>
             <el-form-item label="险金户头">
               <el-select v-model="st.head" filterable placeholder="选险金户头(aaa030)" style="width:260px">
                 <el-option v-for="h in heads.filter(x => st.showAll || Number(x.aaa030) >= 900000)"
@@ -438,7 +438,7 @@
         </el-tab-pane>
 
         <el-tab-pane name="j" label="比对确认">
-          <el-form inline label-width="90px">
+          <el-form inline label-width="90px" @submit.prevent>
             <el-form-item label="比对年度">
               <el-input v-model="st.year" placeholder="4 位, 如 2025" style="width:120px"/>
             </el-form-item>
@@ -475,7 +475,7 @@
         </el-tab-pane>
 
         <el-tab-pane name="m" label="补退费查询">
-          <el-form inline label-width="90px">
+          <el-form inline label-width="90px" @submit.prevent>
             <el-form-item label="年度">
               <el-input v-model="st.year" placeholder="4 位" style="width:120px"/>
             </el-form-item>

@@ -183,7 +183,7 @@
   WB.pages.yue = {
     template: `
     <div class="page">
-      <el-form inline>
+      <el-form inline @submit.prevent>
         <el-form-item label="险种">
           <el-select v-model="rp.kind" style="width:110px" @change="rows = []; detailRows = []">
             <el-option v-for="l in LINES" :key="l.key" :value="l.key" :label="l.label"/>

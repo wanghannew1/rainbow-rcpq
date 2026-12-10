@@ -155,7 +155,7 @@
     },
     template: `
     <div class="page">
-      <el-form inline>
+      <el-form inline @submit.prevent>
         <el-form-item label="调整年度"><el-input v-model="rp.aae001" style="width:90px"/></el-form-item>
         <el-form-item label="户头">
           <el-select v-model="rp.aaa030" filterable clearable style="width:240px" placeholder="AAA030 户头">
@@ -171,7 +171,7 @@
       </el-form>
       <el-tabs v-model="tab">
         <el-tab-pane label="核对 / 确认×4" name="hd">
-          <el-form inline>
+          <el-form inline @submit.prevent>
             <el-form-item label="险种">
               <el-radio-group v-model="rp.line">
                 <el-radio-button v-for="l in LINES" :key="l.key" :value="l.key">{{ l.label }}</el-radio-button>
@@ -207,7 +207,7 @@
         </el-tab-pane>
 
         <el-tab-pane label="基数导入" name="imp">
-          <el-form inline>
+          <el-form inline @submit.prevent>
             <el-form-item label="批次">
               <el-select v-model="imp.ace100" filterable clearable style="width:200px" @change="loadBp">
                 <el-option v-for="b in (imp.batches || [])" :key="b.ace100" :value="b.ace100"
@@ -248,7 +248,7 @@
         </el-tab-pane>
 
         <el-tab-pane label="公积金上下限" name="sx">
-          <el-form inline>
+          <el-form inline @submit.prevent>
             <el-form-item label="结算单元 ATB930"><el-input v-model.number="sx.atb930" style="width:120px"/></el-form-item>
             <el-form-item>
               <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/c 上下限调整 (20)" area="模板" btn="生成模板"
@@ -284,7 +284,7 @@
           </el-table>
 
           <h4>审核台(TC0A)</h4>
-          <el-form inline>
+          <el-form inline @submit.prevent>
             <el-form-item label="调整年月"><el-input v-model.number="sx.aae002" style="width:110px" placeholder="如 202611"/></el-form-item>
             <el-form-item label="审核标识">
               <el-select v-model="sx.aae114" clearable style="width:110px">

@@ -351,7 +351,7 @@
             </wb-dsf-tip>
             <span style="margin-left:8px" v-if="runs[t.key].file">{{ runs[t.key].file.name }}</span>
           </div>
-          <el-form inline v-if="t.needYm || t.uploadYm || t.needSettle" label-width="110px">
+          <el-form inline v-if="t.needYm || t.uploadYm || t.needSettle" label-width="110px" @submit.prevent>
             <el-form-item v-if="t.needYm || t.uploadYm" :label="t.key === 'tc06' ? '异动年月' : '补退年月'">
               <el-input v-model="st.ym" placeholder="6 位, 如 202611" style="width:130px"/>
               <span class="kv" v-if="t.needYm">  该月社保/医保/公积金已回盘确认时, 校验按冻结规则拒绝</span>
@@ -381,7 +381,7 @@
           <!-- tc06 导入查询面(299 池② I122 P7: 旧 tdcaw tab2·doQuery :90-94) -->
           <template v-if="t.key === 'tc06'">
             <h4 style="margin-top:12px">特殊情况查询 (旧 tdcaw tab2 导入查询面 · 23 列)</h4>
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item label="公民身份号码">
                 <el-input v-model="q.tc06.aac002" clearable style="width:160px" @keyup.enter="q06Load(1)"/>
               </el-form-item>
@@ -419,7 +419,7 @@
           <!-- tc05 主面查询(299 池② I120 P6: 旧 tdcbi 主面·doQuery :43-52) -->
           <template v-if="t.key === 'tc05'">
             <h4 style="margin-top:12px">意外险主面查询 (旧 tdcbi 主面 · TC05)</h4>
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item label="费用收取年月">
                 <el-input v-model="q.tc05.aae002" clearable placeholder="6 位" style="width:110px" @keyup.enter="q05Load(1)"/>
               </el-form-item>
@@ -466,7 +466,7 @@
           <!-- tc07 主面查询(299 池② I034 P5: 旧 tddaf 主面·doQuery :26-38) -->
           <template v-if="t.key === 'tc07'">
             <h4 style="margin-top:12px">个人补退主面查询 (旧 tddaf 主面 · TC07 手补数据源)</h4>
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item label="结算年月">
                 <el-input v-model="q.tc07.aae002" clearable placeholder="6 位" style="width:110px" @keyup.enter="q07Load(1)"/>
               </el-form-item>
@@ -517,7 +517,7 @@
       </el-tabs>
       <!-- td04 历史查询弹窗(299 池② I030 P16-P21: 旧 tddx_dialog_query.jsp 七条件·doQuery tddx_dialog_query.js) -->
       <el-dialog v-model="tdx.open" title="历史查询 (旧 tddx 弹窗 · TD04 发放明细)" width="92%" top="4vh">
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="结算单元">
             <el-input v-model="tdx.atb931" clearable style="width:130px" placeholder="名称模糊"/>
           </el-form-item>

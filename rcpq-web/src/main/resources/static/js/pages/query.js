@@ -81,8 +81,11 @@
       fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
     { key: "bb", label: "合同终止或解除申请", page: "员工信息查询 tdbb_cont", note: "V_TC90 全量合同宽视图(旧 tdbb 主网格 v_tc90Store 同款, 152 pin); 页名恢复旧登记(09册裁决①, 原「新增员工信息申请」系同族页名错挂); 网关无 tdbbService 定制路由", sort: "aae036",
       q: "REQ-tdbb_cont-tc90Store-Q", store: "v_tc90Store" },
-    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』tdna 经 12册考据+回执 159 裁判系旧侧活功能(判死翻案), 新前端暂未接、列二阶段统计面候选; 331 批消费面整面已接=统计写键(PRC_结算汇总表·写 TJ0Z3/TJ0Z4)+9 字段钻取弹窗族(旧 9 connect 六函数五弹窗文件七弹窗位·钻取总闸不搬=立档 ⑥② 裁定)", sort: "aae002",
+    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』tdna 经 12册考据+回执 159 裁判系旧侧活功能(判死翻案), 333 批已接独立页签 na; 331 批消费面整面已接=统计写键(PRC_结算汇总表·写 TJ0Z3/TJ0Z4)+9 字段钻取弹窗族(旧 9 connect 六函数五弹窗文件七弹窗位·钻取总闸不搬=立档 ⑥② 裁定)", sort: "aae002",
       q: "REQ-353af68215864109a067b80c718d8225" },
+    { key: "na", label: "提醒事项管理", page: "提醒事项管理 tdna_cont", note: "333 批整面已接=开始计算写键(PRC_WARM_SUGGESTION·写 TJ016 计数行·TdStatCases.kt :697)+8 计数钻取弹窗族(旧 9 connect 中 8 活: 八函数四弹窗文件八弹窗位·页签激活自动算=旧 page_init :21 doTj 自执行照搬·每次激活重算=旧每次页面加载同语义); 八钻取各自空值门照搬(旧 if(!id_atj016X.getValue()) 静默 return=未算不出弹·'0' 串真值可弹空窗=旧同态); 旧回填不按用户过滤缺陷面维持不搬(R287 判词·新侧恒 aae011=本经办人·过滤通路=naQuery 裸 aae011 等值参→tj016Store 元数据增补 aae011 列[旧导出 17 列残缺·物理表 18 列对齐·333 批申报·无增补则参数静默丢弃=全表前 10 行假回填 probe run2 实锚]); 后端 /wb/tdna-drill 8 窗=达龄 OR 嵌套不可平铺 __fx 通路形变申报(律⑬)·v_ab01_tb90_1 PG 缺(禁 DDL)inline join 同形",
+      q: "REQ-02c91bccee684125a20e2b4370dc17a6", store: "tj016Store",
+      fixed: [{ c: "aae011", o: "eq", oper: true }] },
     { key: "dag", label: "险金计算器查询", page: "险金计算器 tddag_cont", sort: "aae036",
       note: "TC01 险金计算结果行(页名按旧登记「险金计算器」更正, 09册裁决②; 原「到账批次查询」系页名错挂); 查询腿活; 结算单元必录门+所属年月预填=旧面前置门族(299 池② I035 P4: 旧 doQuery :37-39 form_1.validate 拦「请校验必录项!」+page_init :5 ksny 预填当前月用户可清; 计算键 PRC_险金计算器=池③/④域未并入)",
       q: "REQ-1ad4d531c0d245dbb60866f367945c03",
@@ -665,6 +668,87 @@
     api.iquery(d.req, q).then(r => { nb.dlg.rows = r.rows || []; nb.dlg.busy = false; })
       .catch(e => { ElMessage.error(e.message); nb.dlg.busy = false; });
   }
+  // ── I001 P3(333 批): tdna 提醒事项管理整面(旧 tdna_cont.js :1-311 亲读) ──
+  const NA_STATS = [ // 8 字段(jsp :65/:71/:89/:95/:101/:117/:123/:129 页面标签 verbatim·与 ds 标签异者从页面·旧 connect :6-7/:11-16 位次; atj0163 折子号余额不足3个月无 connect 无页面字段=孤儿列立档⑥①)
+    { c: "atj016a", zh: "当月协议到期", dlg: "tb90" },
+    { c: "atj016b", zh: "下月协议到期", dlg: "tb901" },
+    { c: "atj0161", zh: "当月合同到期", dlg: "tc901" },
+    { c: "atj016c", zh: "下月合同到期", dlg: "tc902" },
+    { c: "atj0164", zh: "欠费清单", dlg: "tb93" },
+    { c: "atj0162", zh: "当月达龄", dlg: "tc903" },
+    { c: "atj016d", zh: "三个月内达龄", dlg: "tc904" },
+    { c: "atj016f", zh: "半年内达龄", dlg: "tc905" },
+  ];
+  const NA_TC90_COLS = ["aac002", "aac003", "aac004", "aac006", "atc90x", "atb90r", "atc90a", "atc90b", "atc90c", "atc90d", "atc90p", "aaa101", "aaa203", "atc90pa", "aaa111", "aaa603", "atc90w", "aaa121", "aaa503", "aae00b"]; // TC90 弹窗 fixed 2+header 18 命名列(jsp cell verbatim·尾空 cell 省略)
+  const NA_DLG_COLS = { // 四弹窗文件网格列(旧 jsp header cell renderType verbatim)
+    tb90: ["aab004", "atb904", "atb906", "atb907"],
+    tb901: ["aab004", "atb904", "atb906", "atb907"],
+    tc901: NA_TC90_COLS, tc902: NA_TC90_COLS, tc903: NA_TC90_COLS,
+    tc904: NA_TC90_COLS, tc905: NA_TC90_COLS,
+    tb93: ["atb931", "aae002", "atc937", "atb961", "atb962", "atb96z"],
+  };
+  const NA_DLGS = { // 八弹窗位(旧 title verbatim cont js :35/:51/:115/:131/:147/:163/:179/:195)
+    tb90: { title: "单位派遣协议查看" },
+    tb901: { title: "单位派遣协议查看" },
+    tc901: { title: "当月合同到期查看" },
+    tc902: { title: "下月合同到期查看" },
+    tc903: { title: "当月达龄查看" },
+    tc904: { title: "三个月内达龄查看" },
+    tc905: { title: "半年内达龄查看" },
+    tb93: { title: "欠费账期查看" },
+  };
+  const na = reactive({ stats: {}, busy: false,
+    dlg: { open: false, title: "", cols: [], rows: [], busy: false },
+    codes: {} }); // 码表懒装: atb904/aac004/atb90r/atc90a/atc90p/atc90pa/atc90w/aab00e/atb934/atb96z
+  function naTj() { // 旧 doTj(:288-303): PKG_RCPQ_TJ.PRC_WARM_SUGGESTION [aae011+''](:290-292)
+    // →appCode=-1 alert errMsg(:294-298)→成功即 doQuery(:300); 旧无校验门(页无录入件)
+    na.busy = true;
+    api.proc("PKG_RCPQ_TJ.PRC_WARM_SUGGESTION", { prm_aae011: String(api.store.oper.aae011 || "") }) // 具名通路形变申报(旧 lemis.util.getProcedure 位置参 paraIn)
+      .then(() => naQuery()) // :300 成功即 doQuery
+      .catch(e => ElMessage.error(e.message)) // :294-298 errMsg 透出(alert→toast 形制族)
+      .finally(() => { na.busy = false; }); // busy 复位恒行(317 课)
+  }
+  function naQuery() { // 旧 doQuery(:305-311): REQ-02c91bcc tj016Store→id_form 单行回填
+    // R287 判词: 旧回填不按用户过滤(旧 setInteraction 后直 query=全行集·form 绑首行=回填可能
+    // 非本人行=旧缺陷面)维持不搬(I002 总闸先例形)——新侧恒 aae011=本经办人
+    api.iquery("REQ-02c91bccee684125a20e2b4370dc17a6",
+      { store: "tj016Store", aae011: String(api.store.oper.aae011 || ""), page: "1", pageSize: "10" })
+      .then(r => { na.stats = (r.rows || [])[0] || {}; })
+      .catch(e => ElMessage.error(e.message));
+  }
+  function naOpenDlg(dlg) { // 八函数钻取(旧 :29-204): 各自 self-gate if(!id_atj016X.getValue())
+    // 静默 return=未算不出弹照搬(na.stats 值 undefined/null/'' 拦·'0' 串真值可弹空窗=旧同态);
+    // 承载形变申报: 动态列 el-dialog 单壳(旧四弹窗文件四壳)+TC90 弹窗内查询 form/行双击
+    // tdbb 二级详情不搬(旧 dialog 内活件·单333 T1 承载形变制)
+    if (!dlg) return;
+    const fld = NA_STATS.find(f => f.dlg === dlg);
+    const v = na.stats[fld.c];
+    if (v === undefined || v === null || v === "") return; // 旧 getValue() 空静默拦同态
+    const d = dlg === "tc901" ? "tc901" : dlg;
+    na.dlg.title = NA_DLGS[d].title; na.dlg.cols = NA_DLG_COLS[d]; na.dlg.rows = []; na.dlg.open = true;
+    const codesNeed = { tb90: ["ATB904"], tb901: ["ATB904"],
+      tc901: ["AAC004", "ATB90R", "ATC90A", "ATC90P", "ATC90PA", "ATC90W", "AAB00E"],
+      tc902: ["AAC004", "ATB90R", "ATC90A", "ATC90P", "ATC90PA", "ATC90W", "AAB00E"],
+      tc903: ["AAC004", "ATB90R", "ATC90A", "ATC90P", "ATC90PA", "ATC90W", "AAB00E"],
+      tc904: ["AAC004", "ATB90R", "ATC90A", "ATC90P", "ATC90PA", "ATC90W", "AAB00E"],
+      tc905: ["AAC004", "ATB90R", "ATC90A", "ATC90P", "ATC90PA", "ATC90W", "AAB00E"],
+      tb93: ["ATB96Z", "ATB934", "ATC937"] }[d] || [];
+    codesNeed.forEach(cat => { if (!na.codes[cat]) api.codes(cat).then(vv => na.codes[cat] = lxOpts(vv)).catch(() => {}); });
+    na.dlg.busy = true;
+    api.wb("/tdna-drill?kind=" + encodeURIComponent(d)
+      + "&aae011=" + encodeURIComponent(String(api.store.oper.aae011 || ""))
+      + "&isleader=" + encodeURIComponent(String(api.store.oper.isleader || "0")))
+      .then(r => { na.dlg.rows = r || []; na.dlg.busy = false; })
+      .catch(e => { ElMessage.error(e.message); na.dlg.busy = false; });
+  }
+  const NA_CODE_OF = { atb904: "ATB904", aac004: "AAC004", aab00e: "AAB00E", atb90r: "ATB90R",
+    atc90a: "ATC90A", atc90p: "ATC90P", atc90pa: "ATC90PA", atc90w: "ATC90W",
+    atb96z: "ATB96Z", atb962: "ATB934", atc937: "ATC937" }; // 旧弹窗 jsp renderType codelist 绑定 verbatim(atb962 列绑 atb934 码表=tdna_dialog_TB93.jsp :34 原样)
+  function naCell(c, row) { // 码表列转义(blZh 同形); 无码表类原值直显(aae002 费用清单月 lemis_codelist_aae002 PG aa10 零行=码表缺如实申报)
+    const cat = NA_CODE_OF[c];
+    if (cat && na.codes[cat]) return blZh(na.codes[cat], row[c]);
+    return row[c] == null ? "" : String(row[c]);
+  }
   // ── I032 P3(303 批): dab 编辑域整腿(旧 tddab_cont.js :20-:46 亲读) ──
   // 旧形=QS 选人→jsid_form_tc90 表单(bbb001 工资帐号唯一可编辑 jsp:129/:132)→btn_save doSave:
   // validate 门「请校验必录项!」(:32)→isModifiedAndValidate 门(:22 无修改静默不 POST)→
@@ -1240,17 +1324,18 @@
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     if (sub && st.grids[sub]) st.tab = sub; // ?tab=query&sub=hm 深链接
-    load(sub && st.grids[sub] ? sub : "hb"); // 深链接加载链接页签自身(否则空网格: 无 tab-change 事件)
+    if (st.tab === "na") naTj(); // 深链接 na: 旧 page_init :21 doTj 自执行照搬(不走通用 load)
+    else load(sub && st.grids[sub] ? sub : "hb"); // 深链接加载链接页签自身(否则空网格: 无 tab-change 事件)
     nb.ym = curYm(); // 旧 tdnb page_init :6 id_aae002 预置当月(:1 aae002_=当月 yyyyMM)同态
   }
 
   WB.pages.query = {
     template: `
     <div class="page">
-      <el-tabs v-model="st.tab" @tab-change="k=>{ if(!st.grids[k].rows.length) load(k) }">
+      <el-tabs v-model="st.tab" @tab-change="k=>{ if(k==='na') naTj(); else if(!st.grids[k].rows.length) load(k) }">
         <el-tab-pane v-for="t in gridTabs" :key="t.key" :name="t.key" :label="t.label">
           <div class="kv">{{ t.note }}</div>
-          <el-form inline size="small" style="margin:4px 0">
+          <el-form inline size="small" style="margin:4px 0" @submit.prevent>
             <el-form-item v-for="fd in (t.fields || [])" :key="fd.col" :label="fd.label">
               <el-select v-if="fd.kind === 'unit'" v-model="st.grids[t.key].fv[fd.col]" clearable filterable
                          :loading="st.unitsBusy" placeholder="选择结算单元" style="width:240px"
@@ -1449,7 +1534,7 @@
               </el-table-column>
             </el-table>
             <div class="kv" style="margin-top:6px">申请信息(审核类型/审核内容/审核标志/备注 — 全只读=旧 jsp :173/:179/:187/:193 readonly 同形)</div>
-            <el-form inline size="small" style="margin:2px 0">
+            <el-form inline size="small" style="margin:2px 0" @submit.prevent>
               <el-form-item label="审核类型"><el-input :model-value="blZh(bl.codes11, '26')" readonly style="width:160px"/></el-form-item>
               <el-form-item label="审核内容"><el-input :model-value="bl.atb913" readonly style="width:420px"/></el-form-item>
               <el-form-item label="审核标志"><el-input :model-value="blZh(bl.codes12, '2')" readonly style="width:160px"/></el-form-item>
@@ -1476,7 +1561,7 @@
               </wb-dsf-tip>
             </el-form>
             <div class="kv" style="margin-top:2px">结果列表(9 只读统计值=旧 form_2 jsp :76-:134 readonly meta·点击行钻取弹窗)</div>
-            <el-form inline size="small" style="margin:2px 0">
+            <el-form inline size="small" style="margin:2px 0" @submit.prevent>
               <el-form-item v-for="f in NB_STATS" :key="f.c" :label="f.zh">
                 <wb-dsf-tip :menu="'人才派遣管理(提醒事项)'" :page="t.page" area="结果列表"
                   :btn="'钻取·' + f.zh"
@@ -1488,6 +1573,35 @@
                   : '旧 id_view1→view1(tdnb_cont.js:52-67): 弹 tdnb_dialog_tb93.jsp「结算单元列表」(V_AB01_TB90_TB93 全量无条件·tb93 dialog:5·REQ-bfc06df2); 旧守卫 if(!id_view1)(:53)不搬'">
                   <el-input :model-value="nb.stats[f.c] == null ? '' : String(nb.stats[f.c])" readonly
                     style="width:120px;cursor:pointer" @click="nbOpenDlg(f.dlg)"/>
+                </wb-dsf-tip>
+              </el-form-item>
+            </el-form>
+          </div>
+          <!-- na 提醒事项管理整面(333 批 I001 P3·旧 tdna_cont.js :1-311 亲读): 开始计算写键+8 计数钻取 -->
+          <div v-if="t.key === 'na'" style="margin-top:8px">
+            <div class="kv">提醒事项管理 — 进页即自动「开始计算」(旧 page_init :21 doTj 自执行照搬·每次页签激活重算=旧每次页面加载同语义): PRC_WARM_SUGGESTION 按本经办人重建 TJ016 计数行(旧页非纯只读=写键)→回填 8 计数; 8 计数点击钻取(旧 8 活 connect 八函数四弹窗文件; atj0163 折子号余额不足3个月无 connect 无字段=孤儿列立档⑥①; 退休族/开票族 10 死 connect 不搬=立档)</div>
+            <el-form inline size="small" style="margin:4px 0" @submit.prevent>
+              <wb-dsf-tip menu="人才派遣管理(提醒事项)" :page="t.page" area="工具栏" btn="开始计算"
+                note="旧 id_tj→doTj(tdna_cont.js:288-303): PKG_RCPQ_TJ.PRC_WARM_SUGGESTION [aae011+''](:290-292 位置参→新 prm_aae011 具名通路形变申报)→appCode=-1 alert errMsg(:294-298)→成功即 doQuery(:300)=REQ-02c91bcc 单行回填; 后端 warmSuggestion 已移植(TdStatCases.kt :697); 旧页无校验门(无录入件); 进页自动执行=:21 照搬">
+                <el-button size="small" type="primary" :loading="na.busy" @click="naTj()">开 始 计 算</el-button>
+              </wb-dsf-tip>
+              <span style="margin-left:8px;color:#909399;font-size:12px">（计算需要时间，请您耐心等待）</span>
+            </el-form>
+            <div class="kv" style="margin-top:2px">8 只读计数值(旧 jsp :65-:132 readonly meta·页面标签 verbatim·点击钻取弹窗·未算时点击静默不出弹=旧 getValue 空门照搬)</div>
+            <el-form inline size="small" style="margin:2px 0" @submit.prevent>
+              <el-form-item v-for="f in NA_STATS" :key="f.c" :label="f.zh">
+                <wb-dsf-tip :menu="'人才派遣管理(提醒事项)'" :page="t.page" area="结果列表"
+                  :btn="'钻取·' + f.zh"
+                  :note="f.dlg === 'tb90' ? '旧 id_atj016a→viewAtj016a(tdna_cont.js:29-44): 弹 tdna_dialog_TB90.jsp「单位派遣协议查看」(V_AB01_TB90 aae100=1 and atb907<当月末·flag:「9」 不消费=立档; TB90.js initPage 亲读); 空值门(:30-32)照搬'
+                  : f.dlg === 'tb901' ? '旧 id_atj016b→viewAtj016b(tdna_cont.js:45-60): 弹 tdna_dialog_TB901.jsp「单位派遣协议查看」(atb907<下月末 last_day(add_months(sysdate,1))+1=+2月首·与旧 proc 计数窗 +4月首旧侧自身不一致=两处各忠实其源; 空值门(:46-48)照搬'
+                  : f.dlg === 'tc901' ? '旧 id_atj0161→viewAtj0161(tdna_cont.js:109-124): 弹 tdna_dialog_TC90.jsp flag=「1」「当月合同到期查看」(V_TC90 atb90r=3 and atc90d<当月末; TB90.js flag1 con 亲读); 空值门(:110-112)照搬'
+                  : f.dlg === 'tc902' ? '旧 id_atj016c→viewAtj016c(tdna_cont.js:125-140): 弹 tdna_dialog_TC90.jsp flag=「2」「下月合同到期查看」(atc90d<last_day(add_months(sysdate,3))+1=+4月首·与旧计数 atj016c 同式一致·「下月」标签窗宽错位=旧侧形态照搬; :126-128 空值门)'
+                  : f.dlg === 'tc903' ? '旧 id_atj0162→viewAtj0162(tdna_cont.js:141-156): 弹 flag=「3」「当月达龄查看」(atb90r=3 and aae00p in(1,5) and 非干部户 and (男/365>=AAA994 or 女/365>=AAA993)·AA99 服务端读; :142-144 空值门)'
+                  : f.dlg === 'tc904' ? '旧 id_atj016d→viewAtj016d(tdna_cont.js:157-172): 弹 flag=「4」「三个月内达龄查看」(+3月同日基·旧 leader 支尾括号不平衡 bug 立档⑥⑤不搬=修复面; :158-160 空值门)'
+                  : f.dlg === 'tc905' ? '旧 id_atj016f→viewAtj016f(tdna_cont.js:173-188): 弹 flag=「5」「半年内达龄查看」(+6月同日基·同 flag4 修复面; :174-176 空值门)'
+                  : '旧 id_atj0164→viewAtj0164(tdna_cont.js:189-204): 弹 tdna_dialog_TB93.jsp「欠费账期查看」(V_AB01_TB96 atb96z=「1」·TB93.js flag1 活支; else 死支 flag=「9」 TJ017 子查=死路径不搬立档⑥①; :190-192 空值门)'">
+                  <el-input :model-value="na.stats[f.c] == null ? '' : String(na.stats[f.c])" readonly
+                    style="width:120px;cursor:pointer" @click="naOpenDlg(f.dlg)"/>
                 </wb-dsf-tip>
               </el-form-item>
             </el-form>
@@ -1554,7 +1668,7 @@
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>
           <!-- lx 历史开票记录弹窗(299 池② I142 P6: 旧 tdlx_dialog_view1 整面·view1.jsp 结构) -->
           <el-dialog v-if="t.key === 'lx'" v-model="lxv.open" title="历史开票记录" width="92%" top="4vh" destroy-on-close>
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item label="经办日期从">
                 <el-date-picker v-model="lxv.d1" type="date" value-format="YYYY-MM-DD" style="width:140px"/>
               </el-form-item>
@@ -1602,7 +1716,7 @@
           <!-- 315 批 T4: 开发票申请弹窗(旧 tdlx_dialog.jsp 550×0.85 整面·17 字段 8 明细) -->
           <el-dialog v-if="t.key === 'lx'" v-model="lxFp.open" title="发票信息新增" width="640px" top="6vh"
             destroy-on-close @closed="load('lx')">
-            <el-form label-width="170px" size="small" style="max-width:560px">
+            <el-form label-width="170px" size="small" style="max-width:560px" @submit.prevent>
               <el-form-item label="发票抬头名称(atb99y)"><el-input v-model="lxFp.form.atb99y"/></el-form-item>
               <el-form-item label="借发票/到账发票(atb991)">
                 <wb-dsf-tip menu="人才派遣管理(资金管理)" :page="t.page" area="发票信息新增弹窗" btn="借发票/到账发票"
@@ -1643,7 +1757,7 @@
           </el-dialog>
           <!-- dab 工资账号编辑弹窗(303 批 I032 P3: 旧 tddab QS 选人→表单整页形→弹窗承载形变) -->
           <el-dialog v-if="t.key === 'dab'" v-model="dabEdit.open" :title="dabEdit.isNew ? '工资账号新增' : '工资账号修改'" width="720px" top="5vh" destroy-on-close>
-            <el-form v-if="dabEdit.isNew" inline size="small">
+            <el-form v-if="dabEdit.isNew" inline size="small" @submit.prevent>
               <el-form-item label="检索员工(姓名前缀)">
                 <el-input v-model="dabEdit.q" placeholder="如: 张" style="width:160px" @keyup.enter="dabQSearch"/>
               </el-form-item>
@@ -1660,7 +1774,7 @@
               <el-table-column prop="atb931" label="结算单元" min-width="140" show-overflow-tooltip/>
               <el-table-column prop="bbb001" label="工资帐号" min-width="110"/>
             </el-table>
-            <el-form label-width="170px" size="small">
+            <el-form label-width="170px" size="small" @submit.prevent>
               <el-form-item v-for="c in DAB_FIELDS" :key="c" :label="zh(c) + '(' + c + ')'">
                 <el-input :model-value="dabShow(c)" :disabled="c !== 'bbb001'"
                   @update:model-value="v => dabEdit.row[c] = v"/>
@@ -1711,9 +1825,28 @@
               <el-button size="small" @click="nb.dlg.open = false">关闭</el-button>
             </div>
           </el-dialog>
+          <!-- na 钻取弹窗(333 批 I001 P3: 旧 tdna 八弹窗位统一壳=dialog js 四文件行集同构; 列集 NA_DLG_COLS 逐文件 jsp header verbatim·列头 zh+物理名双行=NB_DLGS 同形) -->
+          <el-dialog v-if="t.key === 'na'" v-model="na.dlg.open" :title="na.dlg.title" width="92%" top="4vh" destroy-on-close>
+            <el-table :data="na.dlg.rows" v-loading="na.dlg.busy" size="small" border height="440" style="margin-top:4px">
+              <el-table-column v-for="c in na.dlg.cols" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+                <template #header>
+                  <div style="line-height:1.15;padding:1px 0">
+                    <div>{{ zh(c) }}</div>
+                    <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                  </div>
+                </template>
+                <template #default="{ row }">
+                  <span>{{ naCell(c, row) }}</span>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <el-button size="small" @click="na.dlg.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
           <!-- df 工资模板维护弹窗(305 批 I023 P3: 旧 tddf_dialog_addAa80.jsp 800×500 整面·仅新增支可达) -->
           <el-dialog v-if="t.key === 'df'" v-model="dfDlg.open" title="工资模板维护" width="800px" top="6vh" destroy-on-close @closed="dfDlgClosed">
-            <el-form label-width="150px" size="small" style="max-width:640px">
+            <el-form label-width="150px" size="small" style="max-width:640px" @submit.prevent>
               <el-form-item label="模板名称(aaa801)">
                 <el-input v-model="dfDlg.row.aaa801" maxlength="50" placeholder="模板名称"/>
               </el-form-item>
@@ -1742,7 +1875,7 @@
             <div v-loading="st.bod.busy" style="max-height:70vh;overflow:auto">
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>结算单元信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in BOD_TB93" :key="fd[0]" :label="fd[1]">
                     <el-input :model-value="boV(st.bod.tb93, fd[0])" disabled style="width:170px"/>
                   </el-form-item>
@@ -1750,7 +1883,7 @@
               </div>
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>员工基本信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in BOD_G1" :key="fd[0]" :label="fd[1]">
                     <el-input v-if="!fd[2]" :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
                     <span v-else style="color:#909399;font-size:12px">旧照片通道不在新平台=占位申报</span>
@@ -1759,7 +1892,7 @@
               </div>
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>合同/协议信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in BOD_G2" :key="fd[0]" :label="fd[1]">
                     <el-input :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
                   </el-form-item>
@@ -1767,7 +1900,7 @@
               </div>
               <div v-if="st.bod.fls3" style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>退休三方协议信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in BOD_G3" :key="fd[0]" :label="fd[1]">
                     <el-input :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
                   </el-form-item>
@@ -1775,7 +1908,7 @@
               </div>
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>社保公积金信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in BOD_G4" :key="fd[0]" :label="fd[1]">
                     <el-input :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
                   </el-form-item>
@@ -1783,7 +1916,7 @@
               </div>
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>工资账号及经办信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in BOD_G5" :key="fd[0]" :label="fd[1]">
                     <el-input :model-value="boV(st.bod.row, fd[0])" disabled style="width:170px"/>
                   </el-form-item>
@@ -1808,7 +1941,7 @@
             <div v-loading="st.jbx.busy" style="max-height:66vh;overflow:auto">
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>基本信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in JBX_G1" :key="fd[0]" :label="fd[1]">
                     <el-input v-if="fd[0] !== 'age'" v-model="st.jbx.form[fd[0]]" :disabled="!!fd[2]" style="width:180px"/>
                     <el-input v-else :model-value="jbxAge" disabled style="width:80px"/>
@@ -1817,7 +1950,7 @@
               </div>
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>学历信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in JBX_G2" :key="fd[0]" :label="fd[1]">
                     <el-input v-model="st.jbx.form[fd[0]]" style="width:180px"/>
                   </el-form-item>
@@ -1825,7 +1958,7 @@
               </div>
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>职业资格信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in JBX_G3" :key="fd[0]" :label="fd[1]">
                     <el-input v-model="st.jbx.form[fd[0]]" style="width:180px"/>
                   </el-form-item>
@@ -1833,7 +1966,7 @@
               </div>
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>用工信息</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in JBX_G4" :key="fd[0]" :label="fd[1]">
                     <el-input v-model="st.jbx.form[fd[0]]" :disabled="!!fd[2]" style="width:180px"/>
                   </el-form-item>
@@ -1853,7 +1986,7 @@
             <div v-loading="st.mod1.busy">
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>变更前(TC90 现值)</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item label="公民身份号码(变更前)"><el-input :model-value="st.mod1.form.aac002" disabled style="width:220px"/></el-form-item>
                   <el-form-item label="性别(变更前)"><el-input :model-value="st.mod1.form.aac004" disabled style="width:100px"/></el-form-item>
                   <el-form-item label="姓名(变更前)"><el-input :model-value="st.mod1.form.aac003" disabled style="width:140px"/></el-form-item>
@@ -1861,7 +1994,7 @@
               </div>
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>变更后(审核申请)</b>
-                <el-form inline size="small" style="margin-top:6px">
+                <el-form inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item label="公民身份号码(变更后)">
                     <el-input v-model="st.mod1.form.aac002_" style="width:220px" @blur="mod1IdBlur"/>
                   </el-form-item>
@@ -1870,7 +2003,7 @@
                     <el-input v-model="st.mod1.form.aac003_" style="width:140px" @change="mod1NameChange"/>
                   </el-form-item>
                 </el-form>
-                <el-form inline size="small">
+                <el-form inline size="small" @submit.prevent>
                   <el-form-item label="审核类型"><el-input model-value="25-员工基本信息审核" disabled style="width:170px"/></el-form-item>
                   <el-form-item label="审核标志"><el-input model-value="1-未审核" disabled style="width:120px"/></el-form-item>
                   <el-form-item label="审核内容"><el-input v-model="st.mod1.atb913" type="textarea" :rows="2" style="width:420px"/></el-form-item>
@@ -1890,7 +2023,7 @@
             <div v-loading="st.htb.busy" style="max-height:66vh;overflow:auto">
               <div v-for="g in HTB_GROUPS" :key="g.t" style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>{{ g.t }}</b>
-                <el-form v-for="(rw, ri) in g.rows" :key="ri" inline size="small" style="margin-top:6px">
+                <el-form v-for="(rw, ri) in g.rows" :key="ri" inline size="small" style="margin-top:6px" @submit.prevent>
                   <el-form-item v-for="fd in rw" :key="fd[0]" :label="fd[1] || zh(fd[0])">
                     <el-input v-if="fd[2] === 'edit'" v-model="st.htb.atb913" type="textarea" :rows="2" style="width:420px"/>
                     <el-input v-else v-model="st.htb.form[fd[0]]" :disabled="!!fd[2] || (!st.htb.leader && HTB_LEADER_OFF.includes(fd[0]))" style="width:180px"/>
@@ -1909,7 +2042,7 @@
         </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
           <div class="kv">azba/azbb/azbd 同族一次表单化(桥单 104): 个人基本信息变更 changeJbxx→AC01/TC90/TC90_LIST 留痕; 查询后编辑三个常用字段保存</div>
-          <el-form inline style="margin-top:8px">
+          <el-form inline style="margin-top:8px" @submit.prevent>
             <el-form-item label="检索">
               <el-select v-model="azba.field" style="width:110px">
                 <el-option value="aac003" label="姓名"/>
@@ -1919,7 +2052,7 @@
               <el-button type="primary" size="small" :loading="azba.busy" @click="azbaSearch">查询</el-button>
             </el-form-item>
           </el-form>
-          <el-form v-if="azba.row" label-width="110px" style="max-width:640px">
+          <el-form v-if="azba.row" label-width="110px" style="max-width:640px" @submit.prevent>
             <el-form-item label="姓名"><el-input v-model="azba.row.aac003" disabled/></el-form-item>
             <el-form-item label="身份证"><el-input v-model="azba.row.aac002" disabled/></el-form-item>
             <el-form-item label="联系电话"><el-input v-model="azba.row.aae005" placeholder="aae005"/></el-form-item>
@@ -1940,7 +2073,7 @@
           <div v-else class="kv">先检索并载入员工行</div>
         </el-tab-pane>
       </el-tabs>
-      <div class="kv">未接线名单(079+081, 152 更新·309 tdla 摘☠已接整页): td/h/ab 保险统计☠ + 财务域 8 页☠(tdla 工资发放〔309 已接整页·tdla.js·摘☠〕/tdlc 可发确认/tdld·tdls 到账/tdlt 垫付申请/tdlu 发票申请单位/tdlw 欠费核销/tdlz 垫付审核——卷45 BROKEN)+tdba 新增申请☠+tdna 提醒管理⚠待接非死件(查询腿路由在册 REQ-02c91bcc 可即挂, 实弹 22 行; 判死翻案见回执 159)+td/f 全段无 cont.jsp; tdhq 用途待考维持; 需后端 9 proc(增减确认/过月族)=死候选证据随 079 回执; tdil/tdim/tdiq/tdis/tdic/tdiu/tdhz 七页签原「无码/待考」甄别经 09册回源定谳在册可路由, 152 波已接线(上方七页签)</div>
+      <div class="kv">未接线名单(079+081, 152 更新·309 tdla 摘☠已接整页): td/h/ab 保险统计☠ + 财务域 8 页☠(tdla 工资发放〔309 已接整页·tdla.js·摘☠〕/tdlc 可发确认/tdld·tdls 到账/tdlt 垫付申请/tdlu 发票申请单位/tdlw 欠费核销/tdlz 垫付审核——卷45 BROKEN)+tdba 新增申请☠+tdna 提醒管理已接(333 批整面=na 页签·判死翻案见回执 159)+td/f 全段无 cont.jsp; tdhq 用途待考维持; 需后端 9 proc(增减确认/过月族)=死候选证据随 079 回执; tdil/tdim/tdiq/tdis/tdic/tdiu/tdhz 七页签原「无码/待考」甄别经 09册回源定谳在册可路由, 152 波已接线(上方七页签)</div>
     </div>`,
     setup() {
       onMounted(onMountedAll);
@@ -1949,6 +2082,7 @@
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
         fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,
         nb, NB_STATS, nbTj, nbReset, nbOpenDlg,
+        na, NA_STATS, naTj, naOpenDlg, naCell,
         dfd, dfDlg, dfdLoad, dfdRowClick, dfdAdd, dfdSave, dfdDel, dfdAaa902, dfdDirty,
         dfDlgOpen, dfDlgSave, dfDlgClosed, dfFmt, onGridSel,
         onDbl, boDetOpen, boV, BOD_TB93, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5,

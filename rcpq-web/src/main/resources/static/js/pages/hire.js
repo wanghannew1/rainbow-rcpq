@@ -144,7 +144,7 @@
         </el-form-item>
       </el-form>
       <h4>② 合同要素</h4>
-      <el-form label-width="130px" size="default">
+      <el-form label-width="130px" size="default" @submit.prevent>
         <el-row :gutter="8">
           <el-col :span="8"><el-form-item label="身份证 AAC002"><el-input v-model="hire.aac002" maxlength="18" placeholder="18 位"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="姓名 AAC003"><el-input v-model="hire.aac003" maxlength="60"/></el-form-item></el-col>

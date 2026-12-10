@@ -199907,6 +199907,15 @@
     "precision": 8,
     "scale": 0,
     "jdbcType": 2
+   },
+   {
+    "name": "aae011",
+    "label": "经办人",
+    "nullable": true,
+    "primaryKey": false,
+    "precision": 20,
+    "scale": 0,
+    "jdbcType": 12
    }
   ]
  },

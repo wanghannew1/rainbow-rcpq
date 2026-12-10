@@ -143,7 +143,7 @@
       </div>
 
       <h4>医保异议同步(tdcad: TC9W1 回盘结果 → 异议行/参保状态)</h4>
-      <el-form inline>
+      <el-form inline @submit.prevent>
         <el-form-item label="年月"><el-input v-model="rp.syncAae002" style="width:100px"/></el-form-item>
         <el-form-item label="户头">
           <el-select v-model="rp.syncAaa030" filterable clearable style="width:220px" placeholder="AAA030">

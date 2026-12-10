@@ -297,7 +297,7 @@
     template: `
     <div class="page">
       <h4>银行到账(工行模板: 日期/户名/金额)</h4>
-      <el-form inline>
+      <el-form inline @submit.prevent>
         <el-form-item label="到账日期">
           <el-date-picker v-model="arr.abp001" type="date" value-format="YYYY-MM-DD"
                           style="width:140px"/></el-form-item>
@@ -367,7 +367,7 @@
       </el-table>
 
       <h4>发票(抬头/服务费金额; 固定借发票+普票+人事代理服务费)</h4>
-      <el-form inline>
+      <el-form inline @submit.prevent>
         <el-form-item label="发票抬头"><el-input v-model="inv.invTitle" style="width:220px"/></el-form-item>
         <el-form-item label="服务费金额">
           <el-input-number v-model="inv.abp004" :min="0" :precision="2" :controls="false"
@@ -389,7 +389,7 @@
       </el-table>
 
       <h4>到账认领 (旧 td/l/d 到账(个人转账确认) 工作台化)</h4>
-      <el-form inline>
+      <el-form inline @submit.prevent>
         <el-form-item label="员工">
           <el-input v-model="cl.kw" placeholder="身份证号或姓名" style="width:180px" @keyup.enter="searchEmp"/>
         </el-form-item>
@@ -438,7 +438,7 @@
       <pre class="log" v-if="cl.log">{{ cl.log }}</pre>
 
       <h4>最近到账 (TB97·本经办人·I139 P20 条件件)</h4>
-      <el-form inline size="small">
+      <el-form inline size="small" @submit.prevent>
         <!-- 单299 池② I139 P20: tdly doQuery 条件件(aae036_b/aae036_e/aab004 rlike 前缀) -->
         <el-form-item label="经办日期从"><el-date-picker v-model="aq.d1" type="date" value-format="YYYY-MM-DD" style="width:120px"/></el-form-item>
         <el-form-item label="至"><el-date-picker v-model="aq.d2" type="date" value-format="YYYY-MM-DD" style="width:120px"/></el-form-item>

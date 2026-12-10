@@ -16,7 +16,7 @@
   WB.pages.calc = {
     template: `
     <div class="page">
-      <el-form inline>
+      <el-form inline @submit.prevent>
         <el-form-item label="合同号 ATC900"><el-input v-model="calc.atc900" style="width:140px"/></el-form-item>
         <el-form-item label="所属年月">
           <el-date-picker v-model="calc.aae002" type="month" value-format="YYYYMM"

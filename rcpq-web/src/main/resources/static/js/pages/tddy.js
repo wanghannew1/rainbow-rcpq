@@ -117,7 +117,7 @@
         area="主面 V_TD04_TB93 聚合(TD04×TB93)" note="319 批 I031 整页移植(旧 tddy_cont.jsp/js+dialog 亲读·REQ-2d62dd84·P5 确认键=P2 行位维持 special.js 先行行)">
         <h4>经济补偿金清单 <span style="color:#909399;font-size:12px">结算单元月度聚合·发放明细导出→费用清单弹窗(efe54027 报表)</span></h4>
       </wb-dsf-tip>
-      <el-form :inline="true" size="small">
+      <el-form :inline="true" size="small" @submit.prevent>
         <el-form-item label="结算单元名称">
           <el-input v-model="tddy.q.atb931" clearable style="width:200px" placeholder="包含匹配"/>
         </el-form-item>

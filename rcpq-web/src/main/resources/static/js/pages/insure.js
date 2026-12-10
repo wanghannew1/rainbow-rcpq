@@ -66,7 +66,7 @@
     <div class="page">
       <el-alert type="info" :closable="false" style="margin-bottom:8px"
         title="TC90 在同步集合: 停保/变更对存量行=「退役后启用」语义(变更另发新合同, 旧合同 ATB90R='5'); 补收基数按年分段写 TC08(重跑幂等)"/>
-      <el-form inline>
+      <el-form inline @submit.prevent>
         <el-form-item label="员工(姓名/身份证/合同号)">
           <el-input v-model="rp.q" style="width:220px" @keyup.enter="search"/>
         </el-form-item>
@@ -86,7 +86,7 @@
 
       <div v-if="rp.cur" style="margin-top:10px">
         <h4>选中: {{ rp.cur.aac003 }} · 合同 {{ rp.cur.atc900 }}</h4>
-        <el-form inline>
+        <el-form inline @submit.prevent>
           <el-form-item label="社保停保年月"><el-input v-model="rp.ym204" placeholder="如 202610" style="width:110px"/></el-form-item>
           <el-form-item>
             <wb-dsf-tip menu="员工管理" page="td/i/t 社保退休停保" area="停保" btn="执行"
@@ -102,7 +102,7 @@
             </wb-dsf-tip>
           </el-form-item>
         </el-form>
-        <el-form inline>
+        <el-form inline @submit.prevent>
           <el-form-item label="补收年月"><el-input v-model="rp.bsAae002" placeholder="如 202511" style="width:110px"/></el-form-item>
           <el-form-item>
             <wb-dsf-tip menu="员工管理 · 保险补收基数" page="td/b/r 补收基数 (48)" area="个人补收" btn="生成"

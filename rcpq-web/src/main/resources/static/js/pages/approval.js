@@ -827,7 +827,7 @@
               <el-table-column v-for="c in p.g.cols" :key="c" :prop="c" :label="c" min-width="90"/>
             </el-table>
             <wb-pager :page="st.grids[k][p.idx].page" :page-size="st.grids[k][p.idx].pageSize" :total="st.grids[k][p.idx].total" @change="(p2, s2) => loadG(k, p2, s2, p.idx)"/>
-            <el-form inline size="small" v-if="!cfg.readOnly" style="margin-top:6px">
+            <el-form inline size="small" v-if="!cfg.readOnly" style="margin-top:6px" @submit.prevent>
               <el-form-item v-for="c in p.g.cols" :key="c" :label="c">
                 <el-input v-model="st.grids[k][p.idx].form[c]" style="width:110px"/>
               </el-form-item>
@@ -903,7 +903,7 @@
         </el-tab-pane>
 
         <el-tab-pane name="azaa" label="单位维护">
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="单位名称"><el-input v-model="st.az.q.aab004__like" style="width:140px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="查询"
               note="GET REQ-azaa_cont-ab01Store-query (AB01)">
@@ -914,7 +914,7 @@
             <el-table-column v-for="c in ['aab001','aab004','aab00a','aab019','aae005','aab998']" :key="c" :prop="c" :label="c" min-width="100"/>
           </el-table>
             <wb-pager :page="st.az.page" :page-size="st.az.pageSize" :total="st.az.total" @change="(p, s) => loadAz(p, s)"/>
-          <el-form inline size="small" style="margin-top:6px">
+          <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <el-form-item v-for="c in AZCOLS" :key="c" :label="c"><el-input v-model="st.az.form[c]" style="width:110px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="保存"
               note="REQ-azaa_cont-ab01Store-Update→azaaService.update→saveUnitTree(调 PRC_CREATE_CHILD 族)">
@@ -934,7 +934,7 @@
                       @current-change="r=>{st.az.c.sel=r; st.az.c.form={}; ['aab071','aac003','aab072','aab078'].forEach(c=>st.az.c.form[c]=r&&r[c]!=null?String(r[c]):'')}">
               <el-table-column v-for="c in ['id','aab004','aab071','aac003','aab072','aab078']" :key="c" :prop="c" :label="c" min-width="80"/>
             </el-table>
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item v-for="c in ['aab071','aac003','aab072','aab078']" :key="c" :label="c">
                 <el-input v-model="st.az.c.form[c]" style="width:120px"/></el-form-item>
               <el-button type="success" @click="saveContact">保存</el-button>
@@ -943,7 +943,7 @@
         </el-tab-pane>
 
         <el-tab-pane name="azab" label="单位变更">
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="单位名称"><el-input v-model="st.azab.q.aab004__like" style="width:140px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息变更" page="az/a/b azab_cont" area="单位基本信息变更" btn="查询"
               note="GET REQ-azab_cont-ab01Store-query">
@@ -954,7 +954,7 @@
             <el-table-column v-for="c in ['aab001','aab004','aab00a','aab998','aae005']" :key="c" :prop="c" :label="c" min-width="100"/>
           </el-table>
             <wb-pager :page="st.azab.page" :page-size="st.azab.pageSize" :total="st.azab.total" @change="(p, s) => loadAzab(p, s)"/>
-          <el-form inline size="small" style="margin-top:6px">
+          <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <el-form-item v-for="c in AZCOLS" :key="c" :label="c"><el-input v-model="st.azab.form[c]" style="width:110px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息变更" page="az/a/b azab_cont" area="单位基本信息变更" btn="保存"
               note="REQ-azab_cont-ab01Store-save→azabService.update→PRC_单位基本信息变更(auditUnitUpdate)">
@@ -964,7 +964,7 @@
         </el-tab-pane>
 
         <el-tab-pane name="azad" label="单位查询">
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="单位名称"><el-input v-model="st.azad.q.aab004__like" style="width:140px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="查询"
               note="只读: GET REQ-azad_cont-ab01Store-Query (ab01Store_QueryList)">
@@ -990,10 +990,10 @@
             <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90a','atb90r','aae100']" :key="c" :prop="c" :label="c" min-width="90"/>
           </el-table>
             <wb-pager :page="st.tdaa.page" :page-size="st.tdaa.pageSize" :total="st.tdaa.total" @change="(p, s) => loadTdaa(p, s)"/>
-          <el-form inline size="small" style="margin-top:6px">
+          <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <el-form-item v-for="c in TB90COLS" :key="c" :label="c"><el-input v-model="st.tdaa.form[c]" style="width:100px"/></el-form-item>
           </el-form>
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="审核类型"><el-input v-model="st.tdaa.au.atb911" style="width:60px"/></el-form-item>
             <el-form-item label="审核标志"><el-input v-model="st.tdaa.au.atb912" style="width:60px"/></el-form-item>
             <el-form-item label="审核内容"><el-input v-model="st.tdaa.au.atb913" style="width:220px"/></el-form-item>
@@ -1015,7 +1015,7 @@
             <el-table :data="st.tdaa.tb93.rows" size="small" border max-height="220" highlight-current-row @current-change="pickTb93">
               <el-table-column v-for="c in ['atb930','atb931','atb900','bbb002','atb932']" :key="c" :prop="c" :label="c" min-width="90"/>
             </el-table>
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item v-for="c in ['atb931','atb900','bbb002','atb932','atb933']" :key="c" :label="c">
                 <el-input v-model="st.tdaa.tb93.form[c]" style="width:120px"/></el-form-item>
               <el-button type="success" @click="saveTb93">保存</el-button>
@@ -1028,7 +1028,7 @@
         </el-tab-pane>
 
         <el-tab-pane name="tdab" label="协议续签/中止">
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="单位名称"><el-input v-model="st.tdab.q.aab004__like" style="width:140px" @keyup.enter="loadTdab()"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_cont" area="单位派遣协议信息" btn="查询"
               note="GET REQ-tdab_cont-tb90Store-Q (atb90p='1' and atb90r='3' 预置 verbatim, 271 补条件行)">
@@ -1056,7 +1056,7 @@
           </el-table>
             <wb-pager :page="st.tdab.page" :page-size="st.tdab.pageSize" :total="st.tdab.total" @change="(p, s) => loadTdab(p, s)"/>
           <el-dialog title="续签申请 (xq)" v-model="st.tdab.xq.open" width="640px">
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item v-for="c in ['atb903','atb904','atb905','atb906','atb907','atb90a','atb90w']" :key="c" :label="c">
                 <el-input v-model="st.tdab.xq.form[c]" style="width:110px"/></el-form-item>
               <!-- 271 #16 ⑧': atb90y/atb90aa 联动件(旧 tdbb dialog doChangeAtb90y :202-214:
@@ -1078,7 +1078,7 @@
             </el-form>
           </el-dialog>
           <el-dialog title="终/中止申请 (zz)" v-model="st.tdab.zz.open" width="560px">
-            <el-form inline size="small">
+            <el-form inline size="small" @submit.prevent>
               <el-form-item label="atb90u 解除日期"><el-input v-model="st.tdab.zz.form.atb90u" style="width:140px"/></el-form-item>
               <el-form-item label="atb90v 解除原因"><el-input v-model="st.tdab.zz.form.atb90v" style="width:220px"/></el-form-item>
               <el-button type="primary" @click="tdbTerminate">提交到审核</el-button>
@@ -1097,7 +1097,7 @@
             <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r']" :key="c" :prop="c" :label="c" min-width="90"/>
           </el-table>
             <wb-pager :page="st.tdac.page" :page-size="st.tdac.pageSize" :total="st.tdac.total" @change="(p, s) => loadTdac(p, s)"/>
-          <el-form inline size="small" style="margin-top:6px">
+          <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <el-form-item v-for="c in TB92CHG" :key="c" :label="c"><el-input v-model="st.tdac.form[c]" style="width:120px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息变更申请" page="td/a/c tdac_cont" area="变更信息(3)" btn="提交到审核"
               note="REQ-tdac_cont-tb92Store-Save (TB92 变更落库通道); AB01 组别 HQL 门在过程内">
@@ -1119,7 +1119,7 @@
 
       <!-- ═══ 单313 弹窗域族四弹窗(I016 tdgb/I017 tdgc/I018 tdgg/I019 tdgh·旧 DialogUtil→el-dialog 承载形变) ═══ -->
       <el-dialog :title="st.gbd.flag === 'M' ? '社保参数修改' : '新增社保参数'" v-model="st.gbd.open" width="860px" top="6vh" destroy-on-close>
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="参数项目">
             <el-select v-model="st.gbd.form.aaa941" filterable style="width:200px" @change="gbXmChange()">
               <el-option v-for="o in opts('AAA941')" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
@@ -1159,7 +1159,7 @@
       </el-dialog>
 
       <el-dialog :title="st.gcd.flag === 'M' ? '社保报减异动期修改' : '新增社保报减异动期'" v-model="st.gcd.open" width="640px" top="8vh" destroy-on-close>
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="属地">
             <el-select v-model="st.gcd.form.aaa100" filterable remote :remote-method="kw => { st.gcd.kw = kw; regionOpts(st.gcd, null); }"
                        style="width:260px" @change="id => regionPick(st.gcd, id)" @focus="regionOpts(st.gcd, null)">
@@ -1178,7 +1178,7 @@
       </el-dialog>
 
       <el-dialog :title="st.ggd.title || '缴费基数区间维护'" v-model="st.ggd.open" width="760px" top="6vh" destroy-on-close>
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="类别">
             <el-input :model-value="(opts('AAA981').find(o => o.v === st.ggd.form.aaa981) || {}).zh || st.ggd.form.aaa981 || ''" disabled style="width:200px"/>
           </el-form-item>
@@ -1191,7 +1191,7 @@
         </el-form>
         <div v-if="['1','3','5'].includes(st.ggd.form.aaa981)" style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
           <b>社保缴费基数区间配置</b>
-          <el-form inline size="small" style="margin-top:6px">
+          <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <el-form-item label="社会平均工资"><el-input v-model="st.ggd.form.aaa982" style="width:140px"/></el-form-item>
             <el-form-item label="最低比例（%）"><el-input v-model="st.ggd.form.aaa983" style="width:120px"/></el-form-item>
             <el-form-item label="最低缴费基数"><el-input v-model="st.ggd.form.aaa985" style="width:140px"/></el-form-item>
@@ -1201,12 +1201,12 @@
         </div>
         <div v-else style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
           <b>公积金缴费基数区间配置</b>
-          <el-form inline size="small" style="margin-top:6px">
+          <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <el-form-item label="最低缴费基数"><el-input v-model="st.ggd.form.aaa985" style="width:160px" @change="ggDoCheck1"/></el-form-item>
             <el-form-item label="最高缴费基数"><el-input v-model="st.ggd.form.aaa986" style="width:160px" @change="ggDoCheck1"/></el-form-item>
           </el-form>
         </div>
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="经办人"><el-input v-model="st.ggd.form.aae019" readonly style="width:120px"/></el-form-item>
           <el-form-item label="经办机构"><el-input v-model="st.ggd.form.aae020" readonly style="width:200px"/></el-form-item>
           <el-form-item label="经办日期"><el-input v-model="st.ggd.form.aae036" readonly style="width:170px"/></el-form-item>
@@ -1218,7 +1218,7 @@
       </el-dialog>
 
       <el-dialog title="最低工资标准新增" v-model="st.ghd.open" width="640px" top="8vh" destroy-on-close>
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="生效时间始">
             <el-date-picker v-model="st.ghd.form.aaa996" type="month" value-format="YYYYMM" format="YYYYMM" placeholder="yyyyMM" style="width:150px"/>
           </el-form-item>

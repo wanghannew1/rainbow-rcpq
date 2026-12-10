@@ -695,7 +695,7 @@
       <el-tabs v-model="st.tab">
       <!-- ============ tdbd 员工信息审核 ============ -->
       <el-tab-pane name="tdbd" label="员工信息审核">
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="审核类型">
             <el-select v-model="st.f.atb911" clearable filterable style="width:160px">
               <el-option v-for="(v,k) in T911D6" :key="k" :value="k" :label="k+' '+v"/>
@@ -774,7 +774,7 @@
           </el-table-column>
         </el-table>
         <wb-pager :page="st.page" :page-size="st.pageSize" :total="st.total" @change="load"/>
-        <el-form inline size="small" style="margin-top:4px">
+        <el-form inline size="small" style="margin-top:4px" @submit.prevent>
           <el-form-item label="审核不通过原因">
             <el-input v-model="st.npReason" style="width:420px" placeholder="批量审核不通过时随 prm_msg 落 TB91.AAE013(旧 form_2 jsid_aac003_1, tdbd_cont.jsp:183)"/>
           </el-form-item>
@@ -784,7 +784,7 @@
 
       <!-- ============ tdad 协议信息审核 ============ -->
       <el-tab-pane name="tdad" label="协议信息审核">
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="审核类型">
             <el-select v-model="st.f2.atb911" clearable style="width:160px">
               <el-option v-for="(v,k) in T911D4" :key="k" :value="k" :label="k+' '+v"/>
@@ -838,7 +838,7 @@
 
       <!-- ============ tdae 审核信息处理 ============ -->
       <el-tab-pane name="tdae" label="审核信息处理">
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="审核标志">
             <el-select v-model="st.f3.atb912" clearable style="width:120px">
               <el-option v-for="(v,k) in T912D2" :key="k" :value="k" :label="k+' '+v"/>
@@ -905,7 +905,7 @@
               <el-descriptions-item v-if="v && v[f] !== undefined && v[f] !== null" :label="f">{{ v[f] }}</el-descriptions-item>
             </template>
           </el-descriptions>
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item v-if="st.dlg.tab==='tdad' || (st.dlg.tab==='tdbd' && (st.dlg.key==='21' || st.dlg.key==='X'))"
                           :label="st.dlg.tab==='tdad' ? '审核结果' : '审核标志'">
               <el-select v-model="st.dlgForm.atb912" style="width:160px">

@@ -1230,7 +1230,7 @@
 
         <!-- ②a' 结算工作窗 (单301 T3·I028 P6/P7/P8/P10/P11/P16/P17+P20·旧 tddd_dialog_compute) -->
         <el-dialog v-model="sw.dlg" title="工资社保结算" width="1400px" top="2vh">
-          <el-form inline size="small" label-width="110px">
+          <el-form inline size="small" label-width="110px" @submit.prevent>
             <el-form-item label="结算单元名称"><el-input v-model="sw.form.atb931" disabled style="width:160px"/></el-form-item>
             <el-form-item label="单位名称"><el-input v-model="sw.form.aab004" disabled style="width:180px"/></el-form-item>
             <el-form-item label="单位编号"><el-input v-model="sw.form.aab00a" disabled style="width:120px"/></el-form-item>
@@ -1330,7 +1330,7 @@
 
         <!-- ②a'-1 工资详细信息窗 (I028 P11·旧 tddd_dialog_view5: 64 可编辑+9 只读 form) -->
         <el-dialog v-model="sw.v5.dlg" title="工资详细信息" width="1180px" top="3vh">
-          <el-form inline size="small" label-width="130px">
+          <el-form inline size="small" label-width="130px" @submit.prevent>
             <el-form-item v-for="(f, i) in V5_FIELDS" :key="f.k + i" :label="f.l">
               <el-input v-model="sw.v5.row[f.k]" :disabled="!!f.ro" style="width:130px"/>
             </el-form-item>
@@ -1373,7 +1373,7 @@
 
         <!-- ②a'-3 保险补差明细窗 (I028 P17·旧 tddd_dialog_view2: tc07Store 21 列+五键) -->
         <el-dialog v-model="sw.v2.dlg" title="保险补差明细" width="1300px" top="3vh">
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="姓名"><el-input v-model="sw.v2.q.aac003" style="width:110px"/></el-form-item>
             <el-form-item label="公民身份号码"><el-input v-model="sw.v2.q.aac002" style="width:150px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算(弹窗)" page="td/d/d tddd_dialog_view2" area="保险补差明细" btn="查询"
@@ -1460,7 +1460,7 @@
 
         <!-- ②c' 只读明细双窗 (单299 池② I028 P18/P19·旧 tddd_dialog_view3/view4 纯只读) -->
         <el-dialog v-model="vw.dlg" :title="vw.kind === 'v3' ? '保险补缴明细' : '扣税明细'" width="1080px" top="4vh">
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="姓名"><el-input v-model="vw.q.aac003" style="width:110px"/></el-form-item>
             <el-form-item label="身份证号码"><el-input v-model="vw.q.aac002" style="width:150px"/></el-form-item>
             <el-form-item v-if="vw.kind === 'v4'" label="工资发放年月(起)">
@@ -1488,7 +1488,7 @@
         <el-dialog v-model="flSm.dlg" title="维护费用清单说明" width="640px">
           <el-tabs v-model="flSm.tab">
             <el-tab-pane label="通用配置" name="common">
-              <el-form label-width="110px" size="small">
+              <el-form label-width="110px" size="small" @submit.prevent>
                 <el-form-item label="清单说明一"><el-input v-model="flSm.common.aaa041" style="width:70px"/></el-form-item>
                 <el-form-item label="清单说明二"><el-input v-model="flSm.common.aaa042" style="width:70px"/></el-form-item>
                 <el-form-item>
@@ -1503,7 +1503,7 @@
                     <el-option v-for="s in settleUnits" :key="s.atb930" :value="s" :label="s.atb930 + ' ' + s.atb931"/>
                   </el-select></el-form-item>
               </el-form>
-              <el-form v-if="flSm.unit" label-width="110px" size="small">
+              <el-form v-if="flSm.unit" label-width="110px" size="small" @submit.prevent>
                 <el-form-item label="费用年月"><el-input v-model="flSm.urow.aae001" style="width:90px" disabled/></el-form-item>
                 <el-form-item label="清单说明一"><el-input v-model="flSm.urow.aaa041" style="width:70px"/></el-form-item>
                 <el-form-item label="清单说明二"><el-input v-model="flSm.urow.aaa042" style="width:70px"/></el-form-item>
@@ -1568,7 +1568,7 @@
       </el-tab-pane>
 
       <el-tab-pane name="tddb" label="导出工资名册">
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <!-- I025 P11: form_1 十条件(旧 tddb_cont.jsp :42-102 label verbatim; 码表 5+1 类下拉
                =AAB020/ATB904/ATB90Y/ATB90AA/ATB90T/AAB00E) -->
           <el-form-item label="单位名称"><el-input v-model="tddb.q.aab004__like" style="width:140px"/></el-form-item>
@@ -1649,7 +1649,7 @@
           <div v-if="tddb.unitRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px 16px;margin-bottom:8px;font-size:12px">
             <div v-for="c in TDDB13_COLS" :key="c"><span style="color:#909399">{{ zh(c) }}:</span> {{ tddb.unitRow[c] == null ? "" : tddb.unitRow[c] }}</div>
           </div>
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="工资年月">
               <el-date-picker v-model="tddb.atc931" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
             <el-form-item label="结算年月">
@@ -1687,7 +1687,7 @@
       </el-tab-pane>
 
       <el-tab-pane name="tdix" label="平均工资">
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="结算单元">
             <el-select v-model="tdix.atb930" filterable placeholder="选结算单元" style="width:220px">
               <el-option v-for="s in tdixUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
@@ -1734,7 +1734,7 @@
       </el-tab-pane>
 
       <el-tab-pane name="tddx" label="经济补偿金">
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="合同号"><el-input v-model="tddx.atc900" style="width:110px"/></el-form-item>
           <el-form-item label="结算单元">
             <el-select v-model="tddx.atb930" filterable placeholder="选结算单元" style="width:220px">
@@ -1782,7 +1782,7 @@
             </el-table-column>
         </el-table>
         <wb-pager :page="tddx.page" :page-size="tddx.pageSize" :total="tddx.total" @change="(p, s) => tddxLoad(p, s)"/>
-        <el-form inline size="small" style="margin-top:6px">
+        <el-form inline size="small" style="margin-top:6px" @submit.prevent>
           <el-form-item v-for="c in TD04COLS" :key="c" :label="c"><el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
           <el-form-item v-for="c in (tddx.adding ? TDDX_BACKFILL : [])" :key="'x_'+c" :label="c">
             <el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
@@ -1793,7 +1793,7 @@
         </el-form>
         <!-- 315 批 T2: 检索选合同弹窗(旧 QuickSearch tddx_tc90 承载形变·popup 四列 verbatim) -->
         <el-dialog v-model="tddx.qs.open" title="选择派遣合同" width="720px" top="8vh" destroy-on-close append-to-body>
-          <el-form inline size="small">
+          <el-form inline size="small" @submit.prevent>
             <el-form-item label="检索员工(姓名前缀)">
               <el-input v-model="tddx.qs.q" placeholder="如: 张" style="width:160px" @keyup.enter="tddxQsSearch"/>
             </el-form-item>
@@ -1823,7 +1823,7 @@
       <el-tab-pane name="tddae" label="工资实发">
         <el-alert type="info" :closable="false" style="margin-bottom:10px"
           title="工资实发(td/d/ae·281 批补面+283 批 P5/P8 落定): 生成→核对状态(0 待确认→1 确认可发放→2 已发放)→提交财务→银行报盘/费用清单。旧页死条件三件(工资状态/确认可发放经办日期从/至, div 无 jsid 消费面死)不渲染=死件不继承。"/>
-        <el-form inline size="small">
+        <el-form inline size="small" @submit.prevent>
           <el-form-item label="结算单元名称">
             <el-select v-model="tddae.q.atb930" filterable clearable placeholder="选结算单元" style="width:220px">
               <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
@@ -1856,7 +1856,7 @@
           </el-table-column>
         </el-table>
         <wb-pager :page="tddae.page" :page-size="tddae.pageSize" :total="tddae.total" @change="(p, s) => tddaeLoad(p, s)"/>
-        <el-form inline size="small" style="margin-top:6px">
+        <el-form inline size="small" style="margin-top:6px" @submit.prevent>
           <el-form-item label="工资发放年月"><el-input v-model="tddae.atc8g7" style="width:90px" placeholder="yyyyMM"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›工资实发" page="td/d/ae tddae_cont" area="查询结果" btn="更新工资发放年月"
             note="PKG_费用结算.PRC_更新工资发放年月(旧 cont.js:216-250): TC93 AAE001 连带改写+TC8M ATC8G7(旧 form_2 门「请填写工资发放年月!」)">

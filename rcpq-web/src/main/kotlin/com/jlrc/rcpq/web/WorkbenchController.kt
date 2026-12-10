@@ -339,7 +339,16 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // (旧 tdnb_dialog_tb96.jsp :32/tdnb_dialog_tb97.jsp :29/tdnb_dialog_tb9a.jsp :35
             // codelist lemis_codelist_atb96z/atb976 绑定·PG aa10 在册实拍 ATB96Z 3/ATB976 3 行
             // 2026-12-10·query.js nb 钻取面族)
-            "ATB96Z", "ATB976")
+            "ATB96Z", "ATB976",
+            // 单333 I001 P3 tdna 钻取弹窗 7 族: TB90/TB901 协议类别+TC90 弹窗组别/性别/合同
+            // 状态/合同类别/社保状态/医保状态/公积金状态+TB93 个人交纳现金(现金缴纳方式码表)
+            // (旧 tdna_dialog_TB90.jsp :29/tdna_dialog_TB901.jsp :29 atb904·tdna_dialog_TC90.jsp
+            // :54/:100/:103/:104/:108/:111/:114 aab00e/aac004/atb90r/atc90a/atc90p/atc90pa/atc90w·
+            // tdna_dialog_TB93.jsp :34 atb962 codelist=atb934 绑定·PG aa10 在册实拍 ATB90R 5/
+            // AAC004 2/ATC90A 3/ATC90P 5/ATC90PA 5/ATC90W 5/ATB934 2 行 2026-12-10·
+            // ATB904/AAB00E/ATC937/ATB96Z 已在册直用; aae002 费用清单月码表 lemis_codelist_aae002
+            // PG aa10 零行=码表缺→原值直显如实申报)
+            "ATB90R", "AAC004", "ATC90A", "ATC90P", "ATC90PA", "ATC90W", "ATB934")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
@@ -1110,6 +1119,90 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         if (aaa990 != null) { sql += " AND aaa990<>?"; args.add(aaa990) }
         val n = jdbcTemplate.queryForObject(sql, Long::class.java, *args.toTypedArray()) ?: 0L
         return mapOf("hit" to (n > 0))
+    }
+
+    /** 提醒事项管理 8 钻取窗(单333 T1·I001 P3): 旧 tdna_dialog_TB90/TB901/TC90/TB93.js
+     *  initPage con 逐字 PG 化服务端拼 SQL——达龄 flag3/4/5 OR 嵌套((aac004='1' and 男阈值)
+     *  or (aac004='2' and 女阈值))不可平铺 __fx 表达=通路形变申报(律⑬); v_ab01_tb90_1 视图
+     *  PG 侧缺席(pg_views 实拍, 禁 DDL)→tb901 腿 inline ab01⋈tb90 同形 join(视图列源实拍:
+     *  aab004/atb904/atb906/atb907=t.*·aaz011=a.bae011)。非 leader 支恒 aaz011=? 绑参(旧 JS
+     *  getUserInfo 拼串→绑参同语义防注入); isleader 参数=前端 userStore 透传(旧 isLeader()
+     *  客户端分支同位)。旧锚逐字: TB90.js initPage ` aae100='1'  and atb907<trunc(last_day
+     *  (sysdate)+1)`(flag:'9' 入参 TB90.js 不消费=立档在册); TB901.js 同形
+     *  `last_day(add_months(sysdate,1))+1`=+2月首日——与旧 proc 计数窗 atj016b
+     *  `ADD_MONTHS(SYSDATE,3)`=+4月首日(work/reader_corpus.txt:1900 实文)旧侧自身不一致,
+     *  新侧两处各忠实其源(proc=后端 m4 已 R285 golden·钻取=本端点); TC90.js flag='1'
+     *  `atb90r='3'  and atc90d<trunc(last_day(sysdate)+1)` / flag='2'
+     *  `last_day(add_months(sysdate,3))+1`=+4月首日(与旧计数 atj016c 同式=一致·「下月」
+     *  标签与窗宽错位=旧侧形态照搬); flag='3'/'4'/'5' 达龄 `atb90r='3' and aae00p in('1','5')
+     *  and (instr(aac008,'80')=0 or aac008 is null) and ((aac004='1' and (trunc(d)-aac006)/365
+     *  >=aaa994) or (aac004='2' and …>=aaa993))` — aaa994/aaa993 服务端读 AA99 aaa991='2'
+     *  (旧 JS 顶层 getValueByHql 同源·缺行→阈值 null→恒假=空行集同态); leader 分支尾多 `)`
+     *  括号不平衡 bug(TB90.js flag3/4/5 else 支 `…aaa993+)))`)=立档⑥⑤已裁不搬=修复面如实记;
+     *  instr→position 同语义; Oracle date 减 date=天数→PG ::date 相减同义; /365 Oracle 数除
+     *  →PG /365.0(旧 proc 计数支同形已 R285 核)。TB93.js flag='1' `atb96z='1'`(else 支
+     *  flag='9' TJ017 子查=死路径 viewAtj0168 专用不搬=立档⑥①)。排序 `atc900 desc`(TC90.js
+     *  setOrder verbatim·tb90/tb93 旧无 setOrder→主键 asc 自裁量备案)。列集=各弹窗 jsp 网格
+     *  cell 实文(TB90/TB901 header 4 列; TC90 fixed aac002/aac003+header 18 命名列·尾空 cell
+     *  省略; TB93 6 列), 日期列 to_char YYYY-MM-DD=承载形变(旧 unieap 网格显示形制)。
+     *  读面零写。 */
+    @GetMapping("/tdna-drill")
+    fun tdnaDrill(@RequestParam kind: String, @RequestParam aae011: String,
+                  @RequestParam(required = false) isleader: String?): List<Map<String, Any?>> {
+        val per = if (isleader == "1") "" else " AND aaz011=?"
+        val perArg = if (isleader == "1") arrayOf<Any?>() else arrayOf<Any?>(aae011)
+        // 下月首/次月首/+4月首(旧 trunc(last_day(sysdate+N1))+1 与 last_day(add_months(sysdate,N))+1 两形同值)
+        fun firstOf(offset: Long): String =
+            java.time.YearMonth.now().plusMonths(offset).atDay(1).toString()
+        return when (kind) {
+            "tb90" -> jdbcTemplate.queryForList(
+                """SELECT aab004, atb904, to_char(atb906,'YYYY-MM-DD') AS atb906,
+                    to_char(atb907,'YYYY-MM-DD') AS atb907 FROM v_ab01_tb90
+                   WHERE aae100='1' AND atb907 < ?::date$per ORDER BY atb900""",
+                *arrayOf<Any?>(firstOf(1), *perArg))
+            "tb901" -> {
+                val per1 = if (isleader == "1") "" else " AND a.bae011=?" // leader 无 aaz011 支同构
+                val args1 = if (isleader == "1") arrayOf<Any?>(firstOf(2))
+                            else arrayOf<Any?>(firstOf(2), aae011)
+                jdbcTemplate.queryForList(
+                    """SELECT t.aab004, t.atb904, to_char(t.atb906,'YYYY-MM-DD') AS atb906,
+                        to_char(t.atb907,'YYYY-MM-DD') AS atb907 FROM ab01 a, tb90 t
+                       WHERE a.aab001=t.aab001 AND t.aae100='1' AND t.atb907 < ?::date$per1
+                       ORDER BY t.atb900""", *args1) // v_ab01_tb90_1 缺→inline 同形 join(aaz011=a.bae011 实拍)
+            }
+            "tc901", "tc902", "tc903", "tc904", "tc905" -> {
+                val cols = """aac002, aac003, aac004, to_char(aac006,'YYYY-MM-DD') AS aac006,
+                    atc90x, atb90r, atc90a, to_char(atc90b,'YYYY-MM-DD') AS atc90b,
+                    to_char(atc90c,'YYYY-MM-DD') AS atc90c, to_char(atc90d,'YYYY-MM-DD') AS atc90d,
+                    atc90p, aaa101, aaa203, atc90pa, aaa111, aaa603, atc90w, aaa121, aaa503, aae00b"""
+                val con: String; val args: Array<Any?>
+                if (kind == "tc901" || kind == "tc902") {
+                    con = "atb90r='3' AND atc90d < ?::date$per"
+                    args = arrayOf<Any?>(firstOf(if (kind == "tc901") 1 else 4), *perArg)
+                } else {
+                    val aa99 = jdbcTemplate.queryForList(
+                        "SELECT aaa993, aaa994 FROM aa99 WHERE aaa991='2' LIMIT 1")
+                    if (aa99.isEmpty()) return emptyList() // 旧 getValueByHql null→阈值恒假=空集同态
+                    val m = aa99[0]; val man = m["aaa994"]; val woman = m["aaa993"]
+                    val base = when (kind) { // 旧 trunc(add_months(sysdate,N))=N 月同日
+                        "tc903" -> java.time.LocalDate.now().toString()
+                        "tc904" -> java.time.LocalDate.now().plusMonths(3).toString()
+                        else -> java.time.LocalDate.now().plusMonths(6).toString()
+                    }
+                    con = """atb90r='3' AND aae00p IN ('1','5')
+                        AND (position('80' in aac008)=0 OR aac008 IS NULL)
+                        AND ((aac004='1' AND (?::date - aac006::date)::numeric/365.0 >= ?)
+                          OR (aac004='2' AND (?::date - aac006::date)::numeric/365.0 >= ?))$per"""
+                    args = arrayOf<Any?>(base, man, base, woman, *perArg)
+                }
+                jdbcTemplate.queryForList(
+                    "SELECT $cols FROM v_tc90 WHERE $con ORDER BY atc900 DESC", *args)
+            }
+            "tb93" -> jdbcTemplate.queryForList(
+                """SELECT atb931, aae002, atc937, atb961, atb962, atb96z, atb930
+                    FROM v_ab01_tb96 WHERE atb96z='1'$per ORDER BY atb960""", *perArg)
+            else -> emptyList()
+        }
     }
 
     /** tdbc mod1 前置门(旧 tdbc_cont.js doModify1 :137-:140): TB91 atb911='25' atb912='2'
