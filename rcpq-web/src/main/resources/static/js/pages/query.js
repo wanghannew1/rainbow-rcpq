@@ -51,8 +51,8 @@
       note: "V_AB01_TB90_TB93(用途待考名单); 旧 doQuery 非 leader aaz011=aae011 条件(旧 tdhq_cont.js:33-37)=死条件: V_AB01_TB90_TB93 无 AAZ011 列(Oracle user_tab_columns 299 实拍 work/ddcp299/ora_cols299.log·PG 同), 非 leader 查询在旧侧必 ORA-00904=死路径, 不随迁(299 池② I037 P4 考据勘正, 加过滤=静默丢弃或复刻报错均伪行为)",
       q: "REQ-f819b14cd4534131ac554cc8fe9e9bcb" },
     // ── B7-6 收官波五段 (081) ──
-    { key: "lv", label: "发票管理", page: "财务管理 tdlv_cont", note: "TB99 发票管理面(SERVICE; money.js 导入配套)", sort: "aae036",
-      q: "REQ-9c6f77fe53364b35b8048cedb13bd54a" },
+    { key: "lv", label: "发票管理", page: "财务管理 tdlv_cont", note: "TB99 发票管理面(SERVICE; money.js 导入配套); 三写键整面=323 批 I144 P3(lvAdd/lvMod/lvCon); dstatus>'-1' 硬过滤=旧 doQuery :16 createCondition 第二参逐字(__fx gt 绑参·'-2' 作废行可见保留/'-1' 删除行隔离=323 批 probe 净发现①修复: 081 落地面无此过滤实测 '-1' 行 215 可见→修复后 '-1' 恒隔离同旧)", sort: "aae036",
+      q: "REQ-9c6f77fe53364b35b8048cedb13bd54a", fixed: [{ c: "dstatus", o: "gt", v: "-1" }] },
     { key: "lx", label: "发票申请(个人)", page: "财务管理 tdlx_cont", note: "V_TB97_GR 个人发票申请(旧 tdlx 主网格同款 store; 原 TB99 路由系候选序错位已修); dstatus='1' 预置与旧网格同款默认(152, 用户可清)", sort: "aae036",
       q: "REQ-daf9edafd2b341239366d2873b945c79", store: "v_tb97_grStore_1", preset: { col: "dstatus", val: "1" } },
     { key: "bl", label: "变更结算单元调转", page: "员工信息查询 tdbl_cont", note: "TC90 合同行选人调转(旧 tdbl 主网格 tc90Store_old 同款; 原 TB93 路由系候选序错位已修); 归档路由 tdblService.archiveForTransfer 在网关", sort: "aae036",
@@ -406,6 +406,41 @@
     } catch (e) { ElMessage.error(e.message); }
     lxFp.busy = false;
   }
+  // ── 323 批 T1 (I144 P3·旧 tdlv_cont.js doAdd :65-105/doMod :106-138/doCon :140-172·
+  // 勘A 实录 work/ddcp323/323_kanA_tdlv_src.log) ──
+  // 三键同构形 verbatim: 选中门「请选择一条发票信息！」(:105/:138/:170 全角叹号)→confirm 三文案
+  // (:70/:111/:145)→行写 dstatus+经办六件(aae111←aae011/117←aae017/136←getCurrentDBTime/
+  // 119←aae019/120←aae020/122←aae022 :74-80 同构)→REQ-e192f58b255949fbbe3b318b86102af2
+  // update(:90/:123/:157·type Q method update·stores [tb99Store,tb99Store_1] 候选序首 tb99Store
+  // 显式传=301 恒行)→「保存成功」(:92-94 MessageBox.alert 无标点 verbatim)→doQuery() 刷新;
+  // 取消支 else return 零写面(:96-98 同构)。按钮不绑 loading=旧同形(旧三函数无 busy 形制)。
+  // 选择形制=单选 sel 单行(旧 grid SelectionManager 多选循环=形状差异申报·315 lxFp 先例族);
+  // '-2' 再开具=旧侧缺陷面(不限原状态·二期03卷 :157 亲读·册⑥③不搬注记)→新端开具键前置守卫拦
+  // 「已作废发票不能开具」(新造文案=补强差异申报候裁); 作废/取消开具维持旧不限原状态(忠实)。
+  // 服务端 REQ-e192f58b=通用 LemisBusinessMgrPoJo.update 整行 UPDATE 无状态机门(客户端门=唯一门)。
+  function lvWrite(status, tip) {
+    const sel = st.grids.lv.sel;
+    if (!sel) { ElMessage.error("请选择一条发票信息！"); return; } // 旧 :105/:138/:170 verbatim
+    ElementPlus.ElMessageBox.confirm(tip, "提示", { type: "warning" }).then(() => {
+      const u = api.store.oper;
+      const row = Object.assign({}, sel, { dstatus: status,
+        aae111: u.aae011 || "", aae117: u.aae017 || "", aae136: lxNow(),
+        aae119: u.aae019 || "", aae120: u.aae020 || "", aae122: u.aae022 || "" });
+      api.interaction("REQ-e192f58b255949fbbe3b318b86102af2",
+        { store: "tb99Store", rows: [row], aae011: u.aae011 }).then(() => {
+        ElMessage.success("保存成功"); // 旧 :92-94 无标点 verbatim
+        load("lv");
+      }).catch(e => ElMessage.error(e.message));
+    }).catch(() => {}); // 取消支=旧 else return 零写面
+  }
+  function lvAdd() {
+    const sel = st.grids.lv.sel;
+    if (!sel) { ElMessage.error("请选择一条发票信息！"); return; }
+    if (String(sel.dstatus) === "-2") { ElMessage.error("已作废发票不能开具"); return; } // 缺陷面不搬守卫(申报候裁)
+    lvWrite("1", "请确认是否开具此发票?"); // 旧 :70 verbatim
+  }
+  function lvMod() { lvWrite("-2", "请确认是否作废此发票?"); } // 旧 :111 verbatim·不限原状态忠实
+  function lvCon() { lvWrite("0", "请确认是否取消开具此发票?"); } // 旧 :145 verbatim·不限原状态忠实
   // ── I032 P3(303 批): dab 编辑域整腿(旧 tddab_cont.js :20-:46 亲读) ──
   // 旧形=QS 选人→jsid_form_tc90 表单(bbb001 工资帐号唯一可编辑 jsp:129/:132)→btn_save doSave:
   // validate 门「请校验必录项!」(:32)→isModifiedAndValidate 门(:22 无修改静默不 POST)→
@@ -1019,6 +1054,18 @@
               <el-button type="primary" size="small" :loading="st.grids[t.key].busy" @click="load(t.key)">查询</el-button>
             </wb-dsf-tip>
             <el-button size="small" @click="clearF(t.key)">清条件</el-button>
+            <wb-dsf-tip v-if="t.key === 'lv'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="开具发票"
+              note="旧 btn_add→doAdd(tdlv_cont.js:65-105): 选中门「请选择一条发票信息！」(:105 全角叹号)→confirm「请确认是否开具此发票?」(:70 verbatim)→行写 dstatus='1'+经办六件(aae111←aae011/117←aae017/136←getCurrentDBTime/119←aae019/120←aae020/122←aae022 :74-80)→REQ-e192f58b update(:90)→「保存成功」(:92 无标点 verbatim)→doQuery 刷新; '-2' 再开具=旧侧缺陷面(不限原状态·二期03卷:157·册⑥③不搬注记)→新端前置守卫拦「已作废发票不能开具」(补强差异申报候裁); 单选单行=形状差异(旧多选循环·315 lxFp 先例族)">
+              <el-button size="small" type="primary" @click="lvAdd()">开具发票</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'lv'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="作废发票"
+              note="旧 btn_mod→doMod(tdlv_cont.js:106-138): confirm「请确认是否作废此发票?」(:111 verbatim)→dstatus='-2'(:115)+同经办六件→REQ-e192f58b update(:123)→「保存成功」→doQuery; 作废操作人列族 AAE111/117/136(角色清单 :180-181「作废操作人代码」); 不限原状态=旧同款忠实">
+              <el-button size="small" type="warning" @click="lvMod()">作废发票</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'lv'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="取消开具"
+              note="旧 btn_con→doCon(tdlv_cont.js:140-172): confirm「请确认是否取消开具此发票?」(:145 verbatim)→dstatus='0'(:149)+同经办六件→REQ-e192f58b update(:157)→「保存成功」→doQuery; 不限原状态=旧同款忠实">
+              <el-button size="small" type="danger" @click="lvCon()">取消开具</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'lx'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="历史开票记录"
               note="旧 btn_ls→tdlx_dialog_view1 弹窗(299 池② I142 P6 补面): doQuery :16-35 非 leader atb99z='2' and aae011=经办人/leader 仅 atb99z='2'; setPageSize(-1)=全量→新分页=形制差异; setOrder aae036 desc; REQ-231acdbd 同号直用; 弹窗 4 键 查询/重置/取消发票申请/关闭; atb99y 旧 like %v% 包含→新前缀=有意差异">
               <el-button size="small" type="warning" @click="lxvOpen()">历史开票记录</el-button>
@@ -1561,7 +1608,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, lxFp, lxFpOpen, lxFpSave, lxOpts, FP_DETAIL, FP_DETAIL_ZH, OPS, onSave, api, zh: WB.zh,
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, lxFp, lxFpOpen, lxFpSave, lxOpts, FP_DETAIL, FP_DETAIL_ZH, OPS, onSave, api, zh: WB.zh, lvAdd, lvMod, lvCon,
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
         fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,
         dfd, dfDlg, dfdLoad, dfdRowClick, dfdAdd, dfdSave, dfdDel, dfdAaa902, dfdDirty,

@@ -61,7 +61,10 @@ open class TB99 {
     var aae117: String? = null
 
     @Column(name = "AAE136")
-    var aae136: LocalDate? = null
+    // 323 净发现②: LocalDate→LocalDateTime 修正(列=timestamp without time zone·实体 LocalDate
+    // 落 midnight 丢时刻=probe323 W1 实锚 '2026-12-10 10:00:00'→'00:00:00'; 旧 getCurrentDBTime()
+    // 全时刻写入·网格作废操作日期列显示面。aae236/aae336 同病同修)
+    var aae136: LocalDateTime? = null
 
     @Column(name = "AAE119")
     var aae119: String? = null
@@ -79,7 +82,7 @@ open class TB99 {
     var aae217: String? = null
 
     @Column(name = "AAE236")
-    var aae236: LocalDate? = null
+    var aae236: LocalDateTime? = null // 323 净发现②同修( timestamp 列 LocalDate 丢时刻)
 
     @Column(name = "AAE219")
     var aae219: String? = null
@@ -100,7 +103,7 @@ open class TB99 {
     var aae317: String? = null
 
     @Column(name = "AAE336")
-    var aae336: LocalDate? = null
+    var aae336: LocalDateTime? = null // 323 净发现②同修( timestamp 列 LocalDate 丢时刻)
 
     @Column(name = "AAE319")
     var aae319: String? = null

@@ -146,7 +146,14 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                 // :174/:178 STR 分支语义)
                 if ((op == "like" || op == "rlike") && isStringType(meta.jdbcType))
                     advConds += "${p["c"]} LIKE ?" to (if (op == "like") "%$v%" else "$v%")
-                else OPS[op]?.let { advConds += "${p["c"]} $it ?" to typedValue(meta, v) }
+                else OPS[op]?.let {
+                    // 323 净发现①引擎面: 字符串列序比较带 COLLATE "C"=Oracle VARCHAR 二进制序逐字
+                    // (旧 createCondition 直拼串全走 BINARY; PG 库 zh_CN.UTF-8 把 '-' 记次级权重,
+                    // '0'>'-1' zh_CN=f/C=t 实证 probe323——tb99 '0' 行 82 在册差)。gt/ge/lt/le 才带
+                    // (eq/in/like 序无关); 非字符串列不带(数值/日期 COLLATE 非法)。
+                    advConds += (if (it in setOf(">", ">=", "<", "<=") && isStringType(meta.jdbcType))
+                        "${p["c"]} COLLATE \"C\" $it ?" else "${p["c"]} $it ?") to typedValue(meta, v)
+                }
             }
         }
         if (advConds.isNotEmpty()) {
@@ -239,7 +246,11 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                     "like" -> if (isStringType(meta.jdbcType)) out += "$col LIKE ?" to listOf<Any>("%$v%")
                     "rlike" -> if (isStringType(meta.jdbcType)) out += "$col LIKE ?" to listOf<Any>("$v%")
                     "nn" -> out += "$col IS NOT NULL" to emptyList<Any>()
-                    else -> ops[op]?.let { out += "$col $it ?" to listOf<Any>(typedValue(meta, v)) }
+                    else -> ops[op]?.let {
+                        // 323 净发现①引擎面(同 adv 支注): 字符串列序比较 COLLATE "C"=Oracle 二进制序
+                        out += (if (it in setOf(">", ">=", "<", "<=") && isStringType(meta.jdbcType))
+                            "$col COLLATE \"C\" $it ?" else "$col $it ?") to listOf<Any>(typedValue(meta, v))
+                    }
                 }
             }
         }
