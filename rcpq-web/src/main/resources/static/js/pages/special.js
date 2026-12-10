@@ -274,6 +274,120 @@
     ], q.tc06, page, size);
   }
   function q06Reset() { q.tc06.aac002 = ""; q.tc06.aac003 = ""; q.tc06.atc061 = ""; q.tc06.aae002 = ""; } // resetForm2 :69-73 仅清不重查
+
+  // ── 355 批 I122 P6: tdcaw tab1「特殊情况登记」表单面(doAdd/doSave/doDel + qs_1/qs_aac002) ──
+  // cont.js 亲读实录 work/ddcp355/355_kanA_tdcaw_src.log【A】段。承载形变申报:
+  // 旧 unieap QuickSearch popup→新面旁置检索键+el-dialog 表格(349 iwQSearch/353 险金户两先例形);
+  // 旧 formtable 6 列网格表单→el-form 平铺。保存置标 atc06z='0'/aae100='1'(doSave :107-108);
+  // 删除=aae100→'0' 逻辑删(doDel :141)=铁律8 原生(旧侧即逻辑删·零列改造零 DDL 零网关拦截
+  // ——tc06Store=LemisBusinessMgrPoJo 通用 POJO update 通道直落, 无专用路由)。
+  // ⑥死组 doCheckBujiao(:83 test(aae001) 死参→blur 即抛 ReferenceError=旧运行态死件)申报不搬
+  // 如实记; btn_import(doImport :27-42)=tab2 导入弹窗不在本批 3 键面(299 批挂账族)。
+  // 门/成功文案 verbatim: doSave else「请校验必录项!」:120 半角叹号(与 353 hac「请校验必录
+  // 项目!」不同·quirk 如实照搬)/成功「保存成功！」:117 全角; doDel NEWMODIFIED 门
+  // 「无可操作数据！」:129; confirm title='提示信息' message='此操作不能回退，是否确认删除
+  // 该条数据?'(:145-147 半角问号实锚); 成功「删除成功！」:143。
+  function lxOpts(arr) { // query.js :383 同形: "01-变更单位"→{v,zh}(codes() 回 item 串数组)
+    return (arr || []).map(it => { const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) }; });
+  }
+  const b06 = reactive({
+    atc060: null, aac001: "", aac002: "", aac003: "", atc061: null, aaa030: null, aaa031: "",
+    aab001: null, aab004: "", atb930: null, atb931: "", atc900: null, atb90s: null,
+    aae002: "", atc062: null, atc063: null, atc064: null, atc065: null, atc066: null, atc067: null,
+    atc06a: "", atc06b: "", atc06c: "", atc06d: "", atc06e: "", atc06f: "",
+    aaa301: null, aaa304: null, aae013: "", isNew: true,
+  });
+  const b06Q1 = reactive({ open: false, kw: "", rows: [], busy: false }); // qs_1 已保存检索
+  const b06Qp = reactive({ open: false, kw: "", rows: [], busy: false }); // qs_aac002 捞人
+  const b06Codes = reactive({}); // 8 族码表(ATC061 7/ATB90S 3/ATC062-066 各 3/ATC067 4·aa10 实拍)
+  ["ATC061", "ATB90S", "ATC062", "ATC063", "ATC064", "ATC065", "ATC066", "ATC067"].forEach(k =>
+    api.codes(k).then(v => b06Codes[k] = lxOpts(v)).catch(() => {}));
+  function b06Reset() { // doAdd :74-78(reset+addRow+bind 空行)+resetForm :80-86 合成=清空表单置新增态
+    Object.assign(b06, {
+      atc060: null, aac001: "", aac002: "", aac003: "", atc061: null, aaa030: null, aaa031: "",
+      aab001: null, aab004: "", atb930: null, atb931: "", atc900: null, atb90s: null,
+      aae002: "", atc062: null, atc063: null, atc064: null, atc065: null, atc066: null, atc067: null,
+      atc06a: "", atc06b: "", atc06c: "", atc06d: "", atc06e: "", atc06f: "",
+      aaa301: null, aaa304: null, aae013: "", isNew: true,
+    });
+  }
+  function b06Q1Search() { // qs_1: QS tc06 sql=(aac002 LIKE or aac003 LIKE) and @value
+    // (QuickSearchConfig.xml :3072-3073 亲读)→__f0/__f1+__join=or; fixed aae100='1'/atc06z='0'
+    // =page_init :9-10 setBindingVars 直拼串→__fx 绑参承接; defaultRowNumber 30=pageSize 30
+    const kw = (b06Q1.kw || "").trim();
+    b06Q1.busy = true;
+    api.iquery("REQ-tdcaw_cont-tc06Store-query", {
+      store: "tc06Store",
+      __fx: JSON.stringify([{ c: "aae100", o: "eq", v: "1" }, { c: "atc06z", o: "eq", v: "0" }]),
+      __f0c: "aac002", __f0o: "like", __f0v: kw, __f1c: "aac003", __f1o: "like", __f1v: kw,
+      __join: "or", pageSize: "30",
+    }).then(r => {
+      b06Q1.rows = r.rows || []; b06Q1.busy = false;
+      if (!b06Q1.rows.length) ElementPlus.ElMessage.warning("未检索到已保存的特殊情况信息"); // 新面承载文案如实申报(353 先例形·非旧文)
+    }).catch(e => { ElementPlus.ElMessage.error(e.message); b06Q1.busy = false; });
+  }
+  function b06Q1Pick(row) { // qsSelect :110-121: setCondition atc060=→REQ-Q→bind row0
+    b06Q1.open = false;
+    api.iquery("REQ-tdcaw_cont-tc06Store-Q", { store: "tc06Store", atc060: String(row.atc060) })
+      .then(r => {
+        const x = (r.rows || [])[0];
+        if (!x) return;
+        b06Reset(); // 旧 resetForm 只清捞人框·Q 回来 bind 覆盖表单=同末态
+        Object.keys(b06).forEach(k => { if (k !== "isNew" && x[k] != null) b06[k] = x[k]; });
+        b06.isNew = false;
+      }).catch(e => ElementPlus.ElMessage.error(e.message));
+  }
+  function b06QpSearch() { // qs_aac002: QS v_tc90_tb90_tb93 sql=(aac002 LIKE or aac003 LIKE)
+    // order by atc900 asc(QuickSearchConfig.xml :3071 实文)→__f0/__f1+__join=or+sort 绑参承接
+    const kw = (b06Qp.kw || "").trim();
+    b06Qp.busy = true;
+    api.iquery("REQ-122962a54ee5478cbbbd24ec79bbafb8", {
+      store: "v_tc90_tb90_tb93Store",
+      __f0c: "aac002", __f0o: "like", __f0v: kw, __f1c: "aac003", __f1o: "like", __f1v: kw,
+      __join: "or", sort: "atc900", order: "asc", pageSize: "30",
+    }).then(r => {
+      b06Qp.rows = r.rows || []; b06Qp.busy = false;
+      if (!b06Qp.rows.length) ElementPlus.ElMessage.warning("未检索到人员信息"); // 新面承载文案如实申报
+    }).catch(e => { ElementPlus.ElMessage.error(e.message); b06Qp.busy = false; });
+  }
+  function b06QpPick(row) { // qsSelectAac002 :46-68: doAdd 清空+十字段带回(逐列 verbatim)
+    b06Qp.open = false;
+    b06Reset(); // doAdd :74-78
+    b06.aac001 = row.aac001; b06.aac003 = row.aac003; b06.aac002 = row.aac002; // :52-54
+    b06.aaa030 = row.aaa030; b06.aaa031 = row.aaa031; b06.atc900 = row.atc900; // :56-58
+    b06.atb930 = row.atb930; b06.atb931 = row.atb931; // :59-60
+    b06.aab001 = row.aab001; b06.aab004 = row.aab004; // :61-62
+  }
+  function b06Save() { // doSave :105-122: validate 必录门→置标→REQ-S 保存
+    if (!b06.aac002 || !b06.aac001 || !b06.atc061 || !b06.aae002) { // nullable:false 四列
+      // (ds.js tc06Store【E】atc060 主键外四件·旧 form_1.validate 组件级→else 支)
+      ElementPlus.ElMessage.warning("请校验必录项!"); return; // :120 半角叹号 verbatim
+    }
+    const row = { __state: b06.isNew ? "new" : "modified" };
+    ["aac001", "aac002", "aac003", "atc061", "aae002", "aaa030", "aaa031", "atc900", "atb930",
+      "atb931", "aab001", "aab004", "atb90s", "atc062", "atc063", "atc064", "atc065", "atc066",
+      "atc067", "atc06a", "atc06b", "atc06c", "atc06d", "atc06e", "atc06f", "aaa301", "aaa304",
+      "aae013"].forEach(k => { const v = b06[k]; row[k] = (v === "" || v == null) ? null : v; });
+    row.atc06z = "0"; row.aae100 = "1"; // :107-108 是否锁定/有效标志
+    if (!b06.isNew) row.atc060 = b06.atc060;
+    api.interaction("REQ-tdcaw_cont-tc06Store-S", { store: "tc06Store", rows: [row] }).then(r => {
+      if (b06.isNew && r.generatedPks && r.generatedPks.length) b06.atc060 = r.generatedPks[0]; // 新行回填主键(服务端 SEQ_TC06_ATC060 发号)
+      ElementPlus.ElMessage.success("保存成功！"); // :117 全角 verbatim
+    }).catch(e => ElementPlus.ElMessage.error(e.message));
+  }
+  function b06Del() { // doDel :125-147: NEWMODIFIED 门→confirm→aae100='0' 逻辑删→REQ-S
+    if (b06.isNew) { ElementPlus.ElMessage.warning("无可操作数据！"); return; } // :129 verbatim
+    ElementPlus.ElMessageBox.confirm("此操作不能回退，是否确认删除该条数据?", "提示信息", {
+      confirmButtonText: "确定", cancelButtonText: "取消", type: "warning",
+    }).then(() => {
+      api.interaction("REQ-tdcaw_cont-tc06Store-S", { store: "tc06Store", rows: [
+        { __state: "modified", atc060: b06.atc060, aae100: "0" }, // :141 旧=置'0' 后整行 save→新=部分列 UPDATE 只动 aae100 同末态(表单未动·等价申报)
+      ] }).then(() => {
+        ElementPlus.ElMessage.success("删除成功！"); // :143 verbatim
+        b06Reset(); // :144 doAdd()
+      }).catch(e => ElementPlus.ElMessage.error(e.message));
+    }).catch(() => {});
+  }
   function q05Load(page, size) {
     _fxLoad("REQ-2b927311ceb045b2a18135e862d6873d", "tc05Store_grid", [
       { c: "aae002", o: "eq", v: String(q.tc05.aae002 || "") },
@@ -415,6 +529,189 @@
             </el-table>
             <wb-pager :page="q.tc06.page" :page-size="q.tc06.pageSize" :total="q.tc06.total"
               hint="码表转译列(异动情况六险种系)显示原值=296 先例族" @change="(p, s) => q06Load(p, s)"/>
+          </template>
+          <!-- tc06 登记表单面(355 批 I122 P6: 旧 tdcaw tab1「特殊情况登记」·cont.js tab1 段) -->
+          <template v-if="t.key === 'tc06'">
+            <h4 style="margin-top:12px">特殊情况登记 (旧 tdcaw tab1 登记表单面 · 23 字段)</h4>
+            <el-form inline size="small" @submit.prevent>
+              <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›特殊情况说明(28)" :page="t.page" area="tab1 登记表单面" btn="已保存检索(qs_1)"
+                note="旧 qs_1 QuickSearch popup 400×200 三列(身份证号/姓名/异动年月·QuickSearchConfig.xml :3106-3117 configId=tc06); sql=(aac002 LIKE or aac003 LIKE) and @value→__f0/__f1+__join=or; fixed aae100='1'/atc06z='0'=setBindingVars :9-10 直拼串→__fx 绑参承接; defaultRowNumber 30; popup→el-dialog=承载形变申报(349/353 先例形)">
+                <el-button size="small" @click="b06Q1.open = true">已保存检索</el-button>
+              </wb-dsf-tip>
+              <span style="font-size:12px;color:#909399">{{ b06.isNew ? "新登记" : "已选 atc060=" + b06.atc060 }}</span>
+            </el-form>
+            <el-form class="b06-form" label-width="160px" size="small" style="max-width:1100px">
+              <div style="font-weight:600;margin:4px 0">特殊情况信息</div>
+              <el-row :gutter="8">
+                <el-col :span="8">
+                  <el-form-item label="公民身份号码" required>
+                    <el-input v-model="b06.aac002" readonly style="width:160px"/>
+                    <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›特殊情况说明(28)" :page="t.page" area="tab1 登记表单面" btn="捞取人员(qs_aac002)"
+                      note="旧 qs_aac002 内嵌 QuickSearch(renderType=aac002 configId=v_tc90_tb90_tb93·popup 700×200 四列 身份证号/姓名/单位名称/结算单元名称 JSP :45-48); sql=(aac002 LIKE or aac003 LIKE) order by atc900 asc(:3071 实文); onSelect 十字段带回(qsSelectAac002 :46-68)→先 doAdd 清空再逐列 setItemValue; onClear=resetForm(仅清捞人框 :80-86); 内嵌编辑器→旁置键+el-dialog=承载形变申报">
+                      <el-button size="small" @click="b06Qp.open = true; b06Qp.kw = b06.aac002">捞取人员</el-button>
+                    </wb-dsf-tip>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="姓名">
+                    <el-input v-model="b06.aac003" readonly style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="异动原因" required>
+                    <el-select v-model="b06.atc061" filterable clearable style="width:160px">
+                      <el-option v-for="o in b06Codes.ATC061" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="16">
+                  <el-form-item label="险金户头名称">
+                    <el-input v-model="b06.aaa031" readonly style="width:360px"/>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="16">
+                  <el-form-item label="单位名称">
+                    <el-input v-model="b06.aab004" readonly style="width:360px"/>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="12">
+                  <el-form-item label="结算单元名称">
+                    <el-input v-model="b06.atb931" readonly style="width:220px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="10">
+                  <el-form-item label="公积金比例（%）">
+                    <el-select v-model="b06.atb90s" filterable clearable style="width:140px">
+                      <el-option v-for="o in b06Codes.ATB90S" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="8">
+                  <el-form-item label="业务年月" required>
+                    <el-input v-model="b06.aae002" placeholder="6 位 如 202611" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="养老异动情况">
+                    <el-select v-model="b06.atc062" filterable clearable style="width:140px">
+                      <el-option v-for="o in b06Codes.ATC062" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="失业异动情况">
+                    <el-select v-model="b06.atc063" filterable clearable style="width:140px">
+                      <el-option v-for="o in b06Codes.ATC063" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="8">
+                  <el-form-item label="医保异动情况">
+                    <el-select v-model="b06.atc064" filterable clearable style="width:140px">
+                      <el-option v-for="o in b06Codes.ATC064" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="工伤异动情况">
+                    <el-select v-model="b06.atc065" filterable clearable style="width:140px">
+                      <el-option v-for="o in b06Codes.ATC065" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="生育异动情况">
+                    <el-select v-model="b06.atc066" filterable clearable style="width:140px">
+                      <el-option v-for="o in b06Codes.ATC066" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="8">
+                  <el-form-item label="公积金异动情况">
+                    <el-select v-model="b06.atc067" filterable clearable style="width:140px">
+                      <el-option v-for="o in b06Codes.ATC067" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                    </el-select>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="养老异动截止年月">
+                    <el-input v-model="b06.atc06a" placeholder="6 位" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="失业异动截止年月">
+                    <el-input v-model="b06.atc06b" placeholder="6 位" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="8">
+                  <el-form-item label="医保异动截止年月">
+                    <el-input v-model="b06.atc06c" placeholder="6 位" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="工伤异动截止年月">
+                    <el-input v-model="b06.atc06d" placeholder="6 位" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="生育异动截止年月">
+                    <el-input v-model="b06.atc06e" placeholder="6 位" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="8">
+                  <el-form-item label="公积金异动截止年月">
+                    <el-input v-model="b06.atc06f" placeholder="6 位" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="调整后养老缴费基数">
+                    <el-input v-model="b06.aaa301" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+                <el-col :span="8">
+                  <el-form-item label="调整后失业缴费基数">
+                    <el-input v-model="b06.aaa304" style="width:140px"/>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+              <el-row :gutter="8">
+                <el-col :span="16">
+                  <el-form-item label="备注">
+                    <el-input v-model="b06.aae013" style="width:360px"/>
+                  </el-form-item>
+                </el-col>
+              </el-row>
+            </el-form>
+            <div style="margin:6px 0">
+              <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›特殊情况说明(28)" :page="t.page" area="tab1 登记表单面" btn="新增"
+                note="旧 btn_add→doAdd(:74-78): reset+addRow({})+bind 空行+清捞人框=无门纯清空置新增态(新面=b06Reset 同末态)">
+                <el-button size="small" @click="b06Reset()">新增</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›特殊情况说明(28)" :page="t.page" area="tab1 登记表单面" btn="保存"
+                note="旧 btn_save→doSave(:105-122): form_1.validate 必录门(ds.js tc06Store nullable:false 四件 aac001/aac002/atc061/aae002·atc060 主键外)→置标 atc06z='0'/aae100='1'(:107-108)→REQ-tdcaw_cont-tc06Store-S 保存; 门文案「请校验必录项!」:120 半角叹号 verbatim(与 353 hac「请校验必录项目!」不同 quirk); 成功「保存成功！」:117; 新行服务端 SEQ_TC06_ATC060 发号 generatedPks 回填; 通用 POJO update 通道直落=零网关拦截">
+                <el-button type="primary" size="small" @click="b06Save()">保存</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›特殊情况说明(28)" :page="t.page" area="tab1 登记表单面" btn="删除"
+                note="旧 jsid_del→doDel(:125-147): NEWMODIFIED 门「无可操作数据！」:129→confirm(title=提示信息 message=此操作不能回退，是否确认删除该条数据? :145-147 半角问号 verbatim)→aae100='0'(:141)=逻辑删→「删除成功！」:143→doAdd 清空; 铁律8 原生=旧侧即逻辑删(零列改造零 DDL 零网关拦截·与 337/345 物理删改造形区分); ⑥死组 doCheckBujiao(:83 死参 aae001)不搬如实记">
+                <el-button type="danger" size="small" @click="b06Del()">删除</el-button>
+              </wb-dsf-tip>
+            </div>
           </template>
           <!-- tc05 主面查询(299 池② I120 P6: 旧 tdcbi 主面·doQuery :43-52) -->
           <template v-if="t.key === 'tc05'">
@@ -566,13 +863,51 @@
         <wb-pager :page="tdx.page" :page-size="tdx.pageSize" :total="tdx.total"
           hint="码表转译列(aac004/atd04c/aae119 等 codelist)显示原值=296 先例族; 旧 setPageSize(-1) 全量→分页=形制差异申报" @change="(p, s) => tdxLoad(p, s)"/>
       </el-dialog>
+      <!-- tc06 qs_1 已保存检索弹窗(旧 QuickSearch popup 400×200 三列承载形变·355 批) -->
+      <el-dialog v-model="b06Q1.open" title="已保存特殊情况检索" width="620px" append-to-body>
+        <el-form inline size="small" @submit.prevent>
+          <el-form-item label="身份证号/姓名">
+            <el-input v-model="b06Q1.kw" clearable placeholder="输入身份证号或姓名" style="width:240px"
+              @keyup.enter="b06Q1Search()"/>
+          </el-form-item>
+          <el-button type="primary" size="small" :loading="b06Q1.busy" @click="b06Q1Search()">检索</el-button>
+        </el-form>
+        <el-table :data="b06Q1.rows" size="small" border :height="tH(200)" @row-click="b06Q1Pick">
+          <el-table-column prop="aac002" label="身份证号" min-width="160"/>
+          <el-table-column prop="aac003" label="姓名" min-width="90"/>
+          <el-table-column prop="aae002" label="异动年月" min-width="90"/>
+          <el-table-column prop="atc060" label="atc060" min-width="110"/>
+        </el-table>
+        <div style="font-size:12px;color:#909399;margin-top:4px">
+          双快查承载: 旧 qs_1 popup 三列同构; 单击行=qsSelect(atc060 条件 REQ-Q 载入表单)</div>
+      </el-dialog>
+      <!-- tc06 qs_aac002 捞人弹窗(旧 QuickSearch popup 700×200 四列承载形变·355 批) -->
+      <el-dialog v-model="b06Qp.open" title="人员捞取" width="760px" append-to-body>
+        <el-form inline size="small" @submit.prevent>
+          <el-form-item label="身份证号/姓名">
+            <el-input v-model="b06Qp.kw" clearable placeholder="输入身份证号或姓名" style="width:240px"
+              @keyup.enter="b06QpSearch()"/>
+          </el-form-item>
+          <el-button type="primary" size="small" :loading="b06Qp.busy" @click="b06QpSearch()">检索</el-button>
+        </el-form>
+        <el-table :data="b06Qp.rows" size="small" border :height="tH(200)" @row-click="b06QpPick">
+          <el-table-column prop="aac002" label="身份证号" min-width="150"/>
+          <el-table-column prop="aac003" label="姓名" min-width="70"/>
+          <el-table-column prop="aab004" label="单位名称" min-width="180" show-overflow-tooltip/>
+          <el-table-column prop="atb931" label="结算单元名称" min-width="150" show-overflow-tooltip/>
+          <el-table-column prop="atc900" label="atc900" min-width="110"/>
+        </el-table>
+        <div style="font-size:12px;color:#909399;margin-top:4px">
+          旧 popup 四列同构(JSP :45-48); 单击行=qsSelectAac002 十字段带回(先 doAdd 清空)</div>
+      </el-dialog>
     </div>`,
     setup() {
       onMounted(loadBase);
       return { st, runs, tabs: TABS, cur, settleUnits,
         onFile, pickFile, upload, check, commit, downloadTemplate, batchExport, exportTd04, api,
         q, QCOLS, TDX_COLS, tdx, headsQ, tdxOpen, tdxLoad, tdxReset,
-        q06Load, q06Reset, q05Load, q05Reset, q07Load, zh: WB.zh };
+        q06Load, q06Reset, q05Load, q05Reset, q07Load, zh: WB.zh,
+        b06, b06Q1, b06Qp, b06Codes, b06Reset, b06Save, b06Del, b06Q1Search, b06Q1Pick, b06QpSearch, b06QpPick };
     },
   };
 })();

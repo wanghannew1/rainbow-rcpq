@@ -111,3 +111,25 @@ work/probe197_live.json＋work/probe197_tab2.json（probe197_live.py＋tab2 补�
 - 导入弹窗直开：4 键全活（jsid_import「导入」/jsid_commit「提交」/jsid_close「关闭」/id_down「特殊情况导入模板下载」label 全实拍）；五函数 typeof 全 function（doImport/doCommit/doClose/doExp/doCheckBujiao）；jsid_aae002 预置读值''（渲染时序环境性，如实记）。
 - pageerrors 总账：**0 条 JS 异常**（doCheckBujiao 死参未触发＝只读纪律未 blur 业务年月控件；console 输出 16 条＝12 条码表 500 环境性＋4 条 unload noise〔199 勘误 c 并注：原记仅 12 条 err〕）；截图 tdcaw_live.png/tdcaw_tab2_live.png/tdcaw_dlg_live.png。
 - 只读纪律：未点导入/提交/删除/保存任何写键；doCommit 死锁/P9 死参/P10 死引用三件＝静态三证申报（§2.3），运行时不证如实标注。
+
+## 九 ③.9 P6 兑现〔355 批·回执 356〕
+
+**P6 tab1 登记表单面全件摘池＝已实施候验**〔池④ 40→39·强 3→2·(a) 158 恒＝实施摘池不动总数判例形·pending 52→51·已实施 106→107〕：
+
+1. **T1 双端落地**：special.js b06 登记面＝3 键（btn_add 新增/btn_save 保存/jsid_del 删除）＋qs_1/qs_aac002 双快查＋23 字段整域（公民身份号码 readonly/姓名 readonly/异动原因 ATC061 required/险金户头名称 readonly/单位名称 readonly/结算单元名称 readonly/公积金比例（%）〔全角括号〕ATB90S/业务年月 required/六险异动情况 ATC062-067/六截止年月 atc06a-f/调整后养老·失业缴费基数/备注＝JSP :27-210 desc verbatim 亲读实录 work/ddcp355/355_kanA_tdcaw_src.log【B】段）；保存置标 atc06z='0'/aae100='1'＝doSave :105-122 等价；删除 aae100→'0' 逻辑删＝doDel :125-147 等价。
+2. **铁律8 原生申报**（=本批架构定谳）：tc06Store REQ bean＝LemisBusinessMgrPoJo 无专用网关路由→InteractionGatewayController 默认 dispatcher 直落 UpdateExecutor——new 支 persist 发号（TC06.kt @Id @GeneratedValue(SEQUENCE,"SEQ_TC06_ATC060")·generatedPks 回传）/modified 支部分列 UPDATE（未带列不动＝253 课形制）/删除＝aae100→'0' 通用通道零拦截——**零列改造零 DDL 零网关拦截**，vs 337（tb90/91/92）/345（ac01）/349（tc40）需专用拦截路由＋bae_void 加列成架构对照（旧侧 aae100 本系逻辑删标记＝铁律8 原生形态）。
+3. **六门文案 verbatim**（kanA【A】cont.js 亲读）：必录门「请校验必录项!」:120 半角叹号（与 353 hac「请校验必录项目!」不同 quirk 如实记）/「保存成功！」:117 全角/「删除成功！」:143/「无可操作数据！」:129（isNew 态删除门＝NEWMODIFIED 判定）/confirm title「提示信息」message「此操作不能回退，是否确认删除该条数据？」:145-147 半角问号/doAdd 后「新登记」hint。
+4. **双快查承载形变申报**（349/353 先例形）：qs_1 已保存检索（旧 popup 400×200 三列·sql=(aac002 LIKE or aac003 LIKE) and @value＋fixed aae100/atc06z＋defaultRowNumber 30＝【C】段）→EP el-dialog 620px＋显式检索键＋__f0/__f1 like＋__join=or＋__fx fixed＝QueryExecutor 精确等价；qs_aac002 捞人（旧 popup 700×200 四列·sql=(aac002 LIKE or aac003 LIKE) order by atc900 asc＝【D】段）→EP el-dialog 760px＋十字段带回＝qsSelectAac002 :52-62 逐列等价；空结果「未检索到已保存的特殊情况信息」/「未检索到人员信息」＝新面承载文案如实申报非旧文冒充。
+5. **码表 8 族**：ATC061/ATB90S/ATC062/ATC063/ATC064/ATC065/ATC066/ATC067 白名单扩（WorkbenchController＝aa10 值域实拍随注：ATC061 7/ATB90S 3〔12:12/12:7/7:7 冒号值无横线＝lxOpts 整串 v 兼容·varchar(20) 宽裕〕/ATC062-066 各 3/ATC067 4）；lxOpts 拆形＝query.js :383 同形本地副本。
+6. **⑥死组申报不搬**：doCheckBujiao :83 死参 aae001（旧 blur 即抛 ReferenceError＝死支）＝kanA【A】:83 实锚如实记勿移植（册 §2.3 静态三证互恰）。
+7. **seq 发号抬段先查结案**：seq_tc06_atc060=10000190≥tc06.atc060 max=10000190（probe S0-FH 首拍）——343 批全量 seq_offset 已抬 1e7 段＝**零抬段需求**；六绿 FLOOR-HEALTH 段 MAP 增 seq_tc06_atc060（352 裁④ 成规随批·17 PASS+2 INVENTORY+0 FAIL）。
+
+## 十 实施备案〔355 批〕
+
+**双层实弹**：probe355 16/16（run2 权威·带 900035700-749 与 ui 子带 750-799 互斥·W1-new 发号 10000191≥1e7＋W2-mod 部分列＋W3-del 逻辑删＋W3n-neg 通用执行器 0 行无 updated 键取材课＋OR 检索/捞人/codes/EQ 三断/AU+4/S9 账平）；ui355 12/12（run13 权威·真点击双层＝顶层菜单组「专项登记导入」→子页签「特殊情况(22列)」→#pane-tc06·U1 门半角 verbatim＋U2 捞人十字段＋U4 夹具载入＋U5 保存落库＋U6 删除逻辑删＋U7 NEWMODIFIED 门＋U8 码表+新增清空＋U12 零 pageerror＋S9 SWEEP 全零）。三重放全绿＝probe347 21/21＋probe349 12/12＋probe353 9/9。六绿＝seq_lineage355.sh 四 gate（smoke283 46/0+e2eB 24/24+e2eI 113/113+coverage 全 PASS·frame 只进不退零负）＋FLOOR-HEALTH。三证＝app52（PID 1350563＋jar mtime 03:07:43＋Started 03:07:51.220·重建史 app51→app52＝special.js b06-form class 入 jar·LaunchedURLClassLoader 恒行·work/ddcp355/355_runtime_three_proofs.log）。
+
+**取材课**（废跑谱系如实＝ui run1-13＋probe run1 两废）：①psql INSERT..RETURNING 回两行（值+标签行）→splitlines()[0]（run1）②strict-mode「保存」子串双命中→get_by_role exact=True 8 处（run2）③子页签 label 系拼接形「特殊情况(22列)」非短名（run3）④**patch 手术课＝python replace 把 .click() 挤进注释内＝页签从未点击**（run4-6 三废跑·二分脚本全过定谳·patch 后必须核实文语法）⑤EP el-select 裸 input 被 placeholder span 拦→点 .el-select__wrapper（run7）⑥**同 label 双 form-item 课＝查询面(P7)与登记面同 label（公民身份号码/姓名/异动原因）→pane 级 filter first 命中 DOM 序在前的查询面空 input**→登记 el-form class="b06-form" 限定作用域（run8·五轮 debug 定谳）⑦filter(has=re.Pattern) 语法错＝has 须 Locator·正则须 has_text（run9）⑧**EP form-item 全文本含 placeholder span「请选择」→^异动原因$ 不匹配→label 嵌套形 filter(has=locator(.el-form-item__label))＝pane_input 同形**（run10·315 课同族）⑨S9 psql() 单参被传 2＋EP dropdown teleport body 隐藏面板全在 DOM→n90s=5368 假象→:visible scope（run11·331 课族）⑩**UI 通道 audit aae011=␀（前端 body 无 aae011·345 批先例形）→AU1 锚 action 精确值非 aae011=jiaq**（run12·probe 通道显式带/ui 通道不带两形分记）⑪aa10 实列 aaa100/aaa102/aaa103 非猜（353 课再现）。probe 课：EQ2 基线须计 W1 新增行（run1）/EQ3 psql 回 str "1" int 比较（run1）。
+
+**恒行**：本批自产物＝probe/ui 夹具行（tc06 atc060 显式 9e8 键域零序列消耗·S0 带定界重入自清＋S9 终清＋SWEEP 全零·两子带互斥）＋audit 行留痕不清场（probe+4/ui+2 如实累计·UI 通道 aae011=␀ 如实）＋零真域写面（写面全经前端同款 /interaction 通道＋ui 真点击）＋**DDL 面＝零**（铁律8 原生＝旧 aae100 本系逻辑删标记＝「本腿无列改造需求」如实申报）＋RCPQ_TEST/旧库零 DDL＝边界铁线＋rainbowpq 仓零写＋零部署树写＋凭据零字面量＋文案 verbatim 零杜撰（六门文案全 kanA 亲读实录）＋seq 烧号如实账（probe W3n 负支零烧号·废跑零残）＋SX 同步面如实（TC06∈同步族＝PG 自建 1e7 段行 UPSERT 零触碰·FULL=UPSERT 非 DELETE+INSERT）。
+
+**复测指引**：python3 scripts/ddcp355/probe355.py＋ui355.py（对 app52+）；seq_lineage355.sh 六绿可复跑；wb_audit_log 段内锚 action='interaction:REQ-tdcaw_cont-tc06Store-S'。

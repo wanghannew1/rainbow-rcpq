@@ -375,7 +375,13 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // ATC011 9/AAC0D2 4/AAC0D3 3/AAC0D6 7/AAC037 5/AAC038 25/AAC039 3/AAC041 8/
             // AAC042 4/AAC0D7 8/AAC043 7/AAC0B1 6/AAC015 5/AAC0B6 2/AAC0B8 9 行·query.js azba)
             "ATC011", "AAC0D2", "AAC0D3", "AAC0D6", "AAC037", "AAC038", "AAC039", "AAC041",
-            "AAC042", "AAC0D7", "AAC043", "AAC0B1", "AAC015", "AAC0B6", "AAC0B8")
+            "AAC042", "AAC0D7", "AAC043", "AAC0B1", "AAC015", "AAC0B6", "AAC0B8",
+            // 单355 I122 P6 tdcaw tab1 登记表单面 8 族: 异动原因+公积金比例+六险异动情况
+            // (旧 tdcaw_cont.jsp tab1 codelist lemis_codelist_atc061/:97 atb90s/atc062-067
+            // 绑定亲读实录 work/ddcp355/355_kanA_tdcaw_src.log【B】段; PG aa10 在册实拍
+            // ATC061 7/ATB90S 3(值域 12:12/12:7/7:7 冒号值无横线=lxOpts 整串 v 兼容)/
+            // ATC062-066 各 3/ATC067 4 行 2026-12-11·special.js b06 表单族)
+            "ATC061", "ATB90S", "ATC062", "ATC063", "ATC064", "ATC065", "ATC066", "ATC067")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
