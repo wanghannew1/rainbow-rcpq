@@ -71,6 +71,12 @@ def dom(months):  # 下 N 月首日(旧 trunc(last_day(...))+1 形同值)
     y, m = TODAY.year, TODAY.month + months
     y += (m - 1) // 12; m = (m - 1) % 12 + 1
     return date(y, m, 1)
+def sam(months):  # 下 N 月同日(335 批勘正后 atj016d/f 语义=旧包体 TRUNC(ADD_MONTHS(SYSDATE,N)))
+    y, m = TODAY.year, TODAY.month + months
+    y += (m - 1) // 12; m = (m - 1) % 12 + 1
+    dd = min(TODAY.day, [31, 29 if y % 4 == 0 and (y % 100 != 0 or y % 400 == 0) else 28,
+                         31, 30, 31, 30, 31, 31, 30, 31, 30, 31][m - 1])
+    return date(y, m, dd)
 M1, M2, M4 = dom(1), dom(2), dom(4)
 D15 = dom(0) + timedelta(days=14)   # 当月15日
 NX15 = dom(1) + timedelta(days=14)  # 下月15日
@@ -160,13 +166,13 @@ EXP = {
         AND aaz011='{FX}'"""),
     "atj016d": cnt(f"""SELECT count(*) FROM v_tc90 WHERE atb90r='3' AND aae00p IN ('1','5')
         AND (position('80' in aac008)=0 OR aac008 IS NULL)
-        AND ((aac004='1' AND ('{dom(3)}'::date - aac006::date)::numeric/365.0 >= {W_AGE_MAN})
-          OR (aac004='2' AND ('{dom(3)}'::date - aac006::date)::numeric/365.0 >= {W_AGE_WOMAN}))
+        AND ((aac004='1' AND ('{sam(3)}'::date - aac006::date)::numeric/365.0 >= {W_AGE_MAN})
+          OR (aac004='2' AND ('{sam(3)}'::date - aac006::date)::numeric/365.0 >= {W_AGE_WOMAN}))
         AND aaz011='{FX}'"""),
     "atj016f": cnt(f"""SELECT count(*) FROM v_tc90 WHERE atb90r='3' AND aae00p IN ('1','5')
         AND (position('80' in aac008)=0 OR aac008 IS NULL)
-        AND ((aac004='1' AND ('{dom(6)}'::date - aac006::date)::numeric/365.0 >= {W_AGE_MAN})
-          OR (aac004='2' AND ('{dom(6)}'::date - aac006::date)::numeric/365.0 >= {W_AGE_WOMAN}))
+        AND ((aac004='1' AND ('{sam(6)}'::date - aac006::date)::numeric/365.0 >= {W_AGE_MAN})
+          OR (aac004='2' AND ('{sam(6)}'::date - aac006::date)::numeric/365.0 >= {W_AGE_WOMAN}))
         AND aaz011='{FX}'"""),
     "atj0164": cnt(f"SELECT count(*) FROM v_ab01_tb96 WHERE atb96z='1' AND aaz011='{FX}'"),
 }
@@ -174,7 +180,7 @@ WANT = {"atj016a": 1, "atj016b": 2, "atj0161": 1, "atj016c": 2,
         "atj0162": 1, "atj016d": 2, "atj016f": 3, "atj0164": 1}
 lit_ok = EXP == WANT
 check("S0-recompute", lit_ok,
-      f"同数据复算={json.dumps(EXP)}·夹具设计值={json.dumps(WANT)}·互恰={lit_ok}"
+      f"同数据复算(335 批勘正后 d/f=同日语义·atj016d 基日=sam(3) {sam(3)}/atj016f 基日=sam(6) {sam(6)})={json.dumps(EXP)}·夹具设计值={json.dumps(WANT)}·互恰={lit_ok}"
       f"(aa99 aaa993/994={aa99}·诱饵 tb90.bae011={BAIT} 钉视图 aaz011=ab01.bae011)")
 if not lit_ok:
     print("ABORT: 复算与夹具设计值不互恰(fail-fast·夹具边界失稳不进写面)"); sys.exit(1)

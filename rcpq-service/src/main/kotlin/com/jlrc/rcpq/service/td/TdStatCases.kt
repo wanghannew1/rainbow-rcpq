@@ -743,8 +743,8 @@ class TdStatCases(private val jdbc: JdbcTemplate) {
             val c = cnt(per, "SELECT COUNT(1) FROM v_tc90 WHERE atb90r='3' AND atc90d < ?::date", m1)
             val e4 = cnt(per, "SELECT COUNT(1) FROM v_tc90 WHERE atb90r='3' AND atc90d < ?::date", m4)
             val f = dld(java.time.LocalDate.now())
-            val f3 = dld(java.time.YearMonth.now().plusMonths(3).atDay(1))
-            val f6 = dld(java.time.YearMonth.now().plusMonths(6).atDay(1))
+            val f3 = dld(java.time.LocalDate.now().plusMonths(3))
+            val f6 = dld(java.time.LocalDate.now().plusMonths(6))
             val h = if (per.isEmpty()) count("SELECT COUNT(1) FROM v_ab01_tb96 WHERE atb96z='1'")
             else count("SELECT COUNT(1) FROM v_ab01_tb96 WHERE atb96z='1' AND aaz011=?", prmAae011)
             jdbc.update(

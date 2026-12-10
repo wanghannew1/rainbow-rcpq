@@ -1,7 +1,7 @@
 # I085-tdae 审核信息处理 — 全键级册（B1 第 17 份）
 
 > 页身份：人才派遣管理→单位协议管理→审核信息处理｜旧页 `td/a/e/tdae_cont.jsp`（js 154 行）
-> 判定：**已接**（audit.js「审核信息处理」页签：主面 3 键全接＋弹窗「再次提交」腿直映；桥单 121 T2/T3＋155/T2 两轮修复在案，e2e_bc121 断言在册）×**真缺口＝四弹窗「取消」腿整面＋弹窗表单编辑回显面**〔299 批回执 300：②P7 条件域收敛余件已实施摘池〕
+> 判定：**已接**（audit.js「审核信息处理」页签：主面 3 键全接＋弹窗「再次提交」腿直映；桥单 121 T2/T3＋155/T2 两轮修复在案，e2e_bc121 断言在册）×**真缺口＝四弹窗「取消」腿整面＋弹窗表单编辑回显面**〔299 批回执 300：②P7 条件域收敛余件已实施摘池〕〔**335 批回执 336：弹窗表单编辑回显面（P6）已实施摘池＝真缺口余四弹窗「取消」腿整面一件**（P5·单 335 边界铁线 P5 不在本批·新侧取消X 置禁用态＋wb-dsf-tip 挂账候 P5 批）〕
 > worklist 顺位第 12 位｜n=4：R028/R029/R041/R054（核销见 §七：R029 亲验保留；R028/R041/R054 摘除候裁＝锚实文真身他域）
 
 ## 一、三证合一
@@ -39,7 +39,7 @@
 | bgcl 变更（js 372 行） | '13'（cont.js:115-132） | :146-168：atb90r→'2'＋atb912→'2'＋aae013＋form_2.validate()＋confirm「…变更信息…」（:153）＋saveWithOther([tb91Store,tb92Store])（:157） | :180-199：confirm「取消变更将删除变更信息，协议信息不变…」（:182）→atb90r→'3' 恢复生效（:185）＋**tb92Store＋tb91Store deleteAllRows 物理删**（:186-187）→save | 再次提交＝saveDlg3 直映（TCLR.13）；**取消变更＝无键**（④） |
 | zzcl 终/中止（js 108 行） | '14'（cont.js:133-150） | :50-72：**把已生效原协议 atb90r 置回 '2' 重新走终/中止审核**（:51）＋atb912→'2'＋aae013＋confirm「是否确认再次提交终止信息进行审核。」（:57） | :74-104：confirm「取消终止将恢复原协议信息有效…」（:76）→atb90u/v＋bae011/017/019/020/022/036 **八字段置 null**（:81-88）＋atb90r→'3'＋aae100→'1'＋atb90p→'1'（:89-91）＋tb91Store deleteAllRows（:92）→save | 再次提交＝saveDlg3 直映（TCLR.14）；**取消终止＝无键**（④） |
 
-弹窗表单编辑面（④第二件）：旧四弹窗＝完整表单回显（resetForm 三层嵌套查询绑 form：zzcl :29-48 tb90Store_zz→ab01Store→tb91Store；qxcl :298-319 ab01Store→tb90Store→tb91Store；xqcl :272-304 tb90Store_xq→tb91Store＋ab01Store＋tb90Store(原协议 atb900_)；bgcl :43-134 tb92Store 变更前后 8 组对比标红 jsid_*.innerHTML font red :49-79＋tb90Store＋v_ab01_tb90Store）＋字段清单见角色界面清单 :454-483（四页 30+字段全景）＋必录校验（zzcl/qxcl form_atb90u/v setRequired :14-15）＋doChangeAtb913 动态拼审核内容（zzcl :20-26「…终止派遣协议，请审核」/qxcl :289-295「…签订派遣协议…」/xqcl :263-269「…续签派遣协议…」）→**新侧弹窗＝通用 el-descriptions 只读回显＋「审核内容」单字段可编辑（tdae 侧不 disabled，模板 :878-880 自注「回炉三件套不消费」）**——整面表单编辑/必录/动态拼串/变更对比标红均缺（④）。
+弹窗表单编辑面（④第二件）：旧四弹窗＝完整表单回显（resetForm 三层嵌套查询绑 form：zzcl :29-48 tb90Store_zz→ab01Store→tb91Store；qxcl :298-319 ab01Store→tb90Store→tb91Store；xqcl :272-304 tb90Store_xq→tb91Store＋ab01Store＋tb90Store(原协议 atb900_)；bgcl :43-134 tb92Store 变更前后 8 组对比标红 jsid_*.innerHTML font red :49-79＋tb90Store＋v_ab01_tb90Store）＋字段清单见角色界面清单 :454-483（四页 30+字段全景）＋必录校验〔335 批勘正＝原书「zzcl/qxcl form_atb90u/v setRequired :14-15」有误：setRequired 实文仅 zzcl js :14-15 两字段（终/中止解除日期·原因静态必录）·qxcl 无静态必录实文·qxcl/xqcl 必录面＝aaReq 臂闸动态（atb90y='1' 且未填 atb90aa 拦「必录项未录入：代发情况」）·勘A 实录 work/ddcp335/335_kanA_tdae_src.log 62 行〕＋doChangeAtb913 动态拼审核内容（zzcl :20-26「…终止派遣协议，请审核」/qxcl :289-295「…签订派遣协议…」/xqcl :263-269「…续签派遣协议…」）→**新侧弹窗＝通用 el-descriptions 只读回显＋「审核内容」单字段可编辑（tdae 侧不 disabled，模板 :878-880 自注「回炉三件套不消费」）**——整面表单编辑/必录/动态拼串/变更对比标红均缺（④）〔**335 批摘池兑现＝上句「均缺」已成史**：四弹窗改 d3 专属回显面落地（el-dialog title=d.t2〔新签协议审核处理/续签协议审核处理/变更协议审核处理/终止协议审核处理〕＋窗内 bold div=DLG3_T3 旧段题 verbatim〔新签单位派遣协议审核处理/续签单位派遣协议审核信息处理/单位派遣协议信息变更审核信息处理/单位派遣协议终止审核信息处理·audit.js :687〕＋审核内容 el-descriptions 内 readonly el-input＋协议信息 form 逐键形制〔key11/12 全 form＋atb904 @change=d3CheckAtb904 四态＋atb905 @change=d3Echo913＋atb906/907 d3Chick906/907＋代发情况 :required=aaReq 臂闸 :disabled=aaDis＋key13 bgcl 变更三 form＋key14 终止解除两字段静态 required〕＋bgcl 8 组标红 `:style="bgDiff(...) ? 'color:red;--el-input-text-color:red' : ''"` 三路双保险〔EP .el-input__inner 显式色阻断继承之修〕＋doChangeAtb913 拼串显示面四版＋取消X 置 :disabled="true"＋wb-dsf-tip 全键东软对应位置·probe335 20/20＋ui335 12/12·回执 336〕。
 
 弹窗quirks（死缺陷静态组，申报不补）：
 - qxcl:15/xqcl:13/bgcl:19-20 `doChangeWxbl` connect 全注释＝六险种比例联动死函数（bgcl 版 doChangeWxbl_ :244-373 函数体在、挂接死）
@@ -70,7 +70,7 @@ proc 面：`PKG_人才派遣.PRC_取消协议续签`（xqcl doCancel :337，旧 
 | P3 | ① | 再次提交回炉三件套×四弹窗（TCLR 四文案逐字＋atb90r='2'+atb912='2'+aae013 注记；传输面两请求＝有意差异已登记 02册表行15） |
 | P4 | ② | 码表通路（AA10 ATB911 11-14/ATB912 3,4→T911D4/T912D2＋loadCodes 桥单 130；旧 doList 两 HQL 页内拉取＝通路同源形态差异） |
 | P5 | ④ | 四弹窗取消腿 4 键整面（取消新签/续签/变更/终止；qxcl·bgcl·zzcl 物理删链＋xqcl proc 未移植；audit.js :862 自注「tdbf 驳回族不重复」＝通道级备案非键级等价——tdbf 驳回族属员工合同链 doXinqCancle 族，协议四场景无对应，如实申报候裁） |
-| P6 | ④ | 弹窗表单编辑回显面（四页 30+字段表单＋必录校验＋doChangeAtb913 动态拼串＋bgcl 变更前后 8 组对比标红＋qxcl 协议类别唯一性四态校验 doCheckAtb904→新侧通用 descriptions 只读＋审核内容单字段） |
+| P6 | ④→**已实施候验**（335 批） | 弹窗表单编辑回显面（四页 30+字段表单＋必录校验＋doChangeAtb913 动态拼串＋bgcl 变更前后 8 组对比标红＋qxcl 协议类别唯一性四态校验 doCheckAtb904→新侧通用 descriptions 只读＋审核内容单字段）→**已实施候验**（335 批摘池·回执 336：d3 专属回显面＋四态校验＋拼串＋8 组标红＋必录门全落地·probe335 20/20＋ui335 12/12·详见 §九） |
 | P7 | ④→**已实施候验**（299 批） | 主面条件域收敛余件（审核/提交经办日期区间 4 条件＋组别 aab00e——等值通道暂不生效与 tdad 同款口径）＋网格 4 列（aab00e/atb913/aae013/aae020）→**已实施候验**（299 批摘池·清册 P7 行随动＝tddb.q 4 区间条件＋aab00e 码表＋网格 4 列） |
 
 计数行：①3＋②1＋③0＋④3＋⑤0＋⑥0＝**7 行**（弹窗取消腿并入 P5 一行计 4 键；表行口径 7＝7 ✓）。
@@ -80,7 +80,7 @@ proc 面：`PKG_人才派遣.PRC_取消协议续签`（xqcl doCancel :337，旧 
 ## 五、隔离月候选
 
 1. 四弹窗取消腿实弹（需 PRC_取消协议续签 先移植＋物理删→逻辑删改造列清单〔铁律8：qxcl/bgcl/zzcl 取消腿物理删 TB90/TB91/TB92 新侧若补面按作废标记改造〕）。
-2. 弹窗表单编辑面还原实拍（bgcl 变更对比标红 8 组＋必录校验）。
+2. ~~弹窗表单编辑面还原实拍（bgcl 变更对比标红 8 组＋必录校验）~~→**335 批兑现**（probe335 20/20＋ui335 12/12＝P6 API/UI 双层实弹·回执 336）。
 3. tdad/tdae 弹窗联通对拍（同 audit.js DLG2/DLG3 通路，atb91z/atb910 两键流转）。
 
 ## 六、运行时一证（8091 只读探针 verdict=true）
@@ -102,3 +102,15 @@ work/probe199_live.json（probe199_live.py 可复跑；写键全未点）：tdae
 
 - 探针脚本 work/probe199_live.py（复用 197 框架；tdae+tdhdd 双页）；产物 probe199_live.json＋截图，work/ 归属本批新名无覆写。
 - e2e_bc121 已在册（121 波）：处理门槛＋回炉三件套 DB 断言——本册不重跑，引用之。
+
+## 九、实施备案（335 批·池④波 13·回执 336）
+
+- **定谳**：P6 弹窗表单编辑回显面整面落地＝audit.js tdae 页签四弹窗 el-dialog（title=d.t2 四态＋bold div=DLG3_T3 旧段题 verbatim·:687）；审核内容＝el-descriptions 内 readonly el-input（旧 jsid_atb913 可编辑位同域）；协议信息 form 按键形制（key11/12 全 form＋aaReq 臂闸；key13 bgcl 变更三 form＋8 组标红；key14 descriptions ro＋终止解除两字段静态 required）；取消X 置禁用态＋tip 挂账 P5（单 335 边界铁线）；wb-dsf-tip 全键东软对应位置标注。
+- **旧源锚**（勘A 实录 work/ddcp335/335_kanA_tdae_src.log 62 行）：d3CheckAtb904 四态文案半角逐字（「当前单位下已经存在【代理】的派遣协议，状态为【提交审核】！」hit 即 setValue(null)）/d3Chick906「协议开始日期应小于协议终止日期」＋清 atb906/d3Echo913 门 aab004 非空判/doChangeAtb913 四版拼串（签订/续签/变更/终止派遣协议，请审核）/BG_PAIRS 8 对 atb90y/aa/ab/905/906/907/90a/90b 前后缀 _/saveDlg3 wire 契约＝confirm→api.interaction REQ-tdae_dialog_{qxcl,xqcl,bgcl,zzcl}-tb90Store-Save×2（主 store rows=[{atb900,atb90r:'2'}]＋tb91Store rows=[{atb910,atb912:'2',aae013:'于'+today+'再次提交'}]）→「处理完成！」；确认文案四版逐字（含 zzcl「是否确认再次提交终止信息进行审核。」ui335 U7 实拍）。
+- **申报形**（有意差异·业务逻辑对照口径）：①承载形变＝旧四弹窗文件（qxcl 670/xqcl 648/bgcl 372/zzcl 108 行）→新 audit.js 单文件 el-dialog 承载；②回显域形变＝旧全字段可编辑 form（30+）→新 descriptions 只读＋审核内容单字段可编辑〔299 批 P7 条件域收敛同款梯度＝消费形同构〕；③取消X＝禁用态非旧物理删链（P5 未移植如实挂账）；④wire 契约两请求面＝02册表行15 已登记；⑤编辑字段值不回写主 store＝有意差异申报（回炉三件套 atb90r/atb912/aae013 同旧）。
+- **净发现**：①atj016b 计数窗 M4 vs tb901 钻取窗 M2 旧侧自身不一致（333 批先例·维持）；②xa-metadata tj016Store aae011 靶向增补首例（333 批申报延续）；③f3/f6 基日 067 波偏差源级定谳（旧 TRUNC(ADD_MONTHS(SYSDATE,3/6)) 同日 vs 新 plusMonths().atDay(1) 首日·TdStatCases :746-747——**T1 勘正本批已落**（同日形）·count-vs-drill mismatch 旧侧所无·勘正回归 probe333 18/18 ALL PASS）；④aa99 阈值序 aaa993=女前/aaa994=男后（12册 :254 同判·取材面恒行）；⑤tj016 id=HHMMSS 秒粒度（旧包体 :1567 DELETE+INSERT 同款固有·同秒并发撞 PK 整 proc 回滚 -1·probe335 run1 W3 实锚·重建候裁挂账）。
+- **本批两件产品缺陷修复**（audit.js·静态自勘＋UI 实弹双证＝勘A 课 UI 盲区形）：①saveDlg3 主 store 行恒取 dlgRows["tb90Store"]——key 12/14 回显链装载 tb90Store_xq/zz→atb900 undefined→JSON 丢键→无主键行 UpdateExecutor 拒（255 课）→12/14 UI 再次提交必败→修复＝`const tb90 = d3Row()` 按键映射（:854）·wire 契约不变·U7 实弹落库验真（tb90.atb90r='2'＋tb91 atb912='2'＋aae013=「于2026-12-10再次提交」）；②bgcl 8 组标红 wrapper color:red 视觉死（EP `.el-input__inner` 显式 `color:var(--el-input-text-color,…)` 阻断继承）→修复＝8 处 `:style="bgDiff(...) ? 'color:red;--el-input-text-color:red' : ''"` 三路双保险（:1252-:1288）·U6 computed color 实拍红 5 黑 3 恰合。
+- **ui335 九课**（回执申报面）：①`all(生成器)` 短路＝某 INSERT 失败后续不执行＝带缺假象（run1）→显式循环收 pgerrs；②tb92 无 aab001 列／隐藏 NOT NULL 列 atb910——is_nullable='NO' 才是全量判据（run2/run3）；③filter(has=) inner locator 勿从带前缀链 scope 建（run4）；④wb-dsf-tip 不留 DOM 标签（el-tooltip 只渲染 trigger·305 课同锚）→note 断言＝hover 内层实按钮→.el-popper:visible 读文（run5）；⑤EP 新 select input readonly＋值 span 拦 pointer→点击目标=.el-select__wrapper（run6）；⑥.el-select__selected-item 两 span·首者=is-hidden 空串→`:not(.is-hidden)` 再取（run7 聚焦探针实锚 span0=''/span1='03 政府雇员'）；⑦strict 双「关闭」＝dialog X aria-label 关闭此对话框→exact=True（run8）；⑧toast 3s 熄灭护栏 toast_wait 防串扰假 FAIL；⑨date-picker value-format fill+Enter @change 触发正常。
+- **同步面口径**：TB90/TB91/TB92 在 /sync/tables 在册（probe335 SX 实拍）＝旧库原始表只读不改造；夹具 9e7 显式键域零序列消耗＋S0 带定界重入自清＋S9 五域终清 SWEEP 全零；audit 行留痕不清场（probe +3 W1/W2/W3·ui +2 如实累计）；实弹只打 8091 旧端读面（勘A 读面）＋rainbowpq 仓零写＋零部署树写＋零 DDL＋凭据零字面量（PGPASSWORD env 不入 git）。
+- **自产物注类**（329 规范）：probe335/ui335/seq_lineage335 三脚本＝类 2 落 scripts/ddcp335/；盘档（335_probe_run1-3.log/335_ui_run1-9.log/335_kanA_tdae_src.log/335_probe333_regression.log 等）＝类 1 落 work/ddcp335/（gitignore）；映射面空。
+- **复测指引**：`python3 scripts/ddcp335/probe335.py`（stdout·run3 20/20 权威档 work/ddcp335/335_probe_run3.log）；`python3 scripts/ddcp335/ui335.py`（OUT 盘档绝对路径·run9 12/12 权威档 work/ddcp335/335_ui_run9.log；前置＝app 进程含本批 jar·psql 夹具自清幂等）；勘正回归 `python3 scripts/ddcp333/probe333.py`（18/18·档 work/ddcp335/335_probe333_regression.log）。

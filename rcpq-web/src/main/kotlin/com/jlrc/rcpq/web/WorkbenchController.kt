@@ -348,7 +348,12 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // AAC004 2/ATC90A 3/ATC90P 5/ATC90PA 5/ATC90W 5/ATB934 2 行 2026-12-10·
             // ATB904/AAB00E/ATC937/ATB96Z 已在册直用; aae002 费用清单月码表 lemis_codelist_aae002
             // PG aa10 零行=码表缺→原值直显如实申报)
-            "ATB90R", "AAC004", "ATC90A", "ATC90P", "ATC90PA", "ATC90W", "ATB934")
+            "ATB90R", "AAC004", "ATC90A", "ATC90P", "ATC90PA", "ATC90W", "ATB934",
+            // 单335 I085 P6 tdae 四弹窗族 4 类: 单位性质+是否已签垫付协议+是否个人社保单位
+            // 承担+结算方式(旧 tdae_dialog_qxcl.jsp :96 aab019/:200 atb90ac/:226 atb90c/:234
+            // atb90ad codelist lemis_codelist_* 绑定·PG aa10 在册实拍 AAB019 6/ATB90AC 2/
+            // ATB90C 2/ATB90AD 4 行 2026-12-10·audit.js d3 弹窗回显面族)
+            "AAB019", "ATB90AC", "ATB90C", "ATB90AD")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

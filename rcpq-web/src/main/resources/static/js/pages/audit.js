@@ -31,7 +31,23 @@
    日期区间参数旧端为 aae036 起止对, 等值通道不生效——tip 注明。
    子页弹窗保存逐键对齐审批.md: doNew/doCbSh/doJbbg/doRenewAll/doJsdy(状态机 8 方法路由)+
    tc90Store-Save(update 通道)+PRC_员工终止审核_批量(+12 单笔走分派器=PRC_协议续签审核等价)。
-   打印生活补助表: 后端无在册通路, 仍渲染+tip 未接线(零新增后端)。 */
+   打印生活补助表: 后端无在册通路, 仍渲染+tip 未接线(零新增后端)。
+   单335 池④波13 I085 P6: tdae 四弹窗编辑回显面(勘A 实录=work/ddcp335/335_kanA_tdae_src.log):
+   DLG3 弹窗面重做=四窗 30+ 字段回显(审核信息/单位基本信息/协议信息/协议状态·bgcl 变更信息
+   三面变更前后对照 8 组差异标红[旧 :49-76 innerHTML 包 font→新按值不等红染=承载形变·旧 jsp
+   4 对无 id 属 getElementById 落空候选如实注记])＋qxcl doCheckAtb904 协议类别唯一性四态校验
+   (旧 :217-255·atb90r__nin'5'+atb900__ne 通路)+doChickAtb906/907 日期序校验(:258-286)+
+   doChangeAtb913 动态拼串显示面(qxcl :289-295 签订/xqcl :263-269 续签[回显即时拼 :290]/
+   zzcl :20-26 终止[回显即时拼 :45]·qxcl 不即时拼串=旧同形)＋doChangeAtb90y→atb90aa 联动
+   (:34-46·required 态旧只在 onChange 臂闸=初始载入不拦·新侧同形)+zzcl atb90u/v 静态必录门
+   (:14-15·isModifiedAndValidate 框架源不在备份树=文案不可回源→门阻断面忠实+新侧形文案申报)。
+   P5 边界=取消提交腿零越界: 取消新签/续签/变更/终止四键禁用态+tip 挂账(qxcl/bgcl/zzcl 物理
+   删链+xqcl PRC_取消协议续签 未移植); 再次提交腿=121 已交付 saveDlg3 契约不动(只送主键+
+   变更列, 编辑字段值不随提交回写=与旧 saveWithOther 整行回写的写入面差异如实申报)。
+   数据链: DLG3 q 扩四 store(ab01Store/tb90Store_xq/tb90Store_zz/tb92Store/v_ab01_tb90Store,
+   ab01 三窗复用码怪癖旧 :301/:294/:34 逐字·bgcl tb92→tb90→v_ab01_tb90 链 :44/:122/:125)。
+   旧 :299-302 xqcl 旧协议预查=空回调死取数不搬。码表 9 族(AA10 正本拉取, AAB019/ATB90AC/
+   ATB90C/ATB90AD 本批白名单 +4·aa10 在册 6/2/2/4 行)。 */
 (() => {
   const { ref, reactive, onMounted } = Vue;
   const { api } = WB;
@@ -57,6 +73,13 @@
   // 三子集随 codes 拉取同步刷新(refillD); 本地 T911 原缺 '27' 键致 D6 该项 label 曾 undefined,
   // 拉取后由 AA10 正本补齐('27'=员工清单后减少审核)。
   const T911D6 = reactive({}), T911D4 = reactive({}), T912D2 = reactive({});
+  // 单335 P6: tdae 四弹窗回显面码表 9 族(AA10 正本拉取·旧 jsp codelist lemis_codelist_* 绑定:
+  // qxcl.jsp :99 aab019/:169 atb904/:203 atb90ac/:209 atb90y/:217 atb90aa/:229 atb90c/:237 atb90ad/
+  // :356 atb90r·bgcl.jsp :99 atb904/:113 atb90t/:119 atb90r·xqcl.jsp 同族; 本地空兜底=拉取失败
+  // 时显示原码不白屏; AAB019/ATB90AC/ATB90C/ATB90AD 本批 /wb/codes 白名单 +4, 其余五族已在册)
+  const TAB019 = reactive({}), T904 = reactive({}), T90AC = reactive({}), T90Y = reactive({}),
+    T90AA = reactive({}), T90C = reactive({}), T90AD = reactive({}), T90R = reactive({}),
+    T90T = reactive({});
   const refillD = () => {
     for (const k of ["20", "21", "23", "25", "26", "27"]) T911D6[k] = T911[k];
     for (const k of ["11", "12", "13", "14"]) T911D4[k] = T911[k];
@@ -66,7 +89,9 @@
   // 桥单 130 T2: 正本拉取(AA10), 逐族成功才覆写(空表/接口失败保留本地兜底常量, 不白屏);
   // 直用 api.wb 取 aaa102/aaa103 裸列(api.codes 返回 item 串且缓存, 不适合正本消费)。
   async function loadCodes() {
-    for (const [cat, map] of [["ATB911", T911], ["ATB912", T912]]) {
+    for (const [cat, map] of [["ATB911", T911], ["ATB912", T912],
+      ["AAB019", TAB019], ["ATB904", T904], ["ATB90AC", T90AC], ["ATB90Y", T90Y],
+      ["ATB90AA", T90AA], ["ATB90C", T90C], ["ATB90AD", T90AD], ["ATB90R", T90R], ["ATB90T", T90T]]) {
       try {
         const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
         if (!rows || !rows.length) continue;
@@ -621,19 +646,46 @@
   }
   function clearF3() { Object.keys(st.f3).forEach(k => { st.f3[k] = ""; }); st.f3.atb912 = "4"; st.page3 = 1; }
   const DLG3 = {
-    "11": { t: "新签处理 (qxcl)", page: "td/a/e tdae_dialog_qxcl",
-      q: [["REQ-tdae_dialog_qxcl-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
+    // t2=旧窗标题(tdae_cont.js DialogUtil.showDialog title: :82/:100/:118/:136 逐字)
+    "11": { t: "新签处理 (qxcl)", t2: "新签协议审核处理", page: "td/a/e tdae_dialog_qxcl",
+      // q 链(单335 P6 扩): tb90Store(atb900=atb91z 旧 resetForm :305-307)→ab01Store(aab001=
+      // tb90 行·旧 :299 前置 HQL select aab001 from TB90+:300-302, ab01Store 复用 tb91Store-Q
+      // 码怪癖 :301 逐字保留=stores 白名单已含 ab01Store)
+      q: [["REQ-tdae_dialog_qxcl-tb90Store-Q", "tb90Store", { atb900: "atb91z" }],
+        ["REQ-tdae_dialog_qxcl-tb91Store-Q", "ab01Store", { aab001: "__tb90Store.aab001" }]],
       save: { code: "REQ-tdae_dialog_qxcl-tb90Store-Save", kind: "update", label: "再次提交(update)" } },
-    "12": { t: "续签处理 (xqcl)", page: "td/a/e tdae_dialog_xqcl",
-      q: [["REQ-tdae_dialog_xqcl-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
+    "12": { t: "续签处理 (xqcl)", t2: "续签协议审核处理", page: "td/a/e tdae_dialog_xqcl",
+      // 旧 resetForm :273-275 tb90Store_xq atb900=atb91z→ab01Store aab001=tb90Store_xq 行
+      // (:293-294 复用 tb90Store-Q 码怪癖逐字); :299-302 旧协议预查(atb900_=atb900_字段)空回调
+      // 死取数=零消费面不搬(如实申报)
+      q: [["REQ-tdae_dialog_xqcl-tb90Store-Q", "tb90Store_xq", { atb900: "atb91z" }],
+        ["REQ-tdae_dialog_xqcl-tb90Store-Q", "ab01Store", { aab001: "__tb90Store_xq.aab001" }]],
       save: { code: "REQ-tdae_dialog_xqcl-tb90Store-Save", kind: "update", label: "再次提交(update)" } },
-    "13": { t: "变更处理 (bgcl)", page: "td/a/e tdae_dialog_bgcl",
-      q: [["REQ-tdae_dialog_bgcl-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
+    "13": { t: "变更处理 (bgcl)", t2: "变更协议审核处理", page: "td/a/e tdae_dialog_bgcl",
+      // 旧 resetForm :44-45 tb92Store atb920=atb91z→:122-124 tb90Store atb900=tb92 行 atb900→
+      // :125-129 v_ab01_tb90Store aab001=tb90 行 aab001(复用 tb90Store-Q 码怪癖 :126); form_1
+      // tb91 行=网格行同源(atb910 同键)不重查=申报
+      q: [["REQ-tdae_dialog_bgcl-tb92Store-Q", "tb92Store", { atb920: "atb91z" }],
+        ["REQ-tdae_dialog_bgcl-tb90Store-Q", "tb90Store", { atb900: "__tb92Store.atb900" }],
+        ["REQ-tdae_dialog_bgcl-tb90Store-Q", "v_ab01_tb90Store", { aab001: "__tb90Store.aab001" }]],
       save: { code: "REQ-tdae_dialog_bgcl-tb90Store-Save", kind: "update", label: "再次提交(update)" } },
-    "14": { t: "终止处理 (zzcl)", page: "td/a/e tdae_dialog_zzcl",
-      q: [["REQ-tdae_dialog_zzcl-tb90Store-Q", "tb90Store", { atb900: "atb91z" }]],
+    "14": { t: "终止处理 (zzcl)", t2: "终止协议审核处理", page: "td/a/e tdae_dialog_zzcl",
+      // 旧 resetForm :30-31 tb90Store_zz atb900=atb91z→ab01Store aab001=tb90Store_zz 行(:34-35
+      // 复用 tb91Store-Q 码怪癖逐字)→tb91 行=网格行同源不重查; 回显尾 doChangeAtb913() :45
+      q: [["REQ-tdae_dialog_zzcl-tb90Store-Q", "tb90Store_zz", { atb900: "atb91z" }],
+        ["REQ-tdae_dialog_zzcl-tb91Store-Q", "ab01Store", { aab001: "__tb90Store_zz.aab001" }]],
       save: { code: "REQ-tdae_dialog_zzcl-tb90Store-Save", kind: "update", label: "再次提交(update)" } },
   };
+  // bgcl 变更前后 8 组对比活对(旧 tdae_dialog_bgcl.js:49-76 逐对·atb90z :77-79 注释+组4/5/6
+  // :81-112 全注释=死组不搬; 值比较=旧同款 JS != 宽松等, 语义按构造逐字同)
+  const BG_PAIRS = [["atb90y", "atb90y_"], ["atb90aa", "atb90aa_"], ["atb90ab", "atb90ab_"],
+    ["atb905", "atb905_"], ["atb906", "atb906_"], ["atb907", "atb907_"],
+    ["atb90a", "atb90a_"], ["atb90b", "atb90b_"]];
+  // 取消键标签(jsp btn_cancel label verbatim: qxcl :391/xqcl :445/bgcl :317/zzcl :484)
+  const DLG3_CANCEL = { "11": "取消新签", "12": "取消续签", "13": "取消变更", "14": "取消终止" };
+  // 旧内层 TitlePane 段题 verbatim(qxcl jsp:75/xqcl:75/bgcl:75/zzcl:74)
+  const DLG3_T3 = { "11": "新签单位派遣协议审核处理", "12": "续签单位派遣协议审核信息处理",
+    "13": "单位派遣协议信息变更审核信息处理", "14": "单位派遣协议终止审核信息处理" };
   async function openDlg3(row) {
     // 处理门槛(桥单 121 T2; 旧 tdae_cont.js:65-76 doConfirm): atb912='3'(已审批通过)行拒绝
     // 「该信息已经审批通过，不能进行处理！」(:74 逐字, 全角！); 仅 '4'(审核不通过)行可再处理
@@ -642,16 +694,129 @@
     const d = DLG3[row.atb911] || DLG3["11"];
     st.dlg = { key: row.atb911, d, row, tab: "tdae" };
     st.dlgRows = {}; st.dlgForm = { atb913: row.atb913 || "", aae013: "" };
+    // 单335 P6 d3=弹窗编辑回显面状态(可编辑字段从回显行取初值; aaReq=atb90aa 必录臂闸,
+    // 旧 setRequired 只在 doChangeAtb90y onChange 臂闸(:39/:43), 初始 bind 不触发=载入即空不拦,
+    // 新侧同形如实申报)
+    st.d3 = { atb904: null, atb905: "", atb906: "", atb907: "", atb909: "", atb90ac: null,
+      atb90y: null, atb90aa: null, aaDis: false, aaReq: false, atb90ab: "", atb90c: null,
+      atb90ad: null, atb90a: "", atb90b: "", atb90u: "", atb90v: "",
+      atb913: row.atb913 || "", aae013b: "" };
     for (const [code, store, pkmap] of d.q) {
       const p = { store };
       // pkmap={查询参数名: 行字段}(179 勘正同 openDlg——原反向消费致 tb90 全表首行,
       // saveDlg3 回炉 rows[0].atb900 打在随机 TB90 行上=功能缺陷, 非纯显示面)
-      for (const [rk, qk] of Object.entries(pkmap)) p[rk] = row[qk];
+      // 单335: "__store.field" 前缀=取已回填 store 行字段(bgcl tb92→tb90→v_ab01_tb90 链式)
+      for (const [rk, qk] of Object.entries(pkmap)) {
+        if (qk.startsWith("__")) { const [src, sf] = qk.slice(2).split("."); p[rk] = (st.dlgRows[src] || {})[sf]; }
+        else p[rk] = row[qk];
+      }
       try {
         const r = await iquery(code, p);
         st.dlgRows[store] = (r.rows || [])[0] || null;
       } catch (e) { st.dlgRows[store] = null; }
     }
+    d3Bind3(row.atb911);
+  }
+  /** 单335 P6: 回显行→d3 可编辑字段初值(form bind 显示面)+回显尾即时拼串(xqcl 旧 :290/zzcl :45;
+   *  qxcl resetForm 尾无 doChangeAtb913=不即时拼串旧同形; bgcl 无拼串)。
+   *  日期列 timestamp 串规整 .slice(0,10)=旧 getText() yyyy-MM-dd 同形(申报);
+   *  bgcl 8 组对比=载入定格(旧 resetForm 单次求值非响应式同形)预算进 st.d3.bgRed */
+  function d3Bind3(key) {
+    const tb90 = st.dlgRows[key === "12" ? "tb90Store_xq" : key === "14" ? "tb90Store_zz" : "tb90Store"] || {};
+    if (key === "13") { // bgcl: 变更面直读 tb92Store 行渲染(可编字段 v-model 直绑行), 标红预算
+      const t92 = st.dlgRows.tb92Store;
+      const red = {};
+      for (const pr of BG_PAIRS) red[pr[0]] = t92 ? t92[pr[0]] != t92[pr[1]] : false;
+      st.d3.bgRed = red;
+      if (t92) for (const f of ["atb905_", "atb906_", "atb907_"]) // 变更后日期列 timestamp→yyyy-MM-dd
+        if (t92[f]) t92[f] = String(t92[f]).slice(0, 10);
+      return;
+    }
+    Object.assign(st.d3, {
+      atb904: tb90.atb904 || null,
+      atb905: tb90.atb905 ? String(tb90.atb905).slice(0, 10) : "",
+      atb906: tb90.atb906 ? String(tb90.atb906).slice(0, 10) : "",
+      atb907: tb90.atb907 ? String(tb90.atb907).slice(0, 10) : "",
+      atb909: tb90.atb909 || "", atb90ac: tb90.atb90ac || null,
+      atb90y: tb90.atb90y || null, atb90aa: tb90.atb90aa || null,
+      atb90ab: tb90.atb90ab != null ? String(tb90.atb90ab) : "",
+      atb90c: tb90.atb90c || null, atb90ad: tb90.atb90ad || null,
+      atb90a: tb90.atb90a != null ? String(tb90.atb90a) : "", atb90b: tb90.atb90b != null ? String(tb90.atb90b) : "",
+      atb90u: tb90.atb90u ? String(tb90.atb90u).slice(0, 10) : "", atb90v: tb90.atb90v || "",
+      aae013b: tb90.aae013 || "", // tb90 备注(qxcl jsp:362 可编; 提交腿不消费=121 契约, 显示面申报)
+    });
+    if (key === "12") d3Echo913("续签派遣协议，请审核", "atb905"); // 旧 xqcl.js:290
+    if (key === "14") d3Echo913("终止派遣协议，请审核", "atb90u"); // 旧 zzcl.js:45
+  }
+  /** 模板取回显行(kind 12=tb90Store_xq/14=tb90Store_zz/11=tb90Store·13=tb92Store 直绑) */
+  function d3Row() {
+    const k = st.dlg.key;
+    return st.dlgRows[k === "12" ? "tb90Store_xq" : k === "14" ? "tb90Store_zz" : "tb90Store"] || {};
+  }
+  /** doChangeAtb913 显示面(qxcl 旧 :289-295/xqcl :263-269/zzcl :20-26 同构):
+   *  qs_aab004(ab01 行 单位名称)+签订日期/终止日期文本→tb91Store atb913=aab004+"于"+X+"…请审核";
+   *  旧写 store 行经 form_1 只读字段回显, 新写 d3.atb913 显示面(提交腿 saveDlg3 不消费 atb913=
+   *  121 契约, 显示面等价申报); 条件门 aab004!=""&&!=null&&X!=""&&!=null 逐字同形 */
+  function d3Echo913(tail, field) {
+    const ab = st.dlgRows.ab01Store || {};
+    const aab004 = ab.aab004;
+    const t = st.d3[field];
+    if (aab004 != "" && aab004 != null && t != "" && t != null) st.d3.atb913 = aab004 + "于" + t + tail;
+  }
+  /** qxcl doCheckAtb904 协议类别唯一性四态校验(旧 tdae_dialog_qxcl.js:217-255 逐字):
+   *  HQL select atb90r from TB90 where atb90r!='5' and atb904=X and aab001=N [and atb900<>M]
+   *  (:225/:227)→新 atb90r__nin'5'+atb900__ne 同语义通道; 首行 atb90r 支四文案, 命中即清选值
+   *  (jsid_atb904.setValue(null)); aab001 空→「请先选择单位基本信息!」(:250); 查询列在 tb90Store
+   *  元数据全在; 旧 HQL 无 ORDER BY=任意首行, 新按主键序首行=形变如实申报 */
+  async function d3CheckAtb904() {
+    const atb904 = st.d3.atb904;
+    if (!atb904) return; // 旧 :219 if(atb904)
+    const tb90 = st.dlgRows.tb90Store || {};
+    const aab001 = tb90.aab001;
+    if (!aab001) { ElMessage.error("请先选择单位基本信息!"); st.d3.atb904 = null; return; } // 旧 :250-252
+    const p = { store: "tb90Store", atb904, aab001, atb90r__nin: "5" };
+    if (tb90.atb900) p.atb900__ne = tb90.atb900; // 旧 :224-228 两支
+    try {
+      const r = await iquery("REQ-tdae_dialog_qxcl-tb90Store-Q", p);
+      const hit = (r.rows || [])[0];
+      const atb90r = hit ? hit.atb90r : "";
+      if (atb90r != null && atb90r != "" && atb90r != undefined) { // 旧 :230 同判
+        const lbl = T904[atb904] || atb904; // 旧 getText()=码表文案
+        if (atb90r == "1") { ElMessage.error("当前单位下已经存在【" + lbl + "】的派遣协议,状态为【暂存】!"); st.d3.atb904 = null; }
+        else if (atb90r == "2") { ElMessage.error("当前单位下已经存在【" + lbl + "】的派遣协议,状态为【提交审核】!"); st.d3.atb904 = null; }
+        else if (atb90r == "3") { ElMessage.error("当前单位下已经存在【" + lbl + "】的有效的派遣协议!"); st.d3.atb904 = null; }
+        else if (atb90r == "4") { ElMessage.error("当前单位下已经存在【" + lbl + "】的派遣协议,状态为【审核不通过（打回）】!"); st.d3.atb904 = null; }
+      }
+    } catch (e) { ElMessage.error("校验失败: " + e.message); }
+  }
+  /** 日期序校验(qxcl :258-271/:273-286·xqcl :232-245/:247-260 同文案逐字):
+   *  atb906>atb907→「协议开始日期应小于协议终止日期」+清 atb906(旧 setValue("")); 反支同形 */
+  function d3Chick906() {
+    const a = st.d3.atb906, b = st.d3.atb907;
+    if (a != "" && a != null && b != "" && b != null && a > b) {
+      ElMessage.warning("协议开始日期应小于协议终止日期"); st.d3.atb906 = ""; return;
+    }
+  }
+  function d3Chick907() {
+    const a = st.d3.atb906, b = st.d3.atb907;
+    if (a != "" && a != null && b != "" && b != null && a > b) {
+      ElMessage.warning("协议终止日期应大于协议开始日期"); st.d3.atb907 = ""; return;
+    }
+  }
+  /** doChangeAtb90y 显示联动(qxcl :34-46·xqcal :205-230 双定义同体):
+   *  atb90y=='1'→atb90aa 启用+必录臂闸 on; else→atb90aa 清值+禁用+臂闸 off(旧同形逐支) */
+  function d3ChangeAtb90y() {
+    const v = st.d3.atb90y;
+    if (!v) return; // 旧 if(atb90y) 同门
+    if (v == "1") { st.d3.aaDis = false; st.d3.aaReq = true; }
+    else { st.d3.atb90aa = null; st.d3.aaDis = true; st.d3.aaReq = false; }
+  }
+  /** bgcl 对比标红: 旧 jsid_X_.innerHTML 包 <font color='red'>(:49-76)→新值不等(red style);
+   *  旧 JSP 4 对无 id 属(jsid_atb905_/atb90ab_/atb90a_ div/atb90b_ div)落空候选+jsid_atb907_
+   *  ≠jsp id(form_atb907_)=静态源 jank 如实注记, 新 8 对全实现=意图面承载形变申报。
+   *  读载入定格 st.d3.bgRed(d3Bind3 单次求值=旧 resetForm 非响应式同形, 编辑不随动) */
+  function bgDiff(pair) {
+    return !!(st.d3.bgRed && st.d3.bgRed[pair[0]]);
   }
   // 再次提交 confirm 文案(桥单 121 T3; 四弹窗各异, 旧 tdae_dialog_qxcl.js:329/xqcl:314/
   // bgcl:153/zzcl:57 逐字)
@@ -666,13 +831,27 @@
    *  update 通道反序列化 500, 实测在案)。 */
   async function saveDlg3() {
     const { d, row } = st.dlg;
+    // 单335 P6 必录门(旧 isModifiedAndValidate([form_2]): qxcl :327/xqcl :312/zzcl :55·bgcl :151
+    // form_2.validate() 无 required=恒过不设门): zzcl atb90u/v 静态必录(js :16-17 setRequired)恒臂;
+    // qxcl/xqcl atb90aa 必录=旧只在 doChangeAtb90y onChange 臂闸, 初始 bind 不触发→同形仅
+    // aaReq 臂闸后拦。框架函数源不在备份树=旧提示文案不可回源→门阻断面忠实+新侧形文案
+    // 「必录项未录入：<jsp desc 逐字>」如实申报(非旧文案)。key 13(bgcl)=无门(旧 validate 恒过)。
+    if (st.dlg.key === "14" && (!st.d3.atb90u || !st.d3.atb90v)) {
+      ElMessage.warning("必录项未录入：终/中止解除日期、终/中止解除原因"); return;
+    }
+    if ((st.dlg.key === "11" || st.dlg.key === "12") && st.d3.aaReq && st.d3.atb90y == "1" && !st.d3.atb90aa) {
+      ElMessage.warning("必录项未录入：代发情况"); return;
+    }
     st.dlgBusy = true;
     try {
       try {
         await ElMessageBox.confirm(TCLR[row.atb911] || TCLR["11"], "提示信息", { type: "warning" });
       } catch (e) { st.dlgBusy = false; return; }
       const today = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
-      const tb90 = st.dlgRows["tb90Store"] || {};
+      // 主 store 行按键取(ui335 静态自勘逮住: 旧码恒取 dlgRows["tb90Store"], key 12/14 回显链
+      // 装载 tb90Store_xq/zz→tb90Store 缺→atb900 undefined→JSON 丢键→无主键行 UpdateExecutor
+      // 拒(255 课)→12/14 UI 再次提交必败; d3Row() 即按键映射, wire 契约不变)
+      const tb90 = d3Row();
       await api.interaction(d.save.code, { rows: [{ atb900: tb90.atb900, atb90r: "2" }] }); // 主 store
       await api.interaction(d.save.code, { store: "tb91Store", rows: [ // saveWithOther 面
         { atb910: row.atb910, atb912: "2", aae013: "于" + today + "再次提交" }] });
@@ -896,10 +1075,10 @@
       </el-tab-pane>
       </el-tabs>
 
-      <!-- ============ 子页弹窗(单笔审核/处理) ============ -->
-      <el-dialog :title="st.dlg ? st.dlg.d.t : ''" :model-value="!!st.dlg"
+      <!-- ============ 子页弹窗(单笔审核/处理; tdae 走下方专属四弹窗=单335 P6) ============ -->
+      <el-dialog :title="st.dlg ? st.dlg.d.t : ''" :model-value="!!st.dlg && st.dlg.tab!=='tdae'"
                  @update:model-value="v=>{ if(!v) st.dlg=null }" width="720px" destroy-on-close>
-        <template v-if="st.dlg">
+        <template v-if="st.dlg && st.dlg.tab!=='tdae'">
           <el-descriptions v-for="(v, store) in st.dlgRows" :key="store" :title="store" :column="3" border size="small" style="margin-bottom:10px">
             <template v-for="f in ['atc900','aac002','aac003','atb90r','aae100','atb900','atb903','atc90a','atc90c','atc90d','aab004','atb931','atc90g','atc909','bbb001','aaa203','atc920','atb910','atb912']" :key="f">
               <el-descriptions-item v-if="v && v[f] !== undefined && v[f] !== null" :label="f">{{ v[f] }}</el-descriptions-item>
@@ -933,6 +1112,213 @@
         </template>
       </el-dialog>
 
+      <!-- ============ tdae 审核信息处理四弹窗(单335 P6·旧 tdae_dialog_{qxcl,xqcl,bgcl,zzcl}.jsp
+           亲读复刻·窗标题 tdae_cont.js :82/:100/:118/:136·段题 TitlePane/FieldSet verbatim;
+           P5 取消提交腿不在本批=取消X 禁用+tip 挂账; qxcl/xqcl 社保信息 div_2+xqcl 当前缴费比例
+           div_3 旧 display:none 隐藏面不渲染=视觉等价申报; zzcl 协议信息/社保信息 jsp open=false
+           折叠→新常显=承载形变申报; 8 组对比标红=载入定格 bgRed) ============ -->
+      <el-dialog :title="st.dlg && st.dlg.tab==='tdae' ? st.dlg.d.t2 : ''"
+                 :model-value="!!st.dlg && st.dlg.tab==='tdae'"
+                 @update:model-value="v=>{ if(!v) st.dlg=null }" width="980px" destroy-on-close>
+        <template v-if="st.dlg && st.dlg.tab==='tdae'">
+          <div style="font-weight:bold;margin-bottom:8px">{{ DLG3_T3[st.dlg.key] }}</div>
+          <!-- 审核信息(旧 TitlePane qxcl jsp:27/xqcl:27/bgcl:27·zzcl:26 提交审核信息; tb91 行=网格行同源) -->
+          <el-descriptions :column="3" border size="small" style="margin-bottom:8px">
+            <el-descriptions-item label="审核类型">{{ T911[st.dlg.row.atb911] }}</el-descriptions-item>
+            <el-descriptions-item label="审核标志">{{ T912[st.dlg.row.atb912] }}</el-descriptions-item>
+            <el-descriptions-item label="备注">{{ st.dlg.row.aae013 }}</el-descriptions-item>
+            <el-descriptions-item label="审核内容" :span="3">
+              <el-input v-model="st.d3.atb913" readonly/><!-- 拼串显示面·旧 zzcl.js:59 meta readonly -->
+            </el-descriptions-item>
+          </el-descriptions>
+
+          <!-- 单位基本信息(11/12/14: ab01 8 字段 ro·qxcl jsp:77 verbatim 列头; 13: 协议基本信息
+               v_ab01_tb90 5 字段 ro·bgcl jsp:76) -->
+          <el-descriptions v-if="st.dlg.key!=='13'" title="单位基本信息" :column="3" border size="small" style="margin-bottom:8px">
+            <el-descriptions-item label="单位名称">{{ (st.dlgRows.ab01Store||{}).aab004 }}</el-descriptions-item>
+            <el-descriptions-item label="单位性质">{{ TAB019[(st.dlgRows.ab01Store||{}).aab019] }}</el-descriptions-item>
+            <el-descriptions-item label="单位编号">{{ (st.dlgRows.ab01Store||{}).aab00a }}</el-descriptions-item>
+            <el-descriptions-item label="所在地">{{ (st.dlgRows.ab01Store||{}).aaa021 }}</el-descriptions-item>
+            <el-descriptions-item label="地址">{{ (st.dlgRows.ab01Store||{}).aae006 }}</el-descriptions-item>
+            <el-descriptions-item label="统一社会信用代码">{{ (st.dlgRows.ab01Store||{}).aab998 }}</el-descriptions-item>
+            <el-descriptions-item label="有效起始时间">{{ api.fmtD((st.dlgRows.ab01Store||{}).aab00b) }}</el-descriptions-item>
+            <el-descriptions-item label="有效终止时间">{{ api.fmtD((st.dlgRows.ab01Store||{}).aab00c) }}</el-descriptions-item>
+          </el-descriptions>
+          <el-descriptions v-else title="协议基本信息" :column="3" border size="small" style="margin-bottom:8px">
+            <el-descriptions-item label="单位名称">{{ (st.dlgRows.v_ab01_tb90Store||{}).aab004 }}</el-descriptions-item>
+            <el-descriptions-item label="协议类别">{{ T904[(st.dlgRows.v_ab01_tb90Store||{}).atb904] }}</el-descriptions-item>
+            <el-descriptions-item label="协议编号">{{ (st.dlgRows.v_ab01_tb90Store||{}).atb903 }}</el-descriptions-item>
+            <el-descriptions-item label="协议类型">{{ T90T[(st.dlgRows.v_ab01_tb90Store||{}).atb90t] }}</el-descriptions-item>
+            <el-descriptions-item label="协议状态">{{ T90R[(st.dlgRows.v_ab01_tb90Store||{}).atb90r] }}</el-descriptions-item>
+          </el-descriptions>
+
+          <!-- 协议信息 11/12 可编(qxcl jsp:147/xqcl:147 列头 verbatim; atb904 onChange 四态校验
+               qxcl js:20·atb905 onChange 拼串 qxcl js:11/xqcl js:9·906/907 onChange 日期序校验
+               qxcl js:12-13/xqcl js:10-11·atb90y onChange doChangeAtb90y qxcl js:21/xqcl js:19;
+               12 atb904 readonly=xqcl jsp:169) -->
+          <el-form v-if="st.dlg.key==='11' || st.dlg.key==='12'" inline size="small" @submit.prevent style="margin-bottom:8px">
+            <div style="font-weight:bold;margin-bottom:4px">协议信息</div>
+            <el-form-item label="协议编号"><el-input :model-value="d3Row().atb903" readonly style="width:160px"/></el-form-item>
+            <el-form-item label="协议类别">
+              <el-select v-if="st.dlg.key==='11'" v-model="st.d3.atb904" style="width:160px" @change="d3CheckAtb904">
+                <el-option v-for="(v,k) in T904" :key="k" :value="k" :label="k+' '+v"/>
+              </el-select>
+              <el-input v-else :model-value="st.d3.atb904==null?'':(T904[st.d3.atb904]||st.d3.atb904)" readonly style="width:160px"/>
+            </el-form-item>
+            <el-form-item label="协议签订日期">
+              <el-date-picker v-model="st.d3.atb905" type="date" value-format="YYYY-MM-DD" style="width:160px"
+                @change="d3Echo913(st.dlg.key==='11' ? '签订派遣协议，请审核' : '续签派遣协议，请审核', 'atb905')"/>
+            </el-form-item>
+            <el-form-item label="协议开始日期">
+              <el-date-picker v-model="st.d3.atb906" type="date" value-format="YYYY-MM-DD" style="width:160px" @change="d3Chick906"/>
+            </el-form-item>
+            <el-form-item label="协议终止日期">
+              <el-date-picker v-model="st.d3.atb907" type="date" value-format="YYYY-MM-DD" style="width:160px" @change="d3Chick907"/>
+            </el-form-item>
+            <el-form-item label="协议存放位置"><el-input v-model="st.d3.atb909" style="width:160px"/></el-form-item>
+            <el-form-item label="是否已签垫付协议">
+              <el-select v-model="st.d3.atb90ac" style="width:160px">
+                <el-option v-for="(v,k) in T90AC" :key="k" :value="k" :label="k+' '+v"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="是否代发工资">
+              <el-select v-model="st.d3.atb90y" style="width:160px" @change="d3ChangeAtb90y">
+                <el-option v-for="(v,k) in T90Y" :key="k" :value="k" :label="k+' '+v"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="代发情况" :required="st.d3.aaReq"><!-- 旧 setRequired 只在 doChangeAtb90y onChange 臂闸(qxcl js:21/xqcl js:19) -->
+              <el-select v-model="st.d3.atb90aa" :disabled="st.d3.aaDis" style="width:160px">
+                <el-option v-for="(v,k) in T90AA" :key="k" :value="k" :label="k+' '+v"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="工资发放日"><el-input v-model="st.d3.atb90ab" style="width:160px"/></el-form-item>
+            <el-form-item label="是否个人社保单位承担">
+              <el-select v-model="st.d3.atb90c" style="width:160px">
+                <el-option v-for="(v,k) in T90C" :key="k" :value="k" :label="k+' '+v"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="结算方式">
+              <el-select v-model="st.d3.atb90ad" style="width:160px">
+                <el-option v-for="(v,k) in T90AD" :key="k" :value="k" :label="k+' '+v"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="单位服务费月标准（元/人）"><el-input v-model="st.d3.atb90a" style="width:160px"/></el-form-item>
+            <el-form-item label="个人承担服务费月标准（元/人）"><el-input v-model="st.d3.atb90b" style="width:160px"/></el-form-item>
+          </el-form>
+
+          <!-- 14 协议信息 ro(zzcl jsp:146 open=false 折叠→常显=承载形变申报·列头同 qxcl verbatim)
+               + 终止解除信息可编(zzcl jsp:432 verbatim 段题; atb90u/v setRequired js:16-17 必录;
+               atb90u onChange 拼串 js:14 尾串 :24 verbatim) -->
+          <template v-if="st.dlg.key==='14'">
+            <el-descriptions title="协议信息" :column="3" border size="small" style="margin-bottom:8px">
+              <el-descriptions-item label="协议编号">{{ d3Row().atb903 }}</el-descriptions-item>
+              <el-descriptions-item label="协议类别">{{ T904[d3Row().atb904] }}</el-descriptions-item>
+              <el-descriptions-item label="协议签订日期">{{ api.fmtD(d3Row().atb905) }}</el-descriptions-item>
+              <el-descriptions-item label="协议开始日期">{{ api.fmtD(d3Row().atb906) }}</el-descriptions-item>
+              <el-descriptions-item label="协议终止日期">{{ api.fmtD(d3Row().atb907) }}</el-descriptions-item>
+              <el-descriptions-item label="协议存放位置">{{ d3Row().atb909 }}</el-descriptions-item>
+              <el-descriptions-item label="是否已签垫付协议">{{ T90AC[d3Row().atb90ac] }}</el-descriptions-item>
+              <el-descriptions-item label="是否代发工资">{{ T90Y[d3Row().atb90y] }}</el-descriptions-item>
+              <el-descriptions-item label="代发情况">{{ T90AA[d3Row().atb90aa] }}</el-descriptions-item>
+              <el-descriptions-item label="工资发放日">{{ d3Row().atb90ab }}</el-descriptions-item>
+              <el-descriptions-item label="是否个人社保单位承担">{{ T90C[d3Row().atb90c] }}</el-descriptions-item>
+              <el-descriptions-item label="结算方式">{{ T90AD[d3Row().atb90ad] }}</el-descriptions-item>
+              <el-descriptions-item label="单位服务费月标准（元/人）">{{ d3Row().atb90a }}</el-descriptions-item>
+              <el-descriptions-item label="个人承担服务费月标准（元/人）">{{ d3Row().atb90b }}</el-descriptions-item>
+            </el-descriptions>
+            <el-form inline size="small" @submit.prevent style="margin-bottom:8px">
+              <div style="font-weight:bold;margin-bottom:4px">终止解除信息</div>
+              <el-form-item label="终/中止解除日期" required>
+                <el-date-picker v-model="st.d3.atb90u" type="date" value-format="YYYY-MM-DD" style="width:160px"
+                  @change="d3Echo913('终止派遣协议，请审核', 'atb90u')"/>
+              </el-form-item>
+              <el-form-item label="终/中止解除原因" required>
+                <el-input v-model="st.d3.atb90v" style="width:240px"/>
+              </el-form-item>
+            </el-form>
+          </template>
+
+          <!-- 13 变更三面(bgcl jsp:127/181/235 verbatim 段题; tb92Store 行直绑; 变更前 ro/变更后
+               可编; 标红=bgDiff 读载入定格 bgRed, 旧 jsid_X_.innerHTML font red :49-76 同义;
+               red=inline color+--el-input-text-color 双保险——EP .el-input__inner 显式
+               color:var(--el-input-text-color) 阻断继承, 纯 wrapper color:red 传不进=ui335 静态自勘) -->
+          <template v-if="st.dlg.key==='13' && st.dlgRows.tb92Store">
+            <el-form inline size="small" @submit.prevent style="margin-bottom:8px">
+              <div style="font-weight:bold;margin-bottom:4px">变更信息（1）</div>
+              <el-form-item label="是否代发工资(变更前)"><el-input :model-value="T90Y[st.dlgRows.tb92Store.atb90y]||st.dlgRows.tb92Store.atb90y" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="代发情况(变更前)"><el-input :model-value="T90AA[st.dlgRows.tb92Store.atb90aa]||st.dlgRows.tb92Store.atb90aa" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="工资发放日(变更前)"><el-input :model-value="st.dlgRows.tb92Store.atb90ab" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="是否代发工资(变更后)">
+                <el-select v-model="st.dlgRows.tb92Store.atb90y_" style="width:160px" :style="bgDiff(['atb90y','atb90y_']) ? 'color:red;--el-input-text-color:red' : ''">
+                  <el-option v-for="(v,k) in T90Y" :key="k" :value="k" :label="k+' '+v"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="代发情况(变更后)">
+                <el-select v-model="st.dlgRows.tb92Store.atb90aa_" style="width:160px" :style="bgDiff(['atb90aa','atb90aa_']) ? 'color:red;--el-input-text-color:red' : ''">
+                  <el-option v-for="(v,k) in T90AA" :key="k" :value="k" :label="k+' '+v"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="工资发放日(变更后)">
+                <el-input v-model="st.dlgRows.tb92Store.atb90ab_" style="width:160px" :style="bgDiff(['atb90ab','atb90ab_']) ? 'color:red;--el-input-text-color:red' : ''"/>
+              </el-form-item>
+            </el-form>
+            <el-form inline size="small" @submit.prevent style="margin-bottom:8px">
+              <div style="font-weight:bold;margin-bottom:4px">变更信息（2）</div>
+              <el-form-item label="协议签订日期(变更前)"><el-input :model-value="api.fmtD(st.dlgRows.tb92Store.atb905)" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="协议开始日期(变更前)"><el-input :model-value="api.fmtD(st.dlgRows.tb92Store.atb906)" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="协议终止日期(变更前)"><el-input :model-value="api.fmtD(st.dlgRows.tb92Store.atb907)" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="协议签订日期(变更后)">
+                <el-date-picker v-model="st.dlgRows.tb92Store.atb905_" type="date" value-format="YYYY-MM-DD" style="width:160px" :style="bgDiff(['atb905','atb905_']) ? 'color:red;--el-input-text-color:red' : ''"/>
+              </el-form-item>
+              <el-form-item label="协议开始日期(变更后)">
+                <el-date-picker v-model="st.dlgRows.tb92Store.atb906_" type="date" value-format="YYYY-MM-DD" style="width:160px" :style="bgDiff(['atb906','atb906_']) ? 'color:red;--el-input-text-color:red' : ''"/>
+              </el-form-item>
+              <el-form-item label="协议终止日期(变更后)">
+                <el-date-picker v-model="st.dlgRows.tb92Store.atb907_" type="date" value-format="YYYY-MM-DD" style="width:160px" :style="bgDiff(['atb907','atb907_']) ? 'color:red;--el-input-text-color:red' : ''"/>
+              </el-form-item>
+            </el-form>
+            <el-form inline size="small" @submit.prevent style="margin-bottom:8px">
+              <div style="font-weight:bold;margin-bottom:4px">变更信息（3）</div>
+              <el-form-item label="单位服务费月标准(元/人)(变更前)"><el-input :model-value="st.dlgRows.tb92Store.atb90a" readonly style="width:160px"/></el-form-item>
+              <el-form-item label="个人承担服务费月标准(元/人)(变更前)"><el-input :model-value="st.dlgRows.tb92Store.atb90b" readonly style="width:160px"/><!-- 旧 bgcl jsp:257 meta readonly --></el-form-item>
+              <el-form-item label="单位服务费月标准(元/人)(变更后)">
+                <el-input v-model="st.dlgRows.tb92Store.atb90a_" style="width:160px" :style="bgDiff(['atb90a','atb90a_']) ? 'color:red;--el-input-text-color:red' : ''"/>
+              </el-form-item>
+              <el-form-item label="个人承担服务费月标准(元/人)(变更后)">
+                <el-input v-model="st.dlgRows.tb92Store.atb90b_" style="width:160px" :style="bgDiff(['atb90b','atb90b_']) ? 'color:red;--el-input-text-color:red' : ''"/>
+              </el-form-item>
+            </el-form>
+            <el-descriptions :column="3" border size="small" style="margin-bottom:8px">
+              <el-descriptions-item label="经办人">{{ st.dlgRows.tb92Store.aae019 }}</el-descriptions-item>
+              <el-descriptions-item label="经办机构">{{ st.dlgRows.tb92Store.aae020 }}</el-descriptions-item>
+              <el-descriptions-item label="经办日期">{{ api.fmtD(st.dlgRows.tb92Store.aae036) }}</el-descriptions-item>
+            </el-descriptions>
+          </template>
+
+          <!-- 协议状态/经办面(旧 form_2 底部 bare formtable qxcl jsp:341-386; aae013 可编 :362;
+               13 侧=tb92 行 aae019/020/036 bgcl jsp:293-305) -->
+          <el-descriptions v-if="st.dlg.key!=='13'" :column="3" border size="small" style="margin-bottom:8px">
+            <el-descriptions-item label="协议状态">{{ T90R[d3Row().atb90r] }}</el-descriptions-item>
+            <el-descriptions-item label="备注"><el-input v-model="st.d3.aae013b" style="width:160px"/></el-descriptions-item>
+            <el-descriptions-item label="经办人">{{ d3Row().aae019 }}</el-descriptions-item>
+            <el-descriptions-item label="经办机构">{{ d3Row().aae020 }}</el-descriptions-item>
+            <el-descriptions-item label="经办日期">{{ api.fmtD(d3Row().aae036) }}</el-descriptions-item>
+          </el-descriptions>
+
+          <div style="text-align:right">
+            <wb-dsf-tip :menu="'人才派遣管理(审批角色)'" :page="st.dlg.d.page" area="审核信息" btn="再次提交"
+              :note="'P6 回显/校验/拼串显示面(旧 doConfirm isModifiedAndValidate qxcl js:327/xqcl:312/zzcl:55/bgcl validate:151+saveWithOther 整行回写); 新提交腿=桥单121 saveDlg3 契约: 主 store atb90r→2+tb91 盖章, 编辑字段值不回写=有意差异申报'">
+              <el-button type="primary" :loading="st.dlgBusy" @click="saveDlg3">再次提交</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip :menu="'人才派遣管理(审批角色)'" :page="st.dlg.d.page" area="审核信息" :btn="DLG3_CANCEL[st.dlg.key]"
+              :note="'P5 取消提交腿未移植挂账(旧 doCancel: qxcl/bgcl/zzcl 物理删链+xqcl PRC_取消协议续签 未移植·单335 边界铁线); 键置禁用态候 P5 批'">
+              <el-button :disabled="true">{{ DLG3_CANCEL[st.dlg.key] }}</el-button>
+            </wb-dsf-tip>
+            <el-button @click="st.dlg=null">关闭</el-button>
+          </div>
+        </template>
+      </el-dialog>
+
       <!-- '27'→mxjs 员工基数调整补退明细子窗(M24/M25; 旧 tdbd_dialog_mxjs.jsp 亲读复刻,
            列序 :30-46 verbatim 17 列; FieldSet title=补退明细 :24) -->
       <el-dialog title="员工基数调整补退明细" :model-value="st.mxjs && st.mxjs.open"
@@ -959,8 +1345,11 @@
     setup() {
       onMounted(onMountedAll);
       return { st, T911, T912, T911D6, T911D4, T912D2,
+        TAB019, T904, T90AC, T90Y, T90AA, T90C, T90AD, T90R, T90T,
         load, clearF, batchPass, batchNoPass, delError, expbz, terminateCancle, openDlg, saveDlg,
-        load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api, passJs };
+        load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api, passJs,
+        d3CheckAtb904, d3Echo913, d3Chick906, d3Chick907, d3ChangeAtb90y, bgDiff, DLG3_CANCEL,
+        DLG3_T3, d3Row, d3Bind3 };
     },
   };
 })();
