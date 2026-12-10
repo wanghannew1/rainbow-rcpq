@@ -46,7 +46,7 @@ page_init（cont.js:10-33）：connect 全活 10 条零注释死（:12-:30 逐�
 | 附件管理 | 附件管理 | **disabled 键＋tip「未接线: 附件上传域无后端通道」**（:470-473·如实记） | approval.js:470-473 |
 | 删除 | —（未渲染） | tip 口径 :10「删除类键=旧端映射 Q 或逻辑删除铁律无独立后端 → tip」；技术通路在册（:10862→UpdateExecutor deleted 分支 UpdateExecutor.kt:88-95 em.remove·AB01 实体在册）＝**补面可通·未渲染=有意差异不搬** | approval.js:10；10册 :147-148 |
 
-网格 6 列（:457 aab001/aab004/aab00a/aab019/aae005/aab998）＋表单 AZCOLS 9（:125·与 azab 共用）＋联系人弹窗网格 6 列（:478 id/aab004/aab071/aac003/aab072/aab078）＋表单 4 编辑列（:481-482）。**新增键：无**（树右键 doNew 族整腿无对应·st.az 无 isNew·gateway __isNew 翻译对 azaa 不生效=azRoute 提前 return）。
+网格 6 列（:457 aab001/aab004/aab00a/aab019/aae005/aab998）＋表单 AZCOLS 9（:125·与 azab 共用）＋联系人弹窗网格 6 列（:478 id/aab004/aab071/aac003/aab072/aab078）＋表单 4 编辑列（:481-482）。**新增键：无**〔**347 批勘正＝新增键已落＝「新增单位信息」键＋newAz/saveAz isNew 分支（波 B P3 摘池·见 §⑨/§⑩·回执 348）**〕（树右键 doNew 族整腿无对应·st.az 无 isNew·gateway __isNew 翻译对 azaa 不生效=azRoute 提前 return）。
 
 **saveUnitTree :48-76 逐段**：新增判定 :50↔java:51 同／haschild :52-53/:55-61↔:53/:54-59／merge :63↔saveOrUpdate :61／**4 条冗余同步 :66-73↔java:62-65 verbatim 同构**（新加 if(code!=null) 守卫 vs 旧无条件 no-op＝语义等价）／rebuildUnitChildIndex(parentid, **TEST_USER_AAE011="9999"**) :74↔java:69-72（paraIn 第二参形变＝旧行内 aae011→新 TEST 常量·:466/:33/:465 登录上下文 TODO 头注）。**rebuildUnitChildIndex :243-268＝PRC_CREATE_CHILD 等价**：向上找根 WITH RECURSIVE :248-256↔proc WHILE 循环＋DELETE :257↔:1358＋INSERT depth+1 :258-267↔:1364-1374＋根行 lvl=1 INSERT :1375-1383（等价·区间随 217 勘误批 n③ 精化）；**PG 可见性注释自证**（:244「新节点自身未提交, 不可作为起点」＝旧 proc 同事务可见性依赖的等价规避）。saveContact :80-91：aab078 唯一化 :82-88↔java:86-90 同构＋persist/merge :89↔:91。
 
@@ -57,7 +57,7 @@ page_init（cont.js:10-33）：connect 全活 10 条零注释死（:12-:30 逐�
 | 1 | ① | 查询腿 REQ-azaa_cont-ab01Store-query 同号直用（树导航→平铺网格+分页＝形状形变·10册 :146 注记维持·旧单节点条件 vs 新全量+__like 如实记） |
 | 2 | ① | 保存腿 REQ-azaa_cont-ab01Store-Update 同号直用→saveUnitTree :48-76（4 条冗余同步 verbatim＋PRC_CREATE_CHILD 等价·R234 判「一致（逐条对齐）」维持） |
 | 3 | ① | 联系人两腿 REQ 同号直用→saveContact :80-91（aab078 唯一化同构） |
-| 4 | ④ | **新增腿整腿未迁**（doNew 族：aab00a 自动生成 :253/父属地继承 :254-264/经办三件套 :256-258/根节点险金户 :274-292/PRC_单位树维护 :416-430）→池④强件·面级 |
+| 4 | ④ | **新增腿整腿未迁**（doNew 族：aab00a 自动生成 :253/父属地继承 :254-264/经办三件套 :256-258/根节点险金户 :274-292/PRC_单位树维护 :416-430）→池④强件·面级〔**347 批兑现＝已实施候验（波 B P3 摘池·回执 348·aab00a=max+1 照旧形＝CC-3 挂账勿径改＋doSave 三门族随腿落＋净发现④ rebuild 休眠缺陷双修＝NOT IN NULL 陷阱＋lv 列名＋::text·probe347 21/21＋ui347 17/17）**〕 |
 | 5 | ④ | **附件管理整域未迁**（filelist 查询/删除物理删/下载临时文件＋bdfj 上传 1M/5M 限+exe 拒收+Base64＋azaaFileAjax＋SYS_FILE 零引用·前端 disabled tip 如实记）→池④强件·整域级 |
 | 6 | ④ | **联系人经办三件套缺写＋rebuild 操作人形变**（旧前端预填 aae019/020/036 contact.js:53-55→新恒 NULL＝I066 aae036 缺写同形态〔差在旧系前端预填非 proc 写入〕→池③改挂候选·候裁；rebuild 第二参旧行内 aae011→新 TEST_USER "9999"＝关联经办人编辑腿未迁并案） |
 | 7 | ④ | **附属键族/面收窄/前端三门未迁**（险金户头 jsid_aaa031＋关联经办人 jsid_bae011 两 QS＋清屏＝I066 同形态；联系人面 13 字段→4 编辑列/12 列→6 列/修改双键无；TB90 atb90r='3' 指路门＋aab00a 双校验＋isModifiedAndValidate 三门全前端未随迁）→池④弱 |
@@ -94,3 +94,23 @@ page_init（cont.js:10-33）：connect 全活 10 条零注释死（:12-:30 逐�
 6. aab00a 双校验/TB90 指路门防呆＝纯前端防呆第一阶段允许项候选（per 214 验收 aab00a 采认同族）。
 7. 码注计数口径：「码注×16」（00-总表 I065 行旧值）实测 "azaa" 字符串 approval.js 14 次——本批判定列精化后以实扫口径为准（计数来源差异如实记）。
 8. probe209 环境面（getConstructTree.do 空响应→azaa 主面 statebar 未渲染）＝本地重放通道 artifact——如需 azaa 键面级运行时实拍，候 .60 实境或通道修复后补probe（静态 26 label＋typeof 13 函数＋卷66 装载复测✓已足判定佐证）。
+
+
+## ⑨ 兑现（347 批·波 B「azaa 树维护批」P3 一行摘池·回执 348）
+
+- **定谳**：单 347 波 B 一行兑现＝④4 新增腿整腿→摘池＝已实施候验（04-gap §二 P3 cell＋池④ 44→43·强 7→6·(a) 158 恒＝实施摘池不动总数 299 判例形·单 347 预期恰合·回执 348）；余 P4 附件域（344 裁③挂账候基建）/P5 池③经办三件套·rebuild 操作人形变（候裁）/P6 弱维持 (a) pending。
+- **④7 三门族部分兑现如实记**：TB90 atb90r='3' 指路门＋aab00a 双校验＋isModifiedAndValidate 必录门三门前置已随本批 saveAz 落（approval.js :249-263＝abRequiredCheck＋iquery atb90r='3' 门＋azaaAab00aGates·ui347 U4 必录门实弹）＝row7 三门件兑现；row7 余件（险金户头/关联经办人两 QS＋清屏＋联系人面收窄＋修改双键）维持 (a) pending·池④行数按整行摘池口径只减 P3 一行。
+- **saveUnitTree isNew 分支实锚**：interaction REQ-azaa_cont-ab01Store-Update 网关 isNew（payload 无 aab001）→persist（seq_ab01_aab001 发号 9e7 域）＋父 haschild false→true＋tc90/tc90_list 4 UPDATE no-op＋rebuildUnitChildIndex；返回 saved={aab001,id,haschild}＝sel 转已存行（approval.js :286-292＝旧 :433-445 树 createNode→平铺面 loadAz 重查等价·表单不清 :441-443 注释死忠实 kanA【7】）。
+
+## ⑩ 实施备案（347 批·波 B「azaa 树维护批」P3 摘池·回执 348）
+
+- **双端落地面**：后端 GET /wb/azaa-next-aab00a（WorkbenchController＝aab00a=max+1 照旧形·旧 doNew :253 HQL 服务端等价·COLLATE "C"＝Oracle BINARY 323 课·coalesce(substring(aab00a,9,9),'')=''＝PG 越界子串空串等价·CC-3 挂账注记勿径改走序列）＋前端 newAz（:253/:254-264/:256-258/:267-271/:274-292 六段 verbatim·新增单位信息键 wb-dsf-tip 在册）＋saveAz isNew 支（proc PRC_单位树维护→interaction→「保存成功！」:434/:449 verbatim 勘正＝原修改支「单位信息已保存 (saveUnitTree)」非旧文）＋setup return newAz（323 课恒行）＋pickAz null guard（净发现＝重载窗口 current-change(null) TypeError 潜伏 319 课同族·随批搭救）。
+- **净发现④ rebuildUnitChildIndex 休眠缺陷双修（候追认）**：(a) walk-up `parentid NOT IN (SELECT id FROM ab01)` 遇 ab01 存量 id IS NULL 行（实拍 14 行）恒 UNKNOWN→零行→EmptyResultDataAccessException→saveUnitTree 新分支恒 500（isNew+rebuild 链新腿激活前从未端到端走过＝休眠）→修子查询补 `WHERE id IS NOT NULL`；(b) INSERT 列名 lvl→实列 lv（information_schema 实拍）＋numeric→varchar 补 ::text（存量 lv='1'/'2' 层级串同形）——probe run2/run3 500 栈实锚→run6 21/21 复绿。
+- **aab00a autogen SQL 等价考据**（live 双证＝端点==psql 同谓词同序同值 probe347 W3）：Oracle `substr(x,9,9) IS NULL`⇔PG `coalesce(substring(aab00a,9,9),'')=''`；`max(aab00a COLLATE "C")`＝BINARY 字面序（323 课）再 ::numeric+1→lpad 8；aab00a 列 varchar(10)·夹具 9 位值可入列且被谓词排除出 autogen 域（probe run1 课）。
+- **旧源锚**（铁律10 实文亲读）：doNew/doSave/getProcedure＝azaa_cont.js :220-294/:380-464/:416-430＋PRC_单位树维护 body :1154-1290＝work/ddcp347/347_kanA_waveB.log 十段（基线 343 kanA 沿用）；45 零根行在 ab01 勘正段（kanA【9】初书误→curl+psql 复核坐实 parentid='$$$$$$' 哨兵 haschild=t）＝真生产父保存=walk-up 经根行全树 rebuild·probe/ui 禁真父保存恒行（夹具悬空 parentid 隔离形）。
+- **T2 双层实弹**：probe347 21/21（run6 权威·带 ab01 树 id '900347'+39零 与 ui347 '900348'+39零 两带互斥·夹具 aab001 9e8 显式键零序列消耗·S0 带定界重入自清＋AU0 基线＋SEQS 双件 snap＝321 课·W1 proc 正支 id 精确 45 位/W2 保存链四断＋ab01_child lv|aab001::bigint 归一/W2N 负支「单位树节点维护出错」/W3 端点==psql 等价＋W3b 生成链推进/EQ 四/AU+3 逐 POST/S9 SWEEP 六面零＋seq 账平 aab001+1/child_seq+2/audit 留痕不清）＋ui347 17/17（run4·真点击顶层「单位维护」页签＝345 课深链接 sub 静默 no-op·U1 门 verbatim 零请求/U3 端点 GET 恰1＋五项继承/U4 必录门零 POST/U5 proc+interaction 各1＋「保存成功！」＋psql 四列＋父 haschild＋ab01_child 2 行/U6 root 分支 aaa031 只读 verbatim 零 POST/U12 零 pageerror/S9 seq 账平＋audit user=jiaq）＋三重放 probe345 16/16＋probe337 15/15＋probe341 26/26 全绿。
+- **六绿谱系＋运行态三证**：seq_lineage347.sh 十二序列五 snap 包四 gate 全绿（frame 只进不退 PASS 零负·段级 deltas audit +8/+15/+62/+17＝gate 自耗同 345/337 frame 形非本批面）；三证＝app46 PID 1308159＋jar mtime 22:16:33＋Started 22:16:42.102（work/ddcp347/347_runtime_three_proofs.log·重建史 app43→44（净发现④a 修）→45（④b 修）→46＝jar 重建后重启进程 LaunchedURLClassLoader 恒行）。
+- **取材课四件恒行成文**：①numeric 列 psql 输出尾零 `.0000000000`→断言 ::bigint 归一（323 课 num() 同族·run4/run5 W2d 假 FAIL 根因）②FAIL detail 含换行被 tail|grep 单行过滤吞第二行＝日志断言先看原始多行③夹具 aab00a 超 varchar(10) 列宽 INSERT 静默失败→探针勿吞变量级错先手动看错误（255 课再现）④psql 期望串分隔符与 SQL 侧统一（ui run3 v_ch '/' 统一）。
+- **自产物注类**（329 规范）：probe347/ui347/seq_lineage347/347_t4_apply/347_v3_checks/347_final_count_check 六脚本＝类 2 落 scripts/ddcp347；work/ddcp347 盘档（kanA 十段/三证/run1-5 失败史如实留档）＝类 1 gitignore。
+- **恒行**：本批自产物=probe/ui 测试夹具行（ab01 树 id 显式键域·夹具 aab001 9e8 显式键零序列消耗·S0 带定界重入自清＋S9 终清＋SWEEP 全零盘档·用毕即清·两带互斥）＋audit 行留痕不清场（probe +3·ui +2 如实累计）＋零真域写面（写面全经前端同款 /proc+/interaction 通道+ui 真点击·夹具悬空 parentid 隔离＝rebuild 只触夹具子树生产 ab01_child 零触碰）＋DDL 面=零（铁律8 判定＝「本腿无列改造需求」如实申报＝insert 面无新列）＋RCPQ_TEST/旧库零 DDL＋rainbowpq 仓零写＋零部署树写＋凭据零字面量＋seq 烧号如实账（失败 attempt 烧 seq_ab01_aab001 90000012-19＋child_seq 若干＝序列非事务性·S0 snap 吸收如实申报）。
+- **复测指引**：`python3 scripts/ddcp347/probe347.py`（21/21 权威档 work/ddcp347/347_probe_run6.log）；`python3 scripts/ddcp347/ui347.py`（17/17·347_ui_run4.log）；三重放 scripts/ddcp345/probe345.py＋scripts/ddcp337/probe337.py＋scripts/ddcp341/probe341.py；v3 机械断言 `python3 scripts/ddcp347/347_v3_checks.py`＋`python3 scripts/ddcp347/347_final_count_check.py`。

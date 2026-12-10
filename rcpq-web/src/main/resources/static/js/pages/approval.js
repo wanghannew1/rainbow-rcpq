@@ -70,6 +70,9 @@
     tab: "tdga",
     grids: {}, // key -> {rows, busy, sel, form, isNew}
     az: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {},
+          // 347 批 I065 P3 新增腿: isNew=新增模式(父=选中行)·newRoot=父为 45 零根行(一级单位
+          // aaa030='1'+aaa031 默认只读展示)·extra=隐藏列(经办三件套 aae019/020/036)
+          isNew: false, newRoot: false, extra: {},
           c: { rows: [], sel: null, form: {}, open: false } },
     azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {} },
     azad: { q: { aab004: "" }, rows: [], busy: false,
@@ -212,11 +215,38 @@
     st.az.busy = false;
   }
   function pickAz(row) {
-    st.az.sel = row; st.az.form = {};
+    // 347 批净发现: 重载窗口 current-change(null) 行 undefined TypeError 潜伏(319 课同族)——
+    // null 行=清高亮(保留用户所填 form 同 251 pickG 形)+退出新增模式
+    if (!row) { st.az.sel = null; st.az.isNew = false; st.az.newRoot = false; return; }
+    st.az.sel = row; st.az.isNew = false; st.az.newRoot = false; st.az.form = {};
     AZCOLS.forEach(c => { st.az.form[c] = row[c] != null ? String(row[c]) : ""; });
   }
+  // 347 批 I065 P3 新增腿(旧 azaa_cont.js doNew :220-294 树右键→平铺面选行作父=宿主形变申报
+  // kanA D1): 门 :223-225/:227-229 verbatim; aab00a autogen=:253 getValueByHql → GET
+  // /wb/azaa-next-aab00a 服务端等价(照旧形 max+1·CC-3 挂账勿径改走序列); 父五项继承 :254-264
+  // (可改三列进 form, aaa021/aae007 隐藏列保存时自 sel 带=kanA D3); 经办三件套 :256-258;
+  // :267-271 aab004='新增未保存单位信息'/haschild='false'; :274-292 一级单位(父=45 零根行)
+  // aaa030='1'+aaa031 默认(旧 jsid_aaa031 required+QS enabled→新面只读展示=承载形变申报 D5)
+  async function newAz() {
+    if (!st.az.sel) { ElMessage.error("请选择要添加的位置！"); return; } // :223-225
+    if (String(st.az.sel.id) === "userTrees") { // :227-229 平铺面结构性不可达保留(kanA D6)
+      ElMessage.error("该节点为根结点不允许新增！"); return; }
+    try {
+      const gen = await api.wb("/azaa-next-aab00a");
+      st.az.isNew = true; st.az.form = {};
+      AZCOLS.forEach(c => { st.az.form[c] = ""; });
+      st.az.form.aab00a = gen.aab00a; // :253
+      st.az.form.aab004 = "新增未保存单位信息"; // :267-271
+      ["aab301", "aab019", "aab020"].forEach(c => { // :254-264 父三项(表单可改; aaa021/aae007 隐藏)
+        st.az.form[c] = st.az.sel[c] != null ? String(st.az.sel[c]) : ""; });
+      st.az.extra = { aae019: api.store.oper.aae019, aae020: api.store.oper.aae020, // :256-258
+        aae036: api.nowLocal() };
+      st.az.newRoot = String(st.az.sel.id) === "0".repeat(45); // :274
+      if (st.az.newRoot) st.az.form.aaa031 = "吉林省彩虹人才开发资源服务有限公司"; // :279-280
+    } catch (e) { ElMessage.error(e.message); }
+  }
   async function saveAz() {
-    if (!abRequiredCheck(st.az.form)) return; // 271 #16 ⑨⑪
+    if (!abRequiredCheck(st.az.form)) return; // 271 #16 ⑨⑪(旧 :381 isModifiedAndValidate 必录)
     // 旧 azaa_cont.js doSave :384-388 附加门①: 有效协议门(checkIsHave "select count(*) from
     // TB90 where atb90r='3' and aab001=X"; aab001 有值才查——新增树节点无 aab001 跳过, 同旧)。
     // 文案半角逗号/叹号照旧 :386。
@@ -230,11 +260,37 @@
         return;
       }
     }
-    if (!(await azaaAab00aGates(st.az.form, selfAab001))) return; // 附加门②
+    if (!(await azaaAab00aGates(st.az.form, selfAab001))) return; // 附加门②(:391-409)
     try {
-      const r = await api.interaction("REQ-azaa_cont-ab01Store-Update",
-        { rows: [Object.assign({}, st.az.sel, st.az.form)], aae011: api.store.oper.aae011 });
-      ElMessage.success("单位信息已保存 (saveUnitTree)");
+      // 新增支 :414-430: proc 生成 45 位树 id(失败=「获取ID出错！」verbatim L427)
+      let newId = null;
+      if (st.az.isNew) {
+        try {
+          const pr = await api.proc("PKG_基本信息.PRC_单位树维护",
+            { prm_parentid: String(st.az.sel.id) });
+          newId = pr.id != null ? String(pr.id) : "";
+        } catch (e) { ElMessage.error("获取ID出错！"); return; }
+        if (!newId) { ElMessage.error("获取ID出错！"); return; }
+      }
+      const row = st.az.isNew
+        ? Object.assign({}, st.az.form, { id: newId, ordernum: newId, // :414-431 id=ordernum+isvalid
+            isvalid: "true", haschild: "false", parentid: String(st.az.sel.id), // :267-271
+            aaa021: st.az.sel.aaa021, aae007: st.az.sel.aae007, // :254 隐藏两列继承(kanA D3)
+            aae019: st.az.extra.aae019, aae020: st.az.extra.aae020, // :256-258 经办三件套
+            aae036: st.az.extra.aae036,
+            ...(st.az.newRoot ? { aaa030: "1" } : {}) }) // :280 一级单位
+        : Object.assign({}, st.az.sel, st.az.form);
+      const resp = await api.interaction("REQ-azaa_cont-ab01Store-Update",
+        { rows: [row], aae011: api.store.oper.aae011 });
+      ElMessage.success("保存成功！"); // :434/:449 verbatim 勘正(原修改支「单位信息已保存 (saveUnitTree)」非旧文)
+      if (st.az.isNew) { // :433-445 树 createNode=平铺面 loadAz 重查等价; 表单不清(:441-443
+        // 注释死=忠实 kanA D7); sel 转已存行(aab001 回自 saveUnitTree saved.aab001·二击保存=修改支
+        // 同旧 rowset 态)
+        const sv = resp.saved || {};
+        st.az.sel = Object.assign({}, st.az.sel, row,
+          sv.aab001 != null ? { aab001: sv.aab001 } : {});
+        st.az.isNew = false; st.az.newRoot = false;
+      }
       loadAz();
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
@@ -978,6 +1034,13 @@
             <wb-pager :page="st.az.page" :page-size="st.az.pageSize" :total="st.az.total" @change="(p, s) => loadAz(p, s)"/>
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <el-form-item v-for="c in AZCOLS" :key="c" :label="c"><el-input v-model="st.az.form[c]" style="width:110px"/></el-form-item>
+            <el-form-item v-if="st.az.newRoot" label="险金户头名称">
+              <el-input :model-value="st.az.form.aaa031" readonly style="width:200px"/>
+            </el-form-item>
+            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="新增单位信息"
+              note="旧树右键菜单新增(doNew)→平铺面选行作父; aab00a=单位编号自动生成(照旧形 max+1); 保存调 PRC_单位树维护生成45位树id">
+              <el-button type="primary" @click="newAz">新增单位信息</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="保存"
               note="REQ-azaa_cont-ab01Store-Update→azaaService.update→saveUnitTree(调 PRC_CREATE_CHILD 族)">
               <el-button type="success" :disabled="!st.az.sel" @click="saveAz">保存</el-button>
@@ -1328,7 +1391,7 @@
     setup() {
       onMounted(onMountedAll);
       return { st, GRIDS, gridPane, loadG, pickG, newG, saveG, AZCOLS, TB90COLS,
-        loadAz, pickAz, saveAz, loadContacts, saveContact, loadAzab, pickAzab, saveAzab, loadAzad,
+        loadAz, pickAz, newAz, saveAz, loadContacts, saveContact, loadAzab, pickAzab, saveAzab, loadAzad,
         azadSel, azadGate, azadTab, azadDetOpen, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS,
         loadTdaa, pickTdaa, newTdaa, tdaaSave, loadTb93, pickTb93, saveTb93, syncTb93,
         loadTdab, openXq, tdbContinue, openZz, tdbTerminate, openDet,

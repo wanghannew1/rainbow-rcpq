@@ -263,7 +263,12 @@ class AzCases(
     }
 
     /** 单位树子索引重建（PRC_CREATE_CHILD 等价：WITH RECURSIVE 展开根子树全量重写 AB01_CHILD） */
-    /** 从已提交的父节点起向上找根(新节点自身未提交, 不可作为起点) */
+    /** 从已提交的父节点起向上找根(新节点自身未提交, 不可作为起点)。
+     *  347 批净发现④(probe347 run2/run3 实锚·新腿激活前 isNew+rebuild 链从未端到端走过=移植
+     *  休眠缺陷两处): (a) NOT IN 子查询遇 ab01 存量 id IS NULL 行(实拍 14 行)恒 UNKNOWN→walk-up
+     *  零行→EmptyResultDataAccessException→saveUnitTree 新分支恒 500→子查询补 WHERE id IS NOT NULL
+     *  (悬空 parentid 语义不变·NULL parentid 由首个 OR 支承接); (b) INSERT 列名 lvl→实列 lv
+     *  (information_schema 实拍)+numeric→varchar 补 ::text(存量 lv='1'/'2' 层级串同形)·候追认挂回执 348。 */
     @Transactional
     fun rebuildUnitChildIndex(parentId: String?, operator: String) {
         if (parentId.isNullOrEmpty()) return
@@ -273,13 +278,13 @@ class AzCases(
                  UNION ALL
                  SELECT a.id, a.parentid, up.lvl + 1 FROM ab01 a JOIN up ON a.id = up.parentid
                ) SELECT id FROM up
-                 WHERE parentid IS NULL OR parentid NOT IN (SELECT id FROM ab01) OR lvl > 100
+                 WHERE parentid IS NULL OR parentid NOT IN (SELECT id FROM ab01 WHERE id IS NOT NULL) OR lvl > 100
                  ORDER BY lvl DESC LIMIT 1""".trimIndent(),
             String::class.java, parentId) ?: return
         jdbcTemplate.update("DELETE FROM ab01_child WHERE root = ?", rootId)
         jdbcTemplate.update(
-            """INSERT INTO ab01_child (seq, aab001, aab004, id, aae011, lvl, root)
-               SELECT nextval('seq_ab01_child_seq'), aab001, aab004, id, ?, (depth + 1), ?
+            """INSERT INTO ab01_child (seq, aab001, aab004, id, aae011, lv, root)
+               SELECT nextval('seq_ab01_child_seq'), aab001, aab004, id, ?, (depth + 1)::text, ?
                FROM (WITH RECURSIVE tree AS (
                        SELECT id, parentid, aab001, aab004, 0 AS depth FROM ab01 WHERE id = ?
                        UNION ALL
