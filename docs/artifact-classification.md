@@ -63,11 +63,13 @@ accept_module.py / compare_golden.py / wb_flow_smoke.py / serena_headless_check.
 其中 gen_views_v11↔decode_to_case import 互引＝双双留位自洽）· sync_daily.sh（cron 01:30
 现役）· uat_make_datasets.py / uat_polish_idem_test.py（回迁现役）。
 
-**目录 4**：`replay/`（重放通道现役）· `db/`（DB 考据/DDL 工具：column_comments.sql、
+**目录 3**：`replay/`（重放通道现役）· `db/`（DB 考据/DDL 工具：column_comments.sql、
 DbColsUserUnit.java、DumpSeed/Cred 等·含 .class 编译产物 gitignore 不覆盖已在库）·
-`ddcp325/`（本批自归位·类 2 首例）· `ddcp329/`（本立制批盘档挂靠·类 1 镜像位）。
+`ddcp325/`（本批自归位·类 2 首例）。〔勘误：初版此节曾误书第 4 目录「scripts/ddcp329/」＝
+本立制批盘档挂靠——实况批盘档在 `work/ddcp329/`（类 1·scripts/ 侧无 329 目录，mkdir 手误
+空目录已 rmdir 即清·回执 330 申报）。〕
 
-合计 24 文件＝4＋20 逐件有名，无未注类件。
+合计 24 文件＝4＋20 逐件有名，无未注类件；329 批自产物盘档在 `work/ddcp329/`（类 1）。
 
 ## 附录 B：work/ 顶层分类现状（2026-12-10 实拍）
 
