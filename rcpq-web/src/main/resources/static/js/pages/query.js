@@ -81,7 +81,7 @@
       fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
     { key: "bb", label: "合同终止或解除申请", page: "员工信息查询 tdbb_cont", note: "V_TC90 全量合同宽视图(旧 tdbb 主网格 v_tc90Store 同款, 152 pin); 页名恢复旧登记(09册裁决①, 原「新增员工信息申请」系同族页名错挂); 网关无 tdbbService 定制路由", sort: "aae036",
       q: "REQ-tdbb_cont-tc90Store-Q", store: "v_tc90Store" },
-    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』tdna 经 12册考据+回执 159 裁判系旧侧活功能(判死翻案), 新前端暂未接、列二阶段统计面候选; 本页签查询腿只读", sort: "aae002",
+    { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』tdna 经 12册考据+回执 159 裁判系旧侧活功能(判死翻案), 新前端暂未接、列二阶段统计面候选; 331 批消费面整面已接=统计写键(PRC_结算汇总表·写 TJ0Z3/TJ0Z4)+9 字段钻取弹窗族(旧 9 connect 六函数五弹窗文件七弹窗位·钻取总闸不搬=立档 ⑥② 裁定)", sort: "aae002",
       q: "REQ-353af68215864109a067b80c718d8225" },
     { key: "dag", label: "险金计算器查询", page: "险金计算器 tddag_cont", sort: "aae036",
       note: "TC01 险金计算结果行(页名按旧登记「险金计算器」更正, 09册裁决②; 原「到账批次查询」系页名错挂); 查询腿活; 结算单元必录门+所属年月预填=旧面前置门族(299 池② I035 P4: 旧 doQuery :37-39 form_1.validate 拦「请校验必录项!」+page_init :5 ksny 预填当前月用户可清; 计算键 PRC_险金计算器=池③/④域未并入)",
@@ -573,6 +573,97 @@
     bl.newRow = null;       // tb93Store_new reset+addRow(:326-328)
     bl.newRows = []; bl.newSel = []; // tc90Store_new reset(:329-330)
     bl.atb913 = "";         // tb91Store reset+addRow 预置五件(:336-342)后 atb913 回空=面板回默认
+  }
+  // ── 331 批 T1 (I002 P3·旧 tdnb_cont.js page_init :2-17/doReset :18-22/doTj :24-43/
+  // doQuery :45-51/view1 :52-67/view2 :68-86/view3 :87-103/view4 :104-120/view6 :121-137/
+  // view8 :138-156·勘A 实录 scripts/ddcp331/ 勘A log·旧 cont js 157 行+5 弹窗 js/jsp 对亲读) ──
+  // 统计写键 doTj verbatim: validate 门「请校验必录项!」(:26 半角叹号·aae002 空=校验失败同态)
+  // →PRC_结算汇总表 [aae002+''](:30-33·新 api.proc prm_aae002 网关具名通路形变申报·appCode
+  // -1 errMsg 透出=:34-38 同态)→成功即 doQuery(:40)=REQ-353af682 aae002 条件重查回填 form_2
+  // (旧 9 字段=单行 form 绑定·tj0z3 一月一行)。重置 doReset(:18-22)=双 form 复位+aae002 回当月。
+  // 钻取族=九 connect(:7-15 view4/5 双挂 view4·view6/7 双挂 view6·view8/9 双挂 view8)=六函数
+  // 五弹窗文件七弹窗位: view1→tb93「结算单元列表」(V_AB01_TB90_TB93 全量无条件·tb93 dialog:5
+  // REQ-bfc06df2)/view2→tb96 flag='0'「已结算单位列表」(aae002 条件·REQ-a6a3755a)/view3→tj0f1
+  // 「未结算单位列表」(TJ0Z4 atj001='未结算单位' and aae002·tj0z4Store REQ-cca32cfa)/view4/5→
+  // tb97「到账列表」(dstatus='1' and aae136 当月窗·REQ-9b8ae8ec·旧 to_date+last_day+1=新 __fx
+  // ge 月首 lt 次月首同域)/view6/7→tb9a「清欠列表」(V_TB9A aae002·REQ-fd5c7a17)/view8/9→tb96
+  // flag='1'「费用清单列表」(aae002 and atb96z='1'·tb96 dialog:8-10 flag 双态同文件两题)。
+  // 门形制=旧各 view :53/:69/:88/:105/:122/:139 全挂 if(!id_view1.getValue()) return 静默拦
+  // (钻取总闸怪状=立档 ⑥② 旧侧自身缺陷面·移植不搬裁定)→新侧九字段全可点无门=有意差异申报;
+  // tb96z/atb976 两列旧 codelist 转译(blZh 缺件原值回落)·atb968/969 两列旧视图无列恒空=旧同形。
+  // 码表白名单扩面=WorkbenchController /codes +ATB96Z/ATB976(PG aa10 实拍 3/3 行·弹窗 jsp
+  // codelist 绑定三处实锚·jshzb 过程本体零改动)。
+  const NB_STATS = [ // 9 字段(jsp :73-:134 renderType/desc verbatim·九 connect :7-15 位次)
+    { c: "atj001", zh: "应结算单位数", dlg: "tb93" },
+    { c: "atj001_1", zh: "已结算单位数", dlg: "tb96" },
+    { c: "atj001_2", zh: "未结算单位数", dlg: "tj0f1" },
+    { c: "atj002", zh: "到账笔数", dlg: "tb97" },
+    { c: "atj002_1", zh: "到账总额", dlg: "tb97" },
+    { c: "atj003", zh: "清欠单数", dlg: "tb9a" },
+    { c: "atj003_1", zh: "清欠总额", dlg: "tb9a" },
+    { c: "atj004", zh: "欠费单数", dlg: "tb96c" },
+    { c: "atj004_1", zh: "欠费总额", dlg: "tb96c" },
+  ];
+  const NB_DLG_COLS = { // 五弹窗文件网格列(jsp cell renderType verbatim·旧 265/300/100/95px 宽省略)
+    tb93: ["atb931", "aab004"],
+    tb96: ["atb931", "aab004", "atb961", "atb962", "atb96z"],
+    tj0f1: ["atb931", "aab004"],
+    tb97: ["atb931", "atb976", "atb971", "atb973_1", "atb973", "atb974"],
+    tb9a: ["atb931", "atb9a1", "atb973", "atb961", "atb962", "atb968", "atb969", "atb96z"],
+  };
+  const NB_DLGS = { // 七弹窗位(六函数): 五 REQ 同号直用·store 与 registry stores 同名
+    tb93: { title: "结算单元列表", req: "REQ-bfc06df22aa84cbca2a4bb93f93ad76c", store: "v_ab01_tb90_tb93Store" },
+    tb96: { title: "已结算单位列表", req: "REQ-a6a3755a104f42fcba21d2cdd76d78fc", store: "tb96Store", flag: "0" },
+    tj0f1: { title: "未结算单位列表", req: "REQ-cca32cfa153b4396b1506e307a9c1035", store: "tj0z4Store" },
+    tb97: { title: "到账列表", req: "REQ-9b8ae8ec27cd4a1b8dc62ea1c786e28a", store: "tb97Store" },
+    tb9a: { title: "清欠列表", req: "REQ-fd5c7a1714274137b2e3e1dccb5078de", store: "v_tb9aStore" },
+    tb96c: { title: "费用清单列表", req: "REQ-a6a3755a104f42fcba21d2cdd76d78fc", store: "tb96Store", flag: "1" },
+  };
+  const nb = reactive({ ym: "", stats: {}, busy: false,
+    dlg: { open: false, title: "", cols: [], rows: [], busy: false },
+    codes96z: [], codes976: [] });
+  function nbQuery() { // 旧 doQuery(:45-51): createCondition(form_1) aae002 条件→REQ-353af682
+    // →form_2 bind=新消费面 stats 单行回填(通用网格=查询腿不动 R209 母锚·旧页无网格=形状注记)
+    nb.busy = true;
+    api.iquery("REQ-353af68215864109a067b80c718d8225",
+      { store: "tj0z3Store", aae002: String(nb.ym), page: "1", pageSize: "10" }).then(r => {
+      nb.stats = (r.rows || [])[0] || {}; nb.busy = false;
+    }).catch(e => { ElMessage.error(e.message); nb.busy = false; });
+  }
+  async function nbTj() { // 旧 doTj(:24-43) verbatim 链
+    if (!nb.ym || !/^\d{6}$/.test(String(nb.ym))) { ElMessage.error("请校验必录项!"); return; } // :26 半角叹号
+    nb.busy = true;
+    try {
+      await api.proc("PKG_统计报表.PRC_结算汇总表", { prm_aae002: String(nb.ym) }); // :30-33
+      nbQuery(); // :40 成功即 doQuery
+    } catch (e) { ElMessage.error(e.message); } // :34-38 appCode=-1 errMsg 透出(alert→toast 形制族)
+    nb.busy = false;
+  }
+  function nbReset() { // 旧 doReset(:18-22): form_1+form_2 复位+aae002 回当月(:21)
+    nb.ym = curYm(); nb.stats = {};
+  }
+  function nbOpenDlg(kind) { // 六函数钻取(旧 :52-156): 钻取总闸不搬(立档 ⑥② 裁定=有意差异)
+    const d = NB_DLGS[kind];
+    nb.dlg.title = d.title; nb.dlg.cols = NB_DLG_COLS[kind]; nb.dlg.rows = []; nb.dlg.open = true;
+    const q = { store: d.store, page: "1", pageSize: "200" };
+    if (d.flag !== undefined) q.aae002 = String(nb.ym); // tb96 dialog :6 aae002 条件
+    if (d.flag === "1") q.atb96z = "1";                 // tb96 dialog :8-10 flag='1' → and atb96z='1'
+    if (kind === "tj0f1") { q.atj001 = "未结算单位"; q.aae002 = String(nb.ym); } // tj0f1 dialog :6 verbatim
+    if (kind === "tb9a") q.aae002 = String(nb.ym);      // tb9a dialog :6 verbatim
+    if (kind === "tb97") {                              // tb97 dialog :6: dstatus='1' and aae136 当月窗
+      q.dstatus = "1";
+      const ym = String(nb.ym);
+      const first = ym.slice(0, 4) + "-" + ym.slice(4, 6) + "-01";
+      const dt = new Date(Number(ym.slice(0, 4)), Number(ym.slice(4, 6)) - 1, 1);
+      dt.setMonth(dt.getMonth() + 1); // 旧 last_day(...)+1 = 次月首同域
+      const nx = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-01";
+      q.__fx = JSON.stringify([{ c: "aae136", o: "ge", v: first }, { c: "aae136", o: "lt", v: nx }]);
+    }
+    if (!nb.codes96z.length) api.codes("ATB96Z").then(v => nb.codes96z = lxOpts(v));
+    if (!nb.codes976.length) api.codes("ATB976").then(v => nb.codes976 = lxOpts(v));
+    nb.dlg.busy = true;
+    api.iquery(d.req, q).then(r => { nb.dlg.rows = r.rows || []; nb.dlg.busy = false; })
+      .catch(e => { ElMessage.error(e.message); nb.dlg.busy = false; });
   }
   // ── I032 P3(303 批): dab 编辑域整腿(旧 tddab_cont.js :20-:46 亲读) ──
   // 旧形=QS 选人→jsid_form_tc90 表单(bbb001 工资帐号唯一可编辑 jsp:129/:132)→btn_save doSave:
@@ -1150,6 +1241,7 @@
     const sub = q.get("sub");
     if (sub && st.grids[sub]) st.tab = sub; // ?tab=query&sub=hm 深链接
     load(sub && st.grids[sub] ? sub : "hb"); // 深链接加载链接页签自身(否则空网格: 无 tab-change 事件)
+    nb.ym = curYm(); // 旧 tdnb page_init :6 id_aae002 预置当月(:1 aae002_=当月 yyyyMM)同态
   }
 
   WB.pages.query = {
@@ -1364,6 +1456,42 @@
               <el-form-item label="备注"><el-input :model-value="''" readonly style="width:200px"/></el-form-item>
             </el-form>
           </div>
+          <!-- nb 消费面整面(331 批 I002 P3·旧 tdnb_cont.js :18-156 亲读): 统计写键+9 字段钻取 -->
+          <div v-if="t.key === 'nb'" style="margin-top:8px">
+            <div class="kv">月结算统计消费面 — 「统计」按业务年月重建当月 TJ0Z3 汇总行/TJ0Z4 未结算明细(旧页非纯只读=统计写键·二期 00-总览 :13); 下方 9 统计值点击钻取(旧 9 connect 六函数五弹窗文件七弹窗位·旧钻取总闸 if(!id_view1) 静默拦系立档 ⑥② 缺陷面不搬=有意差异); 汇总行一月一行, 「统计」后回填; 通用网格=查询腿不动(R209 母锚)</div>
+            <!-- @submit.prevent(331 批): 单文本输入 el-form 回车=浏览器隐式 GET 提交致整页跳转丢深链接
+                 (旧 Unieap form 无此行为·run2 实锚 debug331_nb3)——新页自引入缺陷自修, 非旧行为变更 -->
+            <el-form inline size="small" style="margin:4px 0" @submit.prevent>
+              <el-form-item label="业务年月">
+                <el-date-picker v-model="nb.ym" type="month" value-format="YYYYMM" :clearable="true"
+                  placeholder="业务年月" style="width:130px"/>
+              </el-form-item>
+              <wb-dsf-tip menu="人才派遣管理(提醒事项)" :page="t.page" area="查询条件" btn="统计"
+                note="旧 btn_query→doTj(tdnb_cont.js:24-43): validate 门「请校验必录项!」(:26 半角叹号·aae002 空=同态)→PKG_统计报表.PRC_结算汇总表 [aae002](:30-33·写 TJ0Z3 10 列+TJ0Z4 5 列按月重建=非纯只读)→appCode=-1 报 errMsg(:34-38)→成功即 doQuery(:40)=REQ-353af682 aae002 条件回填 9 字段; 后端 jshzb 已移植(TdStatCases.kt :1214-1277)·新 api.proc prm_aae002 具名通路形变申报">
+                <el-button size="small" type="primary" :loading="nb.busy" @click="nbTj()">统计</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(提醒事项)" :page="t.page" area="查询条件" btn="重置"
+                note="旧 btn_reset→doReset(tdnb_cont.js:18-22): form_1+form_2 复位+aae002 回当月(:1 预置同态)">
+                <el-button size="small" @click="nbReset()">重置</el-button>
+              </wb-dsf-tip>
+            </el-form>
+            <div class="kv" style="margin-top:2px">结果列表(9 只读统计值=旧 form_2 jsp :76-:134 readonly meta·点击行钻取弹窗)</div>
+            <el-form inline size="small" style="margin:2px 0">
+              <el-form-item v-for="f in NB_STATS" :key="f.c" :label="f.zh">
+                <wb-dsf-tip :menu="'人才派遣管理(提醒事项)'" :page="t.page" area="结果列表"
+                  :btn="'钻取·' + f.zh"
+                  :note="f.dlg === 'tb96' ? '旧 id_view2→view2(tdnb_cont.js:68-86): 弹 tdnb_dialog_tb96.jsp「已结算单位列表」(tb96Store aae002 条件·REQ-a6a3755a·tb96 dialog:12); 旧守卫 if(!id_view1)(:69)=总闸怪状不搬'
+                  : f.dlg === 'tb96c' ? '旧 id_view8/view9→view8(tdnb_cont.js:138-156): 弹同文件 tdnb_dialog_tb96.jsp「费用清单列表」(aae002 and atb96z=1·tb96 dialog:8-10 flag 双态·REQ-a6a3755a); 旧守卫(:139)不搬'
+                  : f.dlg === 'tb97' ? '旧 id_view4/view5→view4(tdnb_cont.js:104-120): 弹 tdnb_dialog_tb97.jsp「到账列表」(dstatus=1 and aae136 当月窗 to_date+last_day+1·tb97 dialog:6·REQ-9b8ae8ec); 旧守卫(:105)不搬'
+                  : f.dlg === 'tb9a' ? '旧 id_view6/view7→view6(tdnb_cont.js:121-137): 弹 tdnb_dialog_tb9a.jsp「清欠列表」(V_TB9A aae002 条件·tb9a dialog:6·REQ-fd5c7a17); 旧守卫(:122)不搬'
+                  : f.dlg === 'tj0f1' ? '旧 id_view3→view3(tdnb_cont.js:87-103): 弹 tdnb_dialog_tj0f1.jsp「未结算单位列表」(TJ0Z4 atj001=未结算单位 and aae002·tj0f1 dialog:6·REQ-cca32cfa); 旧守卫(:88)不搬'
+                  : '旧 id_view1→view1(tdnb_cont.js:52-67): 弹 tdnb_dialog_tb93.jsp「结算单元列表」(V_AB01_TB90_TB93 全量无条件·tb93 dialog:5·REQ-bfc06df2); 旧守卫 if(!id_view1)(:53)不搬'">
+                  <el-input :model-value="nb.stats[f.c] == null ? '' : String(nb.stats[f.c])" readonly
+                    style="width:120px;cursor:pointer" @click="nbOpenDlg(f.dlg)"/>
+                </wb-dsf-tip>
+              </el-form-item>
+            </el-form>
+          </div>
           <!-- df 明细域(305 批 I023 P3: 旧 jsid_grid_aa81 承载形变=el-table 行内编辑·TitlePane「工资细项信息」) -->
           <div v-if="t.key === 'df'" style="margin-top:8px">
             <div class="kv">工资细项信息 — 选中模板: {{ st.grids.df.sel ? (st.grids.df.sel.aaa801 + '(aaa800=' + st.grids.df.sel.aaa800 + ')') : '(点击上方模板行带出明细)' }}</div>
@@ -1560,6 +1688,27 @@
             </el-table>
             <div style="margin-top:8px;display:flex;gap:8px">
               <el-button size="small" @click="fy96.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
+          <!-- nb 钻取弹窗(331 批 I002 P3: 旧 tdnb 七弹窗位统一壳=dialog js 六文件五行集同构; 列集 NB_DLG_COLS 逐文件 jsp header verbatim) -->
+          <el-dialog v-if="t.key === 'nb'" v-model="nb.dlg.open" :title="nb.dlg.title" width="92%" top="4vh" destroy-on-close>
+            <el-table :data="nb.dlg.rows" v-loading="nb.dlg.busy" size="small" border height="440" style="margin-top:4px">
+              <el-table-column v-for="c in nb.dlg.cols" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+                <template #header>
+                  <div style="line-height:1.15;padding:1px 0">
+                    <div>{{ zh(c) }}</div>
+                    <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                  </div>
+                </template>
+                <template #default="{ row }">
+                  <span v-if="c === 'atb96z'">{{ blZh(nb.codes96z, row.atb96z) }}</span>
+                  <span v-else-if="c === 'atb976'">{{ blZh(nb.codes976, row.atb976) }}</span>
+                  <span v-else>{{ row[c] == null ? '' : row[c] }}</span>
+                </template>
+              </el-table-column>
+            </el-table>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <el-button size="small" @click="nb.dlg.open = false">关闭</el-button>
             </div>
           </el-dialog>
           <!-- df 工资模板维护弹窗(305 批 I023 P3: 旧 tddf_dialog_addAa80.jsp 800×500 整面·仅新增支可达) -->
@@ -1799,6 +1948,7 @@
       bl, blZh, blOldName, blToNew, blToNewAll, blToOld, blToOldAll, blConfirm, blResetFace, onUnitChange, onGridSelAll,
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
         fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,
+        nb, NB_STATS, nbTj, nbReset, nbOpenDlg,
         dfd, dfDlg, dfdLoad, dfdRowClick, dfdAdd, dfdSave, dfdDel, dfdAaa902, dfdDirty,
         dfDlgOpen, dfDlgSave, dfDlgClosed, dfFmt, onGridSel,
         onDbl, boDetOpen, boV, BOD_TB93, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5,

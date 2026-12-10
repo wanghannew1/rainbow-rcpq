@@ -334,7 +334,12 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 单315 I142 P4 开发票申请弹窗: 借发票/到账发票+专票/普票+发票项目 multi 三族
             // (旧 tdlx_dialog.jsp :49/:55/:69 codelist lemis_codelist_atb991/992/993 绑定·
             // PG aa10 在册实拍 2/2/8 行 2026-12-10·query.js lxFp 族)
-            "ATB991", "ATB992", "ATB993")
+            "ATB991", "ATB992", "ATB993",
+            // 单331 I002 P3 tdnb 钻取弹窗 2 族: tb96/tb9a 弹窗欠费标识+tb97 弹窗单位/个人
+            // (旧 tdnb_dialog_tb96.jsp :32/tdnb_dialog_tb97.jsp :29/tdnb_dialog_tb9a.jsp :35
+            // codelist lemis_codelist_atb96z/atb976 绑定·PG aa10 在册实拍 ATB96Z 3/ATB976 3 行
+            // 2026-12-10·query.js nb 钻取面族)
+            "ATB96Z", "ATB976")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

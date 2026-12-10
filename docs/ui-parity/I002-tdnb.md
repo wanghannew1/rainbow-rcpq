@@ -43,15 +43,15 @@ proc 面：`PKG_统计报表.PRC_结算汇总表`（doTj :30·旧源 PACKAGE_BOD
 |---|---|---|
 | P1 | ① | 查询腿 REQ-353af682 同号直用＋tj0z3Store 同 store（query.js :56-57 nb·09册 :42「一致（页名重组→§4）」＝R209/R283/R286 三 R 母锚） |
 | P2 | ② | 查询条件域 aae002（业务年月预置当月）→A45 条件件批候选 |
-| P3 | ④ | nb 消费面整面（统计写键 btn_query「统计」→PRC_结算汇总表·后端 jshzb 在＝前端零键＋钻取弹窗族 9 字段 6 函数 5 弹窗文件 7 弹窗位全缺·12册 发现 3→**池④强件·整面级**） |
+| P3 | ④旧有新无→**已实施候验（331 批摘池·回执 332）** | nb 消费面整面（统计写键＋钻取弹窗族·池④强件·整面级·史注保留勿删史）＝**query.js nb 页签整面落地**（统计写键 nbTj＝旧 doTj :24-43 同构：validate 门「请校验必录项!」:26 半角叹号 verbatim→api.proc PKG_统计报表.PRC_结算汇总表 prm_aae002 具名通路形变〔旧 paraIn 位置参 [aae002+'']→新具名键·申报〕→成功即 nbQuery＝REQ-353af682 aae002 条件回填 :40 同构；九字段钻取＝NB_STATS 9 项×NB_DLGS 动态列 el-dialog 承载形变〔旧 5 弹窗 jsp 文件 7 弹窗位→新单弹窗动态 cols·NB_DLG_COLS 22 cell 旧弹窗 jsp verbatim 勘A〕＋五 REQ 同号直用 REQ-bfc06df2/a6a3755a/cca32cfa/9b8ae8ec/fd5c7a17＋tb96 flag 双态同 REQ＋tb97 dstatus=1 and aae136 当月窗 __fx to_date+last_day+1 同构＋codes 白名单 +ATB96Z/ATB976＝旧 dialog codelist 同效＋**钻取总闸 if(!id_view1) 不搬＝立档⑥② 有意差异**（九字段全可点）；重置 nbReset＝doReset :18-22 同构·probe331 21/21＋ui331 20/20 双层实弹·详见 §⑨） |
 
 计数行：①1＋②1＋③0＋④1＋⑤0＋⑥0＝**3 行**（3=3 ✓）。
 
 ## 五、隔离月候选
 
-1. jshzb 行级对拍（同月双跑 TJ0Z3/TJ0Z4 逐行 diff·未结算 MINUS 边界行点名·067 A11 同构复证）。
-2. nb 页签读面与旧 doQuery 行集对拍（9 字段回填值域·createCondition 等价性）。
-3. 钻取弹窗 5 REQ 行集对拍（如裁决补面：tb93 全量/tb96 flag 双态/tb97 dstatus/tb9a/TJ0Z4 五行集·钻取总闸怪状不搬注记复核）。
+1. jshzb 行级对拍（同月双跑 TJ0Z3/TJ0Z4 逐行 diff·未结算 MINUS 边界行点名·067 A11 同构复证）。——**331 批未执行＝如实挂账（probe331 W1 净区月 209912 重建面已验 tj0z3 10 列逐值/tj0z4 1322 行夹具点名逐值·Oracle 侧同月双跑 diff 属旧端写键＝8091 真点禁写旧侧·候用户拍板域）**。
+2. nb 页签读面与旧 doQuery 行集对拍（9 字段回填值域·createCondition 等价性）。——**✓ 331 批 tick：九字段回填值域实弹（probe331 Q0 tj0z3 首行 1325/1/1324/1/556/1/30/1/100 逐值＋ui331 U3 真点击后九字段逐格对拍＋psql 验真·atj002_1=556 整型精度=Oracle NUMBER scale 忠实）＝回执 332**。
+3. 钻取弹窗 5 REQ 行集对拍（如裁决补面：tb93 全量/tb96 flag 双态/tb97 dstatus/tb9a/TJ0Z4 五行集·钻取总闸怪状不搬注记复核）。——**✓ 331 批 tick：probe331 Q1-Q6 六腿（tb93 定向/无条件两支＋tb96 flag 双态＋tb97 当月窗＋tb9a）＋ui331 U4 七弹窗位真点击（title+列头+行数+行内容 555.55/欠费/30＋atb968/969 表头在列）＝回执 332·钻取总闸不搬＝有意差异兑现**。
 
 ## 六、运行时一证（在册实弹＋probe204 只读探针）
 
@@ -73,3 +73,27 @@ probe204_live.json（写键全未点·**verdict=true**）：旧侧 8091 `/pages/
 
 - 探针脚本 work/probe204_live.py（tdnb＋tdna 双页＋新侧 8080 query nb 页签）；产物 probe204_live.json＋截图，work/ 归属本批新名无覆写。
 - 12册 §2.2 实弹段（:122-142）＋09册 :42＋06卷 §10 在册锚引用不重跑；P3 补面实弹候选见 §五.3。
+
+## ⑨ 实施备案（331 批·池④波 11·2026-12-10）
+
+**定谳**：P3 nb 月结算情况消费面整面＝331 批实施摘池入已实施候验（本批真实施·非勘正）。落地面＝query.js nb 页签整面：条件域业务年月（EP month picker value-format YYYYMM·旧 :1 aae002_=当月+:6 setValue 同态）＋统计/重置键（wb-dsf-tip 东软对应位置标注·tdnb_cont.js:24-43/:18-22）＋9 统计只读字段（NB_STATS·旧 form_2 jsp :76-134 readonly meta 同形）＋九字段点击钻取（NB_DLGS 动态列 el-dialog·旧 5 弹窗文件 7 弹窗位承载形变·钻取总闸不搬）；旧源 tdnb_cont.js :1-156＋5 弹窗 js/jsp＋3 dialog codelist 勘A 实录 work/ddcp331/331_kanA_tdnb_src.log＋331_kanA_tdnb_dialogs.log（门文案 byte 21 半角叹号/22 dialog cell/5 REQ/3 codelist 逐锚亲读）。统计写键＝api.proc PKG_统计报表.PRC_结算汇总表（后端 jshzb TdStatCases.kt :1214-1277 在不改·prm_aae002 具名通路形变申报）；钻取五 REQ 同号直用＋tb97 当月窗 __fx（QueryExecutor parseFx typedValue DATE 绑定·parse :220-273）。probe331 21/21 run3＋ui331 20/20 run5 双层实弹（回执 332 附 probe331 夹具逐字＋payload 定串＝同数据复算验收适用）。
+
+**申报形（对照表·旧行为+旧源出处｜新行为+新源出处｜判定）**：
+| # | 旧行为（旧源实文） | 新行为（新源） | 判定 |
+|---|---|---|---|
+| ① | doTj validate 门「请校验必录项!」（tdnb_cont.js :26 半角叹号·form_1.validate aae002 空） | nbTj 门 !nb.ym‖!/^\d{6}$/→ElMessage.error 同文案半角叹号（query.js nbTj·ui331 U2 toast 实弹） | **一致（文案 verbatim·校验机制承载形变＝Unieap form.validate→前端正则）** |
+| ② | proc 调用 paraIn=[aae002+''] 位置参（:30-33 getProcedure） | api.proc 具名 prm_aae002（ProcGatewayController→jshzb :1218 具名在·probe331 W1 body 实锚） | **通路形变申报（proc 网关既有形·入参语义等值）** |
+| ③ | 统计成功即 doQuery 回填（:40） | nbQuery 同构（ui331 U3 回填 GET CAP＋九字段逐格） | **一致（:40 同构）** |
+| ④ | 钻取总闸 if(!id_view1.getValue()) 六函数全挂（:53/69/88/105/122/139＝应结算数为空则全部钻取失效·旧侧自身缺陷面·立档⑥②） | 不搬＝九字段全可点（nbOpenDlg 无总闸） | **有意差异（缺陷面不搬如实申报·ui331 U4 七位全活实弹）** |
+| ⑤ | 5 弹窗 jsp/js 文件 7 弹窗位（dialogData 传参 flag 双态/tj0f1 atj001+aae002/tb97 dstatus+当月窗/tb9a V_TB9A/tb93 全量） | 单 el-dialog 动态列承载（NB_DLGS·q 载荷同参同 REQ＋destroy-on-close） | **承载形变（NB_DLG_COLS 22 cell 旧弹窗 jsp verbatim 勘A·行集同参）** |
+| ⑥ | 弹窗码表 codelist（tb96 atb96z dialog:32/tb97 atb976 dialog:29/tb9a atb96z dialog:35） | /wb/codes ATB96Z/ATB976 白名单（WorkbenchController·blZh 转译·ui331 U4b2/U4d2 行文本实弹） | **一致（通路替换）** |
+| ⑦ | doReset form_1/form_2 复位＋aae002 回当月（:18-22） | nbReset ym=curYm()＋stats={}（ui331 U7 实弹） | **一致（:18-22 同构）** |
+| ⑧ | Enter 隐式提交：旧 Unieap form 无页面跳转行为 | 新单文本输入 el-form 回车＝浏览器隐式 GET 提交丢深链接（run2 实锚 debug331_nb3 URL=/?）→nb el-form @submit.prevent 修复（URL 深链接保持=ui331 U3 回归锚） | **新侧自引入缺陷自修（run2 UI 实弹自勘逮住·非旧行为变更·全仓同族排查候选如实申报=317 课形制）** |
+
+**净发现**：①atj002_1 到账总额=SUM(555.55) 落库 556＝TJ0Z3 atj 族全列 numeric(12,0) 整型 scale＝Oracle NUMBER 忠实（information_schema 实拍·probe331 W1/Q0 实锚）；②jshzb 消序列＝零（DELETE+INSERT 自拼无发号器·probe331 seq 段自录十二件全零除 audit+3）；③UI run2 真月违越事件＝EP clear 图标 force click 不清 model→门放行→jshzb@202612 写 tj0z3+1/tj0z4+978——**算术证零预存损毁**（tj0z4 总数 30408=29430+978·若删预存行总数应更低）＋发现即清（DELETE WHERE aae002=202612 复原 57|29430 精确等）＋双闸修复（ui331 U2 未清空 FAIL-FAST 跳统计键＋U3 commit 未成零写面）＝净区月纪律硬闸成文（run2 事故课如实申报）。
+
+**同步面口径**：jshzb 写面＝TJ0Z3/TJ0Z4 DELETE+INSERT 按月重建——**两表不在 /sync/tables 同步面**（probe331 DO_census 2026-12-10 实拍＝无 TB99 式回写覆盖风险）；旧库段行改写面＝空（Oracle 侧零写·新库自有计算表族）。
+
+**本批自产物**：probe331/ui331 测试夹具行（tb93×2 900000901/902＋tb90×2 900000904/905＋ab01 900000909＋tb96 900000960＋tb97 900000971＋tb9a 900000981·9e7 显式键域零序列消耗·S0 带定界重入自清＋S9 终清＋SWEEP 全零盘档·用毕即清·probe/ui 各自 run 间互恰）＋净区月 209912 写面（probe W1 tj0z3 1 行 10 列/tj0z4 1322 行＋ui U3 同月重建·S9 全清·真月域 non2099 57|29430 前==后零扰动断言）＋audit 行留痕不清场（probe +3/ui +1 如实累计）＋六绿同窗谱系（work/ddcp331/331_seq_lineage.log 十二序列包住四 gate〔smoke 46/0·e2eB 24/24·e2eI 113/113·coverage 全 PASS〕·与 321/323 canonical 差一件如实注记＝seq_td04_atd040→seq_tc90_list_ikey 本批实面件·只进不退 PASS 零负）＋probe/ui 段 seq 自录互恰（probe audit+3·ui audit+1·余十一全零）。**T3 归位随批**＝probe305/ui305 work/ddcp305/→scripts/ddcp305/ 挪动制（md5 逐字等 9ec0fbd4…/a62a81e8…·复跑三证＝probe 16/16＋ui 16/16 从仓根绝对 cd·work/ddcp305 盘档 22 件留原位零删除·映射 2 行随回执）。**新形制首波**＝probe/ui 落 scripts/ddcp331/＋盘档落 work/ddcp331/（docs/artifact-classification.md 七类目·自产物逐件注类随回执）。
+
+**指导方抽检**：＿＿＿（验收时填）
