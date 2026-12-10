@@ -707,6 +707,72 @@
     bl.newRows = []; bl.newSel = []; // tc90Store_new reset(:329-330)
     bl.atb913 = "";         // tb91Store reset+addRow 预置五件(:336-342)后 atb913 回空=面板回默认
   }
+  // ── 353 批 T1/T2 (I048 P3·旧 tdhac_cont.js :1-76+tdhac_cont.jsp 75 行亲读 work/ddcp353/
+  // 353_kanA_tdhac_src.log·12册 05-统计查询.md §13「经营情况统计表（按单位）」三证互洽:
+  // 菜单登记+ds.js rowSetName T.TJ0Z1+cont connect 5 条触发面实挂[此页无主网格无查询 REQ,
+  // setInteraction 不适用=connect 即实挂]) ──
+  // 硬编码页签(azba :2371 先例形·12册「无网格, 结果在 iframe 里加载报表」=TABS 通用网格形制不适用)。
+  // 统计写键=接线验证形(过程已在册 TdStatCases.kt :1426-1432 TdStatJyqkProc·procName 逐字+四参
+  // prm_aae002/prm_aaa030/prm_account/prm_aae011=旧 paraIn [aae002,aaa030,aae011,aae011] 恰合·
+  // 341 批验过计数腿=接线非移植)。⚠红线裁量继承(卷 41·12册 §13 ⚠语义「统计是写操作(清空重灌
+  // 统计中间表), 并发两经办人统计同月会互相覆盖」=jyqkTjb :786-788 DELETE+INSERT 重灌无键域隔离):
+  // probe/ui 统计键只做空表单门真点拦截(零库写)·条件齐备态点击=红线不点如实记。
+  // ⑥死组不搬(cont :15 aaa030_bz 取值注释死+:23-24 tc9uStore_grid/grid_1 注释死=跨域死引用·kanA 在档)。
+  const hac = reactive({ ym: "", aaa030: "", aaa031: "", busy: false, src: "",
+    qs: { open: false, kw: "", rows: [], busy: false } });
+  hac.ym = curYm(); // 旧 page_init :11 aae002 预填当前月 yyyyMM(unieap.dateFormat 同态)
+  function hacValidate() { // 旧 form_1.validate(): tj0z1Store ds 元数据 aae002/aaa030 双 nullable=false=双必录
+    return !!(hac.ym && /^\d{6}$/.test(String(hac.ym)) &&
+      hac.aaa030 != null && String(hac.aaa030).trim() !== "");
+  }
+  async function hacTj() { // 旧 doTj :34-57 verbatim 链·红线面=门过不执行(见上铁条)
+    if (!hacValidate()) { ElMessage.error("请校验必录项目!"); return; } // :55-57 半角叹号
+    hac.busy = true;
+    try {
+      await api.proc("PKG_统计报表.PRC_劳务派遣单位经营情况统计表", { // :38 proName 逐字
+        prm_aae002: String(hac.ym), prm_aaa030: String(hac.aaa030),
+        prm_account: api.store.oper.aae011, prm_aae011: api.store.oper.aae011 }) // :39 getUserInfo→oper.aae011(345 audit.js 先例形)
+      ElMessage.success("统计成功!"); // :48 半角叹号
+      hacInitPage();                   // :49 成功后 initPage 刷新
+    } catch (e) { ElMessage.error(e.message); } // :41-46 errMsg alert→toast 形制族(331 nb 先例申报)
+    hac.busy = false;
+  }
+  function hacInitPage() { // 旧 initPage :59-76 verbatim=纯读消费链(iframe 540px)
+    if (!hacValidate()) { ElMessage.error("请校验必录项目!"); return; } // :74-76 半角叹号
+    // :65 para 形 verbatim(&aae002=&aaa030=&aae011=); :66 reportId 注释「//tddd_dialog2表报」verbatim;
+    // 通道替换=旧 WEB_APP_NAME+/Report-ResultAction.do → /wb/report-pilot/static(287 批接线先例形·
+    // tddy.js :101 同构)·4a530736 不在 static 分发四支=400 诚实呈现(O04b 旧端同参=引擎错误页同形·
+    // 通道替换面声明·ReportPilotController.kt :223)·报表模板迁移=池① R 系报表模板批候
+    // (343 建议批次候联动·只注记不并批)
+    hac.src = "/wb/report-pilot/static?reportId=4a530736-cf27-4b14-abe2-dbb6290372a2" +
+      "&aae002=" + hac.ym + "&aaa030=" + hac.aaa030 + "&aae011=" + api.store.oper.aae011;
+  }
+  function hacReset() { // 旧 resetForm :26-32: tj0z1Store reset+addRow({})+clearStateNoEvent+
+    // form_1 bind row0+aae002 预填当前月(:31 同态)
+    hac.ym = curYm(); hac.aaa030 = ""; hac.aaa031 = ""; hac.src = "";
+  }
+  async function hacQsSearch() { // 旧 QuickSearch configId=qs_aa03(QuickSearchConfig.xml :2986-2993
+    // 「FROM AA03 WHERE (aaa031 LIKE '%?%')」包含形+defaultRowNumber 30): 新通路=REQ-b073b826
+    // aa03Store(353 批 live 实拍 totalCount=4·aaa031__like=包含形 单301 课 like=包含/rlike=前缀)
+    const v = (hac.qs.kw || "").trim(); if (!v) return;
+    hac.qs.busy = true;
+    try {
+      const r = await api.iquery("REQ-b073b82638ac4c27b2a6906fa12155dd",
+        { store: "aa03Store", aaa031__like: v, page: "1", pageSize: "30" });
+      hac.qs.rows = r.rows || [];
+      if (!hac.qs.rows.length) ElMessage.warning("未检索到险金户头"); // 新面承载文案(iwQSearch 349 先例形)
+    } catch (e) { ElMessage.error(e.message); }
+    hac.qs.busy = false;
+  }
+  function hacQsPick(row) { // 旧 doSelectAa03Bz :13-19: setSelectData(getValue)+setText(row.aaa031)
+    // =value=aaa030+显示=aaa031 同态; 弹窗点行即选即关(旧 popup 点行即选承载形变)
+    hac.aaa030 = row.aaa030 != null ? String(row.aaa030) : "";
+    hac.aaa031 = row.aaa031 || "";
+    hac.qs.open = false;
+  }
+  function hacQsClear() { // 旧 doClearAa03Bz :20-25 clearStateNoEvent+tj0z1Store.reset()=值清同态
+    hac.aaa030 = ""; hac.aaa031 = "";
+  }
   // ── 331 批 T1 (I002 P3·旧 tdnb_cont.js page_init :2-17/doReset :18-22/doTj :24-43/
   // doQuery :45-51/view1 :52-67/view2 :68-86/view3 :87-103/view4 :104-120/view6 :121-137/
   // view8 :138-156·勘A 实录 scripts/ddcp331/ 勘A log·旧 cont js 157 行+5 弹窗 js/jsp 对亲读) ──
@@ -2480,6 +2546,60 @@
             </template>
           </el-dialog>
         </el-tab-pane>
+        <!-- hac 经营情况统计表(按单位)整面(353 批 I048 P3·旧 tdhac_cont.js :1-76+jsp 75 行亲读·
+             azba 硬编码页签先例形=旧页无主网格无查询 REQ·12册 §13「无网格, 结果在 iframe 里加载报表」·
+             菜单序差异如实注记=新面自定义面集中区与 azba 同区)。统计写键=接线验证形(过程在册
+             TdStatCases.kt :1426-1432 四参逐字)·⚠红线裁量继承(卷41): 统计键零实弹(重灌 DELETE+INSERT
+             无键域隔离·12册 ⚠并发覆盖语义)·条件双必录(aae002/aaa030 ds nullable=false validate 门) -->
+        <el-tab-pane key="hac" name="hac" label="经营情况统计表(按单位)">
+          <div class="kv">统计报表消费面 — 「统计」=写重灌面(清空重灌 TJ0Z1 统计中间表·先毁后建·12册 ⚠并发两经办人同月互覆盖=红线键·probe/ui 不实弹); 「查询」=iframe 报表消费(旧 Report-ResultAction.do 通道替换=/wb/report-pilot/static·reportId=4a530736 不在新端分发四支=400 诚实呈现·模板迁移=池① R 系批候只注记不并批); 条件双必录=旧 ds 元数据 aae002/aaa030 双 nullable=false; ⑥死组不搬(cont :15/:23-24 注释死 kanA 在档)</div>
+          <el-form inline size="small" style="margin:4px 0" @submit.prevent>
+            <el-form-item label="业务年月">
+              <el-date-picker v-model="hac.ym" type="month" value-format="YYYYMM" :clearable="true"
+                placeholder="业务年月" style="width:130px"/>
+            </el-form-item>
+            <el-form-item label="险金户主键">
+              <el-input :model-value="hac.aaa031" readonly clearable style="width:220px;cursor:pointer"
+                placeholder="点击选择险金户头" @click="hac.qs.open = true" @clear="hacQsClear"/>
+            </el-form-item>
+            <wb-dsf-tip menu="统计查询(td/h)" page="经营情况统计表(按单位) tdhac_cont" area="工具栏" btn="统计(jsid_tj)"
+              note="旧 jsid_tj→doTj(tdhac_cont.js:34-57): form_1.validate 门「请校验必录项目!」(:55-57 半角叹号)→PKG_统计报表.PRC_劳务派遣单位经营情况统计表 [aae002,aaa030,aae011,aae011](:38-40 四参·新 api.proc 具名通路 prm_aae002/prm_aaa030/prm_account/prm_aae011)→appCode=-1 alert errMsg(:41-46)→成功 showMsg「统计成功!」(:48 半角)+initPage 刷新(:49)。后端已移植(TdStatCases.kt :1426-1432 TdStatJyqkProc·:778 jyqkTjb·341 批验过计数腿)=接线验证形非移植。⚠统计=写操作(DELETE FROM TJ0Z1 :786-788 按年月+经办清空→游标逐户头重算 INSERT=先毁后建重灌·12册 ⚠并发两经办人统计同月互相覆盖)=红线裁量继承(卷41)·probe/ui 只做空表单门拦截零库写·条件齐备态点击=红线不点">
+              <el-button size="small" type="primary" :loading="hac.busy" @click="hacTj">统计</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="统计查询(td/h)" page="经营情况统计表(按单位) tdhac_cont" area="工具栏" btn="查询(jsid_query)"
+              note="旧 jsid_query→initPage(tdhac_cont.js:59-76): form_1.validate 门(:74-76 同文案)→para=&aae002=&aaa030=&aae011=(:65)→url=Report-ResultAction.do?reportId=4a530736-cf27-4b14-abe2-dbb6290372a2//tddd_dialog2表报(:66-68 注释 verbatim)→iframe 高 540px+setSrc(:69-70)。纯读消费链·通道替换=/wb/report-pilot/static(287 批接线先例形·tddy.js :101 同构)·4a530736 不在新端 static 分发四支=400 诚实呈现(O04b 旧端同参=引擎错误页同形·通道替换面声明·ReportPilotController.kt :223)·报表模板迁移=池① R 系报表模板批候(343 建议批次候联动·只注记不并批)">
+              <el-button size="small" @click="hacInitPage">查询</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="统计查询(td/h)" page="经营情况统计表(按单位) tdhac_cont" area="工具栏" btn="清空(btn_reset)"
+              note="旧 btn_reset→resetForm(tdhac_cont.js:26-32): tj0z1Store reset+addRow({})+clearStateNoEvent+form_1 bind row0+aae002 预填当前月 yyyyMM(:31 同态); 旧 doClearAa03Bz(:20-25 onClear 支=值清同态)由险金户输入 clear 承载(hacQsClear)">
+              <el-button size="small" @click="hacReset">清空</el-button>
+            </wb-dsf-tip>
+          </el-form>
+          <div class="kv" style="margin-top:2px">统计结果(旧 TitlePane title=统计结果 size=600px·lemis.layout.Iframe jsid=iframe·540px=旧 :69 domNode.style.height verbatim·旧 iframe 初态空)</div>
+          <div v-if="hac.src" style="border:1px solid #dcdfe6;background:#fff">
+            <div style="font-size:12px;color:#909399;padding:4px 8px">报表通道(旧 Report-ResultAction.do 通道替换·287 批接线先例形): <code>{{ hac.src }}</code></div>
+            <iframe data-wb="hac-frame" :src="hac.src" style="width:100%;height:540px;border:0;display:block"
+              title="经营情况统计表(按单位)报表消费(4a530736)"></iframe>
+          </div>
+          <div v-else class="kv" style="color:#909399">（旧 iframe 初态空·查询/统计成功后加载报表）</div>
+          <!-- 险金户 QS 弹窗(qs_aa03 承载形变: 旧 QuickSearch popup 550×200 三列 verbatim[险金户头名称
+               200/社保账号 150/公积金账号 150·QuickSearchConfig.xml :2989]→EP el-dialog; type-to-filter
+               →显式检索键=iwQSearch 349 先例形·aaa031 LIKE '%?%' 包含形→aaa031__like 单301 课·
+               defaultRowNumber 30→pageSize 30·点行即选=旧 popup 同态·「未检索到险金户头」=新面承载文案) -->
+          <el-dialog v-model="hac.qs.open" title="险金户头选择" width="640px" append-to-body>
+            <el-form inline size="small" @submit.prevent>
+              <el-form-item label="险金户头名称">
+                <el-input v-model="hac.qs.kw" style="width:200px" placeholder="名称包含检索" @keyup.enter="hacQsSearch"/>
+              </el-form-item>
+              <el-button size="small" type="primary" :loading="hac.qs.busy" @click="hacQsSearch">检索</el-button>
+            </el-form>
+            <el-table :data="hac.qs.rows" size="small" highlight-current-row @row-click="hacQsPick" max-height="320">
+              <el-table-column prop="aaa031" label="险金户头名称" min-width="200"/>
+              <el-table-column prop="aaa032" label="社保账号" min-width="150"/>
+              <el-table-column prop="aaa033" label="公积金账号" min-width="150"/>
+            </el-table>
+          </el-dialog>
+        </el-tab-pane>
       </el-tabs>
       <div class="kv">未接线名单(079+081, 152 更新·309 tdla 摘☠已接整页): td/h/ab 保险统计☠ + 财务域 8 页☠(tdla 工资发放〔309 已接整页·tdla.js·摘☠〕/tdlc 可发确认/tdld·tdls 到账/tdlt 垫付申请/tdlu 发票申请单位/tdlw 欠费核销/tdlz 垫付审核——卷45 BROKEN)+tdba 新增申请☠+tdna 提醒管理已接(333 批整面=na 页签·判死翻案见回执 159)+td/f 全段无 cont.jsp; tdhq 用途待考维持; 需后端 9 proc(增减确认/过月族)=死候选证据随 079 回执; tdil/tdim/tdiq/tdis/tdic/tdiu/tdhz 七页签原「无码/待考」甄别经 09册回源定谳在册可路由, 152 波已接线(上方七页签)</div>
     </div>`,
@@ -2487,6 +2607,7 @@
       onMounted(onMountedAll);
       return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, azbaDel, azbaGate, azbaTab, azbaTabDel, azbaDlgOpen, azbaDlgSave, azbaDlgAdd, azbaImport, azbaFmt, azbaLoadCodes, AZBA_D0_COLS, AZBA_B0_COLS, AZBA_DLG_JYBJ, AZBA_DLG_GZJL, AZBA_DLG_DATES, AZBA_CODE_CATS, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, lxFp, lxFpOpen, lxFpSave, lxOpts, FP_DETAIL, FP_DETAIL_ZH, OPS, onSave, api, zh: WB.zh, lvAdd, lvMod, lvCon,
       iwFp, IW_FIELDS, IW_ZH, IW_MONEY, IW_EDIT, iwAdd, iwMod, iwDel, iwSave, iwQSearch, iwPick, iwSum, iwShow, iwClosed, iwFmt, iwZhCode,
+      hac, hacValidate, hacTj, hacInitPage, hacReset, hacQsSearch, hacQsPick, hacQsClear, // 353 批 I048 P3(323 课恒行=模板可调函数必须进 return)
       bl, blZh, blOldName, blToNew, blToNewAll, blToOld, blToOldAll, blConfirm, blResetFace, onUnitChange, onGridSelAll,
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
         fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,

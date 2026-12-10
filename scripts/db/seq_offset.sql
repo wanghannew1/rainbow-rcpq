@@ -385,3 +385,22 @@ SELECT setval('seq_ab01_child_seq', GREATEST((SELECT COALESCE(last_value,0) FROM
     (SELECT COALESCE(max(seq),0)::bigint+1 FROM ab01_child), 10000001), true);
 SELECT setval('seq_ac10_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac10_id),
     (SELECT COALESCE(max(id),0)::bigint+1 FROM ac10), 10000001), true);
+
+-- 20261211 单353批(tdhac 消费面批·地板健康断言首验·352 裁④ 成规首兑现即命中)净发现:
+-- seq_tc90_list_ikey 地板落后同步族实拍(353_seq_lineage.log FLOOR-HEALTH [FAIL] 行=next
+-- 141671 < tc90_list.ikey max 9866134)。写面两处活链: TdInfraCases.kt :437 nextval(单合同
+-- 复制)＋TdbpImportCases.kt :975 INSERT..SELECT nextval(tdbp 导入批量)。键域考据三证
+-- (work/ddcp353/353_oracle_tc90list_probe.log·备份库 172.16.0.60 只读探针):
+--   ① 旧 Hibernate generator=SEQ_TC90_LIST_IKEY 独立序列(TC90_LIST.hbm.xml :13-14 实文
+--     <generator class="sequence"><param name="sequence">SEQ_TC90_LIST_IKEY</param>·非
+--     SEQ_SYS_BAZ002 共享域); Oracle last_number=84373(cache=20)——PG seq 爬行段 141670
+--     已越过 Oracle 发号器现值=双向夹缝带(Oracle 侧 [80000,200000] 区间已占 7159 行·
+--     未来爬行带与 PG 写面带在 141671+ 段重叠);
+--   ② 高段 1..9870994=历史混发域(ikey==TC90.atc900 同值 3605 行=复制键证据·每百万段
+--     1.4k~18k 行全域连续·存量全集已同步=PG 56896 行恰合·增量不再进);
+--   ③ max(IKEY)=9870994 与 SEQ_SYS_BAZ002=9871707 贴合系历史分布巧合非因果(差点误判
+--     baz002 域——hbm generator 实文定谳推翻); TC90_LIST 无触发器无列默认=应用显式发号。
+-- 抬 1e7 段定谳: 避开爬行带(月数百级·爬到 1e7 需百年量级)＋避开封顶混发域(9870994)＋
+-- 与 baz002 PG 段(5e7)不相交。不回落式抬段(幂等·305 勘A 教义)。
+SELECT setval('seq_tc90_list_ikey', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_list_ikey),
+    (SELECT COALESCE(max(ikey),0)::bigint FROM tc90_list), 10000001), true);
