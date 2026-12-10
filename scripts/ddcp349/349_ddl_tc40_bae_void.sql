@@ -1,0 +1,25 @@
+-- 349 批(波 C「tdiw 补缴写腿批」·I063 P3 写腿三键+弹窗整腿)铁律8 逻辑删列改造 DDL
+-- 列改造清单=回执 350 申报(先申报后实施·337/345 先例形): tc40 bae_void varchar(3) NOT NULL DEFAULT '0'
+--   值域: '0'=有效(默认) '1'=作废(删除腿置1·物理行保留=等价面 查询不见+COUNT不减)
+-- 既有行回填策略: DEFAULT '0' 即全域有效(PG11+ 快速默认零重写·tc40 既有 3 行零 UPDATE·基线实拍见 349_ddl_apply.log)
+-- 旧行为出处(铁律10·javap 反汇编全程亲读非转述): tdiw_cont.js doDel :76-98=confirm「请确认是否
+--   删除此条数据。」→deleteRow(num)+REQ-3e6e79c35b0f4713bd5a8046b169d25b save→基类通用 POJO
+--   物理删→javap 链=LemisBusinessMgr.update(cp33.jar bytecode :266 起, DataStore 逐条 PojoMgr.update)
+--   →HibernatePojoMgr.update(HibernateCallback $2)→HibernateHelper.createPojoList→PojoList.
+--   deletePojo→getDeletedPojo→HibernateTemplate.delete=物理 SQL DELETE
+--   (实录=work/ddcp349/349_kanA_tdiw_src.log【7】+349_LemisBusinessMgr_javap.txt/349_HPM2_javap.txt/
+--   349_PojoList_javap.txt/349_DataStore_javap.txt)
+-- 边界铁线: 仅 rainbow_rcpq 新库 schema; RCPQ_TEST/旧库/部署树零 DDL(单349)
+-- 同步面: TC40 不在 OracleSyncJob static 21 specs∈夜间自动发现面(tc40 3 行即同步而来);
+--   UPSERT 列清单=oraCols∩pgCols(OracleSyncJob.kt syncOne 实锚)不含 bae_void(Oracle 无此列)
+--   →同步行标记不被复位(337/345 同口径); PG 独有键跳过=void 行安全
+-- 写面唯一入口: InteractionGatewayController REQ-3e6e79c3...+tc40Store/tc40Store_1 deleted 行拦截
+--   →TdiwCases.deleteTc40Logical(jdbc UPDATE bae_void='1'·345 AzCases.deleteAc01Logical 同形)
+--   计数如实=UPDATE 实际命中行(345 W1n 课: 不存在键 ids.size 虚报→旧物理删语义=行不在则删 0)
+-- 新增/修改行: REQ-0b280d12(弹窗 save)/REQ-3e6e79c3 非 deleted 行照走通用 UpdateExecutor
+--   (TC40 实体数值 @Id @GeneratedValue(SEQUENCE,"SEQ_TC40_ATC400") allocationSize=1=JPA persist 自动发号)
+-- 发号抬段: seq_tc40_atc400 next=1 vs Oracle tc40 域=1,2,3(实拍)→抬 1e7 段
+--   (seq_offset.sql 349 段·345 净④ ac0d/ac0b 同形·不回落教义 305 勘A)
+-- 重建库复原: 本 DDL + seq_offset.sql 349 段 + scripts/db/column_comments.sql(注释段已随批追加)
+ALTER TABLE tc40 ADD COLUMN IF NOT EXISTS bae_void varchar(3) NOT NULL DEFAULT '0';
+COMMENT ON COLUMN tc40.bae_void IS '逻辑删作废标记(349批铁律8列改造,2026-12-10): 0=有效(默认) 1=作废; 写面唯一入口=REQ-3e6e79c3+tc40Store deleted 行拦截→TdiwCases.deleteTc40Logical(tdiw 删除腿, 旧 doDel tdiw_cont.js :76-98 物理删改造); 物理行保留=旧物理删等价面(查询不见+COUNT不减); 出处=单349/回执350 列改造清单';

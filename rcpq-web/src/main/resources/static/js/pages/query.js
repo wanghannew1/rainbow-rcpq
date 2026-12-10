@@ -45,8 +45,11 @@
     { key: "ip", label: "生育津贴拨付确认", page: "生育津贴拨付确认 tdip_cont", note: "TC04 津贴行(旧 tdip 主网格 tc04Store_new 同款查询 REQ, 09册裁决④改挂; 原 cf26c434 系候选序错位); update 通道在册(REQ-09cae331)", sort: "aae036",
       q: "REQ-tdip_cont-tc04Store_new-Query",
       save: "REQ-09cae331c8154ee49d34302fde2f5528" },
-    { key: "iw", label: "省医保退休补缴", page: "派遣医保 tdiw_cont", note: "TC40 退休补缴行(SERVICE)", sort: "aae036",
-      q: "REQ-b1e29c1de5714354b5dbc9e157872a36" },
+    { key: "iw", label: "省医保退休补缴", page: "派遣医保 tdiw_cont", note: "TC40 退休补缴行(SERVICE); 写腿三键整面=349 批 I063 P3(iwAdd/iwMod 弹窗 17 字段+iwDel 逻辑删); bae_void='0' 固定过滤=铁律8 TC40 列改造(旧 doDel 物理删改造·javap 链实锚 work/ddcp349); 网格 18 列=旧 jsp fixed2(aab004/aaa031)+header16 verbatim·aac004 码表转译=旧 renderType codelist 等价; 导出键=P4 不在本批(册面挂账)", sort: "aae036",
+      q: "REQ-b1e29c1de5714354b5dbc9e157872a36", store: "tc40Store",
+      fixed: [{ c: "bae_void", o: "eq", v: "0" }],
+      cols: ["aab004", "aaa031", "aac003", "aac002", "aac004", "atc401", "atc402", "atc403", "atc404",
+        "atc405", "atc406", "atc407", "atc408", "atc409", "aae013", "aae019", "aae036", "aae020"] },
     { key: "hq", label: "协议单元查询", page: "待考 tdhq_cont", sort: "aae036",
       note: "V_AB01_TB90_TB93(用途待考名单); 旧 doQuery 非 leader aaz011=aae011 条件(旧 tdhq_cont.js:33-37)=死条件: V_AB01_TB90_TB93 无 AAZ011 列(Oracle user_tab_columns 299 实拍 work/ddcp299/ora_cols299.log·PG 同), 非 leader 查询在旧侧必 ORA-00904=死路径, 不随迁(299 池② I037 P4 考据勘正, 加过滤=静默丢弃或复刻报错均伪行为)",
       q: "REQ-f819b14cd4534131ac554cc8fe9e9bcb" },
@@ -457,6 +460,133 @@
   }
   function lvMod() { lvWrite("-2", "请确认是否作废此发票?"); } // 旧 :111 verbatim·不限原状态忠实
   function lvCon() { lvWrite("0", "请确认是否取消开具此发票?"); } // 旧 :145 verbatim·不限原状态忠实
+  // ── 349 批 T1 (I063 P3·旧 tdiw_cont.js :1-:126 + tdiw_dialog_addmodify.js :1-:77 亲读·
+  // kanA 实录 work/ddcp349/349_kanA_tdiw_src.log) ──
+  // 写腿三键整面: 新增/修改=弹窗(旧 DialogUtil「补缴信息新增」/「补缴信息修改」350×85% 宽
+  // dialogData{flag:A}/{flag:M,atc400}·onComplete→doQuery=弹窗关闭后重查); 删除=confirm
+  // 「请确认是否删除此条数据。」(:79 verbatim)→REQ-3e6e79c3 deleted 行→网关 tc40 拦截
+  // 逻辑删(TdiwCases.deleteTc40Logical·铁律8 TC40 列改造=回执 350)→「保存成功」(:87);
+  // 空选门 doMod=「请选择一条补缴信息！」(:73)/doDel=「请选择一条到账信息！」(:97 旧文案
+  // quirk 如实 verbatim 不统一·候追认); 导出键=P4 不在本批。atb976_flag 死分支两支同体
+  // doQuery(:67-72)=新侧弹窗关闭统一重查同末态。弹窗 17 字段(旧 jsp desc 亲读 verbatim):
+  // aac002 检索带出(旧 QS configId=tc90_2 三列身份证号/姓名/单位名称)+aac003/aac004/aab004
+  // 三只读+atc401..408 八录+atc409 合计只读(xmChange 四 onChange :34-40 sum toFixed(2))+
+  // aae013+经办三件只读。flag=M 载入(:52-56 setCondition atc400=N→REQ-26f2b364→bind row0);
+  // 选人带出(:23-33 resetForm→tc90Store atc900=N→copyFrom tc90→tc40 all/all 除 system)。
+  // doSave(:67-74): isModifiedAndValidate→REQ-0b280d12→「保存成功。」(带句号 verbatim·
+  // showMsg 后不关弹窗不刷新=忠实; 刷新挂弹窗 @closed=旧 onComplete→doQuery 同构);
+  // 新增保存链=JPA 序列发号(seq_tc40_atc400 抬 1e7 段·349 净发现挂回执)。
+  // 形制差异申报: DialogUtil→el-dialog(305 先例族); 码表 aac004=AAC004 转译=旧 renderType
+  // codelist 等价(el-table :formatter 显示层·行数据零改写); 弹窗检索选人区=旧 QS 主路径
+  // 同构(dabAdd 349 先例); grid sel 行即弹窗 M 态载入源(同 store 同码查询行=REQ-26f2b364
+  // 重查等价·新侧省一次往返=通路差异如实记)。
+  const iwFp = reactive({ open: false, isNew: false, saved: false, busy: false, row: {}, q: "", qBusy: false, qRows: [], qSel: null, delBusy: false });
+  const IW_FIELDS = ["aac002", "aac003", "aac004", "aab004", "atc401", "atc402", "atc403", "atc404",
+    "atc405", "atc406", "atc407", "atc408", "atc409", "aae013", "aae019", "aae036", "aae020"]; // 弹窗 17 字段(旧 jsp desc 顺序 verbatim)
+  const IW_ZH = { aac002: "公民身份号码", aac003: "姓名", aac004: "性别", aab004: "单位名称",
+    atc401: "补缴基数", atc402: "视同缴费月数", atc403: "实际缴费月数（含转入）", atc404: "补缴月数",
+    atc405: "个人补缴", atc406: "单位补缴", atc407: "公务员补缴", atc408: "大额补缴", atc409: "合计",
+    aae013: "备注", aae019: "经办人", aae036: "经办日期", aae020: "经办机构" }; // 旧 jsp :39-:147 desc verbatim
+  const IW_MONEY = ["atc405", "atc406", "atc407", "atc408"]; // xmChange 四 onChange 输入位(:34-40·:141 dojo.connect jsid_atc405-408)
+  const IW_EDIT = ["atc401", "atc402", "atc403", "atc404", "atc405", "atc406", "atc407", "atc408", "aae013"];
+  // 旧 jsp 控件形制 kanA【4】实锚: atc401-408 plain div(无 meta readonly)=可编辑·atc405-408 加 jsid+onChange
+  // =合计联动; readonly:'true'=atc409(合计 :150 meta)/aac003/aac004/aab004/aae019/aae036/aae020;
+  // aac002=QuickSearch 字段内嵌弹选(meta configId=tc90_2 :55)=新检索选人区承载=形变申报
+  const iwCodes = []; // AAC004 码表懒装(旧 renderType codelist lemis_codelist_aac004 等价)
+  function iwCodeLoad() { if (!iwCodes.length) api.codes("AAC004").then(v => iwCodes.push(...lxOpts(v))).catch(() => {}); }
+  function iwZhCode(v) { const it = iwCodes.find(x => x.v === String(v == null ? "" : v)); return it ? it.zh : (v == null ? "" : String(v)); }
+  function iwFmt(row, col, val) { // 网格显示层码表转译(行数据零改写·旧 renderType codelist 等价)
+    return col.property === "aac004" ? iwZhCode(val) : val;
+  }
+  function iwNum(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
+  function iwSum() { // 旧 xmChange :34-40 atc409=(atc405+406+407+408).toFixed(2) 四位联动
+    const r = iwFp.row;
+    r.atc409 = (iwNum(r.atc405) + iwNum(r.atc406) + iwNum(r.atc407) + iwNum(r.atc408)).toFixed(2);
+  }
+  function iwTpl() { // flag=A resetForm(:58-66 reset)+addRow 经办三件(:59-63 aae019/020/036=getCurrentDBTime)
+    const u = api.store.oper || {};
+    return { aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: new Date() };
+  }
+  function iwAdd() { // 旧 doAdd :38-51 弹「补缴信息新增」dialogData{flag:"A"}
+    iwCodeLoad();
+    iwFp.isNew = true; iwFp.saved = false; iwFp.row = Object.assign({}, iwTpl());
+    iwFp.q = ""; iwFp.qRows = []; iwFp.qSel = null; iwFp.open = true;
+  }
+  async function iwMod() { // 旧 doMod :52-75 选行门「请选择一条补缴信息！」(:73)→弹「补缴信息修改」
+    const g = st.grids.iw;
+    if (!g.sel) { ElMessage.warning("请选择一条补缴信息！"); return; } // :73 verbatim(全角叹号)
+    iwCodeLoad();
+    iwFp.isNew = false; iwFp.saved = false; iwFp.row = Object.assign({}, g.sel); iwFp.open = true;
+  }
+  async function iwQSearch() { // 旧 QS configId=tc90_2(dialog jsp :66 meta·dialog :23-33 qsSelectAac002):
+    // aac002 前缀检索 tc90Store→选行带出(copyFrom tc90→tc40 除 system 列)
+    const v = (iwFp.q || "").trim(); if (!v) return;
+    iwFp.qBusy = true;
+    try {
+      const r = await api.iquery("REQ-26f2b364799842588b187e82d4beb77d",
+        { store: "tc90Store", aac002__rlike: v, page: "1", pageSize: "20" });
+      iwFp.qRows = r.rows || [];
+      if (!iwFp.qRows.length) ElMessage.warning("未检索到员工");
+    } catch (e) { ElMessage.error(e.message); }
+    iwFp.qBusy = false;
+  }
+  function iwPick() { // 旧 qsSelectAac002 :23-33 copyFrom(tc90 row0→tc40 row0,"all","all",["system"]):
+    // 取 tc90 行映射手工对位 tc40 同名列(system 列族=经办三件由 iwTpl 预填不覆盖)
+    const r = iwFp.qSel; if (!r) return;
+    iwFp.row = Object.assign({}, iwTpl(), {
+      atc900: r.atc900, aac001: r.aac001, aac002: r.aac002, aac003: r.aac003, aac004: r.aac004,
+      aab001: r.aab001, aab004: r.aab004, aaa030: r.aaa030, aaa031: r.aaa031,
+      atb930: r.atb930, atb931: r.atb931, atb900: r.atb900 });
+    iwSum(); // 带出后合计随四空额归 0.00=旧 addRow 空额同态
+  }
+  function iwDirty() { // 旧 doSave :67 isModifiedAndValidate(form_1)=编辑件族有无改动(八录+备注)
+    const orig = st.grids.iw.sel;
+    if (!orig) return true;
+    return ["atc401", "atc402", "atc403", "atc404", "atc405", "atc406", "atc407", "atc408", "aae013"]
+      .some(c => String(iwFp.row[c] == null ? "" : iwFp.row[c]) !== String(orig[c] == null ? "" : orig[c]));
+  }
+  async function iwSave() {
+    const row = iwFp.row;
+    if (!iwFp.isNew && !iwDirty()) return; // 旧 isModifiedAndValidate 无修改静默不 POST
+    iwFp.busy = true;
+    try {
+      const payload = Object.assign({}, row, { __state: iwFp.isNew ? "new" : "modified" });
+      if (iwFp.isNew) delete payload.atc400; // 新增勿传主键(执行器协议·JPA 序列发号=349 抬段 1e7)
+      await api.interaction("REQ-0b280d12ad4b4d9f863402ac1ecee592",
+        { store: "tc40Store", rows: [payload], aae011: api.store.oper.aae011 }); // registry stores=[tc40Store,tc90Store] 显式传 tc40Store(301 恒行)
+      ElMessage.success("保存成功。"); // 旧 dialog :74 showMsg「保存成功。」带句号 verbatim·不关弹窗不刷新=忠实
+      iwFp.saved = true;
+    } catch (e) { ElMessage.error(e.message); }
+    iwFp.busy = false;
+  }
+  function iwClosed() { // 弹窗关闭→重查=旧 cont onComplete(row){doQuery()}(:48-50/:67-72 两支同体)同构
+    if (iwFp.saved) load("iw");
+  }
+  function iwDel() { // 旧 doDel :76-98: 空选门「请选择一条到账信息！」(:97 旧文案 quirk verbatim)→
+    // confirm「请确认是否删除此条数据。」(:79 verbatim)→REQ-3e6e79c3 deleted 行(网关逻辑删拦截)
+    // →「保存成功」(:87 无句号 verbatim)→doQuery; 取消支静默=旧 else return(:90-91)
+    const g = st.grids.iw;
+    if (!g.sel) { ElMessage.warning("请选择一条到账信息！"); return; }
+    ElementPlus.ElMessageBox.confirm("请确认是否删除此条数据。", "提示", { type: "warning" }).then(async () => {
+      iwFp.delBusy = true;
+      try {
+        await api.interaction("REQ-3e6e79c35b0f4713bd5a8046b169d25b",
+          { store: "tc40Store", rows: [Object.assign({}, g.sel, { __state: "deleted" })],
+            aae011: api.store.oper.aae011 });
+        ElMessage.success("保存成功"); // :87 verbatim(无句号·与弹窗「保存成功。」两形并存=旧面真实差异)
+        load("iw");
+      } catch (e) { ElMessage.error(e.message); }
+      iwFp.delBusy = false;
+    }).catch(() => {}); // 取消支=旧 else return 零写面
+  }
+  function iwShow(c) { // 弹窗只读件显示(aae036 Date→串显示=旧 getCurrentDBTime 形制族)
+    const v = iwFp.row[c];
+    if (c === "aae036" && v instanceof Date) {
+      const q = n => String(n).padStart(2, "0");
+      return v.getFullYear() + "-" + q(v.getMonth() + 1) + "-" + q(v.getDate()) + " " + q(v.getHours()) + ":" + q(v.getMinutes()) + ":" + q(v.getSeconds());
+    }
+    return v == null ? "" : String(v);
+  }
   // ── 325 批 T1/T2 (I009 P4·旧 tdbl_cont.js doConfirm :64-119/穿梭四键 :121-216·
   // doSelectTb93Old :218-229/doSelectTb93New :55-62/resetForm :292-317/resetForm2 :321-351 活块·
   // 勘A 实录 work/ddcp325/325_kanA_tdbl_src.log) ──
@@ -1528,6 +1658,18 @@
               note="旧 btn_con→doCon(tdlv_cont.js:140-172): confirm「请确认是否取消开具此发票?」(:145 verbatim)→dstatus='0'(:149)+同经办六件→REQ-e192f58b update(:157)→「保存成功」→doQuery; 不限原状态=旧同款忠实">
               <el-button size="small" type="danger" @click="lvCon()">取消开具</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'iw'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="新增"
+              note="旧 btn_add→doAdd(tdiw_cont.js:38-51): DialogUtil 弹 tdiw_dialog_addmodify.jsp「补缴信息新增」350×85% 宽 dialogData{flag:'A'}→弹窗 resetForm 模板预填(经办三件 aae019/020/036=getCurrentDBTime)+QS 快查选人带出(tc90→tc40 copyFrom)→录八额 xmChange 联动合计→doSave REQ-0b280d12→「保存成功。」→关弹窗 onComplete doQuery; 新=el-dialog 弹窗+检索选人区(旧 QS 主路径同构·dabAdd 先例); TC40 新增键=JPA 序列发号(seq_tc40_atc400 抬 1e7 段·349 净发现挂回执)">
+              <el-button size="small" type="primary" @click="iwAdd()">新增</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'iw'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="修改"
+              note="旧 btn_mod→doMod(tdiw_cont.js:52-75): 选行门「请选择一条补缴信息！」(:73 verbatim)→弹「补缴信息修改」dialogData{flag:'M',atc400}→弹窗 setCondition atc400=N→REQ-26f2b364 载行 bind; atb976_flag 死分支两支同体 doQuery(:67-72)=关弹窗统一重查同末态; 弹窗 doSave 同新增链→「保存成功。」(dialog:74 带句号 verbatim·不关弹窗)">
+              <el-button size="small" type="warning" @click="iwMod()">修改</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'iw'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="删除"
+              note="旧 btn_del→doDel(tdiw_cont.js:76-98): 空选门「请选择一条到账信息！」(:97 旧文案 quirk verbatim 如实不统一·候追认)→confirm「请确认是否删除此条数据。」(:79 verbatim)→deleteRow+REQ-3e6e79c3 save→「保存成功」(:87 无句号 verbatim)→doQuery; 取消支静默(:90-91); 旧物理删链=LemisBusinessMgr.update→HibernateTemplate.delete(javap 反汇编亲读·work/ddcp349 kanA【7】)→铁律8 TC40 列改造=网关 deleted 行拦截逻辑删 TdiwCases.deleteTc40Logical(等价面三断: iw 主网格 bae_void='0' 固定过滤查询不见+物理 COUNT 不减+值域'1')">
+              <el-button size="small" type="danger" :loading="iwFp.delBusy" @click="iwDel()">删除</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'lx'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="历史开票记录"
               note="旧 btn_ls→tdlx_dialog_view1 弹窗(299 池② I142 P6 补面): doQuery :16-35 非 leader atb99z='2' and aae011=经办人/leader 仅 atb99z='2'; setPageSize(-1)=全量→新分页=形制差异; setOrder aae036 desc; REQ-231acdbd 同号直用; 弹窗 4 键 查询/重置/取消发票申请/关闭; atb99y 旧 like %v% 包含→新前缀=有意差异">
               <el-button size="small" type="warning" @click="lxvOpen()">历史开票记录</el-button>
@@ -1629,7 +1771,7 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl'" type="selection" width="42"/>
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -1937,6 +2079,41 @@
                 <el-button type="primary" size="small" :loading="dabEdit.busy" @click="dabSave">保存</el-button>
               </wb-dsf-tip>
               <el-button size="small" @click="dabEdit.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
+          <!-- iw 补缴新增/修改弹窗(349 批 I063 P3: 旧 tdiw_dialog_addmodify.jsp 整面·17 字段 desc verbatim·
+               850×85% 宽承载=el-dialog width 85%; TitlePane「到账信息」旧 quirk 不搬如实记) -->
+          <el-dialog v-if="t.key === 'iw'" v-model="iwFp.open" :title="iwFp.isNew ? '补缴信息新增' : '补缴信息修改'"
+            width="85%" top="5vh" destroy-on-close @closed="iwClosed">
+            <el-form v-if="iwFp.isNew" inline size="small" @submit.prevent>
+              <el-form-item label="检索员工(身份证前缀)">
+                <el-input v-model="iwFp.q" placeholder="如: 2201" style="width:200px" @keyup.enter="iwQSearch"/>
+              </el-form-item>
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="补缴信息新增弹窗" btn="检索"
+                note="旧 QS configId=tc90_2(dialog jsp:66 meta)+qsSelectAac002(dialog js:23-33): aac002 检索→tc90Store setCondition atc900=N→REQ-26f2b364→copyFrom tc90 row0→tc40 row0(all/all 除 system 列); 弹窗检索列=身份证号/姓名/单位名称三列 verbatim">
+                <el-button type="primary" size="small" :loading="iwFp.qBusy" @click="iwQSearch">检索</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" :disabled="!iwFp.qSel" @click="iwPick">带入该员工</el-button>
+            </el-form>
+            <el-table v-if="iwFp.isNew" :data="iwFp.qRows" size="small" border height="160"
+              highlight-current-row @current-change="r => iwFp.qSel = r" style="margin-bottom:8px">
+              <el-table-column prop="aac002" label="身份证号" min-width="150"/>
+              <el-table-column prop="aac003" label="姓名" min-width="100"/>
+              <el-table-column prop="aab004" label="单位名称" min-width="200" show-overflow-tooltip/>
+            </el-table>
+            <el-form label-width="210px" size="small" @submit.prevent>
+              <el-form-item v-for="c in IW_FIELDS" :key="c" :label="IW_ZH[c] + '(' + c + ')'">
+                <el-input v-if="IW_EDIT.includes(c)" :model-value="iwShow(c)"
+                  @update:model-value="v => { iwFp.row[c] = v; if (IW_MONEY.includes(c)) iwSum(); }"/>
+                <el-input v-else :model-value="iwShow(c)" readonly/>
+              </el-form-item>
+            </el-form>
+            <div style="margin-top:8px;display:flex;gap:8px">
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="补缴编辑弹窗" btn="保存"
+                note="旧 doSave(tdiw_dialog_addmodify.js:67-74): isModifiedAndValidate(form_1 无修改静默不 POST)→REQ-0b280d12 save→「保存成功。」(:74 带句号 verbatim·showMsg 后不关弹窗不刷新=忠实; 刷新挂弹窗关闭=旧 cont onComplete doQuery 同构); 新增支 atc400 勿传=JPA 序列发号(执行器协议)">
+                <el-button type="primary" size="small" :loading="iwFp.busy" @click="iwSave">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="iwFp.open = false">关闭</el-button>
             </div>
           </el-dialog>
           <!-- hdd 费用清单详细弹窗(303 批 I044 P3: 旧 tdhdd_dialog_tb96 整面) -->
@@ -2309,6 +2486,7 @@
     setup() {
       onMounted(onMountedAll);
       return { st, TABS, gridTabs: TABS.filter(t => !t.form), azba, azbaSearch, azbaSave, azbaDel, azbaGate, azbaTab, azbaTabDel, azbaDlgOpen, azbaDlgSave, azbaDlgAdd, azbaImport, azbaFmt, azbaLoadCodes, AZBA_D0_COLS, AZBA_B0_COLS, AZBA_DLG_JYBJ, AZBA_DLG_GZJL, AZBA_DLG_DATES, AZBA_CODE_CATS, load, clearF, saveCols, pickAll, pickDef, advAdd, advDel, advClear, advCount, condExport, condPick, condImportFile, expServer, expClient, lxv, lxvOpen, lxvLoad, lxvReset, lxvDel, LXV_COLS, lxFp, lxFpOpen, lxFpSave, lxOpts, FP_DETAIL, FP_DETAIL_ZH, OPS, onSave, api, zh: WB.zh, lvAdd, lvMod, lvCon,
+      iwFp, IW_FIELDS, IW_ZH, IW_MONEY, IW_EDIT, iwAdd, iwMod, iwDel, iwSave, iwQSearch, iwPick, iwSum, iwShow, iwClosed, iwFmt, iwZhCode,
       bl, blZh, blOldName, blToNew, blToNewAll, blToOld, blToOldAll, blConfirm, blResetFace, onUnitChange, onGridSelAll,
         dabEdit, DAB_FIELDS, dabEditOpen, dabAdd, dabQSearch, dabPick, dabSave, dabShow,
         fy96, FY96_FIXED, FY96_HDR, fy96Open, fy96Load,

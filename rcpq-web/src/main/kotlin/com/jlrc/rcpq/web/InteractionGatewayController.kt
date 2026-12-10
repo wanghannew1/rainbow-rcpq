@@ -17,6 +17,7 @@ import com.jlrc.rcpq.service.td.TdaeCancelCases
 import com.jlrc.rcpq.service.td.TdcAhCases
 import com.jlrc.rcpq.service.td.TdcBatchCases
 import com.jlrc.rcpq.service.td.TddCases
+import com.jlrc.rcpq.service.td.TdiwCases
 import com.jlrc.rcpq.service.td.TdcjCases
 import com.jlrc.rcpq.service.td.TdckCases
 import com.jlrc.rcpq.service.xa.XabUnitCases
@@ -55,6 +56,7 @@ class InteractionGatewayController(
     private val tdcAhCases: TdcAhCases,
     private val tdcBatchCases: TdcBatchCases,
     private val tddCases: TddCases,
+    private val tdiwCases: TdiwCases,
     private val xadCodeCases: XadCodeCases,
 ) {
     @GetMapping("/{code}")
@@ -666,6 +668,35 @@ class InteractionGatewayController(
                 // 计数如实=UPDATE 实际命中行(345 probe run1 W1n 负腿定谳: 不存在键 ids.size 虚报
                 // 1→改 deleteAc01Logical 返回值 n; 旧物理删语义=行不在则删 0)
                 val ndel = (azCases.deleteAc01Logical(ids.filterNotNull())["deleted"] as? Int) ?: ids.size
+                val rest = rows.filterNot { it["__state"] == "deleted" }.map { row ->
+                    if (row["__isNew"] == true && row["__state"] == null)
+                        row + mapOf("__state" to "new") else row
+                }
+                if (rest.isEmpty()) return mapOf(
+                    "interaction" to code, "store" to store,
+                    "inserted" to 0, "updated" to 0, "deleted" to ndel)
+                val r2 = updateExecutor.execute(store, rest,
+                    body["aae011"]?.toString() ?: body["bae011"]?.toString())
+                return mapOf("interaction" to code, "store" to store,
+                    "inserted" to r2.inserted, "updated" to r2.updated,
+                    "deleted" to r2.deleted + ndel)
+            }
+        }
+        // td/i/w tdiw 补缴删除腿路由(349 批 I063 P3·铁律8 TC40 列改造·345 ac01 拦截同形):
+        // 旧 doDel(tdiw_cont.js :76-98)=confirm「请确认是否删除此条数据。」→deleteRow(num)+
+        // REQ-3e6e79c3 save→基类通用 POJO 物理删(javap 链实锚: LemisBusinessMgr.update→
+        // HibernatePojoMgr.update→$2 getDeletedPojo→HibernateTemplate.delete=物理 SQL DELETE,
+        // work/ddcp349/349_kanA_tdiw_src.log【7】)→拦截条件=码+tc40 store+deleted 行三重齐备:
+        // 同码 tc40 非 deleted 行(修改面)照走通用执行器。写面唯一入口=TdiwCases.deleteTc40Logical
+        // (jdbc UPDATE bae_void='1'·DDL=scripts/ddcp349/349_ddl_tc40_bae_void.sql)。
+        if (code == "REQ-3e6e79c35b0f4713bd5a8046b169d25b" && (store == "tc40Store" || store == "tc40Store_1")) {
+            val delRows = rows.filter { it["__state"] == "deleted" }
+            if (delRows.isNotEmpty()) {
+                val ids = delRows.map { it["atc400"]?.toString() }
+                if (ids.any { it == null || it.isBlank() })
+                    return mapOf("error" to "deleted 行缺 atc400", "code" to -30001)
+                // 计数如实=UPDATE 实际命中行(345 W1n 课)
+                val ndel = (tdiwCases.deleteTc40Logical(ids.filterNotNull())["deleted"] as? Int) ?: ids.size
                 val rest = rows.filterNot { it["__state"] == "deleted" }.map { row ->
                     if (row["__isNew"] == true && row["__state"] == null)
                         row + mapOf("__state" to "new") else row

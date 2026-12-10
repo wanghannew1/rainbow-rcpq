@@ -361,3 +361,11 @@ SELECT setval('seq_ac0d_aac0d0', GREATEST((SELECT COALESCE(last_value,0) FROM se
     (SELECT COALESCE(max(aac0d0),0)::bigint+1 FROM ac0d), 10000001), true);
 SELECT setval('seq_ac0b_aac0b0', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac0b_aac0b0),
     (SELECT COALESCE(max(aac0b0),0)::bigint+1 FROM ac0b), 10000001), true);
+
+-- 20261210 单349批(波C tdiw 补缴写腿批)净发现: seq_tc40_atc400 零消耗(last_value=NULL
+-- =从未 nextval·pg_sequences 直读)而 Oracle tc40 域=1,2,3(实拍 3 行同步键)——本批新增腿
+-- 首开 TC40 插入通路(REQ-0b280d12 JPA persist 自动发号·TC40.kt @GeneratedValue SEQUENCE),
+-- 发号=1 落同步键域撞键(345 净④ ac0d/ac0b 同形·255 seq_tc95 课族), 抬 1e7 段。
+-- 不回落式抬段(幂等·305 勘A 倒退实证教义)。
+SELECT setval('seq_tc40_atc400', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc40_atc400),
+    (SELECT COALESCE(max(atc400),0)::bigint FROM tc40), 10000001), true);

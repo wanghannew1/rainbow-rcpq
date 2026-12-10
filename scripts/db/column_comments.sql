@@ -206,3 +206,6 @@ COMMENT ON COLUMN tb92.bae_void IS '逻辑删作废标记(337批铁律8列改造
 
 -- ===== 逻辑删作废标记 ac01.bae_void(345批铁律8列改造 2026-12-10; 出处=单345/回执346 列改造清单; 值含义经 AzCases.deleteAc01Logical 实现验证; 337 批 tb90 形) =====
 COMMENT ON COLUMN ac01.bae_void IS '逻辑删作废标记(345批铁律8列改造,2026-12-10): 0=有效(默认) 1=作废; 写面唯一入口=REQ-e6b5df95+ac01Store deleted 行拦截→AzCases.deleteAc01Logical(azba 删除腿, 旧 doDelAc01 azba_cont.js :56-97 物理删改造); 物理行保留=旧物理删等价面(查询不见+COUNT不减); 出处=单345/回执346 列改造清单';
+
+-- ===== 逻辑删作废标记 tc40.bae_void(349批铁律8列改造 2026-12-10; 出处=单349/回执350 列改造清单; 值含义经 TdiwCases.deleteTc40Logical 实现验证; 345 批 ac01 形) =====
+COMMENT ON COLUMN tc40.bae_void IS '逻辑删作废标记(349批铁律8列改造,2026-12-10): 0=有效(默认) 1=作废; 写面唯一入口=REQ-3e6e79c3+tc40Store deleted 行拦截→TdiwCases.deleteTc40Logical(tdiw 删除腿, 旧 doDel tdiw_cont.js :76-98 物理删改造); 物理行保留=旧物理删等价面(查询不见+COUNT不减); 出处=单349/回执350 列改造清单';
