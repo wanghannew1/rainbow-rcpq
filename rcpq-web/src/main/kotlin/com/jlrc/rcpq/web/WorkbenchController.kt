@@ -1161,9 +1161,11 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             java.time.YearMonth.now().plusMonths(offset).atDay(1).toString()
         return when (kind) {
             "tb90" -> jdbcTemplate.queryForList(
+                // 341 批·340 裁②: tb90 钻取窗补 bae_void='0'(v_ab01_tb90 不暴露该列→IN 子查询经基表;
+                // tc901-905 走 v_tc90/tb93 走 v_ab01_tb96=无 tb90 ghost 通路零动)
                 """SELECT aab004, atb904, to_char(atb906,'YYYY-MM-DD') AS atb906,
                     to_char(atb907,'YYYY-MM-DD') AS atb907 FROM v_ab01_tb90
-                   WHERE aae100='1' AND atb907 < ?::date$per ORDER BY atb900""",
+                   WHERE aae100='1' AND atb907 < ?::date AND atb900 IN (SELECT atb900 FROM tb90 WHERE bae_void='0')$per ORDER BY atb900""",
                 *arrayOf<Any?>(firstOf(1), *perArg))
             "tb901" -> {
                 val per1 = if (isleader == "1") "" else " AND a.bae011=?" // leader 无 aaz011 支同构
@@ -1172,8 +1174,8 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                 jdbcTemplate.queryForList(
                     """SELECT t.aab004, t.atb904, to_char(t.atb906,'YYYY-MM-DD') AS atb906,
                         to_char(t.atb907,'YYYY-MM-DD') AS atb907 FROM ab01 a, tb90 t
-                       WHERE a.aab001=t.aab001 AND t.aae100='1' AND t.atb907 < ?::date$per1
-                       ORDER BY t.atb900""", *args1) // v_ab01_tb90_1 缺→inline 同形 join(aaz011=a.bae011 实拍)
+                       WHERE a.aab001=t.aab001 AND t.aae100='1' AND t.atb907 < ?::date AND t.bae_void='0'$per1
+                       ORDER BY t.atb900""", *args1) // v_ab01_tb90_1 缺→inline 同形 join(aaz011=a.bae011 实拍)·341 批裁②补 t.bae_void='0'
             }
             "tc901", "tc902", "tc903", "tc904", "tc905" -> {
                 val cols = """aac002, aac003, aac004, to_char(aac006,'YYYY-MM-DD') AS aac006,

@@ -738,8 +738,13 @@ class TdStatCases(private val jdbc: JdbcTemplate) {
             if (per2.isEmpty()) count(sqlBody + per2, boundary)
             else count(sqlBody + per2, boundary, prmAae011)
         return try {
-            val a = cnt(per, "SELECT COUNT(1) FROM v_ab01_tb90 WHERE aae100='1' AND atb907 < ?::date", m1)
-            val b = cnt(per, "SELECT COUNT(1) FROM v_ab01_tb90 WHERE aae100='1' AND atb907 < ?::date", m4)
+            // 341 批·340 裁②(回执 342): atj016a/b 计数腿补 bae_void='0'(ghost 类②·旧物理删期 void 行
+            // 不存在=计数不膨胀; v_ab01_tb90 不暴露 bae_void 列→IN 子查询经基表 tb90 过滤;
+            // 仅此两腿施滤——c/e4/f/f3/f6 走 v_tc90(tc90⋈ab01·不含 tb90 行)/h 走 v_ab01_tb96=无 ghost 通路零动)
+            val a = cnt(per, "SELECT COUNT(1) FROM v_ab01_tb90 WHERE aae100='1' AND atb907 < ?::date" +
+                " AND atb900 IN (SELECT atb900 FROM tb90 WHERE bae_void='0')", m1)
+            val b = cnt(per, "SELECT COUNT(1) FROM v_ab01_tb90 WHERE aae100='1' AND atb907 < ?::date" +
+                " AND atb900 IN (SELECT atb900 FROM tb90 WHERE bae_void='0')", m4)
             val c = cnt(per, "SELECT COUNT(1) FROM v_tc90 WHERE atb90r='3' AND atc90d < ?::date", m1)
             val e4 = cnt(per, "SELECT COUNT(1) FROM v_tc90 WHERE atb90r='3' AND atc90d < ?::date", m4)
             val f = dld(java.time.LocalDate.now())
