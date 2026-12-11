@@ -110,7 +110,9 @@ class TdSupplementUnitCases(val s: TdSettleSupport, private val engine: Insuranc
                         "aae036" to s.now(), "aae019" to user["aae019"],
                         "aae020" to user["aae020"], "aae022" to user["aae022"],
                         "aae013" to null)
-                    val tbs = s.jdbc.queryForList("SELECT atb931 FROM tb93 WHERE atb930=?", r["atb930"])
+                    // CC-6(单371 裁3 照准·标位③) tb93 单元行门锁: 门读即 FOR UPDATE——同单元并发
+                    // shouUnit 链在门处排队串行化(旧行为无锁=有意差异·锁序入 CC-5 普查)
+                    val tbs = s.jdbc.queryForList("SELECT atb931 FROM tb93 WHERE atb930=? FOR UPDATE", r["atb930"])
                     row8["atb931"] = if (tbs.size == 1) tbs[0]["atb931"]
                         else throw SettleRet(-1, "查询结算单位名称出错") // 源 SELECT INTO 非单行→OTHERS
                     row8["baz001"] = s.jdbc.queryForObject("SELECT nextval('seq_sys_baz001')", Long::class.java)
@@ -172,6 +174,9 @@ class TdSupplementLastCases(private val s: TdSettleSupport, private val sup: TdS
             val user = try { s.userRow(aae011) } catch (e: Exception) {
                 throw SettleRet(-1, "无法计算补退，原因为经办人信息不正确")
             }
+            // CC-6(单371 裁3 照准·标位④) 合同行锁: 同合同并发 lastDetail 读前排队串行化——
+            // FOR UPDATE 锚 tc90 基表行(视图 v_tc90_qpkg join 面不可锁); 旧行为无锁=有意差异
+            s.jdbc.queryForList("SELECT atc900 FROM tc90 WHERE atc900=? FOR UPDATE", atc900)
             var tc90 = s.single("v_tc90_qpkg", "atc900=?", atc900)
                 ?: throw SettleRet(-1, "无法计算补退，原因为查询合同信息出错")
             // 重解析仅 ATC900 字段(源 SELECT ATC900 INTO R_TC90.ATC900, 其余列保持首查值)

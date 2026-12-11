@@ -100,6 +100,7 @@ class UpdateExecutor(
                         ?: throw IllegalArgumentException("修改行缺少主键: $fields")
                     val current = em.find(entityClass, id)
                         ?: throw IllegalArgumentException("修改行不存在: $id")
+                    cc2ReadBackCheck(meta, fields, current)
                     objectMapper.updateValue(current, objectMapper.convertValue(fields, Map::class.java))
                     em.merge(current)
                     result.updated++
@@ -121,6 +122,62 @@ class UpdateExecutor(
     /** @Id 字段反射句柄（251 第7真发现: 发号 pk 回传前端用） */
     private fun idFieldOf(entityClass: Class<*>): java.lang.reflect.Field? =
         entityClass.declaredFields.firstOrNull { it.isAnnotationPresent(Id::class.java) }
+
+    /**
+     * CC-2 读回校验（单371 T4·单369 §二.4 默认路线·零 DDL）。首发面=tc90 合同行
+     * （meta.table=TC90 的 store 族·proc 侧 roster/detail/lastDetail 行锁已覆盖读面，
+     * 交互保存侧是静默覆盖缺口——em.find+updateValue 纯 last-write-wins）。
+     *
+     * 行带 __dirty（客户端改动列清单）时：__dirty 以外的已提交列逐一与 em.find 现值比对
+     * （请求内首读=库中真值），不等即抛 IllegalArgumentException——网关通用通道
+     * catch(IllegalArgumentException) 原生转 {"error",code:-30001} 优雅回包（HTTP 200），
+     * @Transactional(rollbackFor=Exception) 整体回滚＝B2 双会话一成一拒、静默覆盖不可能。
+     * 无 __dirty 的行＝旧契约整行保存，行为零变（零回退·既有探针不受影响）；__dirty 键
+     * 本身不入实体（updateValue 前同 __state 一并剥离）。前端发送侧接线随各页波次（申报）。
+     *
+     * 比较语义（防假拒）：时间/二进制列豁免按元数据 jdbcType（DATE/TIME/TIMESTAMP±TZ/BINARY
+     * 族静态跳过·时间列序列形制差异不入判·首发面限制申报）；数值 BigDecimal compareTo（铁律3）；
+     * Boolean↔'1'/'0' 等价形；其余 toString 相等。未知键跳过（与现行为同）。
+     * ⭐豁免判定必须走元数据静态面：cur 是 convertValue 后的 JSON 形 map，值恒为 String/Number，
+     * 运行态 raw is Date 判定=永不命中的死代码（单371 L6 时间列腿实弹逮到·回执 372 勘课）。
+     */
+    private fun cc2ReadBackCheck(meta: MetadataRegistry.StoreMeta, fields: Map<String, Any?>, current: Any) {
+        if (!meta.table.equals("tc90", ignoreCase = true)) return
+        val dirty = (fields["__dirty"] as? List<*>)
+            ?.mapNotNull { it?.toString()?.lowercase() }?.toSet() ?: return
+        val cur: Map<*, *> = objectMapper.convertValue(current, Map::class.java)
+        val curByKey = cur.entries.associateBy { it.key.toString().lowercase() }
+        for ((k, v) in fields) {
+            val key = k.lowercase()
+            if (key == "__state" || key == "__dirty" || key in dirty) continue
+            val curEntry = curByKey[key] ?: continue
+            val raw = curEntry.value
+            // 时间/二进制列豁免按元数据 jdbcType（防序列形制假拒·首发面限制随回执申报）——
+            // 运行态 raw is Date 判定在 JSON 形 map 上永不命中（死代码·L6 实弹课），故走静态面
+            if (cc2SkipJdbcTypes.contains(cc2ColJdbcType(meta, key))) continue
+            if (cc2Norm(raw) != cc2Norm(v))
+                throw IllegalArgumentException(
+                    "保存被拒绝：该行在您读取后已被他人修改(列 $k 现值=${raw ?: "NULL"})，请刷新后重试(CC-2 读回校验)")
+        }
+    }
+
+    /** CC-2 比较归一（铁律3: 数值 compareTo 含 scale 无关；Boolean↔'1'/'0' char 列等价形） */
+    private fun cc2Norm(v: Any?): String? = when (v) {
+        null -> null
+        is Boolean -> if (v) "1" else "0"
+        is Number -> java.math.BigDecimal(v.toString()).stripTrailingZeros().toPlainString()
+        else -> v.toString()
+    }
+
+    /** CC-2 时间/二进制族 java.sql.Types 豁免面（DATE/TIME/TIMESTAMP±TZ/BINARY 族·静态元数据判定） */
+    private val cc2SkipJdbcTypes = setOf(
+        java.sql.Types.DATE, java.sql.Types.TIME, java.sql.Types.TIMESTAMP,
+        java.sql.Types.TIME_WITH_TIMEZONE, java.sql.Types.TIMESTAMP_WITH_TIMEZONE,
+        java.sql.Types.BINARY, java.sql.Types.VARBINARY, java.sql.Types.LONGVARBINARY,
+        java.sql.Types.BLOB)
+
+    private fun cc2ColJdbcType(meta: MetadataRegistry.StoreMeta, key: String): Int =
+        meta.columns.firstOrNull { it.name.equals(key, ignoreCase = true) }?.jdbcType ?: 0
 
     /** 从行数据中提取主键值（单主键直接取；复合主键转实体 @IdClass，按元数据顺序） */    private fun pkValue(entityClass: Class<*>, fields: Map<String, Any?>, pkNames: List<String>): Any? {
         if (pkNames.isEmpty()) return null

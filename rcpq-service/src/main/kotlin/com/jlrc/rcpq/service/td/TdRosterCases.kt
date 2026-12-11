@@ -25,6 +25,11 @@ class TdRosterCases(private val s: TdSettleSupport) {
         try {
             val user = s.jdbc.queryForList("SELECT * FROM sys_org_user_unit WHERE aae011=?", aae011)
                 .singleOrNull() ?: throw SettleRet(-1, "保存导出工资信息出错，错误信息：ORA-01403: 未找到任何数据 (SYS_ORG_USER_UNIT)，请将错误信息发给维护工程师")
+            // CC-6(单371 裁3 照准·标位①) 单元行锁: 同单元并发 roster 在链首排队串行化——
+            // FOR UPDATE 锚 tb93 基表行(视图 v_ab01_tb90_tb93 join 面不可锁), 后至者见先至者
+            // 已提交终态(DELETE+INSERT 重建=重跑语义·duplication face 根除); 旧行为无锁=有意差异
+            // (碰撞面申报制在册·tc93 零复合 UK=静默翻倍面普查 B5 在册)
+            s.jdbc.queryForList("SELECT atb930 FROM tb93 WHERE atb930=? FOR UPDATE", atb930.toLong())
             val dw = s.jdbc.queryForList(
                 """SELECT atb90a, atb90b, atb90ac, aab004, atb931, atb90y
                    FROM v_ab01_tb90_tb93 WHERE atb930=?""", atb930.toLong()).singleOrNull()
@@ -92,6 +97,9 @@ class TdRosterCases(private val s: TdSettleSupport) {
                     s.insertRow("tc93", row)
                 } catch (e: Exception) {
                     // DUP_VAL_ON_INDEX → PRM_CODE:=DEF_OK 忠实静默
+                    // 注记(单371 裁5): 本 isDup DUP 静默支=死代码——新侧 tc93 仅 PK(atc930)(旧
+                    // UK_TC93_PART 含 ATC900 未随迁·281 课 user_cons_columns 在册), 序列发号恒新键
+                    // DUP 永不触发; 并发翻倍面真防线=上方单元行锁(标位①), 静默支保留原形不删(忠实)
                     if (!s.isDup(e)) throw SettleRet(-1,
                         "保存导出工资信息出错，错误信息：${e.cause?.message ?: e.message}，请将错误信息发给维护工程师")
                 }

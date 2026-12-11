@@ -40,6 +40,9 @@ class TdSupplementCases(
             val user = try { s.userRow(aae011) } catch (e: Exception) {
                 throw SettleRet(-1, "无法计算补退，原因为经办人信息不正确")
             }
+            // CC-6(单371 裁3 照准·标位②) 合同行锁: 同合同并发 detail 在读前排队串行化——
+            // FOR UPDATE 锚 tc90 基表行(视图 v_tc90_qpkg join 面不可锁); 旧行为无锁=有意差异
+            s.jdbc.queryForList("SELECT atc900 FROM tc90 WHERE atc900=? FOR UPDATE", atc900)
             var tc90 = s.single("v_tc90_qpkg", "atc900=?", atc900)
                 ?: throw SettleRet(-1, "无法计算补退，原因为查询合同信息出错")
             if (s.str(tc90["atb90r"]) != "3" && s.str(tc90["aae003"])!! < aae002) {

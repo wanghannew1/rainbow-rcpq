@@ -19,11 +19,17 @@
   修复前基线(app55 无注解 jar)预期 ROLLBACK 0/4 FAIL; 修复后(app56)预期 4/4 PASS+双跑逐行等。
 """
 import json
+import os
 import subprocess
 import datetime
 import urllib.parse
 import urllib.request
 import sys
+
+# 凭据 env 必取形(单371 T6 勘误A整改·无默认·缺失即 SystemExit·恒行4 凭据零字面量)
+PGPASSWORD = os.environ.get("PGPASSWORD")
+if not PGPASSWORD:
+    raise SystemExit("PGPASSWORD 未设(env 必取形·勘误A整改)")
 
 BASE = "http://localhost:8080"
 PG = ["psql", "-h", "localhost", "-U", "rcpq", "-d", "rainbow_rcpq", "-t", "-A"]
@@ -43,7 +49,7 @@ FAILS = []
 
 def psql(*stmts):
     r = subprocess.run(PG + ["-v", "ON_ERROR_STOP=1"] + sum([["-c", s] for s in stmts], []),
-                       capture_output=True, text=True, env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
+                       capture_output=True, text=True, env={"PGPASSWORD": PGPASSWORD, "PATH": "/usr/bin:/bin"})
     if r.returncode != 0:
         raise SystemExit(f"PGERR(基础设施错·fail-fast): {r.stderr.strip()[:300]}")
     return r.stdout.strip()
