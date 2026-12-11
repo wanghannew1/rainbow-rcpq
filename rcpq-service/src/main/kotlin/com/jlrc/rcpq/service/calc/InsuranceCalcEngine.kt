@@ -173,7 +173,11 @@ class InsuranceCalcEngine(
         // 工伤算法比例(AA03/AB01; P7.2: aaa110 NULL 时 SUBSTR 比较 UNKNOWN → 跳过; 市(<>'99')且 <202203)
         if (aaa110 != null && sub(aaa110) != "99" && ym.toString() < "202203") {
             val t = jdbcTemplate.query(
-                "SELECT a.aaa034, a.aaa035 FROM aa03 a, ab01 b WHERE a.aaa030::text = b.aaa030::text AND b.aab001=?",
+                // 380 对比实测勘: 旧 join 曾写 a.aaa030::text=b.aaa030::text — aa03.aaa030=numeric(38,10)
+                // 渲染 '1.0000000000' vs ab01.aaa030=numeric(6,0) 渲染 '1' → 文本不等 → 工伤率(AA03 支
+                // 仅 ym<202203)恒丢=atb90n/atb90nj 归 0·bba004 连锁差(201801 样本 旧3.11/新0 实锚)。
+                // 姊妹实现 TdSettleRate.rates() 同 join 即裸数值等值(工作正常)→ 对齐之(=Oracle 数值等值语义)。
+                "SELECT a.aaa034, a.aaa035 FROM aa03 a, ab01 b WHERE a.aaa030 = b.aaa030 AND b.aab001=?",
                 { rs, _ -> arrayOf<BigDecimal?>(rs.getBigDecimal("aaa034"), rs.getBigDecimal("aaa035")) },
                 tc90.l("aab001")).firstOrNull()
             if (t != null) { r["atb90n"] = t[0] ?: BigDecimal.ZERO; r["atb90nj"] = t[1] } // nj 可为 null(原无兜底)
