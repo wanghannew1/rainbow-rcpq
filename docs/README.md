@@ -11,6 +11,7 @@
 | docs/api-reference.md | API 参考（自动生成） |
 | docs/audit-backfill.md | DC save 框架审计回填 考据与移植对照（桥单 20261127-036-dc-audit-backfill，202 |
 | docs/business-process.md | 彩虹人才管理系统 — 业务流程与数据全景 |
+| docs/deployment.md | 部署手册——从零到可用（一键工具 scripts/deploy_oneclick.sh：建库/迁移 V1-V21/补丁册/编译/启动/旧库同步/验证清单，回执 20261211-379） |
 | docs/five-insurance-migration.md | 五险一金模块迁移方案（以现网东软为准） |
 | docs/import-channel.md | 通用导入通道业务逻辑文档（/import/sys + 合同批量导入） |
 | docs/operations-manual.md | 派遣业务操作指导书（新人版 · 正文=页面按键主路 / 附录一=开发人员接口对照 / 附录二=修订记录） |
