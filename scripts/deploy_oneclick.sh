@@ -180,6 +180,7 @@ if [ "$DB_FRESH" = 1 ] || [ "$APPLY_PATCHES" = 1 ]; then
   psql_app -q -c "ALTER TABLE ac01 ADD COLUMN IF NOT EXISTS bae_void varchar(3) NOT NULL DEFAULT '0'"   # 345
   psql_app -q -c "ALTER TABLE tc40 ADD COLUMN IF NOT EXISTS bae_void varchar(3) NOT NULL DEFAULT '0'"   # 349
   psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/380_column_widening.sql  # 380勘: tc90_list.atc9wc 10→60 + ab01_child.root 48→100(V4 转写窄列·守卫只放不收)
+  psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/380_nine_tables.sql     # 380勘: 九张同步周边外空表(aa75/aa77/aa78/ab01_lb/tb8a/yth_dwcb/dwjf/grcb/grjf·Oracle 空表→发现面天然排除·结构收敛 121 列+9 PK·IF NOT EXISTS 幂等)
   if [ "$(psql_app -tAc "SELECT to_regclass('public.seq_ab01_aab00a') IS NULL")" = "t" ]; then
     echo "    ▶ seq_cc3_375.sql(非幂等·仅此一次: CREATE seq_ab01_aab00a+两 setval 重锚)"
     psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/seq_cc3_375.sql       # 375 裁1 案A; 序列已在册则整件跳过=防地板回退(305 课)
