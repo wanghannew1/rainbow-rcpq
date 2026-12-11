@@ -704,7 +704,8 @@ class TdStatCases(private val jdbc: JdbcTemplate) {
         if (users.size != 1) return fail(err(), "经办人信息不正确")
         val rUser = users[0]
         jdbc.update("DELETE FROM tj016 WHERE aae011=?", prmAae011)
-        val id = java.time.LocalTime.now().let {
+        // id=HHMMSS 时间取号(旧形 verbatim)。var=案R 重试重取号(单375 裁2, 见 INSERT 处注释)。
+        var id = java.time.LocalTime.now().let {
             (it.hour * 10000 + it.minute * 100 + it.second).toLong()
         }
         val aa99 = try {
@@ -752,10 +753,42 @@ class TdStatCases(private val jdbc: JdbcTemplate) {
             val f6 = dld(java.time.LocalDate.now().plusMonths(6))
             val h = if (per.isEmpty()) count("SELECT COUNT(1) FROM v_ab01_tb96 WHERE atb96z='1'")
             else count("SELECT COUNT(1) FROM v_ab01_tb96 WHERE atb96z='1' AND aaz011=?", prmAae011)
-            jdbc.update(
-                """INSERT INTO tj016 (id, atj016a, atj016b, atj0161, atj016c, atj0162, atj016d, atj016f, atj0164, aae011)
-                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
-                id, a, b, c, e4, f, f3, f6, h, prmAae011)
+            // 案R 同秒撞 PK 有界重试(单375 裁2·368 裁2): id=HHMMSS 时间取号(旧形 verbatim), 并发
+            // 同秒→PK_TJ016 违例(修前 P1 实锚: 一成一败 ORA-00001 golden 面)。两实弹勘课(375 首跑
+            // 形态取证·app59 日志在案): ①唯一违例判定沿 cause 链走(Spring 6.1.14 翻译链
+            // buildMessage recipe 字节级直解=task+"; SQL ["+sql+"]; "+ex.getMessage()——修前
+            // golden IF 分支自洽=e.message 本含深层文案, cause 链嗅探属形制稳健化非修真根因);
+            // ②真根因=handle 系 @Transactional(TdStatWarmProc)·PG 语句错即毒化事务(铁律4·
+            // psql 25P02 实测「current transaction is aborted」)——重试前 rollback-to-savepoint
+            // 解毒, 否则重试语句恒吃 25P02。修后实弹: 败者 1.105s(1050ms sleep 时序可见)+
+            // 单跳重试成。首跑 run1(12:10)败者报文形态=模型残差如实申报(回执 376)·修后闭环
+            // 不依赖该字符串路径。睡眠跨秒→重新取号→重试·有界 3 次后放行原生异常(外层
+            // catch→warmErr→golden 显错面)。案S 值域扩位不取=语义变更(368 裁2)。
+            var attempt = 0
+            while (true) {
+                val con = org.springframework.jdbc.datasource.DataSourceUtils.getConnection(jdbc.dataSource)
+                val sp = con.setSavepoint()
+                try {
+                    jdbc.update(
+                        """INSERT INTO tj016 (id, atj016a, atj016b, atj0161, atj016c, atj0162, atj016d, atj016f, atj0164, aae011)
+                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+                        id, a, b, c, e4, f, f3, f6, h, prmAae011)
+                    con.releaseSavepoint(sp)
+                    break
+                } catch (e: org.springframework.dao.DataAccessException) {
+                    var d: Throwable = e
+                    while (d.cause != null && d.cause !== d) d = d.cause!!
+                    try { con.rollback(sp) } catch (ig: Exception) {}   // 毒化解毒(否则重试恒 25P02)
+                    val m = d.message ?: ""
+                    if (attempt < 3 && (m.contains("duplicate key") || m.contains("unique constraint"))) {
+                        attempt++
+                        Thread.sleep(1050)
+                        id = java.time.LocalTime.now().let {
+                            (it.hour * 10000 + it.minute * 100 + it.second).toLong()
+                        }
+                    } else throw e
+                }
+            }
             okEnv()
         } catch (e: Exception) {
             fail(err(), warmErr(e))

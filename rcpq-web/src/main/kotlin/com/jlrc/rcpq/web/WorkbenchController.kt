@@ -289,18 +289,21 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                   count(*) AS units
            FROM ab01 WHERE aaa030 IS NOT NULL GROUP BY aaa030 ORDER BY aaa030""")
 
-    /** azaa 新增单位编号自动生成(347 批 I065 P3 新增腿·单 345/347 候裁: 照旧形 aab00a=max+1,
-     *  勿径改走序列=CC-3 挂账注记)。旧 azaa_cont.js doNew :253
+    /** azaa 新增单位编号自动生成(347 批 I065 P3 新增腿)。旧 azaa_cont.js doNew :253
      *  getValueByHql("select lpad(nvl(max(aab00a), '0') + 1, 8, '0') from AB01 where substr(aab00a,9,9) is null")
-     *  服务端等价(前端零 HQL 通道)。等价性: Oracle substr(x,9,9) IS NULL ⇔ x 为 NULL 或 length≤8,
+     *  =短域 max(check-then-act 零写入发号)。考据: Oracle substr(x,9,9) IS NULL ⇔ x 为 NULL 或 length≤8,
      *  PG 转写 coalesce(substring(aab00a,9,9),'')=''(PG 越界子串='' 非 NULL); max 取字面序
      *  COLLATE "C"=Oracle BINARY(323 课: zh_CN.UTF-8 次级权重差)再数值+1。旧注释自书「不足6位」
-     *  与实现 lpad(…,8,'0') 漂移=旧侧自身文案漂移(kanA【7】), 实现为准 8 位。 */
+     *  与实现 lpad(…,8,'0') 漂移=旧侧自身文案漂移(kanA【7】), 实现为准 8 位。
+     *  有意差异（单375 裁1 案A 序列化·347 挂账注记兑现·368 普查 A2⑤ 竞态面）：并发双 GET 同值
+     *  （375 修前 P3 实锚：双 '98753170'·顺序双发亦同值=零写入不耗号）→序列 seq_ab01_aab00a 取号
+     *  （申报制通道 scripts/db/seq_cc3_375.sql·地板 98753169=短域 max 实拍·首发 98753170 与旧形
+     *  逐数同形·取号语义=每次调用必新值=发号即耗号）。返回值形（lpad 8 位）不变。
+     *  长域边界候裁挂账（回执 376）。地板健康断言随批（floor_health353 CUSTOM 段）。 */
     @GetMapping("/azaa-next-aab00a")
     fun azaaNextAab00a(): Map<String, Any?> = mapOf(
         "aab00a" to jdbcTemplate.queryForObject(
-            """SELECT lpad((coalesce(max(aab00a COLLATE "C"),'0')::numeric+1)::text,8,'0')
-               FROM ab01 WHERE coalesce(substring(aab00a,9,9),'')=''""", String::class.java))
+            "SELECT lpad(nextval('seq_ab01_aab00a')::text,8,'0')", String::class.java))
 
     /** 参保属地(AA12 × TC90 四线属地列实际使用值; 全量 AA12 有 1.4 万区划, 只给真实使用域) */
     @GetMapping("/districts")

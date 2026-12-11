@@ -26,6 +26,14 @@ SHARED = {  # 共享发号器(多表无单一挂靠)·对照=seq_offset.sql 考�
     "seq_sys_baz001": ["ac01.baz001", "aa73.baz001"],
     "seq_sys_baz002": ["tc9w.baz002"],
 }
+CUSTOM = {  # 375 批新两件(裁1案A·354 裁④ FLOOR_MAP 16+2→16+2+2·单372 候裁兑现):
+    # 挂靠列=复合形(月段前缀+尾段/定长串)·地板=尾段数值域 max·单列挂靠 max(col) 形装不下
+    # →自定义地板查询(判据同: 发号器 next 必须 > 既有业务值地板=只进不退)
+    "seq_tb90_atb903": ("tb90.atb903 尾4段(月段前缀 yyyyMM)",
+        "SELECT coalesce(max(substring(atb903 from 7)::numeric),0) FROM tb90 WHERE substring(atb903 from 7) ~ '^[0-9]+$'"),
+    "seq_ab01_aab00a": ("ab01.aab00a 8位纯数域",
+        "SELECT coalesce(max(aab00a::numeric),0) FROM ab01 WHERE aab00a ~ '^[0-9]{8}$'"),
+}
 
 def psql(sql):
     r = subprocess.run(["psql", "-h", "localhost", "-U", "rcpq", "-d", "rainbow_rcpq",
@@ -37,18 +45,22 @@ def psql(sql):
 
 out = [f"== FLOOR-HEALTH 复拍(抬段后·净发现处置复绿档·拍于 {datetime.datetime.now():%F %T})"]
 npass = nfail = 0
-for s in list(MAP) + list(SHARED):
+for s in list(MAP) + list(SHARED) + list(CUSTOM):
     lv = num(psql(f"SELECT last_value FROM {s}"))
     ic = psql(f"SELECT is_called FROM {s}")
     nxt = lv + (1 if ic == "t" else 0)
-    refs = [MAP[s]] if s in MAP else SHARED[s]
-    mxs = []
-    for ref in refs:
-        tbl, col = ref.split(".")
-        mxs.append((ref, num(psql(f"SELECT coalesce(max({col}),0) FROM {tbl}"))))
+    if s in CUSTOM:
+        tag, fsql = CUSTOM[s]
+        mxs = [(tag, num(psql(fsql)))]
+    else:
+        refs = [MAP[s]] if s in MAP else SHARED[s]
+        mxs = []
+        for ref in refs:
+            tbl, col = ref.split(".")
+            mxs.append((ref, num(psql(f"SELECT coalesce(max({col}),0) FROM {tbl}"))))
     mx = max(v for _, v in mxs)
     detail = "/".join(f"{r}={v}" for r, v in mxs)
-    tag = "共享发号器多表面" if s in SHARED else "单列挂靠"
+    tag = "CUSTOM复合挂靠(375裁1案A)" if s in CUSTOM else ("共享发号器多表面" if s in SHARED else "单列挂靠")
     if nxt > mx:
         npass += 1
         out.append(f"  [PASS] {s} last_value={lv} next={nxt} :: [{tag}] {detail}")

@@ -2,7 +2,8 @@
 """probe347 — 347 批(波B azaa 树维护·I065 P3 新增腿)API 探针(337/345 形制):
   带=ab01 树 id '900347'+39零(父·悬空 parentid='9347FXPAR' 隔离)/'900347001'+36零(子·proc 确定性派生);
   夹具 aab001 显式 9e8 域零序列消耗; 夹具 aab00a 超 8 位域(不入 autogen 域);
-  子行 aab00a=端点生成值(照旧形 max+1·CC-3 挂账勿径改)·清场按显式树 id 键+发号域>1e7 恒行。
+  子行 aab00a=端点生成值(单375 裁1案A 已落地=seq_ab01_aab00a 序列发号·旧 max+1 挂账兑现·
+  W3 腿已随动勘正)·清场按显式树 id 键+发号域>1e7 恒行。
   W1 proc 正支 id 精确/W2 保存链(isNew 分支+haschild+ab01_child+tc90 零污染)/W2N proc 负支
   「单位树节点维护出错」/W3 端点 vs psql 等价+生成链推进/EQ 生产树不变式/AU audit 逐 POST 留痕
   /SX 同步面/S9 SWEEP+seq 账平。
@@ -88,12 +89,19 @@ psql(f"""INSERT INTO ab01 (aab001, id, parentid, aab004, aab00a, aab019, aab020,
 assert psql(f"SELECT count(*) FROM ab01 WHERE id='{PARENT_ID}'") == "1", "夹具父未落位"
 print(f"FX 父: id={PARENT_ID[:12]}… parentid={DANGLE} aab001={FX_PARENT_AAB001}")
 
-# ── W3(前) 端点 vs psql 等价(纯读先行·W2 落码前断言生成值) ──
+# ── W3(前) 端点 vs 发号器等价(纯读先行·W2 落码前断言生成值) ──
+# 375 随动勘正(裁1案A 序列化落地·有意差异面申报): 旧形=端点==max+1(check-then-act 语义);
+# 案A 后端点=lpad(nextval('seq_ab01_aab00a'),8,'0')=发号即耗号·序列已先于 max 行
+# (last 98753181 vs max 98753169)→改断言「端点值==序列 next+耗号恰 1」(值+消耗谱系双验·强于旧形)。
 sec("W3pre azaa-next-aab00a 端点等价+生成链基点")
+lv0 = int(psql("SELECT last_value FROM seq_ab01_aab00a"))
+ic0 = psql("SELECT is_called FROM seq_ab01_aab00a")
+exp0 = f"{lv0 + (1 if ic0 == 't' else 0):08d}"
 gen = get("/wb/azaa-next-aab00a")
-ps = psql("SELECT lpad((coalesce(max(aab00a COLLATE \"C\"),'0')::numeric+1)::text,8,'0') "
-          "FROM ab01 WHERE coalesce(substring(aab00a,9,9),'')=''")
-ok3 = chk("W3 端点==psql 同谓词同序同值", gen.get("aab00a") == ps, f"端点={gen} psql={ps}")
+ok3 = chk("W3 端点==seq_ab01_aab00a next(裁1案A 序列化语义·375 随动勘正)",
+          gen.get("aab00a") == exp0, f"端点={gen} exp={exp0}")
+ok3c = chk("W3 耗号恰 1(发号谱系面)", psql("SELECT last_value FROM seq_ab01_aab00a") == str(lv0 + (1 if ic0 == 't' else 0)),
+           f"after={psql('SELECT last_value FROM seq_ab01_aab00a')} exp={lv0 + (1 if ic0 == 't' else 0)}")
 ok3b = chk("W3 生成值形=8位数字", len(gen.get("aab00a", "")) == 8 and gen["aab00a"].isdigit(), gen)
 GEN0 = gen.get("aab00a", "")
 

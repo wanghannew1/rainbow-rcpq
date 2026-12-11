@@ -130,12 +130,15 @@ class TdaProtocolCases(
         return mapOf("atb900" to atb900, "atb903" to tb90.atb903, "tb93Created" to tb93Created)
     }
 
-    /** 协议编号生成（旧 tdaa_cont.js:139 HQL verbatim——to_char(sysdate,'yyyyMM')
-     *  ||lpad(nvl(max(substr(atb903,7))+1,1),4,'0') from TB90; substr 第 7 位起=月段后 4 位序号,
-     *  max 全表含历史月段, NULL 行被 max 忽略, 全空→1）。 */
+    /** 协议编号生成。旧形=to_char(sysdate,'yyyyMM')||lpad(nvl(max(substr(atb903,7))+1,1),4,'0')
+     *  from TB90（tdaa_cont.js:139 HQL verbatim·全表后缀 max+1 读时计算）。有意差异（单375 裁1
+     *  案A 序列化·368 普查 A2② 竞态面）：并发同算同值=静默重号（375 修前 P2 实锚：双 '2026120555'）
+     *  →序列 seq_tb90_atb903 取号（申报制通道 scripts/db/seq_cc3_375.sql·地板 554=旧形后缀 max 实拍·
+     *  首发 555 与旧形逐数同形·取号语义=每次调用必新值）。月段照旧取 now() 前缀不按月重置
+     *  （旧形 max 全表累计本就不按月重置·语义保持）。地板健康断言随批（floor_health353 CUSTOM 段）。 */
     private fun nextAtb903(): String =
         jdbcTemplate.queryForObject(
-            "SELECT to_char(now(),'yyyyMM') || lpad((coalesce(max(substring(atb903 from 7))::numeric, 0) + 1)::int::text, 4, '0') FROM tb90",
+            "SELECT to_char(now(),'yyyyMM') || lpad(nextval('seq_tb90_atb903')::text, 4, '0')",
             String::class.java)!!
 
     /** 协议续签（tdabService.doContinue）：新协议落库；TB91 建新旧关联；TB93 批次迁移到新协议号；

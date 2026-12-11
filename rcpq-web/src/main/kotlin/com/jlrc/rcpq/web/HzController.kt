@@ -217,8 +217,20 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
     /** 省医保名册推送: 在保未参保合同(aaa402='1', aaa110 非空, atc90pa NULL) → TC9W2 报增(atc9w1='1')。
      *  字段赋值对齐 PRC_省医保人员增减 报增分支(L2080-2184): 证件'1 居民身份证（户口簿）',
      *  性别/民族/户口取 AA10 拼接(民族/户口有兜底, 性别无), baz001=max+1 计数器(忠实,
-     *  旧系统取号后被覆盖), atc9w2=1当月/2非当月(生成义, W0#2), aaa90y='90' 默认失败。 */
+     *  旧系统取号后被覆盖·并发取号锁见函数首注释), atc9w2=1当月/2非当月(生成义, W0#2),
+     *  aaa90y='90' 默认失败。 */
     private fun pushSMedical(r: PushReq, rows: List<Map<String, Any?>>, ymN: Long): Map<String, Any?> {
+        // baz001 组内序号取号锁(单375 裁4·应用锁形·368 普查 A2⑦ 竞态面): 组键(aaa030,aae002)内
+        // 并发推送串行化——事务级 pg_advisory_xact_lock(自动随事务释放·零新对象零新组件·Spring 栈内),
+        // 后行者读 COMMITTED max → 静默重号根除(修前 P4 实锚: 并发双推送组内双 '1')。组粒度均匀:
+        // 一次推送=单 aab001 单位→单 ab01→单 u.aaa030; hashtext 碰撞仅过度串行化(无害)。
+        rows.firstOrNull()?.get("aaa030")?.let { a30 ->
+            // 形注: pg_advisory_xact_lock 返回 void——PG 顶层空值列经 Spring Boolean 提取
+            // getBoolean("") 炸(Cannot cast to boolean·375 首跑实弹课)→子查询包一层取字面 true。
+            jdbc.queryForObject(
+                "SELECT true FROM (SELECT pg_advisory_xact_lock(hashtext(?))) t", Boolean::class.java,
+                "tc9w2.baz001|${(a30 as Number).toLong()}|$ymN")
+        }
         val user = jdbc.query(
             "SELECT aae011, aae017, aae019, aae020, aae022 FROM sys_org_user_unit WHERE aae011=?",
             { rs, _ -> arrayOf(rs.getString("aae011"), rs.getString("aae017"), rs.getString("aae019"),
