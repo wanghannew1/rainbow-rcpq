@@ -3,6 +3,7 @@ package com.jlrc.rcpq.service.td
 import com.jlrc.rcpq.service.calc.InsuranceCalcEngine
 import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 
 /**
@@ -32,6 +33,8 @@ import java.math.BigDecimal
 class TdSupplementUnitCases(val s: TdSettleSupport, private val engine: InsuranceCalcEngine) {
 
     /** PRC_保险补收基数(单位版, L1012-1334): 按经办人全量三段(社保 clamp-死段/医保/公积金) */
+    // CC-1(单367) 事务收口: 旧 PRC 过程体=单事务原子体——SettleRet 逃逸=整链回滚
+    @Transactional
     fun shouUnit(aae002: String, aae011: String) {
         val user = try { s.userRow(aae011) } catch (e: Exception) {
             throw SettleRet(-1, "获取经办人信息失败")
@@ -162,6 +165,8 @@ class TdSupplementLastCases(private val s: TdSettleSupport, private val sup: TdS
     private val gjjCols = listOf("caa001", "caa002")
 
     /** PRC_保险上月补退明细(L1723-2905): 上月口径补退合成行, 全分支变异共享 R_TC07 尾部单插 */
+    // CC-1(单367) 事务收口: 旧 PRC 过程体=单事务原子体——SettleRet 逃逸=整链回滚
+    @Transactional
     fun lastDetail(aae002: String, atc900: Long, aae011: String) {
         try {
             val user = try { s.userRow(aae011) } catch (e: Exception) {

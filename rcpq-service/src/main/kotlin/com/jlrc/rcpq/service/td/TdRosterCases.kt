@@ -2,6 +2,7 @@ package com.jlrc.rcpq.service.td
 
 import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 
 /**
@@ -17,6 +18,9 @@ import java.math.BigDecimal
 @Component
 class TdRosterCases(private val s: TdSettleSupport) {
 
+    // CC-1(单367) 事务收口: 旧 PRC 过程体=单事务原子体——SettleRet 逃逸=整链回滚
+    // (281课 旧端当次事务回滚同型; audit REQUIRES_NEW 不随回滚吞留痕)
+    @Transactional
     fun roster(atb930: String, atc931: String, atc937: String, aae011: String) {
         try {
             val user = s.jdbc.queryForList("SELECT * FROM sys_org_user_unit WHERE aae011=?", aae011)

@@ -3,6 +3,7 @@ package com.jlrc.rcpq.service.td
 import com.jlrc.rcpq.service.calc.InsuranceCalcEngine
 import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.stereotype.Component
+import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 
 /**
@@ -31,6 +32,9 @@ class TdSupplementCases(
 ) {
 
     /** 编排体(L2906-3086): 用户/合同守卫+TC07 清场+五子顺序+代理费月数尾插 */
+    // CC-1(单367) 事务收口: 旧 PRC 过程体=单事务原子体——SettleRet 逃逸=整链回滚
+    // (旧侧五子逐 COMMIT=子过程粒度持久, 新侧整链原子=有意差异, 碰撞面申报制随回执申报)
+    @Transactional
     fun detail(atc900: Long, aae002: String, aae011: String) {
         try {
             val user = try { s.userRow(aae011) } catch (e: Exception) {
