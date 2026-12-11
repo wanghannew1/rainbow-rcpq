@@ -486,118 +486,113 @@ CREATE OR REPLACE VIEW v_tc8t_tc8v AS SELECT row_number() OVER ()   AS ID,
  
 
 ;
-CREATE OR REPLACE VIEW v_tc90_ab01_tb93 AS SELECT ATC900,
-       AAE002,
-       AAE003,
-       a.AAB004,
-       C.ATB931,
-       B.AAA030,
-       B.AAA031,
-       AAC003,
-       AAC002,
-       AAC004,
-       AAC008,
-       AAA001,
-       ATC90P,
-       (SELECT AAE013
-          FROM TC9W_BP
-         WHERE aaa90w='2' and AAE002 = A.AAA208
-           AND aac003 = A.aac003
-           and aac002=a.aac002 LIMIT 1) AAE013_1,
-       AAA201,
-       AAA202,
-       AAA203,
-       AAA204,
-       AAA208,
-       AAA209,
-       AAA100,
-       AAA101,
-       AAA005,
-       ATC90PA,
-       (CASE
-         WHEN substring(AAA110, 3, 2) = '99' THEN
-          (SELECT AAE013
-             FROM TC9W_BP01
-            WHERE AAE002 = A.AAA608
-           AND aac003 = A.aac003
-           and aac002=a.aac002 LIMIT 1)
-         ELSE
-          (SELECT AAE013
-             FROM TC9W1
-            WHERE AAE002 = substring(pkg_common.get_param()::text, 1, 6)::numeric
-           AND aac003 = A.aac003
-           and aac002=a.aac002 LIMIT 1)
-       END) AAE013_2,
-       (SELECT AAA90Y
-          FROM TC9W_BP04
-         WHERE AAE002 = substring(pkg_common.get_param()::text, 1, 6)::numeric
-           AND aac003 = A.aac003
-           and aac002=a.aac002 LIMIT 1) AAA90Y,
-       AAA601,
-       AAA602,
-       AAA603,
-       AAA604,
-       AAA608,
-       AAA609,
-       AAA110,
-       AAA111,
-       AAA009,
-       ATC90PB,
-        (SELECT AAE013
-          FROM TC9W_BP09
-         WHERE aaa90w='2' and AAE002 = A.AAA908
-           AND aac003 = A.aac003
-           and aac002=a.aac002 LIMIT 1) AAE013_4,
-       AAA901,
-       AAA902,
-       AAA903,
-       AAA904,
-       AAA908,
-       AAA909,
-       AAA130,
-       AAA131,
-       AAA004,
-       ATC90W,
-       (SELECT ABP003
-          FROM TC9U_BP03
-         WHERE ACE10A = '1'
-           AND AAE002 = A.AAA208
-           AND aac003 = A.aac003
-           and ABP002=a.aac002 LIMIT 1) AAE013_3,
-       (SELECT AAA90Z
-          FROM TC9W_BP02
-         WHERE AAE002 = A.AAA508
-           AND aac003 = A.aac003
-           and aac002=a.aac002 LIMIT 1) AAA90Z,
-       AAA501,
-       AAA502,
-       AAA503,
-       AAA504,
-       AAA508,
-       A.AAA509,
-       a.AAA120,
-       a.AAA121,
-       AAA301,
-       AAA302,
-       AAA303,
-       AAA304,
-       AAA305,
-       AAA306,
-       a.ATB90S,
-       a.AAE036,
-       a.AAE019,
-       a.AAE020,
-       A.ATB90R,
-       a.aae005,
-       B.BAE011 ZZZ011
-
-
-  FROM TC90 A, AB01 B, TB93 C
- WHERE A.AAB001 = B.AAB001
-   AND A.ATB930 = C.ATB930
-
- 
-
+-- 380勘(补账): 原段 pkg_common.get_param() 残留(dryrun 净链实弹), 整体换 dev pg_get_viewdef 真身。
+CREATE OR REPLACE VIEW V_TC90_AB01_TB93 AS
+ SELECT a.atc900,
+    a.aae002,
+    a.aae003,
+    a.aab004,
+    c.atb931,
+    b.aaa030,
+    b.aaa031,
+    a.aac003,
+    a.aac002,
+    a.aac004,
+    a.aac008,
+    a.aaa001,
+    a.atc90p,
+    lat1.aae013 AS aae013_1,
+    a.aaa201,
+    a.aaa202,
+    a.aaa203,
+    a.aaa204,
+    a.aaa208,
+    a.aaa209,
+    a.aaa100,
+    a.aaa101,
+    a.aaa005,
+    a.atc90pa,
+        CASE
+            WHEN "substring"(a.aaa110::text, 3, 2) = '99'::text THEN lat2.aae013
+            ELSE lat3.aae013
+        END AS aae013_2,
+    lat4.aaa90y,
+    a.aaa601,
+    a.aaa602,
+    a.aaa603,
+    a.aaa604,
+    a.aaa608,
+    a.aaa609,
+    a.aaa110,
+    a.aaa111,
+    a.aaa009,
+    a.atc90pb,
+    lat5.aae013 AS aae013_4,
+    a.aaa901,
+    a.aaa902,
+    a.aaa903,
+    a.aaa904,
+    a.aaa908,
+    a.aaa909,
+    a.aaa130,
+    a.aaa131,
+    a.aaa004,
+    a.atc90w,
+    lat6.abp003 AS aae013_3,
+    lat7.aaa90z,
+    a.aaa501,
+    a.aaa502,
+    a.aaa503,
+    a.aaa504,
+    a.aaa508,
+    a.aaa509,
+    a.aaa120,
+    a.aaa121,
+    a.aaa301,
+    a.aaa302,
+    a.aaa303,
+    a.aaa304,
+    a.aaa305,
+    a.aaa306,
+    a.atb90s,
+    a.aae036,
+    a.aae019,
+    a.aae020,
+    a.atb90r,
+    a.aae005,
+    b.bae011 AS zzz011
+   FROM tc90 a,
+    ab01 b,
+    tb93 c
+     LEFT JOIN LATERAL ( SELECT tc9w_bp.aae013
+           FROM tc9w_bp
+          WHERE tc9w_bp.aaa90w::text = '2'::text AND tc9w_bp.aae002 = a.aaa208 AND tc9w_bp.aac003::text = a.aac003::text AND tc9w_bp.aac002::text = a.aac002::text
+         LIMIT 1) lat1 ON true
+     LEFT JOIN LATERAL ( SELECT tc9w_bp01.aae013
+           FROM tc9w_bp01
+          WHERE tc9w_bp01.aae002 = a.aaa608 AND tc9w_bp01.aac003::text = a.aac003::text AND tc9w_bp01.aac002::text = a.aac002::text
+         LIMIT 1) lat2 ON true
+     LEFT JOIN LATERAL ( SELECT tc9w1.aae013
+           FROM tc9w1
+          WHERE tc9w1.aae002 = "substring"(pkg_common.get_param()::text, 1, 6)::numeric AND tc9w1.aac003::text = a.aac003::text AND tc9w1.aac002::text = a.aac002::text
+         LIMIT 1) lat3 ON true
+     LEFT JOIN LATERAL ( SELECT tc9w_bp04.aaa90y
+           FROM tc9w_bp04
+          WHERE tc9w_bp04.aae002 = "substring"(pkg_common.get_param()::text, 1, 6)::numeric AND tc9w_bp04.aac003::text = a.aac003::text AND tc9w_bp04.aac002::text = a.aac002::text
+         LIMIT 1) lat4 ON true
+     LEFT JOIN LATERAL ( SELECT tc9w_bp09.aae013
+           FROM tc9w_bp09
+          WHERE tc9w_bp09.aaa90w::text = '2'::text AND tc9w_bp09.aae002 = a.aaa908 AND tc9w_bp09.aac003::text = a.aac003::text AND tc9w_bp09.aac002::text = a.aac002::text
+         LIMIT 1) lat5 ON true
+     LEFT JOIN LATERAL ( SELECT tc9u_bp03.abp003
+           FROM tc9u_bp03
+          WHERE tc9u_bp03.ace10a::text = '1'::text AND tc9u_bp03.aae002 = a.aaa208 AND tc9u_bp03.aac003::text = a.aac003::text AND tc9u_bp03.abp002::text = a.aac002::text
+         LIMIT 1) lat6 ON true
+     LEFT JOIN LATERAL ( SELECT tc9w_bp02.aaa90z
+           FROM tc9w_bp02
+          WHERE tc9w_bp02.aae002 = a.aaa508 AND tc9w_bp02.aac003::text = a.aac003::text AND tc9w_bp02.aac002::text = a.aac002::text
+         LIMIT 1) lat7 ON true
+  WHERE a.aab001 = b.aab001 AND a.atb930 = c.atb930;
 ;
 CREATE OR REPLACE VIEW v_tc90_dfgz AS SELECT TC90.BAZ001,
        TC90.BAZ002,
@@ -925,322 +920,464 @@ CREATE OR REPLACE VIEW v_tc90_tc97 AS select t.BAZ001,
  
 
 ;
-CREATE OR REPLACE VIEW v_tc90_xzgjj AS SELECT ATC900,
-       AAE002,
-       AAE003,
-       a.AAB004,
-       AAC003,
-       AAC002,
-       AAC004,
-       AAC008,
-       AAA001,
-       ATC90P,
-       AAA201,
-       AAA202,
-       AAA100,
-       AAA101,
-       AAA005,
-       ATC90PA,
-       AAA601,
-       AAA602,
-       AAA110,
-       AAA111,
-       AAA004,
-       ATC90W,
-       AAA501,
-       AAA502,
-       AAA120,
-       AAA121,
-       AAA301,
-       AAA302,
-       AAA303,
-       AAA304,
-       AAA305,
-       AAA306,
-       ATB90S,
-       a.AAE036,
-       a.AAE019,
-       a.AAE020
-
-  FROM TC90 A, AB01 B
- WHERE A.AAB001 = B.AAB001
-   AND B.AAA030 = substring(pkg_common.get_param()::text, 1, 1)::numeric
-   AND A.AAA120 = substring(pkg_common.get_param()::text, 8, 12)
-   AND A.ATC90W = '2'
-   AND A.ATB90R <> '5'
-   order by a.atc900
-
- 
-
+-- 380勘(补账): 原段 pkg_common.get_param() 残留(dryrun 净链实弹), 整体换 dev pg_get_viewdef 真身。
+CREATE OR REPLACE VIEW V_TC90_XZGJJ AS
+ SELECT a.atc900,
+    a.aae002,
+    a.aae003,
+    a.aab004,
+    a.aac003,
+    a.aac002,
+    a.aac004,
+    a.aac008,
+    a.aaa001,
+    a.atc90p,
+    a.aaa201,
+    a.aaa202,
+    a.aaa100,
+    a.aaa101,
+    a.aaa005,
+    a.atc90pa,
+    a.aaa601,
+    a.aaa602,
+    a.aaa110,
+    a.aaa111,
+    a.aaa004,
+    a.atc90w,
+    a.aaa501,
+    a.aaa502,
+    a.aaa120,
+    a.aaa121,
+    a.aaa301,
+    a.aaa302,
+    a.aaa303,
+    a.aaa304,
+    a.aaa305,
+    a.aaa306,
+    a.atb90s,
+    a.aae036,
+    a.aae019,
+    a.aae020
+   FROM tc90 a,
+    ab01 b
+  WHERE a.aab001 = b.aab001 AND b.aaa030 = "substring"(pkg_common.get_param()::text, 1, 1)::numeric AND a.aaa120::text = "substring"(pkg_common.get_param()::text, 8, 12) AND a.atc90w::text = '2'::text AND a.atb90r::text <> '5'::text
+  ORDER BY a.atc900;
 ;
-CREATE OR REPLACE VIEW v_tc90_xzgjj_1 AS SELECT BAZ001,BAZ002,ATC900,ATB930,ATB900,AAB001,ID,AAB004,AAB001_1,ID_1,AAB004_1,AAC001,AAC003,AAC002,AAC004,AAC006,ATC901,AAB299,BAB305,AAC017,AAC011,AAC024,AAE006,AAC009,AAC005,AAC033,AAE005,AAC181,AAC180,AAC182,AAC183,AAC007,AAC015,AAC184,ACA111,ACA112,AAC014,BAC014,AAC185,AAC025,AAE008,AAE00D,ATC902,ATC90R,AAE009,AAE00A,AAC013,AAE00P,ATC903,ATC904,ATC905,ATC907,ATC908,ATC909,ATC90A,ATC90B,ATC90C,ATC90D,ATC90E,ATB904,ATC90F,ATC90G,ATC90H,AAA001,AAA002,AAA003,AAA004,AAA100,AAA101,AAA201,AAA202,AAA301,AAA302,AAA303,AAA304,AAA305,AAA306,ATB90S,AAA401,AAA402,AAA403,AAA404,AAA405,AAA406,AAA407,BBB001,BBB002,AAE100,AAE011,AAE017,AAE036,AAE019,AAE020,AAE022,ATC90I,ATC90J,ATC90K,ATC90L,ATC90M,ATC90N,ATC90O,AAE013,BAE011,BAE017,BAE036,BAE019,BAE020,BAE022,CCC001,ATC90X,ATB903,ATC90P,ATC90Q,ATC90T1,ATC90T2,ATC90T3,ATC90T4,ATC90T5,ATC90T6,ATC90U,ATB910,ATB90R,AAA501,AAA502,ATC90W,ATC9V1,ATB90AB,ATC90AA,ATC90AB,ATC90AC,ATC90AD,ATC90AE,ATC90AF,ATC90AG,ATC90AH,ATC90AI,ATC90AJ,ATC90AK,ATC90AL,ATC90AM,ATC90AN,ATC90AO,ATC90AP,ATC90AQ,ATC90AR,ATB90AD,ATC90AS,ATC90AT,ATC90AU,ATC90AV,AAE00B,ATC9WC,ATC90AW,AAE002,AAE003,AAC012,ATB90RA,AAA701,AAA702,ATC90PA,AAA601,AAA602,AAA005,AAA110,AAA111,AAA120,AAA121,AAA308,ATC90AX,ATB90C,ATB90A,ATB90B,AAA408,AAA801,ATC90ZA,ATC90ZB,AAA803,AAA203,AAA204,AAA503,AAA504,AAA603,AAA604,AAC008
-
-  FROM TC90
- WHERE ATC900 IN
-       (SELECT A.ATC900
-          FROM TC90 A, AB01 B
-         WHERE A.AAB001 = B.AAB001
-           AND B.AAA030 = substring(pkg_common.get_param()::text, 1, 1)::numeric
-           AND A.AAA407 = '1'
-           AND A.ATC90w IS NULL
-           AND A.AAA501 <= substring(pkg_common.get_param()::text, 2, 6)::numeric
-           AND A.AAA120 = substring(pkg_common.get_param()::text, 8, 12)
-        EXCEPT (SELECT ATC900
-                FROM tc9u
-               WHERE ATC9U1 IN ('1', '2')
-                 AND AAA030 = substring(pkg_common.get_param()::text, 1, 1)::numeric
-                 AND AAA100 = substring(pkg_common.get_param()::text, 8, 12)
-                 AND AAE002 = substring(pkg_common.get_param()::text, 2, 6)::numeric))
-
- 
-
+-- 380勘(补账): 原段 pkg_common.get_param() 残留(dryrun 净链实弹), 整体换 dev pg_get_viewdef 真身。
+CREATE OR REPLACE VIEW V_TC90_XZGJJ_1 AS
+ SELECT baz001,
+    baz002,
+    atc900,
+    atb930,
+    atb900,
+    aab001,
+    id,
+    aab004,
+    aab001_1,
+    id_1,
+    aab004_1,
+    aac001,
+    aac003,
+    aac002,
+    aac004,
+    aac006,
+    atc901,
+    aab299,
+    bab305,
+    aac017,
+    aac011,
+    aac024,
+    aae006,
+    aac009,
+    aac005,
+    aac033,
+    aae005,
+    aac181,
+    aac180,
+    aac182,
+    aac183,
+    aac007,
+    aac015,
+    aac184,
+    aca111,
+    aca112,
+    aac014,
+    bac014,
+    aac185,
+    aac025,
+    aae008,
+    aae00d,
+    atc902,
+    atc90r,
+    aae009,
+    aae00a,
+    aac013,
+    aae00p,
+    atc903,
+    atc904,
+    atc905,
+    atc907,
+    atc908,
+    atc909,
+    atc90a,
+    atc90b,
+    atc90c,
+    atc90d,
+    atc90e,
+    atb904,
+    atc90f,
+    atc90g,
+    atc90h,
+    aaa001,
+    aaa002,
+    aaa003,
+    aaa004,
+    aaa100,
+    aaa101,
+    aaa201,
+    aaa202,
+    aaa301,
+    aaa302,
+    aaa303,
+    aaa304,
+    aaa305,
+    aaa306,
+    atb90s,
+    aaa401,
+    aaa402,
+    aaa403,
+    aaa404,
+    aaa405,
+    aaa406,
+    aaa407,
+    bbb001,
+    bbb002,
+    aae100,
+    aae011,
+    aae017,
+    aae036,
+    aae019,
+    aae020,
+    aae022,
+    atc90i,
+    atc90j,
+    atc90k,
+    atc90l,
+    atc90m,
+    atc90n,
+    atc90o,
+    aae013,
+    bae011,
+    bae017,
+    bae036,
+    bae019,
+    bae020,
+    bae022,
+    ccc001,
+    atc90x,
+    atb903,
+    atc90p,
+    atc90q,
+    atc90t1,
+    atc90t2,
+    atc90t3,
+    atc90t4,
+    atc90t5,
+    atc90t6,
+    atc90u,
+    atb910,
+    atb90r,
+    aaa501,
+    aaa502,
+    atc90w,
+    atc9v1,
+    atb90ab,
+    atc90aa,
+    atc90ab,
+    atc90ac,
+    atc90ad,
+    atc90ae,
+    atc90af,
+    atc90ag,
+    atc90ah,
+    atc90ai,
+    atc90aj,
+    atc90ak,
+    atc90al,
+    atc90am,
+    atc90an,
+    atc90ao,
+    atc90ap,
+    atc90aq,
+    atc90ar,
+    atb90ad,
+    atc90as,
+    atc90at,
+    atc90au,
+    atc90av,
+    aae00b,
+    atc9wc,
+    atc90aw,
+    aae002,
+    aae003,
+    aac012,
+    atb90ra,
+    aaa701,
+    aaa702,
+    atc90pa,
+    aaa601,
+    aaa602,
+    aaa005,
+    aaa110,
+    aaa111,
+    aaa120,
+    aaa121,
+    aaa308,
+    atc90ax,
+    atb90c,
+    atb90a,
+    atb90b,
+    aaa408,
+    aaa801,
+    atc90za,
+    atc90zb,
+    aaa803,
+    aaa203,
+    aaa204,
+    aaa503,
+    aaa504,
+    aaa603,
+    aaa604,
+    aac008
+   FROM tc90
+  WHERE (atc900 IN ( SELECT a.atc900
+           FROM tc90 a,
+            ab01 b
+          WHERE a.aab001 = b.aab001 AND b.aaa030 = "substring"(pkg_common.get_param()::text, 1, 1)::numeric AND a.aaa407::text = '1'::text AND a.atc90w IS NULL AND a.aaa501 <= "substring"(pkg_common.get_param()::text, 2, 6)::numeric AND a.aaa120::text = "substring"(pkg_common.get_param()::text, 8, 12)
+        EXCEPT
+         SELECT tc9u.atc900
+           FROM tc9u
+          WHERE (tc9u.atc9u1::text = ANY (ARRAY['1'::character varying, '2'::character varying]::text[])) AND tc9u.aaa030 = "substring"(pkg_common.get_param()::text, 1, 1)::numeric AND tc9u.aaa100::text = "substring"(pkg_common.get_param()::text, 8, 12) AND tc9u.aae002 = "substring"(pkg_common.get_param()::text, 2, 6)::numeric));
 ;
-CREATE OR REPLACE VIEW v_tc90_xzgs AS SELECT ATC900,
-       AAE002,
-       AAE003,
-       a.AAB004,
-       AAC003,
-       AAC002,
-       AAC004,
-       AAC008,
-       AAA001,
-       ATC90P,
-       AAA201,
-       AAA202,
-       AAA100,
-       AAA101,
-       AAA005,
-       ATC90PA,
-       AAA601,
-       AAA602,
-       AAA110,
-       AAA111,
-       AAA004,
-       ATC90W,
-       AAA501,
-       AAA502,
-       AAA120,
-       AAA121,
-       ATC90PB,
-       AAA901,
-       AAA902,
-       AAA130,
-       AAA131,
-       AAA009,
-       AAA301,
-       AAA302,
-       AAA303,
-       AAA304,
-       AAA305,
-       AAA306,
-       ATB90S,
-        a.AAE036,
-       a.AAE019,
-       a.AAE020
-
-
-  FROM TC90 A, AB01 B
- WHERE A.AAB001 = B.AAB001
-   AND B.AAA030 = substring(pkg_common.get_param()::text, 1, 1)::numeric
-   AND AAA130 = substring(pkg_common.get_param()::text, 8, 12)
-   AND ATC90PB = '2'
-
- 
-
+-- 380勘(补账): 原段 pkg_common.get_param() 残留(dryrun 净链实弹), 整体换 dev pg_get_viewdef 真身。
+CREATE OR REPLACE VIEW V_TC90_XZGS AS
+ SELECT a.atc900,
+    a.aae002,
+    a.aae003,
+    a.aab004,
+    a.aac003,
+    a.aac002,
+    a.aac004,
+    a.aac008,
+    a.aaa001,
+    a.atc90p,
+    a.aaa201,
+    a.aaa202,
+    a.aaa100,
+    a.aaa101,
+    a.aaa005,
+    a.atc90pa,
+    a.aaa601,
+    a.aaa602,
+    a.aaa110,
+    a.aaa111,
+    a.aaa004,
+    a.atc90w,
+    a.aaa501,
+    a.aaa502,
+    a.aaa120,
+    a.aaa121,
+    a.atc90pb,
+    a.aaa901,
+    a.aaa902,
+    a.aaa130,
+    a.aaa131,
+    a.aaa009,
+    a.aaa301,
+    a.aaa302,
+    a.aaa303,
+    a.aaa304,
+    a.aaa305,
+    a.aaa306,
+    a.atb90s,
+    a.aae036,
+    a.aae019,
+    a.aae020
+   FROM tc90 a,
+    ab01 b
+  WHERE a.aab001 = b.aab001 AND b.aaa030 = "substring"(pkg_common.get_param()::text, 1, 1)::numeric AND a.aaa130::text = "substring"(pkg_common.get_param()::text, 8, 12) AND a.atc90pb::text = '2'::text;
 ;
-CREATE OR REPLACE VIEW v_tc90_xzsb AS SELECT a.ATC900,
-       a.AAE002,
-       a.AAE003,
-       a.AAB004,
-       a.AAC003,
-       a.AAC002,
-       a.AAC004,
-       a.AAC008,
-       a.AAA001,
-      a. ATC90P,
-       a.AAA201,
-       a.AAA202,
-       a.AAA100,
-       a.AAA101,
-       a.AAA005,
-       a.ATC90PA,
-      a. AAA601,
-       a.AAA602,
-       a.AAA110,
-       a.AAA111,
-       a.AAA004,
-       a.ATC90W,
-       a.AAA501,
-       a.AAA502,
-       a.AAA120,
-       a.AAA121,
-       a.AAA301,
-       a.AAA302,
-       AAA303,
-       a.AAA304,
-       a.AAA305,
-       a.AAA306,
-       a.ATB90S,
-       a.AAE036,
-       a.AAE019,
-       a.AAE020,
-       (SELECT AAE013
-          FROM TC9W_BP
-         WHERE AAE002 = A.AAA208
-           AND ATC900 = A.ATC900) AAE013_1
-
-
-  FROM TC90 A, AB01 B
- WHERE A.AAB001 = B.AAB001
-   AND A.ATB90R = '3'
-   AND B.AAA030 = substring(pkg_common.get_param()::text, 1, 1)::numeric
-   AND A.AAA100 = substring(pkg_common.get_param()::text, 8, 12)
-   AND A.ATC90P = '2'
-
- 
-
+-- 380勘(补账): 原段 pkg_common.get_param() 残留(dryrun 净链实弹), 整体换 dev pg_get_viewdef 真身。
+CREATE OR REPLACE VIEW V_TC90_XZSB AS
+ SELECT a.atc900,
+    a.aae002,
+    a.aae003,
+    a.aab004,
+    a.aac003,
+    a.aac002,
+    a.aac004,
+    a.aac008,
+    a.aaa001,
+    a.atc90p,
+    a.aaa201,
+    a.aaa202,
+    a.aaa100,
+    a.aaa101,
+    a.aaa005,
+    a.atc90pa,
+    a.aaa601,
+    a.aaa602,
+    a.aaa110,
+    a.aaa111,
+    a.aaa004,
+    a.atc90w,
+    a.aaa501,
+    a.aaa502,
+    a.aaa120,
+    a.aaa121,
+    a.aaa301,
+    a.aaa302,
+    a.aaa303,
+    a.aaa304,
+    a.aaa305,
+    a.aaa306,
+    a.atb90s,
+    a.aae036,
+    a.aae019,
+    a.aae020,
+    ( SELECT tc9w_bp.aae013
+           FROM tc9w_bp
+          WHERE tc9w_bp.aae002 = a.aaa208 AND tc9w_bp.atc900 = a.atc900) AS aae013_1
+   FROM tc90 a,
+    ab01 b
+  WHERE a.aab001 = b.aab001 AND a.atb90r::text = '3'::text AND b.aaa030 = "substring"(pkg_common.get_param()::text, 1, 1)::numeric AND a.aaa100::text = "substring"(pkg_common.get_param()::text, 8, 12) AND a.atc90p::text = '2'::text;
 ;
-CREATE OR REPLACE VIEW v_tc90_xzyb AS SELECT ATC900,
-       AAE002,
-       AAE003,
-       a.AAB004,
-       AAC003,
-       AAC002,
-       AAC004,
-       AAC008,
-       AAA001,
-       ATC90P,
-       AAA201,
-       AAA202,
-       AAA100,
-       AAA101,
-       AAA005,
-       ATC90PA,
-       AAA601,
-       AAA602,
-       AAA110,
-       AAA111,
-       AAA004,
-       ATC90W,
-       AAA501,
-       AAA502,
-       AAA120,
-       AAA121,
-       AAA301,
-       AAA302,
-       AAA303,
-       AAA304,
-       AAA305,
-       AAA306,
-       ATB90S,
-       a.AAE036,
-       a.AAE019,
-       a.AAE020
-
-  FROM TC90 A, AB01 B
- WHERE A.AAB001 = B.AAB001
-   AND B.AAA030 = substring(pkg_common.get_param()::text, 1, 1)::numeric
-   AND AAA110 = substring(pkg_common.get_param()::text, 8, 12)
-   AND ATC90PA = '2'
-
- 
-
+-- 380勘(补账): 原段 pkg_common.get_param() 残留(dryrun 净链实弹), 整体换 dev pg_get_viewdef 真身。
+CREATE OR REPLACE VIEW V_TC90_XZYB AS
+ SELECT a.atc900,
+    a.aae002,
+    a.aae003,
+    a.aab004,
+    a.aac003,
+    a.aac002,
+    a.aac004,
+    a.aac008,
+    a.aaa001,
+    a.atc90p,
+    a.aaa201,
+    a.aaa202,
+    a.aaa100,
+    a.aaa101,
+    a.aaa005,
+    a.atc90pa,
+    a.aaa601,
+    a.aaa602,
+    a.aaa110,
+    a.aaa111,
+    a.aaa004,
+    a.atc90w,
+    a.aaa501,
+    a.aaa502,
+    a.aaa120,
+    a.aaa121,
+    a.aaa301,
+    a.aaa302,
+    a.aaa303,
+    a.aaa304,
+    a.aaa305,
+    a.aaa306,
+    a.atb90s,
+    a.aae036,
+    a.aae019,
+    a.aae020
+   FROM tc90 a,
+    ab01 b
+  WHERE a.aab001 = b.aab001 AND b.aaa030 = "substring"(pkg_common.get_param()::text, 1, 1)::numeric AND a.aaa110::text = "substring"(pkg_common.get_param()::text, 8, 12) AND a.atc90pa::text = '2'::text;
 ;
-CREATE OR REPLACE VIEW v_tc90_xzyb_1 AS SELECT ATC900,
-       AAE002,
-       AAE003,
-       a.AAB004,
-       AAC003,
-       AAC002,
-       AAC004,
-       AAC008,
-       AAA001,
-       ATC90P,
-       AAA201,
-       AAA202,
-       AAA100,
-       AAA101,
-       AAA005,
-       ATC90PA,
-       AAA601,
-       AAA602,
-       AAA110,
-       AAA111,
-       AAA004,
-       ATC90W,
-       AAA501,
-       AAA502,
-       AAA120,
-       AAA121,
-       AAA301,
-       AAA302,
-       AAA303,
-       AAA304,
-       AAA305,
-       AAA306,
-       ATB90S,
-        a.AAE036,
-       a.AAE019,
-       a.AAE020
-
-
-  FROM TC90 A, AB01 B
- WHERE A.AAB001 = B.AAB001
-   AND B.AAA030 = substring(pkg_common.get_param()::text, 1, 1)::numeric
-   AND AAA110 = substring(pkg_common.get_param()::text, 8, 12)
-   AND ATC90PA = '2'
-   AND ATB90R <> '5'
-   order by a.atc900
-
- 
-
+-- 380勘(补账): 原段 pkg_common.get_param() 残留(dryrun 净链实弹), 整体换 dev pg_get_viewdef 真身。
+CREATE OR REPLACE VIEW V_TC90_XZYB_1 AS
+ SELECT a.atc900,
+    a.aae002,
+    a.aae003,
+    a.aab004,
+    a.aac003,
+    a.aac002,
+    a.aac004,
+    a.aac008,
+    a.aaa001,
+    a.atc90p,
+    a.aaa201,
+    a.aaa202,
+    a.aaa100,
+    a.aaa101,
+    a.aaa005,
+    a.atc90pa,
+    a.aaa601,
+    a.aaa602,
+    a.aaa110,
+    a.aaa111,
+    a.aaa004,
+    a.atc90w,
+    a.aaa501,
+    a.aaa502,
+    a.aaa120,
+    a.aaa121,
+    a.aaa301,
+    a.aaa302,
+    a.aaa303,
+    a.aaa304,
+    a.aaa305,
+    a.aaa306,
+    a.atb90s,
+    a.aae036,
+    a.aae019,
+    a.aae020
+   FROM tc90 a,
+    ab01 b
+  WHERE a.aab001 = b.aab001 AND b.aaa030 = "substring"(pkg_common.get_param()::text, 1, 1)::numeric AND a.aaa110::text = "substring"(pkg_common.get_param()::text, 8, 12) AND a.atc90pa::text = '2'::text AND a.atb90r::text <> '5'::text
+  ORDER BY a.atc900;
 ;
-CREATE OR REPLACE VIEW v_tc90_xzyb_2 AS SELECT ATC900,
-       AAE002,
-       AAE003,
-       a.AAB004,
-       AAC003,
-       AAC002,
-       AAC004,
-       AAC008,
-       AAA001,
-       ATC90P,
-       AAA201,
-       AAA202,
-       AAA100,
-       AAA101,
-       AAA005,
-       ATC90PA,
-       AAA601,
-       AAA602,
-       AAA110,
-       AAA111,
-       AAA004,
-       ATC90W,
-       AAA501,
-       AAA502,
-       AAA120,
-       AAA121,
-       AAA301,
-       AAA302,
-       AAA303,
-       AAA304,
-       AAA305,
-       AAA306,
-       ATB90S,
-        a.AAE036,
-       a.AAE019,
-       a.AAE020
-
-
-  FROM TC90 A, AB01 B
- WHERE A.AAB001 = B.AAB001
-   AND B.AAA030 = substring(pkg_common.get_param()::text, 1, 1)::numeric
-   AND AAA110 = substring(pkg_common.get_param()::text, 8, 12)
-   AND ATC90PA = '2'
-
- 
-
+-- 380勘(补账): 原段 pkg_common.get_param() 残留(dryrun 净链实弹), 整体换 dev pg_get_viewdef 真身。
+CREATE OR REPLACE VIEW V_TC90_XZYB_2 AS
+ SELECT a.atc900,
+    a.aae002,
+    a.aae003,
+    a.aab004,
+    a.aac003,
+    a.aac002,
+    a.aac004,
+    a.aac008,
+    a.aaa001,
+    a.atc90p,
+    a.aaa201,
+    a.aaa202,
+    a.aaa100,
+    a.aaa101,
+    a.aaa005,
+    a.atc90pa,
+    a.aaa601,
+    a.aaa602,
+    a.aaa110,
+    a.aaa111,
+    a.aaa004,
+    a.atc90w,
+    a.aaa501,
+    a.aaa502,
+    a.aaa120,
+    a.aaa121,
+    a.aaa301,
+    a.aaa302,
+    a.aaa303,
+    a.aaa304,
+    a.aaa305,
+    a.aaa306,
+    a.atb90s,
+    a.aae036,
+    a.aae019,
+    a.aae020
+   FROM tc90 a,
+    ab01 b
+  WHERE a.aab001 = b.aab001 AND b.aaa030 = "substring"(pkg_common.get_param()::text, 1, 1)::numeric AND a.aaa110::text = "substring"(pkg_common.get_param()::text, 8, 12) AND a.atc90pa::text = '2'::text;
 ;
 CREATE OR REPLACE VIEW v_tc93_aae005 AS SELECT TC93.ATC930, --工资编号
        TC93.ATB930, --单位派遣协议编号

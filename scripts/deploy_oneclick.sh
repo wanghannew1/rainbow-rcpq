@@ -131,9 +131,40 @@ if [ "$(psql_app -tAc "SELECT to_regclass('public.tb90') IS NOT NULL")" = "t" ];
 else
   DB_FRESH=1
   echo "  新库→按版本序应用迁移(共 $(ls "$DB_MIG_DIR"/V*.sql | wc -l) 个文件·V19 双件相互独立)…"
-  for f in $(ls "$DB_MIG_DIR"/V*.sql | sort -V); do
+  # 380勘: sort -V 把 V6b__views_fix 排到 V6__full_schema 之前(V6b:5 SYS_CODELIST 引用
+  # V6:20171 建的 WTS_CODE=依赖倒置, .70 实弹炸 relation "wts_code" does not exist)。
+  # 修=V6b 摘出、V6__full_schema 之后立即补插, 其余维持 sort -V 数字序(V2<V10 正确)。
+  for f in $(ls "$DB_MIG_DIR"/V*.sql | sort -V | awk '
+    /V6b__views_fix/ { hold=$0; next }
+    { print }
+    /V6__full_schema/ { if (hold != "") { print hold; hold="" } }
+    END { if (hold != "") print hold }
+  '); do
     echo    "    ▶ $f"
-    psql_app -v ON_ERROR_STOP=1 -q -f "$f" || { echo "✗ 迁移失败: $f(库处半程态, 排查后 drop database 重建再跑)"; exit 70; }
+    case "$f" in
+      *seed_data*|*full_seed*)
+        # 大种子导出件(.70 首部署实锚: V5 内 IKEY=71762 三行异值同键=导出噪声):
+        # 文件内同键重复行历史构建即容错跳过(先到先得过渡态·同步面首全量同步即被
+        # Oracle 真值覆写=重复序语义自愈)。容错面只许 duplicate key 一类错误,
+        # 其余 ERROR 仍硬失败(分类门)。
+        ERRLOG="work/deploy/mig_$(basename "$f" .sql).err.log"
+        # 380勘: 容错支必须 autocommit(PG 事务毒化不能包事务跳错行), 逐行 fsync 慢
+        # (.70 V5 实测 ~30 分钟)→ 会话级 synchronous_commit=off(仅种子会话·OS 崩溃
+        # 丢尾事务=同步首全量覆盖自愈, 可接受), .70 实测压至分钟级。
+        psql_app -q -c "SET synchronous_commit TO off" -f "$f" > /dev/null 2> "$ERRLOG" || true
+        BAD=$(grep -c "^psql.*ERROR" "$ERRLOG" || true)
+        DUP=$(grep -c "duplicate key value violates unique constraint" "$ERRLOG" || true)
+        echo "      种子件: 跳过重复行 ${DUP}·其余错误 ${BAD}"
+        if [ "$BAD" != "$DUP" ]; then
+          echo "✗ 种子件含非重复类错误(见 $ERRLOG):"
+          grep "^psql.*ERROR" "$ERRLOG" | grep -v "duplicate key" | head -5
+          exit 70
+        fi
+        ;;
+      *)
+        psql_app -v ON_ERROR_STOP=1 -q -f "$f" || { echo "✗ 迁移失败: $f(库处半程态, 排查后 drop database 重建再跑)"; exit 70; }
+        ;;
+    esac
   done
   echo "  迁移完成"
 fi
@@ -148,6 +179,7 @@ if [ "$DB_FRESH" = 1 ] || [ "$APPLY_PATCHES" = 1 ]; then
   done
   psql_app -q -c "ALTER TABLE ac01 ADD COLUMN IF NOT EXISTS bae_void varchar(3) NOT NULL DEFAULT '0'"   # 345
   psql_app -q -c "ALTER TABLE tc40 ADD COLUMN IF NOT EXISTS bae_void varchar(3) NOT NULL DEFAULT '0'"   # 349
+  psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/380_column_widening.sql  # 380勘: tc90_list.atc9wc 10→60 + ab01_child.root 48→100(V4 转写窄列·守卫只放不收)
   if [ "$(psql_app -tAc "SELECT to_regclass('public.seq_ab01_aab00a') IS NULL")" = "t" ]; then
     echo "    ▶ seq_cc3_375.sql(非幂等·仅此一次: CREATE seq_ab01_aab00a+两 setval 重锚)"
     psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/seq_cc3_375.sql       # 375 裁1 案A; 序列已在册则整件跳过=防地板回退(305 课)
@@ -177,6 +209,12 @@ echo "  $SYNC_JAR"
 else
   banner "阶段2 编译: 跳过(--skip-build·离线模式请确认两 jar 已在 rcpq-web/build/libs/)"
   [ -f "$APP_JAR" ] || { echo "✗ 离线模式缺 $APP_JAR"; exit 71; }
+  # --skip-build 也必须有 JDK21(启动/同步探针要用)——379 缺陷③: 跳过编译时 JAVA21_HOME 空=启动找 /bin/java
+  for d in /usr/lib/jvm/java-21-openjdk-amd64 /usr/lib/jvm/*21*; do
+    [ -d "$d" ] && JAVA21_HOME="$d" && break
+  done
+  [ -n "$JAVA21_HOME" ] || { echo "✗ --skip-build 仍需 JDK21(apt install openjdk-21-jdk)"; exit 66; }
+  echo "  JDK21: $JAVA21_HOME"
 fi
 
 # ───────────────────────── 阶段3 启动 ─────────────────────────

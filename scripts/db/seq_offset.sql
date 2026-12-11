@@ -175,7 +175,12 @@ CREATE SEQUENCE IF NOT EXISTS seq_tc93_ssbp_id START 10000001;
 -- 全家 max(旧 e2e 残行 tb97_bp@10000765 恰撞今日新发号)——家族 20 表 ace100 max=10000768
 -- > 序列 10000765。教训: ce10 大扫描漏了消费面, ace100 的 max 要跨全部 bp 批次表族取。
 -- 不回落式抬段(幂等), 家族 20 表全联取 max。
-SELECT setval('seq_ce10_ace100', GREATEST((SELECT last_value FROM seq_ce10_ace100),
+-- 380勘: 原形两缺陷净链实弹——①last_value 无 COALESCE(RESTART 后 NULL, 281 课) ②内层
+-- GREATEST 出 numeric 撞不上 setval(regclass,bigint)=function setval(unknown,numeric) does not exist;
+-- 照 :42 工作形修(COALESCE+::bigint+1)。净链逐条实弹再逮 4 条同病(MAX(x) 无 ::bigint 毒化
+-- GREATEST 型→setval(unknown,numeric) 不存在: seq_tc93_check_checkid/seq_tc93_pjgz_id/
+-- seq_tc8m_atc8m0/seq_sys_baz002@tc8m), 一并 ::bigint 修。
+SELECT setval('seq_ce10_ace100', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ce10_ace100),
     (SELECT GREATEST(
       (SELECT COALESCE(max(ace100),0) FROM tc90_bp),(SELECT COALESCE(max(ace100),0) FROM tc90_bp1),
       (SELECT COALESCE(max(ace100),0) FROM tc90_bp2),(SELECT COALESCE(max(ace100),0) FROM tc90_bp3),
@@ -187,21 +192,21 @@ SELECT setval('seq_ce10_ace100', GREATEST((SELECT last_value FROM seq_ce10_ace10
       (SELECT COALESCE(max(ace100),0) FROM td04_bp),(SELECT COALESCE(max(ace100),0) FROM tc30_bp),
       (SELECT COALESCE(max(ace100),0) FROM tc30_bp04),(SELECT COALESCE(max(ace100),0) FROM tc31_bp),
       (SELECT COALESCE(max(ace100),0) FROM tc32_bp),(SELECT COALESCE(max(ace100),0) FROM tc93_ssbp)
-    )+1), 10000001));
+    )::bigint+1), 10000001), true);
 
 -- ===== 桥单 20261130-060 B6-2 工资域: 序列抬段(表 max 实扫, e2e 撞号修复) =====
 SELECT setval('seq_tc93_check_checkid', GREATEST(
   (SELECT COALESCE(last_value,0) FROM seq_tc93_check_checkid),
-  (SELECT COALESCE(MAX(checkid),0) FROM tc93_check), 166608::bigint)+10);
+  (SELECT COALESCE(MAX(checkid),0)::bigint FROM tc93_check), 166608::bigint)+10);
 SELECT setval('seq_tc93_pjgz_id', GREATEST(
   (SELECT COALESCE(last_value,0) FROM seq_tc93_pjgz_id),
-  (SELECT COALESCE(MAX(id),0) FROM tc93_pjgz), 1)+10);
+  (SELECT COALESCE(MAX(id),0)::bigint FROM tc93_pjgz), 1)+10);
 SELECT setval('seq_tc8m_atc8m0', GREATEST(
   (SELECT last_value FROM seq_tc8m_atc8m0),
-  (SELECT COALESCE(MAX(atc8m0),0) FROM tc8m), 36732::bigint)+10);
+  (SELECT COALESCE(MAX(atc8m0),0)::bigint FROM tc8m), 36732::bigint)+10);
 SELECT setval('seq_sys_baz002', GREATEST(
   (SELECT last_value FROM seq_sys_baz002),
-  (SELECT COALESCE(MAX(baz002),0) FROM tc8m))+10);
+  (SELECT COALESCE(MAX(baz002),0)::bigint FROM tc8m))+10);
 
 -- 2026-12-01 B6-4(桥单 064): seq_tb98_atb980 落后(3439<Oracle max 3495, 同步行零耗序列病同族)
 -- → 统一 1e7 地板(seq_tb9a 已在册同款, 幂等不回落)

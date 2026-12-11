@@ -263,7 +263,8 @@ BEGIN
   IF prm_js::numeric < r_lo THEN RETURN r_lo::text; END IF;
   IF prm_js::numeric > r_hi THEN RETURN r_hi::text; END IF;
   RETURN prm_js;
-END $fn$;6 视图修复(Oracle 导出全角标点致 CREATE 静默失败; sysdate/MINUS/decode/to_char 方言清洗)
+END $fn$;
+-- 6 视图修复(Oracle 导出全角标点致 CREATE 静默失败; sysdate/MINUS/decode/to_char 方言清洗)
 -- 生成: scripts/gen_views_fix.py; 仍挂起视图见 work/pending_views.txt
 
 CREATE OR REPLACE FUNCTION public.to_char(n numeric) RETURNS text LANGUAGE sql IMMUTABLE AS $fn$ SELECT n::text $fn$;

@@ -693,7 +693,7 @@ CREATE TABLE TC90_LIST (
     ATC90AU DATE,
     ATC90AV NUMERIC(6,0),
     AAE00B VARCHAR(20),
-    ATC9WC VARCHAR(10),
+    ATC9WC VARCHAR(60),  -- 380勘: 原 VARCHAR(10) 转写窄于 Oracle 真身 VARCHAR2(60)(dev 同步镜像实测 60; V5 种子三行 '10,21,24,23' len 11 实弹触雷 22001)
     ATC90AW VARCHAR(3),
     AAE002 NUMERIC(6,0),
     AAE003 NUMERIC(6,0),
@@ -765,16 +765,10 @@ CREATE SEQUENCE SEQ_TC90_ATC900 START 70484;
 CREATE SEQUENCE SEQ_TC90_LIST_IKEY START 83753;
 
 -- 单位树展开索引(根节点扁平化, 原 AB01_CHILD/CONNECT BY 语义)
-CREATE TABLE AB01_CHILD (
-    SEQ      NUMERIC(10,0),
-    AAB001   NUMERIC(16,0),
-    AAB004   VARCHAR(200),
-    ID       VARCHAR(48),
-    AAE011   VARCHAR(24),
-    LVL      NUMERIC(4,0),
-    ROOT     VARCHAR(48),
-    CONSTRAINT PK_AB01_CHILD PRIMARY KEY (SEQ)
-);
+-- 380勘: AB01_CHILD 建表段摘除——V4 形(LVL NUMERIC(4,0)/宽度族不同)与 V6:966
+-- full_schema 形(LV VARCHAR(20)·dev 库现役实证)同名异形冲突, 且 V6 裸 CREATE 使
+-- 新库迁移在此必炸(relation "ab01_child" already exists, .70 launch4 实弹)。
+-- 权威建表面=V6, 归 V6 管。
 
 -- 单位主联系人视图(原 V_AB01_AB07 定义原文移植)
 CREATE OR REPLACE VIEW v_ab01_ab07 AS

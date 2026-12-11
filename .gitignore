@@ -7,10 +7,11 @@ local.properties
 work/
 # az 种子数据 440MB, 用 scripts/db/DumpSeed 重新导出
 rcpq-web/src/main/resources/db/V5__az_seed_data.sql
-# 全量 schema 与种子(可由 scripts/gen_full_ddl.py + DumpSeed 重新生成)
-rcpq-web/src/main/resources/db/V6__full_schema.sql
-rcpq-web/src/main/resources/db/V6b__views_fix.sql
+# V7 全量种子 1.2G, 用 DumpSeed 重新导出
 rcpq-web/src/main/resources/db/V7__full_seed.sql
+# 380勘: V6/V6b 解禁入册——『可由 gen_full_ddl.py 重新生成』前提被 380 手术打破
+# (V6 尾区视图域摘除+V6b dev 服役真身恢复/辅助函数前置=pkg_common 桥+bae_void 前置,
+#  全为手工考据件不可再生成; 迁移链权威文本必须随仓=git clone 可部署性)
 work/seed_tj0*.sql
 scripts/__pycache__/
 work/seed_tc91*.sql
