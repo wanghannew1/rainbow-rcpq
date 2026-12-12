@@ -371,6 +371,9 @@ class TdStatCases(private val jdbc: JdbcTemplate) {
                     WHERE tc93.atc93g='1'
                       AND tc93.aae002 >= ?::numeric AND tc93.aae002 <= ?::numeric
                     GROUP BY tc93.aab001""", beg, end)
+            // 384 对比实测: 旧 TYP_人员统计表_VAR 过程级单实例, ATB904 首行置值后全局陈值
+            // 贯穿全部输出行(467 行恒 '派遣' 实锚) — 声明须在 recs 循环外, 循环内重置=移植缺陷
+            var atb904: String? = null
             for (rec in recs) {
                 val sums = jdbc.queryForList(
                     """SELECT SUM(coalesce(ac10.bba001,0)+coalesce(ac10.baa001,0)) s2,
@@ -397,7 +400,6 @@ class TdStatCases(private val jdbc: JdbcTemplate) {
                           AND tc93.atc93g='1'
                           AND tc93.aae002 >= ?::numeric AND tc93.aae002 <= ?::numeric""",
                     rec["aab001"], beg, end)
-                var atb904: String? = null
                 for (t in tab1) {
                     val code = t["atb904"]?.toString()
                     // 源: SELECT AAA103 INTO 无处理器 → 查无(NO_DATA_FOUND) → SQL 面=空结果
@@ -545,12 +547,12 @@ class TdStatCases(private val jdbc: JdbcTemplate) {
             // CONNECT BY PRIOR ID=PARENTID START WITH PARENTID=45零 → WITH RECURSIVE
             val units = jdbc.queryForList(
                 """WITH RECURSIVE t AS (
-                      SELECT aab001, aab00a, aab004, parentid, id, 1 lv, aab004 aab004_f
+                      SELECT aab001, aab00a, aab004, parentid, id, 1 lv, aab004 aab004_f, aab00a aab00a_f
                         FROM ab01 WHERE parentid=?
                       UNION ALL
-                      SELECT a.aab001, a.aab00a, a.aab004, a.parentid, a.id, t.lv+1, t.aab004_f
+                      SELECT a.aab001, a.aab00a, a.aab004, a.parentid, a.id, t.lv+1, t.aab004_f, t.aab00a_f
                         FROM ab01 a JOIN t ON a.parentid=t.id)
-                    SELECT aab001, aab00a, aab004, lv, aab004_f FROM t""", ROOT45)
+                    SELECT aab001, aab00a, aab004, lv, aab004_f, aab00a_f FROM t""", ROOT45)
             for (u in units) {
                 val lv = n(u["lv"]).toInt()
                 val m = LinkedHashMap<String, Any?>()
@@ -558,7 +560,10 @@ class TdStatCases(private val jdbc: JdbcTemplate) {
                 m["aab004"] = u["aab004_f"]?.toString()
                 m["lv"] = bd(u["lv"])
                 if (lv != 1) {
-                    m["aab00a"] = null
+                    // 384 对比实测: 旧 L1072/L1225 TYP.AAB00A 只在 LV=1(合计)支赋值, LV<>1 行吃
+                    // 深度优先序中本根最近一次赋值=自己根的 AAB00A(连接行属性陈值语义);
+                    // 非 null 硬编码有误(202611/2 样 2201.aab00a 旧=12312315(根值) 新=null 实锚)
+                    m["aab00a"] = u["aab00a_f"]?.toString()
                     m["aab004_1"] = u["aab004"]?.toString()
                     if (prmFlag == "all") {
                         m["value1"] = ryCntAllSub("v1", prmAae002, u["aab001"])

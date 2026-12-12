@@ -179,9 +179,10 @@ class InsuranceCalcEngine(
                 // 姊妹实现 TdSettleRate.rates() 同 join 即裸数值等值(工作正常)→ 对齐之(=Oracle 数值等值语义)。
                 "SELECT a.aaa034, a.aaa035 FROM aa03 a, ab01 b WHERE a.aaa030 = b.aaa030 AND b.aab001=?",
                 { rs, _ -> arrayOf<BigDecimal?>(rs.getBigDecimal("aaa034"), rs.getBigDecimal("aaa035")) },
-                tc90.l("aab001")).firstOrNull()
-            if (t != null) { r["atb90n"] = t[0] ?: BigDecimal.ZERO; r["atb90nj"] = t[1] } // nj 可为 null(原无兜底)
-            else { r["atb90n"] = BigDecimal.ZERO; r["atb90nj"] = null }
+                tc90.l("aab001"))
+            // 384 对比实测: 旧 L430-443 SELECT INTO 无行/多行均走 EXCEPTION 双归 0(非 firstOrNull 首行)
+            if (t.size == 1) { r["atb90n"] = t[0][0] ?: BigDecimal.ZERO; r["atb90nj"] = t[0][1] } // 行在而 AAA035 空: SELECT INTO 直赋 NULL 无异常
+            else { r["atb90n"] = BigDecimal.ZERO; r["atb90nj"] = BigDecimal.ZERO } // NO_DATA_FOUND/TOO_MANY_ROWS → EXCEPTION: L441-442 双 :=0
         }
         return r
     }
@@ -294,10 +295,22 @@ class InsuranceCalcEngine(
         if (f != null && f.atc900 != null) {
             (f.vals["aaa305"] as? BigDecimal)?.let { r.aaa305 = it }
             // 旧 bug 忠实: 单位工伤比例读 TJ0B1.ATB90N; NULL/无行 → 覆盖块将 NULL 写回(P6 同族: atb90nIsNull)
+            // 384 对比实测: 旧 L1854 是值面直赋——ATB90N:=TO_NUMBER(REPLACE(空 tj0b1 引用))=NULL,
+            // 覆盖 tj0c1 块(L1797)先拷入的值。此处值归零(=下游 NVL 面)+立旗(=输出面 null);
+            // 只立旗不归零则医保门 L517 裸拷会带出 tj0c1 陈值(40240/202212 旧null/新0.2 实锚,
+            // ProbeZj zj.atb90n=<NULL> 三重实证)
             r.atb90nIsNull = true
+            r.atb90n = BigDecimal.ZERO
+            // 384: L1854 直读 R_TJ0B1.ATB90N 再 TO_NUMBER(REPLACE(v,'%','')) — '%'→''→NULL(PL/SQL
+            // 空串≡NULL)/NULL→NULL, 覆盖块仍写 NULL(旗真值零); 有数值才落值清旗
+            // (34235/202112 tj0b1.atb90n='%' 旧null/新0 实锚; 35543/202203 同形)
             jdbcTemplate.query("SELECT atb90n FROM tj0b1 WHERE atj000='1' AND aae013='1' AND aae002=? AND atc900=?",
                 { rs, _ -> rs.getString("atb90n") }, ym, tc90.l("atc900")).firstOrNull()?.let {
-                    it?.let { v -> r.atb90n = pct(v); r.atb90nIsNull = false }
+                    it?.let { v ->
+                        val bd = v.trim().replace("%", "").trim().takeIf { s -> s.isNotEmpty() }?.toBigDecimalOrNull()
+                        if (bd == null) { r.atb90n = BigDecimal.ZERO; r.atb90nIsNull = true }
+                        else { r.atb90n = bd; r.atb90nIsNull = false }
+                    }
                 }
             // 旧 bug 忠实: NVL(TJ0B1.BBA004,0)+累计值+TJ0F1.BBA004(TJ0B1 双计); P6: F 值 NULL → 表达式 NULL → 覆盖块 NVL→0 不覆盖
             val fVal = f.vals["bba004"] as? BigDecimal
@@ -514,7 +527,10 @@ class InsuranceCalcEngine(
             }
             if (zj.bba002.add(zj.bba005).add(zj.atb90t).add(zj.baa002) > BigDecimal.ZERO) {
                 out.aaa302 = zj.aaa302
-                out.atb90l = zj.atb90l; out.atb90n = zj.atb90n; out.atb90o = zj.atb90o
+                out.atb90l = zj.atb90l
+                // 384: 旧 L967 裸拷 zj.ATB90N — tj0f1 盲写 NULL 时此处即 NULL(值归零+旗; 输出面旗→null)
+                if (zj.atb90nIsNull) { out.atb90n = BigDecimal.ZERO; out.atb90nIsNull = true } else out.atb90n = zj.atb90n
+                out.atb90o = zj.atb90o
                 out.aaa399 = zj.aaa399; out.atb90q = zj.atb90q
                 out.bba002 = zj.bba002; out.bba005 = zj.bba005; out.atb90t = zj.atb90t; out.baa002 = zj.baa002
                 val unitBear = if (tc90.hasNonNull("aaa803")) tc90.s("aaa803") == "1" else tb93Aaa803 == "1"
@@ -523,7 +539,8 @@ class InsuranceCalcEngine(
             }
             if (!zj.bba004IsNull && zj.bba004 > BigDecimal.ZERO) {
                 out.aaa305 = zj.aaa305
-                if (zj.atb90nIsNull) out.atb90nIsNull = true else out.atb90n = zj.atb90n
+                // 384: 旧 L1001 裸拷 zj.ATB90N(NULL 亦拷) — 值归零(内部消费者 NVL 面)+旗(输出面 null)
+                if (zj.atb90nIsNull) { out.atb90n = BigDecimal.ZERO; out.atb90nIsNull = true } else out.atb90n = zj.atb90n
                 out.bba004 = zj.bba004
             }
             if (zj.caa001.add(zj.caa002) > BigDecimal.ZERO) {

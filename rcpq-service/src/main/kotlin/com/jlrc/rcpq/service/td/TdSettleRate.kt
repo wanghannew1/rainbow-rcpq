@@ -100,21 +100,25 @@ class TdSettleRateCases(private val s: TdSettleSupport,
                 sGr = vAtb90s.substring(idx + 1)
             }
         } else { sDw = "0"; sGr = "0" }
-        // 工伤 legacy(AA03×AB01): 市医保(substr≠'99') 且 <202203 → AAA034/AAA035 覆写, 行内异常→0/0
+        // 工伤 legacy(AA03×AB01): 市医保(substr≠'99') 且 <202203 → AAA034/AAA035 覆写
+        // 384 对比实测: nj 原无 ELSE 赋值(OUT 入场恒 NULL, 仅 AA03 分支赋值); 行在→SELECT INTO
+        // 直赋(AAA035 空即 NULL 透传, L431-435 无异常); 无行/多行→EXCEPTION(L436-443)双归 0
+        // —— (12116/201901 atb90n_j 旧=null/新=0 实锚; 65893/65894@202606 gate 未开同旧=null)
         val city110 = !(s.str(tc90["aaa110"])?.let { it.length >= 4 && it.substring(2, 4) == "99" } ?: true)
+        var nJ: String? = null
         if (city110 && ym < 202203) {
             val rows = s.jdbc.queryForList(
                 "SELECT a.aaa034, a.aaa035 FROM aa03 a, ab01 b WHERE a.aaa030=b.aaa030 AND b.aab001=?",
                 s.long(tc90["aab001"]))
             val one = rows.singleOrNull()
-            if (one == null) { n = "0" }
+            if (one == null) { n = "0"; nJ = "0" }
             else {
                 n = s.nvl(one["aaa034"]).stripTrailingZeros().toPlainString()
-                var nJ = s.nvl(one["aaa035"]).stripTrailingZeros().toPlainString()
+                nJ = (one["aaa035"] as? BigDecimal)?.stripTrailingZeros()?.toPlainString()
                 return SettleRates(k, l, m, n, nJ, o, p, q, r, sDw, sGr, a399)
             }
         }
-        return SettleRates(k, l, m, n, "0", o, p, q, r, sDw, sGr, a399)
+        return SettleRates(k, l, m, n, nJ, o, p, q, r, sDw, sGr, a399)
     }
 
     /**

@@ -6,6 +6,12 @@ import java.io.*;
  *  用法: java Cmp70Ora > work/ddcp380/380_ora_truth_run1.jsonl */
 public class Cmp70Ora {
     static PrintStream out = System.out;
+    /** PII 掩码(384 补: 首4+****+尾2, 短值首1+***; 真值落盘一律掩码, 原文只在本地 secret) */
+    static String mask(String s) {
+        if (s == null) return null;
+        return s.length() <= 6 ? s.substring(0, 1) + "***"
+            : s.substring(0, 4) + "****" + s.substring(s.length() - 2);
+    }
     public static void main(String[] a) throws Exception {
         Class.forName("oracle.jdbc.driver.OracleDriver");
         Connection c = DriverManager.getConnection("jdbc:oracle:thin:@172.16.0.60:1521:orcl",
@@ -86,6 +92,8 @@ public class Cmp70Ora {
                     for (int i = 1; i <= md.getColumnCount(); i++) {
                         if (i > 1) sb.append(',');
                         Object v = r.getObject(i);
+                        // 384 PII 补: 1-based i=8 AAC003/i=9 AAC002 落盘掩码
+                        if (v != null && (i == 8 || i == 9)) v = mask(v.toString());
                         sb.append(v == null ? "null" : "\"" + v.toString().replace("\\", "\\\\").replace("\"", "\\\"") + "\"");
                     }
                     out.println(sb.append("]}").toString());

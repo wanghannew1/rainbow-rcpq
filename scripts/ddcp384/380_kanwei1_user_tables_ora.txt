@@ -1,0 +1,2 @@
+user_tables_total=622
+ten_absent_check rows_returned=0 (0=全缺证成·九表+AC01_LB 均非空表而是不存在)
