@@ -384,7 +384,21 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 绑定亲读实录 work/ddcp355/355_kanA_tdcaw_src.log【B】段; PG aa10 在册实拍
             // ATC061 7/ATB90S 3(值域 12:12/12:7/7:7 冒号值无横线=lxOpts 整串 v 兼容)/
             // ATC062-066 各 3/ATC067 4 行 2026-12-11·special.js b06 表单族)
-            "ATC061", "ATB90S", "ATC062", "ATC063", "ATC064", "ATC065", "ATC066", "ATC067")
+            "ATC061", "ATB90S", "ATC062", "ATC063", "ATC064", "ATC065", "ATC066", "ATC067",
+            // 单384 后续波 audit.js AUDLG 弹窗回显面族 +45: 旧 13 单笔审核弹窗 JSP 机械提取
+            // (work/ddcp_audlg/extract_dialog_fields.py)码表全族差集——是否参保六族 AAA401-407
+            // 各 2·大额医疗承担方式 AAA803 2·基本信息 AAC017 5/AAC024 13/AAC033 6·协议域
+            // ATB90D/E/F/G/H/I/J 各 2/ATB935 3/ATC907 3/ATC90AA 2/ATC90F 3/ATC90G 2/ATC90H 4/
+            // ATC90AF 2/ATC90AG 2/ATC90AH 2/ATC90AI 2/ATC90AJ 5/ATC90AM 2/ATC90AS 2/ATC90AT 2/
+            // ATC90AW 2/ATC90L 2/ATC90M 2/ATC90N 2/ATC90R 2·工伤参保状态 ATC90PB 5·合同年度
+            // ATC90T1-T6 各 2·工时制度 ATC9WC 11 行(PG aa10 实拍 2026-12-14;
+            // AAE002 零行不在册=弹窗原码直显如实申报)
+            "AAA401", "AAA402", "AAA403", "AAA404", "AAA405", "AAA406", "AAA407", "AAA803",
+            "AAC017", "AAC024", "AAC033", "ATB90D", "ATB90E", "ATB90F", "ATB90G", "ATB90H",
+            "ATB90I", "ATB90J", "ATB935", "ATC907", "ATC90AA", "ATC90AF", "ATC90AG", "ATC90AH",
+            "ATC90AI", "ATC90AJ", "ATC90AM", "ATC90AS", "ATC90AT", "ATC90AW", "ATC90F", "ATC90G",
+            "ATC90H", "ATC90L", "ATC90M", "ATC90N", "ATC90R", "ATC90PB", "ATC90T1", "ATC90T2",
+            "ATC90T3", "ATC90T4", "ATC90T5", "ATC90T6", "ATC9WC")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
