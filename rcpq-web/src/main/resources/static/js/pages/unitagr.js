@@ -5,6 +5,7 @@
 (() => {
   const { ref, reactive, onMounted } = Vue;
   const { api } = WB;
+  function iquery(code, params) { return api.iquery(code, params); } // 单389 形变⑧: api.js IIFE 私有 iquery, 切片未随迁别名——注入(report/salary 同款)
   const { ElMessage, ElMessageBox } = ElementPlus;
 
   const st = reactive({
@@ -328,7 +329,8 @@
   function onMountedAll() { // 388 形变: 原 approval 开屏 loadG("tdga") 同构, 默认页签改 tdaa
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
-    if (sub) { st.tab = sub; onTab(sub); } // ?tab=unitagr&sub=tdaa 深链接
+    // 单389 补漏单: 深链接仅有效名直载——无效名直设 st.tab=激活页签 None=主区空白回归
+    if (sub && ["tdaa", "tdab", "tdac"].includes(sub)) { st.tab = sub; onTab(sub); } // ?tab=unitagr&sub=tdaa
     loadTdaa();
   }
 

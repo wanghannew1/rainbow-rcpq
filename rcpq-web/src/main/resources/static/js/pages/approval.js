@@ -399,9 +399,19 @@
     Object.keys(st.cds).forEach(async c => { try { st.cds[c] = await api.codes(c); } catch (e) { /* 保底空表 */ } });
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
-    if (sub) { st.tab = sub; onTab(sub); } // 251 W2 实弹: 深链接须直载页签数据——el-tabs tab-change
-    // 不随 v-model 编程式变更触发(probe: sub=tdgj/tdgb 均零请求零行, 手点页签才载), 原只设 tab
-    // 不装载=空网格; query.js 12c2fb2 同课, approval.js 漏修补齐。sub 无效名时 onTab 各分支全不中=安全 no-op
+    // 251 W2 实弹: 深链接须直载页签数据(el-tabs tab-change 不随 v-model 编程式变更触发,
+    // 原只设 tab 不装载=空网格; query.js 12c2fb2 同课)。单389 补漏单: 388 拆页后 az*/tda*
+    // 已不属本页——旧地址 sub 直设 st.tab=激活页签 None=主区整块空白(.70 实锚·388 回归)。
+    // 修=旧地址 remap 落新页(location.replace 换当前历史项=地址栏同步·刷新不复发; azaa
+    // 隐藏门由 unitfile 自落默认 azab), 无效名不再直设=落首签(原「无效名=安全 no-op」
+    // 注记在拆页语境下不再成立)。
+    if (sub && ["azaa", "azab", "azad", "azba"].includes(sub)) {
+      location.replace("/?tab=unitfile&sub=" + sub); return;
+    }
+    if (sub && ["tdaa", "tdab", "tdac"].includes(sub)) {
+      location.replace("/?tab=unitagr&sub=" + sub); return;
+    }
+    if (sub && GRIDS[sub]) { st.tab = sub; onTab(sub); }
     loadG("tdga");
   }
 

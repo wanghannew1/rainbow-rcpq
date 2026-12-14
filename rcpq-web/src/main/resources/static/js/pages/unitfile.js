@@ -7,6 +7,7 @@
 (() => {
   const { ref, reactive, onMounted } = Vue;
   const { api } = WB;
+  function iquery(code, params) { return api.iquery(code, params); } // 单389 形变⑧: api.js IIFE 私有 iquery, 切片未随迁别名——注入(report/salary 同款)
   const { ElMessage, ElMessageBox } = ElementPlus;
 
   const st = reactive({
@@ -500,7 +501,10 @@
   function onMountedAll() { // 388 形变: 默认页签 azab; azaa 深链接走门关(azaaOn=false 拦=旧同态)
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
-    if (sub) { st.tab = sub; onTab(sub); }
+    // 单389 补漏单: 深链接仅有效名直载(azaa 仅 azaaOn=true 时有效; 门关态落默认 azab
+    // 「结果列表」不空白——?tab=unitfile&sub=azaa 直达即此形, 389 探针 E2 实测)
+    if (sub && (["azab", "azad", "azba"].includes(sub) || (sub === "azaa" && st.az.azaaOn)))
+      { st.tab = sub; onTab(sub); }
     loadAzab();
   }
 
