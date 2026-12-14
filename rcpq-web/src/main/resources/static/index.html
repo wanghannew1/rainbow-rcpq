@@ -17,8 +17,14 @@
 <script src="/js/pages/imports.js"></script>
 <script src="/js/pages/audit.js"></script>
 <script src="/js/pages/approval.js"></script>
+<script src="/js/pages/unitagr.js"></script>
+<script src="/js/pages/unitfile.js"></script>
 <script src="/js/pages/report.js"></script>
 <script src="/js/pages/query.js"></script>
+<script src="/js/pages/matters.js"></script>
+<script src="/js/pages/emplq.js"></script>
+<script src="/js/pages/fees.js"></script>
+<script src="/js/pages/finq.js"></script>
 <script src="/js/pages/salary.js"></script>
 <script src="/js/pages/tdla.js"></script>
 <script src="/js/pages/tddy.js"></script>
@@ -50,7 +56,7 @@
 <div id="app">
   <el-container style="min-height:100vh">
     <el-aside width="215px" style="background:#2c3e50">
-      <div class="brand"><b>彩虹人才管理系统</b><span>业务员工作台 · 按月度节拍办理</span></div>
+      <div class="brand"><b>彩虹人才管理系统</b><span>业务员工作台 · 菜单沿旧系统左侧树序</span></div>
       <el-menu :default-active="tab" background-color="#2c3e50" text-color="#bfcbd9"
                active-text-color="#409EFF" @select="k => tab = k">
         <template v-for="g in menu" :key="g.group">
@@ -81,39 +87,54 @@
 (() => {
   const { createApp, ref, computed, onMounted } = Vue;
   const MENU = [
-    { group: "月初 · 增员", items: [
+    // 单388 菜单树沿旧系统左侧栏序(rainbowpq work/up_lemis_menu_2026-11-14.txt 人才派遣管理
+    // 子树 ORDERID: 单位协议管理a1→员工管理b2→员工异动/补退费c3→派遣费用d4→资金l5→参数g8
+    // →统计查询h9→事项i10→提醒n14)。两处合并已申报: ①审核台=tdad/tdae(a组)+tdbd(b组)三页
+    // 工作台(071 波既有合并, 归 a 组末位=旧树审核叶紧邻 b 组); ②单位与个人档案=单位基本信息
+    // 管理(a)+个人基本信息管理(a) 两组(azba 技术承载同页); ③事项与提醒=事项管理(i)+提醒事项(n)。
+    { group: "单位协议管理", items: [
+      { key: "unitagr", label: "单位协议申请" },
+      { key: "audit", label: "审核台" },
+    ]},
+    { group: "单位与个人档案", items: [
+      { key: "unitfile", label: "单位与个人档案" },
+    ]},
+    { group: "员工管理", items: [
       { key: "hire", label: "新签导入" },
       { key: "imports", label: "合同批量导入" },
-      { key: "audit", label: "审核台" },
-      { key: "approval", label: "审批·参数协议" },
-      { key: "report", label: "异动申请" },
-      { key: "query", label: "查询与事项" },
+      { key: "emplq", label: "员工查询与调转" },
+      { key: "change", label: "续签 / 终止" },
     ]},
-    { group: "每月中 · 五险一金", items: [
+    { group: "员工异动/补退费管理", items: [
+      { key: "report", label: "异动申请" },
       { key: "social", label: "社保 / 医保报盘" },
       { key: "hz", label: "社保报增回盘" },
-      { key: "yue", label: "月转款对账" },
+      { key: "insure", label: "参保变更 / 停保" },
       { key: "jishu", label: "基数申报(年度)" },
+      { key: "yue", label: "月转款对账" },
       { key: "yy", label: "异议处理" },
-    ]},
-    { group: "税务 · 个税", items: [
       { key: "tax", label: "税务回盘 / 报盘" },
+      { key: "special", label: "专项登记导入" },
     ]},
-    { group: "固定日 · 工资险金", items: [
+    { group: "派遣费用管理", items: [
       { key: "salary", label: "工资核对" },
-      { key: "tdla", label: "工资发放" },
+      { key: "fees", label: "费用查询与模板" },
       { key: "tddy", label: "经济补偿金清单" },
       { key: "calc", label: "险金测算" },
     ]},
-    { group: "月末 · 收款开票", items: [
+    { group: "资金管理", items: [
       { key: "money", label: "到账 / 发票" },
+      { key: "finq", label: "发票查询与申请" },
+      { key: "tdla", label: "工资发放" },
     ]},
-    { group: "变更 · 退出", items: [
-      { key: "change", label: "续签 / 终止" },
-      { key: "insure", label: "参保变更 / 停保" },
+    { group: "参数管理", items: [
+      { key: "approval", label: "参数管理" },
     ]},
-    { group: "专项 · 按需", items: [
-      { key: "special", label: "专项登记导入" },
+    { group: "统计查询", items: [
+      { key: "query", label: "统计查询" },
+    ]},
+    { group: "事项与提醒", items: [
+      { key: "matters", label: "事项与提醒" },
     ]},
   ];
   const app = createApp({
@@ -133,6 +154,7 @@
   const vh = ref(window.innerHeight);
   window.addEventListener("resize", () => { vh.value = window.innerHeight; });
   app.config.globalProperties.tH = (pad) => Math.max(280, (vh.value || window.innerHeight) - (pad || 330));
+  app.config.globalProperties.zh = WB.zh; // 单388 裸列码普查: 页面模板 zh(col) 直用(field-zh.js 自带列名兜底)
   app.mount("#app");
 })();
 </script>

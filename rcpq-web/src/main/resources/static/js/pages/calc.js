@@ -25,7 +25,7 @@
       </el-form>
       <div v-if="calc.err" class="bad">{{ calc.err }}</div>
       <el-descriptions v-if="calc.result" :column="4" border size="small">
-        <el-descriptions-item v-for="k in keys" :key="k" :label="k">{{ calc.result[k] }}</el-descriptions-item>
+        <el-descriptions-item v-for="k in keys" :key="k" :label="zh(k) !== k ? zh(k) + '(' + k + ')' : k">{{ calc.result[k] }}</el-descriptions-item>
       </el-descriptions>
       <div class="kv">等价旧链路: 险金计算 → TC01 结果; AC10 社保月数据由本过程机器补(atc9en='3')</div>
     </div>`,

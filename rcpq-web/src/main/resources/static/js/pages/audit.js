@@ -1209,14 +1209,14 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
             </template>
             <el-descriptions v-for="(v, store) in dlgExtra()" :key="store" :title="store" :column="3" border size="small" style="margin-bottom:10px">
               <template v-for="f in ['atc900','aac002','aac003','atb90r','aae100','atb900','atb903','atc90a','atc90c','atc90d','aab004','atb931','atc90g','atc909','bbb001','aaa203','atc920','atb910','atb912']" :key="f">
-                <el-descriptions-item v-if="v && v[f] !== undefined && v[f] !== null" :label="f">{{ v[f] }}</el-descriptions-item>
+                <el-descriptions-item v-if="v && v[f] !== undefined && v[f] !== null" :label="zh(f) !== f ? zh(f) + '(' + f + ')' : f">{{ v[f] }}</el-descriptions-item>
               </template>
             </el-descriptions>
           </template>
           <template v-else>
             <el-descriptions v-for="(v, store) in st.dlgRows" :key="store" :title="store" :column="3" border size="small" style="margin-bottom:10px">
               <template v-for="f in ['atc900','aac002','aac003','atb90r','aae100','atb900','atb903','atc90a','atc90c','atc90d','aab004','atb931','atc90g','atc909','bbb001','aaa203','atc920','atb910','atb912']" :key="f">
-                <el-descriptions-item v-if="v && v[f] !== undefined && v[f] !== null" :label="f">{{ v[f] }}</el-descriptions-item>
+                <el-descriptions-item v-if="v && v[f] !== undefined && v[f] !== null" :label="zh(f) !== f ? zh(f) + '(' + f + ')' : f">{{ v[f] }}</el-descriptions-item>
               </template>
             </el-descriptions>
           </template>
@@ -1463,7 +1463,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
           <el-table-column type="index" label="#" width="44"/>
           <el-table-column prop="atc932" label="社保所属年月" width="110"/>
           <el-table-column v-for="c in ['aaa301','bba001','baa001','aaa302','bba002','baa002','aaa304','bba003','baa003','aaa305','bba004','aaa306','bba005','bba000','baa000','atc9eh','atc9t4']"
-                           :key="c" :prop="c" :label="c" min-width="105"/>
+                           :key="c" :prop="c" :label="zh(c)" min-width="105"/>
         </el-table>
         <div style="text-align:right;margin-top:10px">
           <wb-dsf-tip menu="人才派遣管理(审批角色)" page="td/b/d tdbd_dialog_mxjs" area="补退明细" btn="全 部 审 核 通 过"

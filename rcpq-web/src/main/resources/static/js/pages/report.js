@@ -192,7 +192,7 @@
           <wb-pager :page="st.tc90page" :page-size="st.tc90size" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
           <el-table :data="st.grids[K.key].rows" size="small" border :height="tH(400)">
-            <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9wp','atc9wq']" :key="c" :prop="c" min-width="90">
+            <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8']" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -213,7 +213,7 @@
             </wb-dsf-tip>
           </el-form>
           <el-table :data="yy.rows" size="small" border :height="tH(340)">
-            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9wp','atc9wq','aaa050']" :key="c" :prop="c" min-width="90">
+            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9w2','atc9w8','aaa050']" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>

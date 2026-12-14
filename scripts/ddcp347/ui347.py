@@ -2,26 +2,27 @@
 """ui347.py — 347 批(波B azaa 树维护·I065 P3 新增腿)T2 第二层 UI 级实弹·playwright 真点击
 (ui345 形制延续·315/317/321 课形制: #pane-* 选择器/真点击顶层页签/网关计数如实)
 
-腿册([359 修订] 门关形=纯读面形制 319 先例·零夹具零 DELETE 循环=零自产域如实申报):
+腿册([388 修订] 页签元素不存在形=纯读面形制 319 先例·零夹具零 DELETE 循环=零自产域如实申报):
   S0  纯读基线先拍: ab01/ab01_child 行数 T0+audit maxid+seq snap(零写面·零消耗)
-  U0  [359 修订] 真点击顶层「单位维护」→#pane-azaa 面壳存在+面内活件全零
-      (检索输入/查询键/网格行/四键/联系人计数全 0=azaaOn v-if 门关·旧 8091 实拍
-      =页开 body 216 空壳+保存键 DOM 在而点击零响应——面壳可见态精确一致:
-      旧侧=页开整页死·新侧=页签开面壳空)
-  U1  [359 修订] 进页签零 GET 零 POST(approval.js onTab 短路 azaaOn=false→零 loadAz
-      ·旧运行态八 dojo.connect 全未挂=零业务请求一致·widget parse 自动 getRootTree
-      空取系旧侧 E4 200 空 body 复现源=expected 分记)
-  U2  [359 修订] 维护入口不可达: 「新增单位信息」「保存」「联系人」「附件管理」「查询」
+  U0  [388 修订] 「单位维护」页签元素不存在(tab count=0+#pane-azaa count=0)
+      ——388 用户直令(2026-12-14)=页签整体隐藏(v-if 上移 el-tab-pane·azaaOn=false 门双
+      保险维持)·有意差异·用户直令=取代单359 面壳可见锚(I065 §⑬·引回执 360 B1/T4 被取代)
+      ·[359 修订] 面壳存在+活件全零断言随本批失实留修订史)
+  U1  [388 修订] unitfile 挂载窗口零 azaa 域 GET 零 POST(页签不存在=零 loadAz 通路
+      ·azaaOn=false 门关维持·旧运行态八 dojo.connect 全未挂=零业务请求同旨)
+  U2  [388 修订] 维护入口不可达: 「新增单位信息」「保存」「联系人」「附件管理」「查询」
       按钮计数全 0+窗口期零 POST(原 U1-U6 活件断言随门关休眠: 无选中门/检索选行/
       新增腿 prefill/必录门/保存链/root 分支全不可达=旧侧镜像)
-  U3  [359 修订] 数据面通道活维持申报: /interaction/registry 在册含
+  U3  [388 零修订] 数据面通道活维持申报: /interaction/registry 在册含
       REQ-azaa_cont-ab01Store-query/REQ-azaa_cont-ab01Store-Update/
       REQ-azaa_dialog_contact-ab07Store-query/save+GET /wb/azaa-next-aab00a 通道
       (=probe347 API 层实弹维持·351 M23 判死同构: UI 入口死≠数据面死)
   U12 console 零 pageerror(门关后 Vue 面零渲染错误)
   S9  SWEEP 只读不变式(ab01/ab01_child 行数前后等=零自产域)+seq 账平全零
       +audit 段内=0(纯读面·audit 留痕不清场·319 先例)
-修订史: 20261214-360 单359 T2=全腿随 azaa 树面运行态门关翻案修订(回执 358 候裁 2
+修订史: 20261214-388 单388=U0/U1 随菜单重组+用户直令再修订(azaa 面自 approval.js 拆至
+      unitfile.js+页签 v-if 整体隐藏·有意差异·用户直令取代 360 面壳可见锚·I065 §⑬ 追记);
+      20261214-360 单359 T2=全腿随 azaa 树面运行态门关翻案修订(回执 358 候裁 2
       终裁=案 b 门关·用户 2026-12-12 终裁「复刻锚=旧系统运行态行为·没有特殊情况」
       +azaa_cont.js page_init :12 init_tree 第一句 throw userTrees.getDataStore is
       not a function→:15-30 八 connect 全未挂=旧运行态整页死面·死证双证:
@@ -75,34 +76,26 @@ with sync_playwright() as p:
             pass
     pg.on("request", on_req)
 
-    # ══ U0 真点击顶层「单位维护」→面壳存在+面内活件全零(门关形) ══
-    pg.goto(f"{BASE}/?tab=approval", wait_until="networkidle", timeout=30000)
+    # ══ U0 [388 修订] 「单位维护」页签元素不存在(用户直令整体隐藏·取代 359 面壳可见锚) ══
+    pg.goto(f"{BASE}/?tab=unitfile", wait_until="networkidle", timeout=30000)
     pg.wait_for_timeout(1200)
     posts0, gets0 = list(CAP.get("POST", [])), list(CAP.get("GET", []))   # 页加载期基线(他 pane 自动 load 与本断言无关)
-    pg.get_by_role("tab", name="单位维护").click()
-    pg.wait_for_timeout(1000)
+    n_tab = pg.get_by_role("tab", name="单位维护").count()
     pane = pg.locator("#pane-azaa")
-    n_grid = pane.locator(".el-table__row").count()
-    n_search = pane.get_by_role("button", name="查询").count()
-    n_add = pane.get_by_role("button", name="新增单位信息").count()
-    n_save = pane.get_by_role("button", name="保存", exact=True).count()
-    n_contact = pane.get_by_role("button", name="联系人").count()
-    n_file = pane.get_by_role("button", name="附件管理").count()
-    check("U0-pane-shell-gate-closed", pane.count() >= 1 and n_grid == 0 and n_search == 0
-          and n_add == 0 and n_save == 0 and n_contact == 0 and n_file == 0,
-          f"#pane-azaa 面壳 count={pane.count()}>=1(页签开=旧 8091 实拍页开一致)"
-          f"·网格行={n_grid}(预期 0=零 loadAz 载行)·查询键={n_search}·新增单位信息={n_add}"
-          f"·保存={n_save}·联系人={n_contact}·附件管理={n_file}(全预期 0=azaaOn v-if 门关"
-          f"·旧侧运行态整页死面八 connect 全未挂=活件零·work/ddcp357/357_legacy_page_probe.log)")
+    check("U0-tab-element-absent", n_tab == 0 and pane.count() == 0,
+          f"「单位维护」页签 count={n_tab}(预期 0)·#pane-azaa count={pane.count()}(预期 0)"
+          f"=单388 用户直令(2026-12-14)页签整体隐藏(v-if 上移 el-tab-pane·azaaOn=false 门"
+          f"双保险维持)·有意差异·用户直令=取代单359 面壳可见锚(I065 §⑬·回执 360 B1/T4 被取代"
+          f"·复活=azaaOn 改 true 一处)")
 
-    # ══ U1 进页签零 GET 零 POST(onTab 短路·旧运行态零业务请求一致) ══
+    # ══ U1 [388 修订] unitfile 挂载窗口零 azaa 域 GET 零 POST(零 loadAz 通路·旧门关零请求同旨) ══
     pg.wait_for_timeout(800)
     posts_u1 = [x for x in CAP.get("POST", []) if x not in posts0]
     gets_u1 = [x for x in CAP.get("GET", []) if x not in gets0]
-    check("U1-tab-zero-request", not posts_u1 and not gets_u1,
+    check("U1-zero-azaa-request", not posts_u1 and not gets_u1,
           f"窗口期 POST={posts_u1}(预期 0=零 proc/interaction)·GET={gets_u1}"
-          f"(预期 0=onTab :931 azaaOn=false 短路零 loadAz·旧运行态八 connect 全未挂"
-          f"零请求一致·widget parse 自动 getRootTree 空取系旧侧 E4 复现源=新侧无此域)")
+          f"(预期 0=页签不存在+azaaOn=false 门关零 loadAz·旧运行态八 connect 全未挂"
+          f"零请求同旨)")
 
     # ══ U2 维护入口不可达(原活件断言随门关休眠) ══
     posts2 = list(CAP.get("POST", []))

@@ -876,7 +876,7 @@
           <el-table-column prop="aac002" label="身份证号" min-width="160"/>
           <el-table-column prop="aac003" label="姓名" min-width="90"/>
           <el-table-column prop="aae002" label="异动年月" min-width="90"/>
-          <el-table-column prop="atc060" label="atc060" min-width="110"/>
+          <el-table-column prop="atc060" :label="zh('atc060')" min-width="110"/>
         </el-table>
         <div style="font-size:12px;color:#909399;margin-top:4px">
           双快查承载: 旧 qs_1 popup 三列同构; 单击行=qsSelect(atc060 条件 REQ-Q 载入表单)</div>
@@ -895,7 +895,7 @@
           <el-table-column prop="aac003" label="姓名" min-width="70"/>
           <el-table-column prop="aab004" label="单位名称" min-width="180" show-overflow-tooltip/>
           <el-table-column prop="atb931" label="结算单元名称" min-width="150" show-overflow-tooltip/>
-          <el-table-column prop="atc900" label="atc900" min-width="110"/>
+          <el-table-column prop="atc900" :label="zh('atc900')" min-width="110"/>
         </el-table>
         <div style="font-size:12px;color:#909399;margin-top:4px">
           旧 popup 四列同构(JSP :45-48); 单击行=qsSelectAac002 十字段带回(先 doAdd 清空)</div>

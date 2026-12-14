@@ -1665,7 +1665,7 @@
           </el-form>
           <el-table :data="tddbC90View" size="small" border max-height="240" @selection-change="r=>tddb.c90sel=r">
             <el-table-column type="selection" width="36"/>
-            <el-table-column v-for="c in ['atc900','aac003','aac002','atc905','atb90r']" :key="c" :prop="c" :label="c" min-width="90"/>
+            <el-table-column v-for="c in ['atc900','aac003','aac002','atc905','atb90r']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
           <div class="kv" style="margin-top:4px">提示：如果发上个月的工资，则虽合同已终止，但仍需结算上个月的工资;</div> <!-- 旧 tddb_dialog_export.jsp :164 foot verbatim(尾分号半角实文) -->
           <div style="margin-top:6px">
@@ -1740,7 +1740,7 @@
             <el-select v-model="tddx.atb930" filterable placeholder="选结算单元" style="width:220px">
               <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
             </el-select></el-form-item>
-          <el-form-item label="atd049"><el-input v-model="tddx.atd049" style="width:60px"/></el-form-item>
+          <el-form-item :label="zh('atd049')"><el-input v-model="tddx.atd049" style="width:60px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="重新计算补偿金"
             note="PKG_工资发放.PRC_计算补偿金(atc900+atb930+atd049); TB93 atb90y 门在过程内">
             <el-button type="primary" :loading="tddx.busy2" @click="tddxCalc">重新计算补偿金</el-button>
@@ -1783,8 +1783,8 @@
         </el-table>
         <wb-pager :page="tddx.page" :page-size="tddx.pageSize" :total="tddx.total" @change="(p, s) => tddxLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px" @submit.prevent>
-          <el-form-item v-for="c in TD04COLS" :key="c" :label="c"><el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
-          <el-form-item v-for="c in (tddx.adding ? TDDX_BACKFILL : [])" :key="'x_'+c" :label="c">
+          <el-form-item v-for="c in TD04COLS" :key="c" :label="zh(c)"><el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
+          <el-form-item v-for="c in (tddx.adding ? TDDX_BACKFILL : [])" :key="'x_'+c" :label="zh(c)">
             <el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="保存"
             note="REQ-f779089b→LemisBusinessMgrPoJo.update (update 通道 rows 整行); 315 批新增态支=行 __state:'new'(SEQ_TD04_ATD040 发号)·旧 doSave isModifiedAndValidate 新增行恒发同义">

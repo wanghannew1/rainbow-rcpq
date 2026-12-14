@@ -145,3 +145,10 @@ page_init（cont.js:10-33）：connect 全活 10 条零注释死（:12-:30 逐�
 - **T5 挪正＋勘误申报**：357_legacy_page_probe.py 已挪 work/ddcp357/→scripts/ddcp357/（work/ 系 gitignore 未追踪＝mv 非 git mv·357_v3_checks.py:108 路径锚随动）；**轻a 名目中 357_legacy_probe.py 无脚本实体**＝回执 358 申报误差（该三形谱系探针当时 heredoc 内联执行只落 357_legacy_probe.log 未存脚本·find 全仓仅 log）——如实申报候裁；359_azaa_widgets_probe.py 落 scripts/ddcp359/（新惯例：批脚本归 scripts/ddcpN·log 盘档归 work/ddcpN）。
 - **四数不动（判例形预书）**：(a) 158／pending 51／已实施 107／池④ 39强2 零池动（347 批 P3 摘池状态不回池＝azba P3-1/P3-2 判例形·回执 358 同构）；ledger 链 .pre=d31ff0bf（==357 批 .post 精确等）。
 - **取材课（如实记）**：①359_azaa_widgets_probe run1 f-string 内嵌转义 SyntaxError→`'#'+b` 拼接修；②run2 两 FAIL 甄别＝AZAA-btns-click-dead 捕获 `POST ...treeStore=userTrees` 系树 widget dojo parse 生命周期自动 getRootTree 取数（E4 200 空 body 复现源=expected 分记·非按键交互）→断言改「零业务 POST（getRootTree 域除外分记）」；AZAA-body-shell innerHTML 19826 vs 357 实拍 216＝**量纲混用**（innerHTML=markup 总长／inner_text=可见文本）→改 inner_text 同量纲（run3 7/7 权威）；③ui347 修订版 run1 IndentationError（check( 调用行误删）补回即跑。
+
+## ⑬ 单388 页签整体隐藏追记〔回执 20261214-388·用户直令取代 §⑫ 页壳可见锚〕
+
+- **取代链（如实记）**：单388 菜单重组批（2026-12-14）用户直令「审批·参数协议的单位维护 tab 页是空的」→ 处置＝azaa 页签**整体隐藏**（`v-if="st.az.azaaOn"` 上移到 `el-tab-pane`＝页签元素不存在），**有意差异·用户直令**＝取代 §⑫ 对照表 row 1「页壳＝活」与 T1「页壳可见态与旧 8091 实拍精确一致」锚（回执 360 B1/T4 被取代）；`azaaOn=false` 门关维持＝双保险（隐藏＋门关两层），数据面通道活维持（§⑫ U3/probe347 21/21）**不随批变动**。
+- **落点（三处随批）**：unitfile.js azaa pane（v-if 上移＋面板内 388 注记）；onTab az 分支随拆页自 approval.js 迁 unitfile.js（门关逻辑逐字）；ui347.py U0/U1 再修订＝「页签元素不存在」断言（`tab count=0`＋`#pane-azaa count=0`，goto ?tab=unitfile）。
+- **复活路径不变**：`st.az.azaaOn` 改 `true` 一处＝页签与面内全部休眠件恢复（零删除律资产全保留）。
+- **新旧对照表 row 1 勘正**：页壳一行归类「与旧一致」→「有意差异·用户直令（388 取代）」；其余行（树/键/检索休眠·数据面活）维持。
