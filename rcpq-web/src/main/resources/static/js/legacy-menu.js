@@ -1,254 +1,11 @@
-/* 仿旧模式菜单数据(单391): 旧系统左侧树 150 叶逐项深链映射——机读标准答案 verbatim 转制。
-   产源=rainbowpq work/ddcp388_dir/legacy_menu_map_391.json(指导方 f9 产出·自检账:
+/* 仿旧模式菜单数据(单391·单393 组序 v2): 旧系统左侧树 150 叶逐项深链映射——机读标准答案 verbatim 转制。
+   产源=rainbowpq work/ddcp388_dir/legacy_menu_map_391_v2.json(指导方 f9 产出·自检账:
    可点 122=tab 62+page 60·置灰 28=disabled 25+dead 2+hidden 1·62 sub 全校验在有效页签集;
+   组序=gseq asc·ORDERID 并列物理行序破列(人才派遣首组=单位协议管理·综合子组=系统参数→在线问题);
    人读版=rainbowpq docs/新旧菜单对照表-2026-12-14.md)。本文件由 work/ddcp_menu/gen391.py
    生成, 勿手改; 渲染/切换逻辑在 index.html(挂载点级·逐行申报), 本文件仅数据+纯函数。 */
 (() => {
   const LEAVES =   [
-    {
-      "root": "人才派遣管理",
-      "group": "个人基本信息管理",
-      "seq": "1",
-      "title": "个人基本信息维护",
-      "code": "azba",
-      "ledger": "I068·部分接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "unitfile",
-        "sub": "azba"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "个人基本信息管理",
-      "seq": "2",
-      "title": "个人基本信息合并",
-      "code": "azbe",
-      "ledger": "I069·未接",
-      "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "个人基本信息管理",
-      "seq": "3",
-      "title": "个人基本信息删除",
-      "code": "azbd",
-      "ledger": "I070·已接",
-      "remark": "变更腿/删除腿内嵌 azba 页签",
-      "state": "tab",
-      "target": {
-        "tab": "unitfile",
-        "sub": "azba"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "个人基本信息管理",
-      "seq": "4",
-      "title": "个人基本信息变更",
-      "code": "azbb",
-      "ledger": "I071·部分接",
-      "remark": "变更腿/删除腿内嵌 azba 页签",
-      "state": "tab",
-      "target": {
-        "tab": "unitfile",
-        "sub": "azba"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "个人基本信息管理",
-      "seq": "5",
-      "title": "个人信息查询",
-      "code": "azbc",
-      "ledger": "I072·未接",
-      "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "3",
-      "title": "退休申报",
-      "code": "tdic",
-      "ledger": "I052·未接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "matters",
-        "sub": "tdic"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "12",
-      "title": "工伤认定",
-      "code": "tdil",
-      "ledger": "I053·未接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "matters",
-        "sub": "tdil"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "13",
-      "title": "工伤等级鉴定",
-      "code": "tdim",
-      "ledger": "I054·未接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "matters",
-        "sub": "tdim"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "15",
-      "title": "工亡补助金",
-      "code": "tdio",
-      "ledger": "I055·未接",
-      "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "16",
-      "title": "生育津贴拨付确认",
-      "code": "tdip",
-      "ledger": "I056·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "matters",
-        "sub": "ip"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "17",
-      "title": "工伤信息查询",
-      "code": "tdiq",
-      "ledger": "I057·未接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "matters",
-        "sub": "tdiq"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "18",
-      "title": "工亡信息查询",
-      "code": "tdir",
-      "ledger": "I058·未接",
-      "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "19",
-      "title": "生育津贴查询",
-      "code": "tdis",
-      "ledger": "I059·未接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "matters",
-        "sub": "tdis"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "20",
-      "title": "退休申报审批",
-      "code": "tdit",
-      "ledger": "I060·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "insure",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "21",
-      "title": "退休待遇审批",
-      "code": "tdiu",
-      "ledger": "I061·未接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "matters",
-        "sub": "tdiu"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "22",
-      "title": "退休人员医保报减",
-      "code": "tdiv",
-      "ledger": "I062·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "insure",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "23",
-      "title": "省医保退休补缴",
-      "code": "tdiw",
-      "ledger": "I063·部分接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "matters",
-        "sub": "iw"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "事项管理",
-      "seq": "24",
-      "title": "平均工资（按结算单元）",
-      "code": "tdix",
-      "ledger": "I064·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "salary",
-        "sub": "tdix"
-      }
-    },
     {
       "root": "人才派遣管理",
       "group": "单位协议管理",
@@ -261,7 +18,8 @@
       "target": {
         "tab": "unitagr",
         "sub": "tdaa"
-      }
+      },
+      "gseq": 1
     },
     {
       "root": "人才派遣管理",
@@ -275,7 +33,8 @@
       "target": {
         "tab": "unitagr",
         "sub": "tdab"
-      }
+      },
+      "gseq": 1
     },
     {
       "root": "人才派遣管理",
@@ -289,7 +48,8 @@
       "target": {
         "tab": "unitagr",
         "sub": "tdac"
-      }
+      },
+      "gseq": 1
     },
     {
       "root": "人才派遣管理",
@@ -303,7 +63,8 @@
       "target": {
         "tab": "audit",
         "sub": "tdad"
-      }
+      },
+      "gseq": 1
     },
     {
       "root": "人才派遣管理",
@@ -317,7 +78,8 @@
       "target": {
         "tab": "audit",
         "sub": "tdae"
-      }
+      },
+      "gseq": 1
     },
     {
       "root": "人才派遣管理",
@@ -332,7 +94,8 @@
       "target": {
         "tab": "unitfile",
         "sub": "azaa"
-      }
+      },
+      "gseq": 2
     },
     {
       "root": "人才派遣管理",
@@ -346,7 +109,8 @@
       "target": {
         "tab": "unitfile",
         "sub": "azab"
-      }
+      },
+      "gseq": 2
     },
     {
       "root": "人才派遣管理",
@@ -360,861 +124,79 @@
       "target": {
         "tab": "unitfile",
         "sub": "azad"
-      }
+      },
+      "gseq": 2
     },
     {
       "root": "人才派遣管理",
-      "group": "参数管理",
+      "group": "个人基本信息管理",
       "seq": "1",
-      "title": "所得税参数维护",
-      "code": "tdga",
-      "ledger": "I015·已接键级精化",
+      "title": "个人基本信息维护",
+      "code": "azba",
+      "ledger": "I068·部分接",
       "remark": "",
       "state": "tab",
       "target": {
-        "tab": "approval",
-        "sub": "tdga"
-      }
+        "tab": "unitfile",
+        "sub": "azba"
+      },
+      "gseq": 3
     },
     {
       "root": "人才派遣管理",
-      "group": "参数管理",
+      "group": "个人基本信息管理",
       "seq": "2",
-      "title": "社保参数维护",
-      "code": "tdgb",
-      "ledger": "I016·部分接键级精化",
+      "title": "个人基本信息合并",
+      "code": "azbe",
+      "ledger": "I069·未接",
       "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "approval",
-        "sub": "tdgb"
-      }
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 3
     },
     {
       "root": "人才派遣管理",
-      "group": "参数管理",
+      "group": "个人基本信息管理",
       "seq": "3",
-      "title": "社保报减异动期设置",
-      "code": "tdgc",
-      "ledger": "I017·部分接键级精化",
-      "remark": "",
+      "title": "个人基本信息删除",
+      "code": "azbd",
+      "ledger": "I070·已接",
+      "remark": "变更腿/删除腿内嵌 azba 页签",
       "state": "tab",
       "target": {
-        "tab": "approval",
-        "sub": "tdgc"
-      }
+        "tab": "unitfile",
+        "sub": "azba"
+      },
+      "gseq": 3
     },
     {
       "root": "人才派遣管理",
-      "group": "参数管理",
+      "group": "个人基本信息管理",
       "seq": "4",
-      "title": "平均工资配置及缴费基数区间配置",
-      "code": "tdgg",
-      "ledger": "I018·部分接键级精化",
-      "remark": "",
+      "title": "个人基本信息变更",
+      "code": "azbb",
+      "ledger": "I071·部分接",
+      "remark": "变更腿/删除腿内嵌 azba 页签",
       "state": "tab",
       "target": {
-        "tab": "approval",
-        "sub": "tdgg"
-      }
+        "tab": "unitfile",
+        "sub": "azba"
+      },
+      "gseq": 3
     },
     {
       "root": "人才派遣管理",
-      "group": "参数管理",
+      "group": "个人基本信息管理",
       "seq": "5",
-      "title": "最低工资标准维护",
-      "code": "tdgh",
-      "ledger": "I019·已接键级精化",
+      "title": "个人信息查询",
+      "code": "azbc",
+      "ledger": "I072·未接",
       "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "approval",
-        "sub": "tdgh"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "参数管理",
-      "seq": "6",
-      "title": "超龄年龄及退休提醒时间设置",
-      "code": "tdgi",
-      "ledger": "I020·已接键级精化",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "approval",
-        "sub": "tdgi"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "参数管理",
-      "seq": "7",
-      "title": "个人信息更新",
-      "code": "tdgf",
-      "ledger": "I021·已接键级精化",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "approval",
-        "sub": "tdgf"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "参数管理",
-      "seq": "10",
-      "title": "险金户信息维护",
-      "code": "tdgj",
-      "ledger": "I022·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "approval",
-        "sub": "tdgj"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "1",
-      "title": "员工社保报增申请",
-      "code": "tdca",
-      "ledger": "I086·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "report",
-        "sub": "a"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "2",
-      "title": "员工社保报减申请",
-      "code": "tdcb",
-      "ledger": "I087·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "report",
-        "sub": "b"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "3",
-      "title": "社保异动报盘回盘",
-      "code": "tdck",
-      "ledger": "I088·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "4",
-      "title": "社保月转款情况",
-      "code": "tdcaz",
-      "ledger": "I089·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "yue",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "5",
-      "title": "员工市医保报增申请",
-      "code": "tdcad",
-      "ledger": "I090·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "yy",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "6",
-      "title": "员工市医保报减申请",
-      "code": "tdcaf",
-      "ledger": "I091·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "report",
-        "sub": "af"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "7",
-      "title": "市医保异动报盘回盘",
-      "code": "tdcay",
-      "ledger": "I092·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "8",
-      "title": "市医保月转款情况",
-      "code": "tdcba",
-      "ledger": "I093·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "yue",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "9",
-      "title": "员工省医保报增申请",
-      "code": "tdcax",
-      "ledger": "I094·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "report",
-        "sub": "ax"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "10",
-      "title": "员工省医保报减申请",
-      "code": "tdcbe",
-      "ledger": "I095·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "report",
-        "sub": "be"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "11",
-      "title": "省医保异动报盘回盘",
-      "code": "tdcah",
-      "ledger": "I096·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "12",
-      "title": "省医保月转款情况",
-      "code": "tdcbb",
-      "ledger": "I097·已接",
-      "remark": "后端 PRC 直连·题名挂接",
-      "state": "page",
-      "target": {
-        "tab": "yue",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "13",
-      "title": "员工公积金报增申请",
-      "code": "tdcae",
-      "ledger": "I098·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "14",
-      "title": "员工公积金报减申请",
-      "code": "tdcag",
-      "ledger": "I099·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "report",
-        "sub": "ag"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "15",
-      "title": "公积金异动报盘回盘",
-      "code": "tdcaj",
-      "ledger": "I100·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "16",
-      "title": "省公积金月转款情况",
-      "code": "tdcbd",
-      "ledger": "I101·已接",
-      "remark": "后端 PRC 直连·题名挂接",
-      "state": "page",
-      "target": {
-        "tab": "yue",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "17",
-      "title": "市公积金月转款情况",
-      "code": "tdcbc",
-      "ledger": "I102·已接",
-      "remark": "后端 PRC 直连·题名挂接",
-      "state": "page",
-      "target": {
-        "tab": "yue",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "18",
-      "title": "工资基数调整",
-      "code": "tdcl",
-      "ledger": "I103·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "jishu",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "19",
-      "title": "工资基数确认(社保)",
-      "code": "tdcq",
-      "ledger": "I104·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "jishu",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "20",
-      "title": "工资基数确认(医保)",
-      "code": "tdcab",
-      "ledger": "I105·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "jishu",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "21",
-      "title": "工资基数确认(公积金)",
-      "code": "tdcac",
-      "ledger": "I106·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "jishu",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "22",
-      "title": "市医保应缴花名册",
-      "code": "tdcbj",
-      "ledger": "I107·已接",
-      "remark": "后端 PRC 直连·题名挂接",
-      "state": "page",
-      "target": {
-        "tab": "yue",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "23",
-      "title": "医保基数调整补差回盘",
-      "code": "tdcbm",
-      "ledger": "I108·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "24",
-      "title": "省工伤报增申请",
-      "code": "tdcbn",
-      "ledger": "I109·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "25",
-      "title": "省工伤报减申请",
-      "code": "tdcbo",
-      "ledger": "I110·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "report",
-        "sub": "bo"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "26",
-      "title": "省工伤异动报盘回盘",
-      "code": "tdcbp",
-      "ledger": "I111·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "27",
-      "title": "省工伤月转款情况",
-      "code": "tdcbq",
-      "ledger": "I112·已接",
-      "remark": "后端 PRC 直连·题名挂接",
-      "state": "page",
-      "target": {
-        "tab": "yue",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "28",
-      "title": "省工伤基数调整补差回盘",
-      "code": "tdcbs",
-      "ledger": "I113·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "29",
-      "title": "省工伤减免回盘",
-      "code": "tdcbt",
-      "ledger": "I114·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "hz",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "30",
-      "title": "生育津贴回盘",
-      "code": "tdcbf",
-      "ledger": "I115·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "special",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "31",
-      "title": "参保异议查询",
-      "code": "tdcan",
-      "ledger": "I116·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "report",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "32",
-      "title": "平均工资",
-      "code": "tdcao",
-      "ledger": "I117·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "report",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "33",
-      "title": "医保参保地变更",
-      "code": "tdcbg",
-      "ledger": "I118·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "insure",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "34",
-      "title": "意外险维护",
-      "code": "tdcbh",
-      "ledger": "I119·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "report",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "35",
-      "title": "意外险导入",
-      "code": "tdcbi",
-      "ledger": "I120·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "special",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "36",
-      "title": "员工合同报备",
-      "code": "tdcaa",
-      "ledger": "I121·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "report",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "37",
-      "title": "特殊情况说明",
-      "code": "tdcaw",
-      "ledger": "I122·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "special",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "38",
-      "title": "新个税回盘",
-      "code": "tdcap",
-      "ledger": "I123·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "39",
-      "title": "累计附加扣除回盘",
-      "code": "tdcaq",
-      "ledger": "I124·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "40",
-      "title": "税务人员增减",
-      "code": "tdcar",
-      "ledger": "I125·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "41",
-      "title": "税务薪金报盘",
-      "code": "tdcas",
-      "ledger": "I126·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "42",
-      "title": "税务一次性奖金报盘",
-      "code": "tdcat",
-      "ledger": "I127·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "43",
-      "title": "税务已申报人员回盘",
-      "code": "tdcbk",
-      "ledger": "I128·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "44",
-      "title": "实际纳税回盘",
-      "code": "tdcbr",
-      "ledger": "I129·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "45",
-      "title": "公积金基数上下限调整",
-      "code": "tdcc",
-      "ledger": "I130·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "jishu",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "46",
-      "title": "公积金基数上下限调整审核",
-      "code": "tdcd",
-      "ledger": "I131·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "jishu",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "47",
-      "title": "保险月垫付情况",
-      "code": "tdce",
-      "ledger": "I132·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "yue",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "48",
-      "title": "参保异议处理反馈",
-      "code": "tdcf",
-      "ledger": "I133·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "yy",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "49",
-      "title": "参保异议转入",
-      "code": "tdcg",
-      "ledger": "I134·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "yy",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "50",
-      "title": "工资基数确认(工伤)",
-      "code": "tdch",
-      "ledger": "I135·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "jishu",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "51",
-      "title": "税务实际税收导入",
-      "code": "tdci",
-      "ledger": "I136·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "52",
-      "title": "税收比对确认",
-      "code": "tdcj",
-      "ledger": "I137·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "员工异动/补退费管理",
-      "seq": "53",
-      "title": "实际税收补退费查询",
-      "code": "tdcm",
-      "ledger": "I138·已接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "tax",
-        "sub": null
-      }
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 3
     },
     {
       "root": "人才派遣管理",
@@ -1228,7 +210,8 @@
       "target": {
         "tab": "hire",
         "sub": null
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1242,7 +225,8 @@
       "target": {
         "tab": "emplq",
         "sub": "bb"
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1256,7 +240,8 @@
       "target": {
         "tab": "emplq",
         "sub": "bc"
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1268,7 +253,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1282,7 +268,8 @@
       "target": {
         "tab": "audit",
         "sub": "tdbd"
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1296,7 +283,8 @@
       "target": {
         "tab": "audit",
         "sub": null
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1310,7 +298,8 @@
       "target": {
         "tab": "emplq",
         "sub": "bl"
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1324,7 +313,8 @@
       "target": {
         "tab": "emplq",
         "sub": "bo"
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1338,7 +328,8 @@
       "target": {
         "tab": "hire",
         "sub": null
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1350,7 +341,8 @@
       "remark": "",
       "state": "dead",
       "badge": "旧侧停用",
-      "target": null
+      "target": null,
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1364,7 +356,8 @@
       "target": {
         "tab": "insure",
         "sub": null
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
@@ -1378,35 +371,803 @@
       "target": {
         "tab": "emplq",
         "sub": "bt"
-      }
+      },
+      "gseq": 4
     },
     {
       "root": "人才派遣管理",
-      "group": "提醒事项",
+      "group": "员工异动/补退费管理",
       "seq": "1",
-      "title": "提醒事项管理",
-      "code": "tdna",
-      "ledger": "I001·已接候验",
+      "title": "员工社保报增申请",
+      "code": "tdca",
+      "ledger": "I086·已接",
       "remark": "",
       "state": "tab",
       "target": {
-        "tab": "matters",
-        "sub": "na"
-      }
+        "tab": "report",
+        "sub": "a"
+      },
+      "gseq": 5
     },
     {
       "root": "人才派遣管理",
-      "group": "提醒事项",
+      "group": "员工异动/补退费管理",
       "seq": "2",
-      "title": "月结算情况",
-      "code": "tdnb",
-      "ledger": "I002·已接候验",
+      "title": "员工社保报减申请",
+      "code": "tdcb",
+      "ledger": "I087·已接",
       "remark": "",
       "state": "tab",
       "target": {
-        "tab": "matters",
-        "sub": "nb"
-      }
+        "tab": "report",
+        "sub": "b"
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "3",
+      "title": "社保异动报盘回盘",
+      "code": "tdck",
+      "ledger": "I088·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "4",
+      "title": "社保月转款情况",
+      "code": "tdcaz",
+      "ledger": "I089·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "yue",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "5",
+      "title": "员工市医保报增申请",
+      "code": "tdcad",
+      "ledger": "I090·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "yy",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "6",
+      "title": "员工市医保报减申请",
+      "code": "tdcaf",
+      "ledger": "I091·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "report",
+        "sub": "af"
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "7",
+      "title": "市医保异动报盘回盘",
+      "code": "tdcay",
+      "ledger": "I092·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "8",
+      "title": "市医保月转款情况",
+      "code": "tdcba",
+      "ledger": "I093·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "yue",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "9",
+      "title": "员工省医保报增申请",
+      "code": "tdcax",
+      "ledger": "I094·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "report",
+        "sub": "ax"
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "10",
+      "title": "员工省医保报减申请",
+      "code": "tdcbe",
+      "ledger": "I095·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "report",
+        "sub": "be"
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "11",
+      "title": "省医保异动报盘回盘",
+      "code": "tdcah",
+      "ledger": "I096·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "12",
+      "title": "省医保月转款情况",
+      "code": "tdcbb",
+      "ledger": "I097·已接",
+      "remark": "后端 PRC 直连·题名挂接",
+      "state": "page",
+      "target": {
+        "tab": "yue",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "13",
+      "title": "员工公积金报增申请",
+      "code": "tdcae",
+      "ledger": "I098·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "14",
+      "title": "员工公积金报减申请",
+      "code": "tdcag",
+      "ledger": "I099·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "report",
+        "sub": "ag"
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "15",
+      "title": "公积金异动报盘回盘",
+      "code": "tdcaj",
+      "ledger": "I100·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "16",
+      "title": "省公积金月转款情况",
+      "code": "tdcbd",
+      "ledger": "I101·已接",
+      "remark": "后端 PRC 直连·题名挂接",
+      "state": "page",
+      "target": {
+        "tab": "yue",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "17",
+      "title": "市公积金月转款情况",
+      "code": "tdcbc",
+      "ledger": "I102·已接",
+      "remark": "后端 PRC 直连·题名挂接",
+      "state": "page",
+      "target": {
+        "tab": "yue",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "18",
+      "title": "工资基数调整",
+      "code": "tdcl",
+      "ledger": "I103·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "jishu",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "19",
+      "title": "工资基数确认(社保)",
+      "code": "tdcq",
+      "ledger": "I104·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "jishu",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "20",
+      "title": "工资基数确认(医保)",
+      "code": "tdcab",
+      "ledger": "I105·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "jishu",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "21",
+      "title": "工资基数确认(公积金)",
+      "code": "tdcac",
+      "ledger": "I106·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "jishu",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "22",
+      "title": "市医保应缴花名册",
+      "code": "tdcbj",
+      "ledger": "I107·已接",
+      "remark": "后端 PRC 直连·题名挂接",
+      "state": "page",
+      "target": {
+        "tab": "yue",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "23",
+      "title": "医保基数调整补差回盘",
+      "code": "tdcbm",
+      "ledger": "I108·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "24",
+      "title": "省工伤报增申请",
+      "code": "tdcbn",
+      "ledger": "I109·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "25",
+      "title": "省工伤报减申请",
+      "code": "tdcbo",
+      "ledger": "I110·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "report",
+        "sub": "bo"
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "26",
+      "title": "省工伤异动报盘回盘",
+      "code": "tdcbp",
+      "ledger": "I111·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "27",
+      "title": "省工伤月转款情况",
+      "code": "tdcbq",
+      "ledger": "I112·已接",
+      "remark": "后端 PRC 直连·题名挂接",
+      "state": "page",
+      "target": {
+        "tab": "yue",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "28",
+      "title": "省工伤基数调整补差回盘",
+      "code": "tdcbs",
+      "ledger": "I113·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "29",
+      "title": "省工伤减免回盘",
+      "code": "tdcbt",
+      "ledger": "I114·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "hz",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "30",
+      "title": "生育津贴回盘",
+      "code": "tdcbf",
+      "ledger": "I115·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "special",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "31",
+      "title": "参保异议查询",
+      "code": "tdcan",
+      "ledger": "I116·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "report",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "32",
+      "title": "平均工资",
+      "code": "tdcao",
+      "ledger": "I117·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "report",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "33",
+      "title": "医保参保地变更",
+      "code": "tdcbg",
+      "ledger": "I118·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "insure",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "34",
+      "title": "意外险维护",
+      "code": "tdcbh",
+      "ledger": "I119·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "report",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "35",
+      "title": "意外险导入",
+      "code": "tdcbi",
+      "ledger": "I120·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "special",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "36",
+      "title": "员工合同报备",
+      "code": "tdcaa",
+      "ledger": "I121·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "report",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "37",
+      "title": "特殊情况说明",
+      "code": "tdcaw",
+      "ledger": "I122·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "special",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "38",
+      "title": "新个税回盘",
+      "code": "tdcap",
+      "ledger": "I123·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "39",
+      "title": "累计附加扣除回盘",
+      "code": "tdcaq",
+      "ledger": "I124·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "40",
+      "title": "税务人员增减",
+      "code": "tdcar",
+      "ledger": "I125·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "41",
+      "title": "税务薪金报盘",
+      "code": "tdcas",
+      "ledger": "I126·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "42",
+      "title": "税务一次性奖金报盘",
+      "code": "tdcat",
+      "ledger": "I127·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "43",
+      "title": "税务已申报人员回盘",
+      "code": "tdcbk",
+      "ledger": "I128·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "44",
+      "title": "实际纳税回盘",
+      "code": "tdcbr",
+      "ledger": "I129·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "45",
+      "title": "公积金基数上下限调整",
+      "code": "tdcc",
+      "ledger": "I130·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "jishu",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "46",
+      "title": "公积金基数上下限调整审核",
+      "code": "tdcd",
+      "ledger": "I131·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "jishu",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "47",
+      "title": "保险月垫付情况",
+      "code": "tdce",
+      "ledger": "I132·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "yue",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "48",
+      "title": "参保异议处理反馈",
+      "code": "tdcf",
+      "ledger": "I133·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "yy",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "49",
+      "title": "参保异议转入",
+      "code": "tdcg",
+      "ledger": "I134·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "yy",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "50",
+      "title": "工资基数确认(工伤)",
+      "code": "tdch",
+      "ledger": "I135·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "jishu",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "51",
+      "title": "税务实际税收导入",
+      "code": "tdci",
+      "ledger": "I136·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "52",
+      "title": "税收比对确认",
+      "code": "tdcj",
+      "ledger": "I137·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "员工异动/补退费管理",
+      "seq": "53",
+      "title": "实际税收补退费查询",
+      "code": "tdcm",
+      "ledger": "I138·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "tax",
+        "sub": null
+      },
+      "gseq": 5
     },
     {
       "root": "人才派遣管理",
@@ -1420,7 +1181,8 @@
       "target": {
         "tab": "fees",
         "sub": "df"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1434,7 +1196,8 @@
       "target": {
         "tab": "fees",
         "sub": "da"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1448,7 +1211,8 @@
       "target": {
         "tab": "salary",
         "sub": "tddb"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1462,7 +1226,8 @@
       "target": {
         "tab": "fees",
         "sub": "dc"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1476,7 +1241,8 @@
       "target": {
         "tab": "salary",
         "sub": "tddg"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1490,7 +1256,8 @@
       "target": {
         "tab": "salary",
         "sub": null
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1502,7 +1269,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1516,7 +1284,8 @@
       "target": {
         "tab": "salary",
         "sub": "tddx"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1530,7 +1299,8 @@
       "target": {
         "tab": "tddy",
         "sub": null
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1544,7 +1314,8 @@
       "target": {
         "tab": "fees",
         "sub": "dab"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1558,7 +1329,8 @@
       "target": {
         "tab": "salary",
         "sub": "tddae"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1572,7 +1344,8 @@
       "target": {
         "tab": "special",
         "sub": null
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1586,221 +1359,8 @@
       "target": {
         "tab": "fees",
         "sub": "dag"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "3",
-      "title": "单位派遣协议查询",
-      "code": "tdha",
-      "ledger": "I036·未接",
-      "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "4",
-      "title": "结算单元查询",
-      "code": "tdhq",
-      "ledger": "I037·部分接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "hq"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "5",
-      "title": "员工信息查询",
-      "code": "tdhm",
-      "ledger": "I038·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "hm"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "25",
-      "title": "综合查询",
-      "code": "tdhy",
-      "ledger": "I039·已接",
-      "remark": "查询形由 social 面继承",
-      "state": "page",
-      "target": {
-        "tab": "social",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "26",
-      "title": "退休查询",
-      "code": "tdhz",
-      "ledger": "I040·未接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "tdhz"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "27",
-      "title": "月费用查询",
-      "code": "tdhaa",
-      "ledger": "I041·部分接键级精化",
-      "remark": "双页签 tdhaa/tdhaa2·此为首页签",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "tdhaa"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "28",
-      "title": "到账信息查询",
-      "code": "tdhbb",
-      "ledger": "I042·未接",
-      "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "29",
-      "title": "费用垫付查询",
-      "code": "tdhcc",
-      "ledger": "I043·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "hcc"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "30",
-      "title": "发票信息查询",
-      "code": "tdhdd",
-      "ledger": "I044·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "hdd"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "31",
-      "title": "清欠信息查询",
-      "code": "tdhee",
-      "ledger": "I045·未接",
-      "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "32",
-      "title": "提交审核信息查询",
-      "code": "tdhff",
-      "ledger": "I046·部分接键级精化",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "hff"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "33",
-      "title": "保险统计",
-      "code": "tdhab",
-      "ledger": "I047·判死",
-      "remark": "",
-      "state": "dead",
-      "badge": "旧侧停用",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "34",
-      "title": "经营情况统计表（按单位）",
-      "code": "tdhac",
-      "ledger": "I048·部分接",
-      "remark": "",
-      "state": "page",
-      "target": {
-        "tab": "query",
-        "sub": null
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "35",
-      "title": "经营情况统计表（按业务员）",
-      "code": "tdhad",
-      "ledger": "I049·未接",
-      "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "36",
-      "title": "公积金基数上下限调整查询",
-      "code": "tdhb",
-      "ledger": "I050·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "hb"
-      }
-    },
-    {
-      "root": "人才派遣管理",
-      "group": "统计查询",
-      "seq": "37",
-      "title": "工资查询",
-      "code": "tdhc",
-      "ledger": "I051·已接",
-      "remark": "",
-      "state": "tab",
-      "target": {
-        "tab": "query",
-        "sub": "hc"
-      }
+      },
+      "gseq": 6
     },
     {
       "root": "人才派遣管理",
@@ -1814,7 +1374,8 @@
       "target": {
         "tab": "money",
         "sub": null
-      }
+      },
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1826,7 +1387,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1838,7 +1400,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1852,7 +1415,8 @@
       "target": {
         "tab": "finq",
         "sub": "lx"
-      }
+      },
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1864,7 +1428,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1878,7 +1443,8 @@
       "target": {
         "tab": "finq",
         "sub": "lv"
-      }
+      },
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1890,7 +1456,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1902,7 +1469,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1916,7 +1484,8 @@
       "target": {
         "tab": "tdla",
         "sub": null
-      }
+      },
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1930,7 +1499,8 @@
       "target": {
         "tab": "money",
         "sub": null
-      }
+      },
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1942,7 +1512,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 7
     },
     {
       "root": "人才派遣管理",
@@ -1954,67 +1525,579 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 7
     },
     {
-      "root": "综合信息管理",
-      "group": "在线问题管理平台",
+      "root": "人才派遣管理",
+      "group": "参数管理",
       "seq": "1",
-      "title": "问题登记",
-      "code": "xaha",
-      "ledger": "I073·未接",
+      "title": "所得税参数维护",
+      "code": "tdga",
+      "ledger": "I015·已接键级精化",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
+      "state": "tab",
+      "target": {
+        "tab": "approval",
+        "sub": "tdga"
+      },
+      "gseq": 8
     },
     {
-      "root": "综合信息管理",
-      "group": "在线问题管理平台",
+      "root": "人才派遣管理",
+      "group": "参数管理",
       "seq": "2",
-      "title": "信息中心审核",
-      "code": "xahb",
-      "ledger": "I074·未接",
+      "title": "社保参数维护",
+      "code": "tdgb",
+      "ledger": "I016·部分接键级精化",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
+      "state": "tab",
+      "target": {
+        "tab": "approval",
+        "sub": "tdgb"
+      },
+      "gseq": 8
     },
     {
-      "root": "综合信息管理",
-      "group": "在线问题管理平台",
+      "root": "人才派遣管理",
+      "group": "参数管理",
       "seq": "3",
-      "title": "开发确认",
-      "code": "xahc",
-      "ledger": "I075·未接",
+      "title": "社保报减异动期设置",
+      "code": "tdgc",
+      "ledger": "I017·部分接键级精化",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
+      "state": "tab",
+      "target": {
+        "tab": "approval",
+        "sub": "tdgc"
+      },
+      "gseq": 8
     },
     {
-      "root": "综合信息管理",
-      "group": "在线问题管理平台",
+      "root": "人才派遣管理",
+      "group": "参数管理",
+      "seq": "4",
+      "title": "平均工资配置及缴费基数区间配置",
+      "code": "tdgg",
+      "ledger": "I018·部分接键级精化",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "approval",
+        "sub": "tdgg"
+      },
+      "gseq": 8
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "参数管理",
       "seq": "5",
-      "title": "问题确认",
-      "code": "xahd",
-      "ledger": "I076·未接",
+      "title": "最低工资标准维护",
+      "code": "tdgh",
+      "ledger": "I019·已接键级精化",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null
+      "state": "tab",
+      "target": {
+        "tab": "approval",
+        "sub": "tdgh"
+      },
+      "gseq": 8
     },
     {
-      "root": "综合信息管理",
-      "group": "在线问题管理平台",
+      "root": "人才派遣管理",
+      "group": "参数管理",
       "seq": "6",
-      "title": "综合查询",
-      "code": "xahe",
-      "ledger": "I077·未接",
+      "title": "超龄年龄及退休提醒时间设置",
+      "code": "tdgi",
+      "ledger": "I020·已接键级精化",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "approval",
+        "sub": "tdgi"
+      },
+      "gseq": 8
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "参数管理",
+      "seq": "7",
+      "title": "个人信息更新",
+      "code": "tdgf",
+      "ledger": "I021·已接键级精化",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "approval",
+        "sub": "tdgf"
+      },
+      "gseq": 8
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "参数管理",
+      "seq": "10",
+      "title": "险金户信息维护",
+      "code": "tdgj",
+      "ledger": "I022·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "approval",
+        "sub": "tdgj"
+      },
+      "gseq": 8
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "3",
+      "title": "单位派遣协议查询",
+      "code": "tdha",
+      "ledger": "I036·未接",
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "4",
+      "title": "结算单元查询",
+      "code": "tdhq",
+      "ledger": "I037·部分接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "hq"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "5",
+      "title": "员工信息查询",
+      "code": "tdhm",
+      "ledger": "I038·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "hm"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "25",
+      "title": "综合查询",
+      "code": "tdhy",
+      "ledger": "I039·已接",
+      "remark": "查询形由 social 面继承",
+      "state": "page",
+      "target": {
+        "tab": "social",
+        "sub": null
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "26",
+      "title": "退休查询",
+      "code": "tdhz",
+      "ledger": "I040·未接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "tdhz"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "27",
+      "title": "月费用查询",
+      "code": "tdhaa",
+      "ledger": "I041·部分接键级精化",
+      "remark": "双页签 tdhaa/tdhaa2·此为首页签",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "tdhaa"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "28",
+      "title": "到账信息查询",
+      "code": "tdhbb",
+      "ledger": "I042·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "29",
+      "title": "费用垫付查询",
+      "code": "tdhcc",
+      "ledger": "I043·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "hcc"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "30",
+      "title": "发票信息查询",
+      "code": "tdhdd",
+      "ledger": "I044·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "hdd"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "31",
+      "title": "清欠信息查询",
+      "code": "tdhee",
+      "ledger": "I045·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "32",
+      "title": "提交审核信息查询",
+      "code": "tdhff",
+      "ledger": "I046·部分接键级精化",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "hff"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "33",
+      "title": "保险统计",
+      "code": "tdhab",
+      "ledger": "I047·判死",
+      "remark": "",
+      "state": "dead",
+      "badge": "旧侧停用",
+      "target": null,
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "34",
+      "title": "经营情况统计表（按单位）",
+      "code": "tdhac",
+      "ledger": "I048·部分接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "query",
+        "sub": null
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "35",
+      "title": "经营情况统计表（按业务员）",
+      "code": "tdhad",
+      "ledger": "I049·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "36",
+      "title": "公积金基数上下限调整查询",
+      "code": "tdhb",
+      "ledger": "I050·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "hb"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "统计查询",
+      "seq": "37",
+      "title": "工资查询",
+      "code": "tdhc",
+      "ledger": "I051·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "query",
+        "sub": "hc"
+      },
+      "gseq": 9
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "3",
+      "title": "退休申报",
+      "code": "tdic",
+      "ledger": "I052·未接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "tdic"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "12",
+      "title": "工伤认定",
+      "code": "tdil",
+      "ledger": "I053·未接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "tdil"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "13",
+      "title": "工伤等级鉴定",
+      "code": "tdim",
+      "ledger": "I054·未接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "tdim"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "15",
+      "title": "工亡补助金",
+      "code": "tdio",
+      "ledger": "I055·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "16",
+      "title": "生育津贴拨付确认",
+      "code": "tdip",
+      "ledger": "I056·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "ip"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "17",
+      "title": "工伤信息查询",
+      "code": "tdiq",
+      "ledger": "I057·未接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "tdiq"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "18",
+      "title": "工亡信息查询",
+      "code": "tdir",
+      "ledger": "I058·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "19",
+      "title": "生育津贴查询",
+      "code": "tdis",
+      "ledger": "I059·未接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "tdis"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "20",
+      "title": "退休申报审批",
+      "code": "tdit",
+      "ledger": "I060·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "insure",
+        "sub": null
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "21",
+      "title": "退休待遇审批",
+      "code": "tdiu",
+      "ledger": "I061·未接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "tdiu"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "22",
+      "title": "退休人员医保报减",
+      "code": "tdiv",
+      "ledger": "I062·已接",
+      "remark": "",
+      "state": "page",
+      "target": {
+        "tab": "insure",
+        "sub": null
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "23",
+      "title": "省医保退休补缴",
+      "code": "tdiw",
+      "ledger": "I063·部分接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "iw"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "事项管理",
+      "seq": "24",
+      "title": "平均工资（按结算单元）",
+      "code": "tdix",
+      "ledger": "I064·已接",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "salary",
+        "sub": "tdix"
+      },
+      "gseq": 10
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "提醒事项",
+      "seq": "1",
+      "title": "提醒事项管理",
+      "code": "tdna",
+      "ledger": "I001·已接候验",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "na"
+      },
+      "gseq": 11
+    },
+    {
+      "root": "人才派遣管理",
+      "group": "提醒事项",
+      "seq": "2",
+      "title": "月结算情况",
+      "code": "tdnb",
+      "ledger": "I002·已接候验",
+      "remark": "",
+      "state": "tab",
+      "target": {
+        "tab": "matters",
+        "sub": "nb"
+      },
+      "gseq": 11
     },
     {
       "root": "综合信息管理",
@@ -2026,7 +2109,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 1
     },
     {
       "root": "综合信息管理",
@@ -2038,7 +2122,8 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 1
     },
     {
       "root": "综合信息管理",
@@ -2050,11 +2135,77 @@
       "remark": "",
       "state": "disabled",
       "badge": "未迁移",
-      "target": null
+      "target": null,
+      "gseq": 1
+    },
+    {
+      "root": "综合信息管理",
+      "group": "在线问题管理平台",
+      "seq": "1",
+      "title": "问题登记",
+      "code": "xaha",
+      "ledger": "I073·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 2
+    },
+    {
+      "root": "综合信息管理",
+      "group": "在线问题管理平台",
+      "seq": "2",
+      "title": "信息中心审核",
+      "code": "xahb",
+      "ledger": "I074·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 2
+    },
+    {
+      "root": "综合信息管理",
+      "group": "在线问题管理平台",
+      "seq": "3",
+      "title": "开发确认",
+      "code": "xahc",
+      "ledger": "I075·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 2
+    },
+    {
+      "root": "综合信息管理",
+      "group": "在线问题管理平台",
+      "seq": "5",
+      "title": "问题确认",
+      "code": "xahd",
+      "ledger": "I076·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 2
+    },
+    {
+      "root": "综合信息管理",
+      "group": "在线问题管理平台",
+      "seq": "6",
+      "title": "综合查询",
+      "code": "xahe",
+      "ledger": "I077·未接",
+      "remark": "",
+      "state": "disabled",
+      "badge": "未迁移",
+      "target": null,
+      "gseq": 2
     }
   ];
 
-  /* 旧树形: 双根呈现序=map 根序(人才派遣管理 142 叶→综合信息管理 8 叶), 组序=叶首次出现序 */
+  /* 旧树形: 双根呈现序=map 根序, 组序=叶首次出现序(v2 叶序已按组序键 gseq 排妥) */
   function tree() {
     const roots = [];
     const ri = new Map(), gi = new Map();
