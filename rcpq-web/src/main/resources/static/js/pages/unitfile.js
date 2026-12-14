@@ -50,6 +50,9 @@
   // 不随迁——本页面族自持状态(零 st.grids 引用), 留之=IIFE 求值期 GRIDS
   // ReferenceError(ui388 run1 B-unitagr 实锚)。approval.js 原文不动。
 
+  WB.azaaState = st.az; // 单391 形变⑩: azaaOn 联动镜像(仿旧菜单 azaa 叶可点性·index.html computed 追踪·零行为改动)
+
+
   // ── 单位族 ──
   // 271 修复批#2 ⑪: aab020(经济类型)补入编辑面——旧 ab01Store.ds.js nullable=false 四列
   // (aab301/aab019/aab020/aae006)之一, 旧面行集含此列(POJODS -30050 拦截域), 新面原缺件。

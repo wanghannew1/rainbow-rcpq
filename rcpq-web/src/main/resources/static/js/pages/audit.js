@@ -973,7 +973,8 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
 
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
-    if (q.get("sub")) st.tab = q.get("sub"); // ?tab=audit&sub=tdbd 深链接
+    const sub0 = q.get("sub");
+    if (sub0 && ["tdbd", "tdad", "tdae"].includes(sub0)) st.tab = sub0; // ?tab=audit&sub=tdbd 深链接(单391: 无效 sub 落默认 tdbd=389 同病守卫·面集=三 el-tab-pane name)
     load();
     loadCodes(); // 桥单 130: 码表正本拉取(AA10), 失败回落本地兜底常量(原 api.codes 预热行废弃)
   }

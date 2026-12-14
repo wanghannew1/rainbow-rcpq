@@ -127,7 +127,8 @@
   }
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
-    if (q.get("sub")) st.tab = q.get("sub"); // ?tab=report&sub=a 深链接
+    const sub0 = q.get("sub");
+    if (sub0 && KINDS.some(k => k.key === sub0)) st.tab = sub0; // ?tab=report&sub=a 深链接(单391: 无效 sub 落默认首签 a=389 同病守卫)
     st.aae002 = new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0");
     loadAaa030();
   }

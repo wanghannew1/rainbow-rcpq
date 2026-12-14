@@ -1134,7 +1134,8 @@
 
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
-    if (q.get("sub")) tab.tab = q.get("sub"); // ?tab=salary&sub=tddg 深链接
+    const sub0 = q.get("sub");
+    if (sub0 && ["check", "tddb", "tddg", "tddx", "tddae", "tdix"].includes(sub0)) tab.tab = sub0; // ?tab=salary&sub=tddg 深链接(单391: 无效 sub 落默认 check=389 同病守卫·面集=模板六 el-tab-pane name)
     loadSettleBase();
     tddbLoadCodes(); // I025 P11 码表(失败回落空数组=下拉降级)
     tdixLoadUnits(); // I064 P8 非 leader zzz011 收敛单元源

@@ -12,6 +12,7 @@
 <script src="/js/api.js"></script>
 <script src="/js/components.js"></script>
 <script src="/js/field-zh.js"></script>
+<script src="/js/legacy-menu.js"></script> <!-- 单391 仿旧模式数据(150 叶·gen391.py 生成) -->
 <script src="/js/pages/calc.js"></script>
 <script src="/js/pages/hire.js"></script>
 <script src="/js/pages/imports.js"></script>
@@ -57,7 +58,15 @@
   <el-container style="min-height:100vh">
     <el-aside width="215px" style="background:#2c3e50">
       <div class="brand"><b>彩虹人才管理系统</b><span>业务员工作台 · 菜单沿旧系统左侧树序</span></div>
-      <el-menu :default-active="tab" background-color="#2c3e50" text-color="#bfcbd9"
+      <!-- 单391 双模式切换: 简洁=现行 9 组 26 项原样(388 交付态零变化)·仿旧=旧系统左侧树 150 叶逐项深链(legacy-menu.js)。 -->
+      <div style="padding:6px 12px 2px">
+        <el-radio-group v-model="menuMode" size="small" style="display:flex">
+          <el-radio-button value="simple">简洁模式</el-radio-button>
+          <el-radio-button value="legacy">仿旧模式</el-radio-button>
+        </el-radio-group>
+      </div>
+      <!-- 简洁模式: 以下 el-menu 块 388 原样零改(仅加 v-if 挂 menuMode·逐行申报)。 -->
+      <el-menu v-if="menuMode === 'simple'" :default-active="tab" background-color="#2c3e50" text-color="#bfcbd9"
                active-text-color="#409EFF" @select="k => tab = k">
         <template v-for="g in menu" :key="g.group">
           <el-menu-item-group :title="g.group">
@@ -67,10 +76,30 @@
           </el-menu-item-group>
         </template>
       </el-menu>
+      <!-- 仿旧模式(单391): 旧树 verbatim——双根 142+8 叶·组名/叶名/叶序=map(root/group/seq/title)。
+           可点 122(tab 62 深链带 sub+page 60 深链仅页)·置灰 28(disabled 未迁移/dead 旧侧停用/hidden azaa
+           绑 azaaOn 联动)。置灰叶 title 悬停说明·角标=badge。点击落点见 setup legacyGo。 -->
+      <el-menu v-if="menuMode === 'legacy'" background-color="#2c3e50" text-color="#bfcbd9"
+               active-text-color="#409EFF">
+        <template v-for="r in legacyTree" :key="r.root">
+          <el-menu-item-group :title="r.root">
+            <template v-for="g in r.groups" :key="g.group">
+              <el-menu-item-group :title="'　' + g.group">
+                <el-menu-item v-for="lf in g.leaves" :key="lf.root + lf.group + lf.seq"
+                  :index="'lg-' + lf.code + '-' + lf.seq"
+                  :disabled="lf.state === 'disabled' || lf.state === 'dead' || (lf.state === 'hidden' && !azaaLive)">
+                  <span :title="legacyTip(lf)" @click="legacyGo(lf)">{{ lf.title }}</span>
+                  <span v-if="lf.badge" style="opacity:.5;font-size:11px"> ({{ lf.badge }})</span>
+                </el-menu-item>
+              </el-menu-item-group>
+            </template>
+          </el-menu-item-group>
+        </template>
+      </el-menu>
     </el-aside>
     <el-container>
       <el-header style="background:#fff;border-bottom:1px solid #e4e7ed;display:flex;align-items:center;justify-content:space-between">
-        <b style="font-size:15px">{{ (menu.flatMap(g => g.items).find(i => i.key === tab) || {}).label || '' }}</b>
+        <b style="font-size:15px">{{ (menu.flatMap(g => g.items).find(i => i.key === tab) || {}).label || legacyCurrent || '' }}</b>
         <span style="font-size:13px;color:#606266">经办人
           <el-select v-model="store.oper" value-key="aae011" size="small" style="width:220px">
             <el-option v-for="o in store.opers" :key="o.aae011" :value="o"
@@ -85,7 +114,7 @@
 
 <script>
 (() => {
-  const { createApp, ref, computed, onMounted } = Vue;
+  const { createApp, ref, computed, onMounted, watch } = Vue;
   const MENU = [
     // 单388 菜单树沿旧系统左侧栏序(rainbowpq work/up_lemis_menu_2026-11-14.txt 人才派遣管理
     // 子树 ORDERID: 单位协议管理a1→员工管理b2→员工异动/补退费c3→派遣费用d4→资金l5→参数g8
@@ -142,8 +171,27 @@
       const tab = ref(new URLSearchParams(location.search).get("tab") || "hire");  // ?tab=yue 深链接
       const current = computed(() => WB.pages[tab.value] || WB.pages.hire);
       const store = WB.api.store;
+      // ── 单391 菜单双模式: 偏好 localStorage(键 rcpq_menu_mode·默认 simple)·F5/重开保持。
+      // 切换只重渲染 aside 菜单层(v-if 两块互斥)·主区 <component :is> 不动=当前页零丢失。 ──
+      const menuMode = ref(localStorage.getItem("rcpq_menu_mode") === "legacy" ? "legacy" : "simple");
+      watch(menuMode, m => localStorage.setItem("rcpq_menu_mode", m)); // 偏好持久(F5/重开保持)
+      const legacyTree = WB.legacyMenu.tree();
+      const legacyCurrent = ref("");
+      const azaaLive = computed(() => WB.legacyMenu.azaaOn()); // reactive 镜像(WB.azaaState=unitfile st.az)→azaaOn 复活联动
+      const legacyTip = (lf) => WB.legacyMenu.tip(lf);
+      function legacyGo(lf) { // 叶点击落点: tab=深链带 sub·page=深链仅页; 同页轻刷新申报(不同页 replaceState+重挂载零丢失)
+        if (lf.state === "disabled" || lf.state === "dead") return;
+        if (lf.state === "hidden" && !WB.legacyMenu.azaaOn()) return;
+        const t = lf.target;
+        if (!t) return;
+        const url = "/?" + (t.sub ? `tab=${t.tab}&sub=${t.sub}` : `tab=${t.tab}`);
+        legacyCurrent.value = lf.title;
+        if (tab.value === t.tab) { location.replace(url); return; } // 同页切页签=轻刷新(页面自身深链守卫落精确页签)
+        history.replaceState(null, "", url);
+        tab.value = t.tab; // 重挂载页组件→其 onMountedAll 读 sub=精确页签(389 守卫族已就位)
+      }
       onMounted(() => WB.api.loadOpers());
-      return { tab, current, menu: MENU, store };
+      return { tab, current, menu: MENU, store, menuMode, legacyTree, legacyCurrent, azaaLive, legacyTip, legacyGo };
     },
   });
   app.use(ElementPlus, { locale: ElementPlusLocaleZhCn }); // 中文文案(分页 总共/条/页/前往, 弹窗 确定/取消)
