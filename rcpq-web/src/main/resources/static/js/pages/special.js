@@ -517,8 +517,9 @@
               </wb-dsf-tip>
               <el-button size="small" @click="q06Reset()">重置</el-button>
             </el-form>
-            <el-table :data="q.tc06.rows" size="small" border :height="tH(260)" style="margin-top:4px">
-              <el-table-column v-for="c in QCOLS.tc06" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
+                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc06' + '#0'" :all="['aac002','aac003','atc061','aae002','atc062','atc063','atc064','atc065','atc066','atc067','atc06a','atc06b','atc06c','atc06d','atc06e','atc06f','aaa301','aaa302','aaa303','aaa304','aaa305','aaa306','aae013']"></wb-cols-panel>
+<el-table v-if="!legSwap('special|tc06', 0)" :data="q.tc06.rows" size="small" border :height="tH(260)" style="margin-top:4px">
+              <el-table-column v-for="c in colShow('special|tc06' + '#0', QCOLS.tc06)" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -526,7 +527,9 @@
                   </div>
                 </template>
               </el-table-column>
-            </el-table>
+            </el-table>                      
+                      <wb-legacy-table v-if="legSwap('special|tc06', 0)" :face="'special|tc06'" :ti="0" :rows="q.tc06.rows" :height="tH(260)"></wb-legacy-table>
+
             <wb-pager :page="q.tc06.page" :page-size="q.tc06.pageSize" :total="q.tc06.total"
               hint="码表转译列(异动情况六险种系)显示原值=296 先例族" @change="(p, s) => q06Load(p, s)"/>
           </template>
@@ -747,8 +750,9 @@
               </wb-dsf-tip>
               <el-button size="small" @click="q05Reset()">清空</el-button>
             </el-form>
-            <el-table :data="q.tc05.rows" size="small" border :height="tH(260)" style="margin-top:4px">
-              <el-table-column v-for="c in QCOLS.tc05" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
+                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc05' + '#0'" :all="['aac003','aac002','atc051','atc052','atc053','atc05z','aaa031','atb931','aab004','aae019','aae020','aae036']"></wb-cols-panel>
+<el-table v-if="!legSwap('special|tc05', 0)" :data="q.tc05.rows" size="small" border :height="tH(260)" style="margin-top:4px">
+              <el-table-column v-for="c in colShow('special|tc05' + '#0', QCOLS.tc05)" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -756,7 +760,9 @@
                   </div>
                 </template>
               </el-table-column>
-            </el-table>
+            </el-table>                      
+                      <wb-legacy-table v-if="legSwap('special|tc05', 0)" :face="'special|tc05'" :ti="0" :rows="q.tc05.rows" :height="tH(260)"></wb-legacy-table>
+
             <wb-pager :page="q.tc05.page" :page-size="q.tc05.pageSize" :total="q.tc05.total"
               hint="旧 JSP 显式 cells 13+1 空名(空名 cell 不渲染·申报); 册面 29 列=store 元数据列数口径" @change="(p, s) => q05Load(p, s)"/>
           </template>
@@ -784,8 +790,9 @@
                 <el-button type="primary" size="small" :loading="q.tc07.busy" @click="q07Load(1)">查询</el-button>
               </wb-dsf-tip>
             </el-form>
-            <el-table :data="q.tc07.rows" size="small" border :height="tH(260)" style="margin-top:4px">
-              <el-table-column v-for="c in QCOLS.tc07" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
+                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc07' + '#0'" :all="['aae002','aac003','aac002','bba200','baa200','aae019','aae020','aae036']"></wb-cols-panel>
+<el-table v-if="!legSwap('special|tc07', 0)" :data="q.tc07.rows" size="small" border :height="tH(260)" style="margin-top:4px">
+              <el-table-column v-for="c in colShow('special|tc07' + '#0', QCOLS.tc07)" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -793,7 +800,9 @@
                   </div>
                 </template>
               </el-table-column>
-            </el-table>
+            </el-table>                      
+                      <wb-legacy-table v-if="legSwap('special|tc07', 0)" :face="'special|tc07'" :ti="0" :rows="q.tc07.rows" :height="tH(260)"></wb-legacy-table>
+
             <wb-pager :page="q.tc07.page" :page-size="q.tc07.pageSize" :total="q.tc07.total"
               hint="旧 JSP 显式 cells 8+1 空名(空名 cell 不渲染·申报)" @change="(p, s) => q07Load(p, s)"/>
           </template>

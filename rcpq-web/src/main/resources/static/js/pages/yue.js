@@ -278,22 +278,25 @@
         <el-button size="small" @click="dfLoad">查询垫付台账</el-button>
       </div>
       <div v-if="rp.dfLog" class="kv">{{ rp.dfLog }}</div>
-      <el-table v-if="rp.dfRows.length" :data="rp.dfRows" size="small" border max-height="300">
+                      <wb-cols-panel v-if="!legacyOn()" :k="'yue|' + '#0'" :all="['atb931','aab004','pnum_z','mnum_sum_z','pnum_b','mnum_sum_b','mnum_sum','dfmoney','zzz019','aae036']"></wb-cols-panel>
+<el-table v-if="(rp.dfRows.length) && !legSwap('yue|', 0)" :data="rp.dfRows" size="small" border max-height="300">
         <el-table-column label="险种" width="90"><template #default="{row}">{{ ttypeLabel(row.ttype) }}</template></el-table-column>
-        <el-table-column prop="atb931" label="结算单元" min-width="130" show-overflow-tooltip/>
-        <el-table-column prop="aab004" label="单位" min-width="150" show-overflow-tooltip/>
-        <el-table-column prop="pnum_z" label="缴费人数" width="85"/>
-        <el-table-column prop="mnum_sum_z" label="缴费合计" width="105"/>
-        <el-table-column prop="pnum_b" label="补缴人数" width="85"/>
-        <el-table-column prop="mnum_sum_b" label="补缴合计" width="105"/>
-        <el-table-column prop="mnum_sum" label="转款合计" width="105"/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'atb931')" prop="atb931" label="结算单元" min-width="130" show-overflow-tooltip/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'aab004')" prop="aab004" label="单位" min-width="150" show-overflow-tooltip/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'pnum_z')" prop="pnum_z" label="缴费人数" width="85"/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'mnum_sum_z')" prop="mnum_sum_z" label="缴费合计" width="105"/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'pnum_b')" prop="pnum_b" label="补缴人数" width="85"/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'mnum_sum_b')" prop="mnum_sum_b" label="补缴合计" width="105"/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'mnum_sum')" prop="mnum_sum" label="转款合计" width="105"/>
         <el-table-column label="垫付" width="80"><template #default="{row}">
           <el-tag size="small" :type="row.dfsign === '1' ? 'danger' : 'info'">{{ row.dfsign === '1' ? '垫付' : '未垫' }}</el-tag>
         </template></el-table-column>
-        <el-table-column prop="dfmoney" label="垫付金额" width="105"/>
-        <el-table-column prop="zzz019" label="业务员" width="90"/>
-        <el-table-column prop="aae036" label="经办时间" width="150"/>
-      </el-table>
+        <el-table-column v-if="colOn('yue|' + '#0', 'dfmoney')" prop="dfmoney" label="垫付金额" width="105"/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'zzz019')" prop="zzz019" label="业务员" width="90"/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'aae036')" prop="aae036" label="经办时间" width="150"/>
+      </el-table>                
+                <wb-legacy-table v-if="legSwap('yue|', 0)" :face="'yue|'" :ti="0" :rows="rp.dfRows" :height="300"></wb-legacy-table>
+
 
       <!-- 299 池② I093 P4: 保险差异说明查询面(旧 tdcba tab1·grid_1 六 cells JSP :77-84 verbatim) -->
       <div v-if="rp.kind === 'medical'" style="margin-top:16px">

@@ -49,7 +49,7 @@
    旧 :299-302 xqcl 旧协议预查=空回调死取数不搬。码表 9 族(AA10 正本拉取, AAB019/ATB90AC/
    ATB90C/ATB90AD 本批白名单 +4·aa10 在册 6/2/2/4 行)。 */
 (() => {
-  const { ref, reactive, onMounted } = Vue;
+  const { ref, reactive, onMounted, onUnmounted } = Vue;
   const { api } = WB;
   const { ElMessage, ElMessageBox } = ElementPlus;
   const SH = "PKG_RCPQ.PRC_COMFIRM_SH";
@@ -267,15 +267,22 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
     "aab004", "atb931", "aae00a", "aae019", "atb913"];
   function qLoadCols(rows) {
     if (rows.length) st.qc.allCols = Object.keys(rows[0]);
-    let saved = [];
-    try { saved = JSON.parse(localStorage.getItem("wb.qcols.tdbd") || "null") || []; } catch (e) { saved = []; }
-    st.qc.show = Array.isArray(saved) && saved.length
-      ? saved.filter(c => st.qc.allCols.includes(c)) : TDQC_DEF.slice();
-    if (!st.qc.show.length) st.qc.show = TDQC_DEF.slice();
+    // 单397 双模式(案B): 仿旧预设=WB.LAYOUT 冻结旧列序(供数硬门过对面)∩可用列, 未冻结回落 TDQC_DEF
+    const lg397 = WB.layoutState.mode === "legacy";
+    const def397 = lg397 ? (WB.layoutKit.preset("tdbd", st.qc.allCols) || TDQC_DEF.slice()) : TDQC_DEF.slice();
+    st.qc.show = WB.layoutKit.savedShow("tdbd", st.qc.allCols, lg397, def397);
+    if (!st.qc.show.length) st.qc.show = def397;
   }
-  function qSave() { localStorage.setItem("wb.qcols.tdbd", JSON.stringify(st.qc.show)); }
+  function qSave() { localStorage.setItem(WB.layoutKit.qkey("tdbd", WB.layoutState.mode === "legacy"), JSON.stringify(st.qc.show)); } // 单397 分模式记忆
   function qAll() { st.qc.show = st.qc.allCols.slice(); qSave(); }
-  function qDef() { st.qc.show = TDQC_DEF.slice(); qSave(); }
+  function qDef397() { const lg = WB.layoutState.mode === "legacy";
+    return lg ? (WB.layoutKit.preset("tdbd", st.qc.allCols) || TDQC_DEF.slice()) : TDQC_DEF.slice(); }
+  function qDef() { st.qc.show = qDef397(); qSave(); } // 恢复默认=复位本模式预设(单397)
+  // 模式切换即时重算(不重发查询); setup 内 hook(onUnmounted 注销)
+  function relayout397() {
+    if (st.qc.allCols && st.qc.allCols.length) st.qc.show = WB.layoutKit.savedShow("tdbd", st.qc.allCols,
+      WB.layoutState.mode === "legacy", qDef397());
+  }
   function qcFmt(row, c) { // 码值翻译列(清单/动态列共用)
     if (c === "atb911") return T911[row.atb911] || row.atb911;
     if (c === "atb912") return T912[row.atb912] || row.atb912;
@@ -1043,7 +1050,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
             <el-checkbox-group v-model="st.qc.show" @change="qSave"
               style="max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:2px">
               <el-checkbox v-for="c in st.qc.allCols" :key="c" :value="c">
-                {{ zh(c) }} <span style="color:#909399;font-size:11px">{{ c }}</span>
+                {{ qcolZh('tdbd', c) }} <span v-if="!legacyOn()" style="color:#909399;font-size:11px">{{ c }}</span>
               </el-checkbox>
             </el-checkbox-group>
           </el-popover>
@@ -1051,7 +1058,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
         <el-table :data="st.rows" size="small" border :height="tH(330)" @selection-change="r=>st.sel=r"
                   @row-dblclick="r=>openDlg(r)">
           <el-table-column type="selection" width="36"/>
-          <el-table-column v-for="c in st.qc.show" :key="c" :prop="c" :label="zh(c) || c"
+          <el-table-column v-for="c in st.qc.show" :key="c" :prop="c" :label="qcolZh('tdbd', c) || c"
                            min-width="110" show-overflow-tooltip>
             <template #default="{row}">{{ qcFmt(row, c) }}</template>
           </el-table-column>
@@ -1102,23 +1109,24 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
             <el-button type="success" @click="batchPass2">批量通过</el-button>
           </wb-dsf-tip>
         </el-form>
-        <el-table :data="st.rows2" size="small" border :height="tH(330)" @selection-change="r=>st.sel2=r"
+                          <wb-cols-panel v-if="!legacyOn()" :k="'audit|tdad' + '#0'" :all="['atb910','atb91z','aab004','atb931','aae019','bae019','atb900','atb913']"></wb-cols-panel>
+<el-table v-if="!legSwap('audit|tdad', 0)" :data="st.rows2" size="small" border :height="tH(330)" @selection-change="r=>st.sel2=r"
                   @row-dblclick="openDlg2">
           <el-table-column type="selection" width="36"/>
-          <el-table-column prop="atb910" label="流水号" width="90"/>
-          <el-table-column prop="atb91z" label="关联外键" width="100"/>
+          <el-table-column v-if="colOn('audit|tdad' + '#0', 'atb910')" prop="atb910" label="流水号" width="90"/>
+          <el-table-column v-if="colOn('audit|tdad' + '#0', 'atb91z')" prop="atb91z" label="关联外键" width="100"/>
           <el-table-column label="审核类型" width="120">
             <template #default="{row}">{{ T911[row.atb911] || row.atb911 }}</template>
           </el-table-column>
           <el-table-column label="审核标志" width="90">
             <template #default="{row}">{{ T912[row.atb912] || row.atb912 }}</template>
           </el-table-column>
-          <el-table-column prop="aab004" label="单位名称" min-width="150" show-overflow-tooltip/>
-          <el-table-column prop="atb931" label="结算单元" min-width="120" show-overflow-tooltip/>
-          <el-table-column prop="aae019" label="提交经办人" width="90"/>
-          <el-table-column prop="bae019" label="审核经办人" width="90"/>
-          <el-table-column prop="atb900" label="前置业务主键" width="110"/>
-          <el-table-column prop="atb913" label="审核内容" min-width="130" show-overflow-tooltip"/>
+          <el-table-column v-if="colOn('audit|tdad' + '#0', 'aab004')" prop="aab004" label="单位名称" min-width="150" show-overflow-tooltip/>
+          <el-table-column v-if="colOn('audit|tdad' + '#0', 'atb931')" prop="atb931" label="结算单元" min-width="120" show-overflow-tooltip/>
+          <el-table-column v-if="colOn('audit|tdad' + '#0', 'aae019')" prop="aae019" label="提交经办人" width="90"/>
+          <el-table-column v-if="colOn('audit|tdad' + '#0', 'bae019')" prop="bae019" label="审核经办人" width="90"/>
+          <el-table-column v-if="colOn('audit|tdad' + '#0', 'atb900')" prop="atb900" label="前置业务主键" width="110"/>
+          <el-table-column v-if="colOn('audit|tdad' + '#0', 'atb913')" prop="atb913" label="审核内容" min-width="130" show-overflow-tooltip/>
           <el-table-column label="操作" width="110">
             <template #default="{row}">
               <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询" btn="单笔审核"
@@ -1127,7 +1135,9 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
               </wb-dsf-tip>
             </template>
           </el-table-column>
-        </el-table>
+        </el-table>                  
+                  <wb-legacy-table v-if="legSwap('audit|tdad', 0)" :face="'audit|tdad'" :ti="0" :rows="st.rows2" :height="tH(330)"></wb-legacy-table>
+
         <wb-pager :page="st.page2" :page-size="st.size2" :total="st.total2" @change="load2"/>
       </el-tab-pane>
 
@@ -1158,24 +1168,25 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
           </wb-dsf-tip>
           <el-button @click="clearF3">清空条件</el-button>
         </el-form>
-        <el-table :data="st.rows3" size="small" border :height="tH(330)" @row-dblclick="openDlg3">
-          <el-table-column prop="atb910" label="流水号" width="90"/>
-          <el-table-column prop="atb91z" label="关联外键" width="100"/>
+                          <wb-cols-panel v-if="!legacyOn()" :k="'audit|tdae' + '#0'" :all="['atb910','atb91z','aab004','aab00e','atb913','aae013','aae019','aae020','bae019','bae036']"></wb-cols-panel>
+<el-table v-if="!legSwap('audit|tdae', 0)" :data="st.rows3" size="small" border :height="tH(330)" @row-dblclick="openDlg3">
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'atb910')" prop="atb910" label="流水号" width="90"/>
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'atb91z')" prop="atb91z" label="关联外键" width="100"/>
           <el-table-column label="审核类型" width="120">
             <template #default="{row}">{{ T911[row.atb911] || row.atb911 }}</template>
           </el-table-column>
           <el-table-column label="审核标志" width="90">
             <template #default="{row}">{{ T912[row.atb912] || row.atb912 }}</template>
           </el-table-column>
-          <el-table-column prop="aab004" label="单位名称" min-width="150" show-overflow-tooltip/>
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'aab004')" prop="aab004" label="单位名称" min-width="150" show-overflow-tooltip/>
           <!-- I085 P7 网格 4 列补挂(旧 grid renderType 亲读: aab00e/atb913/aae013/aae020) -->
-          <el-table-column prop="aab00e" label="组别" width="70"/>
-          <el-table-column prop="atb913" label="审核内容" min-width="130" show-overflow-tooltip/>
-          <el-table-column prop="aae013" label="备注" min-width="120" show-overflow-tooltip/>
-          <el-table-column prop="aae019" label="提交经办人" width="90"/>
-          <el-table-column prop="aae020" label="经办机构" min-width="130" show-overflow-tooltip/>
-          <el-table-column prop="bae019" label="审核经办人" width="90"/>
-          <el-table-column prop="bae036" label="审核日期" width="150">
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'aab00e')" prop="aab00e" label="组别" width="70"/>
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'atb913')" prop="atb913" label="审核内容" min-width="130" show-overflow-tooltip/>
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'aae013')" prop="aae013" label="备注" min-width="120" show-overflow-tooltip/>
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'aae019')" prop="aae019" label="提交经办人" width="90"/>
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'aae020')" prop="aae020" label="经办机构" min-width="130" show-overflow-tooltip/>
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'bae019')" prop="bae019" label="审核经办人" width="90"/>
+          <el-table-column v-if="colOn('audit|tdae' + '#0', 'bae036')" prop="bae036" label="审核日期" width="150">
             <template #default="{row}">{{ api.fmtDT(row.bae036) }}</template>
           </el-table-column>
           <el-table-column label="操作" width="90">
@@ -1186,7 +1197,9 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
               </wb-dsf-tip>
             </template>
           </el-table-column>
-        </el-table>
+        </el-table>                  
+                  <wb-legacy-table v-if="legSwap('audit|tdae', 0)" :face="'audit|tdae'" :ti="0" :rows="st.rows3" :height="tH(330)"></wb-legacy-table>
+
         <wb-pager :page="st.page3" :page-size="st.size3" :total="st.total3" @change="load3"/>
       </el-tab-pane>
       </el-tabs>
@@ -1481,6 +1494,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
     </div>`,
     setup() {
       onMounted(onMountedAll);
+      onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算
       return { st, T911, T912, T911D6, T911D4, T912D2,
         TAB019, T904, T90AC, T90Y, T90AA, T90C, T90AD, T90R, T90T,
         load, clearF, batchPass, batchNoPass, delError, expbz, terminateCancle, openDlg, saveDlg,

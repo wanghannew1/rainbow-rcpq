@@ -135,12 +135,15 @@
           <el-button type="primary" size="small" @click="tdyPrint">经济补偿金清单</el-button>
         </wb-dsf-tip>
       </div>
-      <el-table :data="tddy.rows" size="small" border :height="tH(380)" v-loading="tddy.busy"
+                      <wb-cols-panel v-if="!legacyOn()" :k="'tddy|' + '#0'" :all="['aae002','cnt','atd043','atb90a','atd047']"></wb-cols-panel>
+<el-table v-if="!legSwap('tddy|', 0)" :data="tddy.rows" size="small" border :height="tH(380)" v-loading="tddy.busy"
         @selection-change="r => tddy.sel = r">
         <el-table-column type="selection" width="36"/>
         <el-table-column type="index" width="46" label="#"/>
-        <el-table-column v-for="c in COLS" :key="c.c" :prop="c.c" :width="c.w" :label="c.label"/>
-      </el-table>
+        <el-table-column v-for="c in colObjs('tddy|' + '#0', COLS)" :key="c.c" :prop="c.c" :width="c.w" :label="c.label"/>
+      </el-table>                
+                <wb-legacy-table v-if="legSwap('tddy|', 0)" :face="'tddy|'" :ti="0" :rows="tddy.rows" :height="tH(380)" :busy="tddy.busy"></wb-legacy-table>
+
       <wb-pager :page="tddy.page" :page-size="tddy.pageSize" :total="tddy.total"
         @change="(p, s) => tddyLoad(p, s)"/>
       <el-dialog v-model="tddy.dlg" title="费用清单" width="960px" top="4vh">

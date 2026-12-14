@@ -381,8 +381,9 @@
                 <el-button type="primary" size="small" :loading="mq[t.key].busy" @click="mainQuery(t.key, 1)">查询</el-button>
               </wb-dsf-tip>
             </el-form>
-            <el-table :data="mq[t.key].rows" size="small" border :height="tH(300)" style="margin-top:4px">
-              <el-table-column v-for="c in t.main.cols" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+                                  <wb-cols-panel v-if="!legacyOn()" :k="'tax|' + t.key + '#0'" :all="t.main.cols"></wb-cols-panel>
+<el-table v-if="!legSwap('tax|' + t.key, 0)" :data="mq[t.key].rows" size="small" border :height="tH(300)" style="margin-top:4px">
+              <el-table-column v-for="c in colShow('tax|' + t.key + '#0', t.main.cols)" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -390,7 +391,9 @@
                   </div>
                 </template>
               </el-table-column>
-            </el-table>
+            </el-table>                      
+                      <wb-legacy-table v-if="legSwap('tax|' + t.key, 0)" :face="'tax|' + t.key" :ti="0" :rows="mq[t.key].rows" :height="tH(300)"></wb-legacy-table>
+
             <wb-pager :page="mq[t.key].page" :page-size="mq[t.key].pageSize" :total="mq[t.key].total"
               hint="旧主网格 ds 默认 10 行/页同形; 无排序=旧 doQuery 未设 order 同形" @change="(p, s) => mainQuery(t.key, p, s)"/>
           </template>

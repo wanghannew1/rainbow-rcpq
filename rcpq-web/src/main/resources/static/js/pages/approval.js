@@ -432,9 +432,13 @@
             <h4>{{ p.g.t }}</h4>
             <el-table :data="st.grids[k][p.idx].rows" size="small" border :height="tH(340)" highlight-current-row
                       @current-change="r=>pickG(k, r, p.gi, p.idx)">
-              <el-table-column v-for="c in p.g.cols" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+              <!-- 单397: 仿旧列序=colOrder(冻结旧列序∩GRIDS 可用)·表头 qcolZh 旧列名 verbatim -->
+              <el-table-column v-for="c in colOrder('approval|' + k, p.idx, p.g.cols)" :key="c" :prop="c" :label="qcolZh('approval|' + k, c)" min-width="90"/>
             </el-table>
             <wb-pager :page="st.grids[k][p.idx].page" :page-size="st.grids[k][p.idx].pageSize" :total="st.grids[k][p.idx].total" @change="(p2, s2) => loadG(k, p2, s2, p.idx)"/>
+            <!-- 单397 双模式字段面板(分键 approval|<tab>#<idx>) -->
+            <wb-cols-panel v-if="!legacyOn()" :k="'approval|' + k + '#' + p.idx" :all="p.g.cols"></wb-cols-panel>
+            <wb-cols-panel v-if="legacyOn()" :k="'approval|' + k + '#' + p.idx" :all="p.g.cols" :legacy="true"></wb-cols-panel>
             <el-form inline size="small" v-if="!cfg.readOnly" style="margin-top:6px" @submit.prevent>
               <el-form-item v-for="c in p.g.cols" :key="c" :label="zh(c)">
                 <el-input v-model="st.grids[k][p.idx].form[c]" style="width:110px"/>

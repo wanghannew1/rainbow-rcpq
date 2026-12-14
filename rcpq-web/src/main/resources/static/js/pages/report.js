@@ -179,9 +179,10 @@
             </wb-dsf-tip>
           </el-form>
           <h4>合同(TC90)</h4>
-          <el-table :data="st.tc90" size="small" border max-height="280" highlight-current-row
+                              <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#1'" :all="['atc900','aac003','aac002','atc90a','atb930','aae100']"></wb-cols-panel>
+<el-table v-if="!legSwap('report|' + K.key, 1)" :data="st.tc90" size="small" border max-height="280" highlight-current-row
                     @current-change="r=>st.tc90sel=r">
-            <el-table-column v-for="c in ['atc900','aac003','aac002','atc90a','atb930','aae100']" :key="c" :prop="c" min-width="90">
+            <el-table-column v-for="c in colShow('report|' + K.key + '#1', ['atc900','aac003','aac002','atc90a','atb930','aae100'])" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -189,11 +190,14 @@
                 </div>
               </template>
             </el-table-column>
-          </el-table>
+          </el-table>                    
+                    <wb-legacy-table v-if="legSwap('report|' + K.key, 1)" :face="'report|' + K.key" :ti="1" :rows="st.tc90" :height="280"></wb-legacy-table>
+
           <wb-pager :page="st.tc90page" :page-size="st.tc90size" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
-          <el-table :data="st.grids[K.key].rows" size="small" border :height="tH(400)">
-            <el-table-column v-for="c in ['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8']" :key="c" :prop="c" min-width="90">
+                              <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8']"></wb-cols-panel>
+<el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)">
+            <el-table-column v-for="c in colShow('report|' + K.key + '#0', ['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8'])" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -201,7 +205,9 @@
                 </div>
               </template>
             </el-table-column>
-          </el-table>
+          </el-table>                    
+                    <wb-legacy-table v-if="legSwap('report|' + K.key, 0)" :face="'report|' + K.key" :ti="0" :rows="st.grids[K.key].rows" :height="tH(400)"></wb-legacy-table>
+
           <wb-pager :page="st.grids[K.key].page" :page-size="st.grids[K.key].pageSize" :total="st.grids[K.key].total" @change="(p, s) => loadGrid(K.key, p, s)"/>
           <pre class="log" v-if="st.log">{{ st.log }}</pre>
         </el-tab-pane>

@@ -249,15 +249,18 @@
           <el-button type="success" size="small" @click="tdlaExportPl">银行批量报盘</el-button>
         </wb-dsf-tip>
       </div>
-      <el-table :data="tdla.rows" size="small" border :height="tH(380)" v-loading="tdla.busy"
+                      <wb-cols-panel v-if="!legacyOn()" :k="'tdla|' + '#0'" :all="['atb931','atc931','atc8g7','atc937','atc8m4','atc8m5','bbb002','atc8m1','atc8m2','aaa031','aae019','aae036','atc8m3','aae219','aae236']"></wb-cols-panel>
+<el-table v-if="!legSwap('tdla|', 0)" :data="tdla.rows" size="small" border :height="tH(380)" v-loading="tdla.busy"
         @selection-change="r => tdla.sel = r">
         <el-table-column type="selection" width="36"/>
         <el-table-column type="index" width="46" label="#"/>
-        <el-table-column v-for="c in COLS" :key="c.c" :prop="c.c" :width="c.w"
+        <el-table-column v-for="c in colObjs('tdla|' + '#0', COLS)" :key="c.c" :prop="c.c" :width="c.w"
           :label="zhLabel(c.c)">
           <template v-if="c.zh" #default="{ row }">{{ zhOf(c.zh, row[c.c]) }}</template>
         </el-table-column>
-      </el-table>
+      </el-table>                
+                <wb-legacy-table v-if="legSwap('tdla|', 0)" :face="'tdla|'" :ti="0" :rows="tdla.rows" :height="tH(380)" :busy="tdla.busy"></wb-legacy-table>
+
       <wb-pager :page="tdla.page" :page-size="tdla.pageSize" :total="tdla.total"
         @change="(p, s) => tdlaLoad(p, s)"/>
       <div style="margin:10px 0 4px">

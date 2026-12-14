@@ -387,8 +387,9 @@
               <el-button type="primary" :loading="st.tdab.busy" @click="loadTdab()">查询</el-button>
             </wb-dsf-tip>
           </el-form>
-          <el-table :data="st.tdab.rows" size="small" border :height="tH(340)" highlight-current-row>
-            <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90">
+                              <wb-cols-panel v-if="!legacyOn()" :k="'unitagr|tdab' + '#0'" :all="['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100']"></wb-cols-panel>
+<el-table v-if="!legSwap('unitagr|tdab', 0)" :data="st.tdab.rows" size="small" border :height="tH(340)" highlight-current-row>
+            <el-table-column v-for="c in colShow('unitagr|tdab' + '#0', ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :prop="c" :label="zh(c)" min-width="90">
               <template #default="{row}">
                 <span @click="openDet(row)" style="cursor:pointer">{{ row[c] }}</span>
               </template>
@@ -405,7 +406,9 @@
                 </wb-dsf-tip>
               </template>
             </el-table-column>
-          </el-table>
+          </el-table>                    
+                    <wb-legacy-table v-if="legSwap('unitagr|tdab', 0)" :face="'unitagr|tdab'" :ti="0" :rows="st.tdab.rows" :height="tH(340)"></wb-legacy-table>
+
             <wb-pager :page="st.tdab.page" :page-size="st.tdab.pageSize" :total="st.tdab.total" @change="(p, s) => loadTdab(p, s)"/>
           <el-dialog title="续签申请 (xq)" v-model="st.tdab.xq.open" width="640px">
             <el-form inline size="small" @submit.prevent>

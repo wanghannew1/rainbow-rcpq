@@ -1627,9 +1627,10 @@
             </el-dropdown>
           </wb-dsf-tip>
         </el-form>
-        <el-table :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>{tddb.sel=r; tddbCheckSel(r);}">
+                          <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddb' + '#0'" :all="['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']"></wb-cols-panel>
+<el-table v-if="!legSwap('salary|tddb', 0)" :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>{tddb.sel=r; tddbCheckSel(r);}">
           <!-- I025 P13: 行点击带出(旧 doCheckSelect onAfterSelect :30-31)·视图行自带 atb90aa/atb90ae(P12) -->
-          <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']" :key="c" :prop="c" min-width="90">
+          <el-table-column v-for="c in colShow('salary|tddb' + '#0', ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -1637,7 +1638,9 @@
                 </div>
               </template>
             </el-table-column>
-        </el-table>
+        </el-table>                  
+                  <wb-legacy-table v-if="legSwap('salary|tddb', 0)" :face="'salary|tddb'" :ti="0" :rows="tddb.rows" :height="tH(340)"></wb-legacy-table>
+
         <wb-pager :page="tddb.page" :page-size="tddb.pageSize" :total="tddb.total" @change="(p, s) => tddbLoad(p, s)"/>
         <el-button style="margin-top:6px" :disabled="!tddb.sel" @click="tddbDlg">工资名册</el-button>
         <pre class="log" v-if="tddb.log">{{ tddb.log }}</pre>
@@ -1720,9 +1723,10 @@
           </wb-dsf-tip>
         </el-form>
         <pre class="log" v-if="tdix.log">{{ tdix.log }}</pre>
-        <el-table :data="tdix.rows" size="small" border :height="tH(340)">
+                          <wb-cols-panel v-if="!legacyOn()" :k="'salary|tdix' + '#0'" :all="['aab004','aac003','aac002','dbegin','dend','pjgz','gzze','gzys']"></wb-cols-panel>
+<el-table v-if="!legSwap('salary|tdix', 0)" :data="tdix.rows" size="small" border :height="tH(340)">
           <!-- I064 P7: aab004 单位名称列补挂(TC93_PJGZ 在册) -->
-          <el-table-column v-for="c in ['aab004','aac003','aac002','dbegin','dend','pjgz','gzze','gzys']" :key="c" :prop="c" min-width="90">
+          <el-table-column v-for="c in colShow('salary|tdix' + '#0', ['aab004','aac003','aac002','dbegin','dend','pjgz','gzze','gzys'])" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -1730,7 +1734,9 @@
                 </div>
               </template>
             </el-table-column>
-        </el-table>
+        </el-table>                  
+                  <wb-legacy-table v-if="legSwap('salary|tdix', 0)" :face="'salary|tdix'" :ti="0" :rows="tdix.rows" :height="tH(340)"></wb-legacy-table>
+
         <wb-pager :page="tdix.page" :page-size="tdix.pageSize" :total="tdix.total" @change="(p, s) => tdixLoad(p, s)"/>
       </el-tab-pane>
 
@@ -1772,8 +1778,9 @@
           </wb-dsf-tip>
         </el-form>
         <pre class="log" v-if="tddx.log">{{ tddx.log }}</pre>
-        <el-table :data="tddx.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="tddxPick">
-          <el-table-column v-for="c in TD04COLS" :key="c" :prop="c" min-width="90">
+                          <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddx' + '#0'" :all="['atc900','aac003','aac002','atd041','atd045','atd046','atd042','atd043','atd044','aae002']"></wb-cols-panel>
+<el-table v-if="!legSwap('salary|tddx', 0)" :data="tddx.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="tddxPick">
+          <el-table-column v-for="c in colShow('salary|tddx' + '#0', TD04COLS)" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -1781,7 +1788,9 @@
                 </div>
               </template>
             </el-table-column>
-        </el-table>
+        </el-table>                  
+                  <wb-legacy-table v-if="legSwap('salary|tddx', 0)" :face="'salary|tddx'" :ti="0" :rows="tddx.rows" :height="tH(340)"></wb-legacy-table>
+
         <wb-pager :page="tddx.page" :page-size="tddx.pageSize" :total="tddx.total" @change="(p, s) => tddxLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px" @submit.prevent>
           <el-form-item v-for="c in TD04COLS" :key="c" :label="zh(c)"><el-input v-model="tddx.form[c]" style="width:100px"/></el-form-item>
@@ -1844,9 +1853,10 @@
             <el-button @click="tddaeReset">重置</el-button>
           </wb-dsf-tip>
         </el-form>
-        <el-table :data="tddae.rows" size="small" border :height="tH(340)" @selection-change="r => tddae.sel = r">
+                          <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddae' + '#0'" :all="['atb931','atc931','atc8g7','atc937','bbb002','atc8m1','atc8m2','isempty','aaa031','atc8m3','aae119','aae136']"></wb-cols-panel>
+<el-table v-if="!legSwap('salary|tddae', 0)" :data="tddae.rows" size="small" border :height="tH(340)" @selection-change="r => tddae.sel = r">
           <el-table-column type="selection" width="42"/>
-          <el-table-column v-for="c in TDDAECOLS" :key="c" :prop="c" min-width="90">
+          <el-table-column v-for="c in colShow('salary|tddae' + '#0', TDDAECOLS)" :key="c" :prop="c" min-width="90">
             <template #header>
               <div style="line-height:1.15;padding:1px 0">
                 <div>{{ zh(c) }}</div>
@@ -1855,7 +1865,9 @@
             </template>
             <template v-if="c === 'atc8m3'" #default="{ row }">{{ ATC8M3ZH[row.atc8m3] ?? row.atc8m3 }}</template>
           </el-table-column>
-        </el-table>
+        </el-table>                  
+                  <wb-legacy-table v-if="legSwap('salary|tddae', 0)" :face="'salary|tddae'" :ti="0" :rows="tddae.rows" :height="tH(340)"></wb-legacy-table>
+
         <wb-pager :page="tddae.page" :page-size="tddae.pageSize" :total="tddae.total" @change="(p, s) => tddaeLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px" @submit.prevent>
           <el-form-item label="工资发放年月"><el-input v-model="tddae.atc8g7" style="width:90px" placeholder="yyyyMM"/></el-form-item>

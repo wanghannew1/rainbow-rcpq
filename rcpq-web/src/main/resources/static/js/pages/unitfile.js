@@ -614,9 +614,12 @@
           </el-form>
           <el-tabs v-model="st.azad.tab" :before-leave="azadGate" @tab-change="azadTab">
             <el-tab-pane label="结果列表" name="1">
-          <el-table :data="st.azad.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="azadSel">
-            <el-table-column v-for="c in ['aab001','aab004','aab019','aab013','aae004','aae005','aae006','aab301']" :key="c" :prop="c" :label="zh(c)" min-width="100"/>
-          </el-table>
+                              <wb-cols-panel v-if="!legacyOn()" :k="'unitfile|azad/i0' + '#0'" :all="['aab001','aab004','aab019','aab013','aae004','aae005','aae006','aab301']"></wb-cols-panel>
+<el-table v-if="!legSwap('unitfile|azad/i0', 0)" :data="st.azad.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="azadSel">
+            <el-table-column v-for="c in colShow('unitfile|azad/i0' + '#0', ['aab001','aab004','aab019','aab013','aae004','aae005','aae006','aab301'])" :key="c" :prop="c" :label="zh(c)" min-width="100"/>
+          </el-table>                    
+                    <wb-legacy-table v-if="legSwap('unitfile|azad/i0', 0)" :face="'unitfile|azad/i0'" :ti="0" :rows="st.azad.rows" :height="tH(340)"></wb-legacy-table>
+
             <wb-pager :page="st.azad.page" :page-size="st.azad.pageSize" :total="st.azad.total" @change="(p, s) => loadAzad(p, s)"/>
             </el-tab-pane>
             <el-tab-pane label="变更历史" name="2">

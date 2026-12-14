@@ -4,7 +4,7 @@
    两小件自 bl/lx 块随迁(弹窗引用), 处理器 verbatim(work/ddcp_menu/split388.py)。
    深链接 ?tab=matters&sub=na 型。页签序=旧树 i 组在前 n 组在后(388 形变申报)。 */
 (() => {
-  const { reactive, onMounted } = Vue;
+  const { reactive, onMounted, onUnmounted } = Vue;
   const { api } = WB;
   const { ElMessage } = ElementPlus;
 
@@ -124,9 +124,10 @@
       // 字段可配置(用户口径'员工信息查询缺太多字段'): 行数据本就全字段(SELECT *), 只裁显示面
       if (g.rows.length) g.allCols = Object.keys(g.rows[0]);
       g.filterable = (r.cols && r.cols.length ? r.cols : g.allCols); // 元数据白名单(响应 cols)
-      let saved = [];
-      try { saved = JSON.parse(localStorage.getItem("wb.qcols." + k) || "null") || []; } catch (e) { saved = []; }
-      g.show = Array.isArray(saved) && saved.length ? saved.filter(c => g.allCols.includes(c)) : defCols(t, g); // 303: 有 cols 页签默认=旧网格列序 verbatim
+      // 单397 双模式(案B 分模式记忆): 分键 wb.qcols.<k>/wb.qcols.legacy.<k> 互不覆盖;
+      // 仿旧预设=WB.LAYOUT 冻结旧列序(供数硬门过对面)∩可用列, 未冻结面回落 defCols(TABS cols→前12)如实申报
+      const lg397 = WB.layoutState.mode === "legacy";
+      g.show = WB.layoutKit.savedShow(k, g.allCols, lg397, lg397 ? legacyCols(k, g) : defCols(t, g));
       if (!g.show.length && g.allCols.length) g.show = defCols(t, g);
       g.busy = false;
     }).catch(e => { ElMessage.error(e.message); g.busy = false; });
@@ -161,10 +162,31 @@
     const cols = expCols(k);
     api.csvDownload(g.rows, cols, cols.map(c => WB.zh(c)));
   }
-  // 字段配置: 勾选即存 localStorage(wb.qcols.<页签>), 下次进入保持
-  function saveCols(k) { localStorage.setItem("wb.qcols." + k, JSON.stringify(st.grids[k].show)); }
+  // 字段配置: 勾选即存 localStorage(wb.qcols.<页签>; 单397 仿旧模式=wb.qcols.legacy.<页签> 分模式记忆), 下次进入保持
+  function saveCols(k) { localStorage.setItem(WB.layoutKit.qkey(k, WB.layoutState.mode === "legacy"), JSON.stringify(st.grids[k].show)); }
   function pickAll(k) { const g = st.grids[k]; g.show = [...g.allCols]; saveCols(k); }
-  function pickDef(k) { const g = st.grids[k]; g.show = defCols(TABS.find(x => x.key === k), g); saveCols(k); }
+  function pickDef(k) { // 恢复默认=复位本模式预设(仿旧=冻结旧列序·未冻结面回落 defCols)
+    const lg = WB.layoutState.mode === "legacy";
+    const g = st.grids[k];
+    g.show = lg ? legacyCols(k, g) : defCols(TABS.find(x => x.key === k), g); saveCols(k); }
+  // 单397 仿旧模式列预设: WB.LAYOUT 冻结旧列序∩可用列; 未冻结面回落 TABS cols(303 族)→前 12
+  function legacyCols(k, g) {
+    const p = WB.layoutKit.preset(k, g.allCols);
+    if (p) return p;
+    const t = TABS.find(x => x.key === k);
+    const c = (t.cols || []).filter(x => g.allCols.includes(x));
+    return c.length ? c : g.allCols.slice(0, 12);
+  }
+  // 模式切换即时重算已载网格列(不重发查询·绕必录门/必选门); setup 内 hook(onUnmounted 注销)
+  function relayout397() {
+    for (const t of TABS) {
+      const g = st.grids[t.key];
+      if (g && g.allCols && g.allCols.length) {
+        const lg = WB.layoutState.mode === "legacy";
+        g.show = WB.layoutKit.savedShow(t.key, g.allCols, lg, lg ? legacyCols(t.key, g) : defCols(t, g));
+      }
+    }
+  }
   // 高级组合条件: 行间 且/或, 与快捷条件同时生效(且关系外层)
   function advAdd(k) { st.grids[k].adv.rows.push({ c: "", o: "eq", v: "" }); }
   function advDel(k, i) { st.grids[k].adv.rows.splice(i, 1); }
@@ -693,8 +715,9 @@
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
-                  <div>{{ zh(c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
-                  <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+                  <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
+                  <!-- 单397: 仿旧表头=旧列名 verbatim(qcolZh), 码副行仅新模式 -->
+                  <div v-if="!legacyOn() && zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
                 </div>
               </template>
             </el-table-column>
@@ -1292,6 +1315,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
+      onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
       return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
     },
   };

@@ -13,6 +13,8 @@
 <script src="/js/components.js"></script>
 <script src="/js/field-zh.js"></script>
 <script src="/js/legacy-menu.js"></script> <!-- 单391 仿旧模式数据(150 叶·gen391.py 生成) -->
+<script src="/js/legacy-layout.js"></script> <!-- 单397 仿旧列预设(65 冻结对·gen397.py 生成·供数硬门台账) -->
+<script src="/js/face-cols.js"></script> <!-- 单397 静态面字段面板列注册表(gen397.py 生成·探针/查账用) -->
 <script src="/js/pages/calc.js"></script>
 <script src="/js/pages/hire.js"></script>
 <script src="/js/pages/imports.js"></script>
@@ -100,11 +102,21 @@
     <el-container>
       <el-header style="background:#fff;border-bottom:1px solid #e4e7ed;display:flex;align-items:center;justify-content:space-between">
         <b style="font-size:15px">{{ (menu.flatMap(g => g.items).find(i => i.key === tab) || {}).label || legacyCurrent || '' }}</b>
-        <span style="font-size:13px;color:#606266">经办人
-          <el-select v-model="store.oper" value-key="aae011" size="small" style="width:220px">
-            <el-option v-for="o in store.opers" :key="o.aae011" :value="o"
-                       :label="o.aae011 + ' ' + (o.aae019 || '')"/>
-          </el-select>
+        <span style="display:flex;align-items:center;gap:18px">
+          <!-- 单397 主区布局双模式(案B 分模式记忆): 新版=现行列集·仿旧=WB.LAYOUT 冻结旧列集列序
+               (供数硬门过对面; 未冻结面仿旧=维持新版呈现如实申报)。自定义列分模式记忆互不覆盖。 -->
+          <span style="font-size:13px;color:#606266">主区布局
+            <el-radio-group :model-value="layoutMode" size="small" @update:model-value="setLayout">
+              <el-radio-button value="new">新版</el-radio-button>
+              <el-radio-button value="legacy">仿旧</el-radio-button>
+            </el-radio-group>
+          </span>
+          <span style="font-size:13px;color:#606266">经办人
+            <el-select v-model="store.oper" value-key="aae011" size="small" style="width:220px">
+              <el-option v-for="o in store.opers" :key="o.aae011" :value="o"
+                         :label="o.aae011 + ' ' + (o.aae019 || '')"/>
+            </el-select>
+          </span>
         </span>
       </el-header>
       <el-main><component :is="current"/></el-main>
@@ -175,6 +187,10 @@
       // 切换只重渲染 aside 菜单层(v-if 两块互斥)·主区 <component :is> 不动=当前页零丢失。 ──
       const menuMode = ref(localStorage.getItem("rcpq_menu_mode") === "legacy" ? "legacy" : "simple");
       watch(menuMode, m => localStorage.setItem("rcpq_menu_mode", m)); // 偏好持久(F5/重开保持)
+      // ── 单397 主区布局双模式: 状态机在 components.js(WB.layoutState·setLayout 持久+fire hooks),
+      //    此处只做 reactive 镜像供 header radio(键 rcpq_layout_mode·默认 new·非法值回落)。 ──
+      const layoutMode = computed(() => WB.layoutState.mode);
+      const setLayout = WB.setLayout;
       const legacyTree = WB.legacyMenu.tree();
       const legacyCurrent = ref("");
       const azaaLive = computed(() => WB.legacyMenu.azaaOn()); // reactive 镜像(WB.azaaState=unitfile st.az)→azaaOn 复活联动
@@ -191,18 +207,29 @@
         tab.value = t.tab; // 重挂载页组件→其 onMountedAll 读 sub=精确页签(389 守卫族已就位)
       }
       onMounted(() => WB.api.loadOpers());
-      return { tab, current, menu: MENU, store, menuMode, legacyTree, legacyCurrent, azaaLive, legacyTip, legacyGo };
+      return { tab, current, menu: MENU, store, menuMode, layoutMode, setLayout, legacyTree, legacyCurrent, azaaLive, legacyTip, legacyGo };
     },
   });
   app.use(ElementPlus, { locale: ElementPlusLocaleZhCn }); // 中文文案(分页 总共/条/页/前往, 弹窗 确定/取消)
   app.component("wb-contract-pick", WB.ui.contractPick);
   app.component("wb-dsf-tip", WB.ui.dsfTip);
   app.component("wb-pager", WB.ui.pager);
+  app.component("wb-cols-panel", WB.ui.colsPanel); // 单397 静态面字段面板(两模式分键)
+  app.component("wb-legacy-table", WB.ui.legacyTable); // 单397 仿旧网格(冻结旧列集列序)
   // 全局表格高度: 主工作表充满视口(t=视口高-页头筛选开销 pad), 随窗口缩放; 模板直接 tH(330)
   const vh = ref(window.innerHeight);
   window.addEventListener("resize", () => { vh.value = window.innerHeight; });
   app.config.globalProperties.tH = (pad) => Math.max(280, (vh.value || window.innerHeight) - (pad || 330));
   app.config.globalProperties.zh = WB.zh; // 单388 裸列码普查: 页面模板 zh(col) 直用(field-zh.js 自带列名兜底)
+  // 单397 模板助手: qcolZh(仿旧表头=旧列名 verbatim)·colOn(新模式列开关·面板登记驱动)·legacyOn(仿旧?)
+  // ·colShow/colObjs(v-for 列数组过滤)·colOrder(approval GRIDS 面仿旧列序)·legSwap(仿旧换表守卫)
+  app.config.globalProperties.qcolZh = (k, c) => WB.layoutKit.showZh(k, c);
+  app.config.globalProperties.colOn = (k, c) => WB.colsOn(k, c);
+  app.config.globalProperties.legacyOn = () => WB.layoutState.mode === "legacy";
+  app.config.globalProperties.colShow = WB.colsShow;
+  app.config.globalProperties.colObjs = WB.colsObjs;
+  app.config.globalProperties.colOrder = WB.colsOrder;
+  app.config.globalProperties.legSwap = (f, t) => WB.layoutKit.legSwap(f, t);;
   app.mount("#app");
 })();
 </script>

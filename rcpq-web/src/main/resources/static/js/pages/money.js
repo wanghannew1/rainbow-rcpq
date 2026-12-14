@@ -458,18 +458,21 @@
           </wb-dsf-tip>
         </el-form-item>
       </el-form>
-      <el-table :data="arrivals" size="small" border :height="tH(300)" @selection-change="onArrivalSel" v-loading="aq.busy">
+                      <wb-cols-panel v-if="!legacyOn()" :k="'money|' + '#1'" :all="['atb970','aab004','atb931','atb971','atb972','atb973']"></wb-cols-panel>
+<el-table v-if="!legSwap('money|', 1)" :data="arrivals" size="small" border :height="tH(300)" @selection-change="onArrivalSel" v-loading="aq.busy">
         <el-table-column type="selection" width="42"/>
-        <el-table-column prop="atb970" label="到账号" width="90"/>
+        <el-table-column v-if="colOn('money|' + '#1', 'atb970')" prop="atb970" label="到账号" width="90"/>
         <el-table-column label="日期" width="100">
           <template #default="{ row }">{{ api.fmtD(row.atb974) }}</template>
         </el-table-column>
-        <el-table-column prop="aab004" label="单位" min-width="180" show-overflow-tooltip/>
-        <el-table-column prop="atb931" label="结算单元" min-width="160" show-overflow-tooltip/>
-        <el-table-column prop="atb971" label="单位缴" width="90"/>
-        <el-table-column prop="atb972" label="个人缴" width="90"/>
-        <el-table-column prop="atb973" label="合计" width="90"/>
-      </el-table>
+        <el-table-column v-if="colOn('money|' + '#1', 'aab004')" prop="aab004" label="单位" min-width="180" show-overflow-tooltip/>
+        <el-table-column v-if="colOn('money|' + '#1', 'atb931')" prop="atb931" label="结算单元" min-width="160" show-overflow-tooltip/>
+        <el-table-column v-if="colOn('money|' + '#1', 'atb971')" prop="atb971" label="单位缴" width="90"/>
+        <el-table-column v-if="colOn('money|' + '#1', 'atb972')" prop="atb972" label="个人缴" width="90"/>
+        <el-table-column v-if="colOn('money|' + '#1', 'atb973')" prop="atb973" label="合计" width="90"/>
+      </el-table>                
+                <wb-legacy-table v-if="legSwap('money|', 1)" :face="'money|'" :ti="1" :rows="arrivals" :height="tH(300)" :busy="aq.busy"></wb-legacy-table>
+
       <wb-pager :page="aq.page" :page-size="aq.pageSize" :total="aq.total" @change="(p, s) => arrLoad(p, s)"/>
       <h4>最近发票 (TB99 前 50)
         <wb-dsf-tip menu="收款(到账核销)" page="td/l/b 发票管理" area="已开发票列表" btn="删除"
@@ -477,14 +480,17 @@
           <el-button size="small" type="danger" plain style="margin-left:8px" @click="invoiceDelete">删除</el-button>
         </wb-dsf-tip>
       </h4>
-      <el-table :data="invoices" size="small" border :height="tH(430)" @selection-change="onInvoiceSel">
+                      <wb-cols-panel v-if="!legacyOn()" :k="'money|' + '#0'" :all="['atb990','atb99y','atb994','aab004','atb993']"></wb-cols-panel>
+<el-table v-if="!legSwap('money|', 0)" :data="invoices" size="small" border :height="tH(430)" @selection-change="onInvoiceSel">
         <el-table-column type="selection" width="36"/>
-        <el-table-column prop="atb990" label="发票号" width="90"/>
-        <el-table-column prop="atb99y" label="抬头" min-width="200" show-overflow-tooltip/>
-        <el-table-column prop="atb994" label="金额" width="100"/>
-        <el-table-column prop="aab004" label="单位" min-width="180" show-overflow-tooltip/>
-        <el-table-column prop="atb993" label="项目串" min-width="160" show-overflow-tooltip/>
-      </el-table>
+        <el-table-column v-if="colOn('money|' + '#0', 'atb990')" prop="atb990" label="发票号" width="90"/>
+        <el-table-column v-if="colOn('money|' + '#0', 'atb99y')" prop="atb99y" label="抬头" min-width="200" show-overflow-tooltip/>
+        <el-table-column v-if="colOn('money|' + '#0', 'atb994')" prop="atb994" label="金额" width="100"/>
+        <el-table-column v-if="colOn('money|' + '#0', 'aab004')" prop="aab004" label="单位" min-width="180" show-overflow-tooltip/>
+        <el-table-column v-if="colOn('money|' + '#0', 'atb993')" prop="atb993" label="项目串" min-width="160" show-overflow-tooltip/>
+      </el-table>                
+                <wb-legacy-table v-if="legSwap('money|', 0)" :face="'money|'" :ti="0" :rows="invoices" :height="tH(430)"></wb-legacy-table>
+
     </div>`,
     setup() {
       onMounted(() => { loadLists(); loadClaim(); });
