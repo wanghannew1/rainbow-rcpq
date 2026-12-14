@@ -82,6 +82,26 @@ DbColsUserUnit.java、DumpSeed/Cred 等·含 .class 编译产物 gitignore 不�
   v7_rerun.log（v6/v7 迁移族 10）、tc90_list_fix.sql
 - **历史快照（类 6·只进不出）**：backup_tidy_20261210/
 
+> **勘①（2026-12-14·用户直令两批·回执 20261214-386）**：上列类 5 全部 **31 件 20.5G**
+> （chunks_all.sql＋chunks/ 9＋seed_tj0a1~f1 6＋v6_drop＋v6v2_apply.log＋v6/v7 迁移族 10＋
+> tc90_list_fix.sql＝第一批 27 件 18.4G；rainbow_rcpq_snap_247/snap249_pre/snap249_post
+> 3 dump＋reader_corpus.txt＝第二批 4 件 2.1G）已按用户指令归档至 D 盘快照
+> `/mnt/d/gtx4060ti16g/SQL中间产物_20261214`（＝work/ 2026-11-10 15:50 时点全量快照，
+> 2026-12-14 归位更名）后从本仓 work/ 删除——**类 5 顶层现零在册**，"候专批归
+> work/seed/"事项随之消账（D 盘快照即归位终点）。第一批依据＝与快照同名+同大小+
+> 同 mtime+md5 双侧 27/27 一致（快照原生即含）；第二批系 12-08 新产物、快照原生没有，
+> 走 cp -p 复制补齐→md5 双侧核验 4/4→删除。本批删除为 329 零删除铁律之**用户明令
+> 例外**（rm 禁的立制者本人下令＋先归档后删＋三证留痕），非挪动制通道。证据链：
+> `work/删除档案_20261214_27件D盘同源.txt`、`work/删除档案_20261214_4件快照与语料.txt`
+> （含双侧 md5 四元组）、`work/arch4_20261214_run1.log`（脚本 `work/arch4_20261214.sh`）、
+> D 盘 `文档_20261214/README_存档说明.md`（快照说明+复原路径）。迁移正身不受影响：
+> git 内 `rcpq-web/src/main/resources/db/` V1–V21 与部署活件 V5/V7 原封未动。
+> 类 6 与句柄/盘档两类本两批零触碰。勘后 work/ 顶层实存：句柄（appNN.log 现役代、
+> b1_worklist.json）、批盘档 ddcp*（较 12-10 实拍已增多）、类 6 backup_tidy_20261210/、
+> 本勘两份删除档案＋arch4 脚本与 run log＋存档说明副本＋cj_legacy_70/local.txt（未注类
+> 小件，候下批实拍注类）。〔附录 B 上半部类 4/类 1 行仍为 2026-12-10 实拍原文，未随勘①
+> 重写；句柄名单（app23/app24/sync.log/sync_daily.lock）系时点值，现势以现场为准。〕
+
 ## 附录 C：立制后首例自产物注类示范（回执 330 面）
 
 - docs/artifact-classification.md — 现役工具类（规范文本·git）
