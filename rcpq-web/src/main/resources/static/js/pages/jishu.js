@@ -50,7 +50,7 @@
           `&aaa020=${encodeURIComponent(rp.aaa020)}&line=${rp.line}`)) || [];
       }
       // 单409w3(27): 旧 jsid_export「导出基数申报名单」(tdcq_cont.jsp:110·四核对工作台活键同族
-      // tdcab:110/tdcac:113/tdch:11 connect): doExport 必录门「请校验必录项!」(tdcq_cont.js:222 半角)
+      // tdcab:110/tdcac:113/tdch:109 connect): doExport 必录门「请校验必录项!」(tdcq_cont.js:222 半角)
       // →PRC_<险种>缴费基数核对 3 参重算→名册导出。旧 hql 列域含 aaa001(sb)/aaa005(yb)/aaa004+abp 族
       // (gjj 省 14 列)=/wb/jishu/aa97 行集未含→未随迁列如实申报(296 族·xls→CSV 收敛);
       // 行域=工作台行集 client 筛 aae214_x in('1','3')(旧 WHERE 核心可复现部)。
