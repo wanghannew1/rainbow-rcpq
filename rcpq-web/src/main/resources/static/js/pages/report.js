@@ -1,7 +1,8 @@
 /* 异动申请工作台(员工异动/补退费管理族 8 标签, 桥单 20261201-077 B7-4):
    七险种报增/报减申请页(五险一金 tdca 社保增/tdcb 社保减/tdcaf 市医保减/tdcag 公积金减/
    tdcax 省医保增/tdcbe 省医保减/tdcbo 省工伤减)+参保异议查询(tdcan)。
-   通道(零新增后端): 生成名单=PKG_保险人员增减.PRC_五险种人员增减(flag 1 增/2 减,
+   通道(零新增后端): 生成名单=PKG_保险人员增减.PRC_五险种人员增减(flag 1 增/3 减——
+   旧 tdcb_cont.js:306/tdcaf:252/tdcag:252/tdcbe:255/tdcbo:255 第三参 '3' 逐字, 单405;
    bc63 后端 e2e 五险种全绿); 报增员工=PRC_四险种报增员工; 网格=QueryExecutor
    (tc90Store/tc9wStore_grid 显式 store 兜底)。
    需后端清单(随回执单列, 键渲染+tip): 三险种增减确认/过月/过月撤销 9 proc
@@ -25,17 +26,17 @@
   const KINDS = [
     { key: "a", label: "社保报增", page: "五险一金 tdca_cont", flag: "1", param: "aaa020",
       gen: "PRC_社保人员增减", emp: "PRC_社保报增员工" },
-    { key: "b", label: "社保报减", page: "五险一金 tdcb_cont", flag: "2", param: "aaa020",
+    { key: "b", label: "社保报减", page: "五险一金 tdcb_cont", flag: "3", param: "aaa020",
       gen: "PRC_社保人员增减", emp: null },
-    { key: "af", label: "市医保报减", page: "派遣市医保 tdcaf_cont", flag: "2", param: "aaa110",
+    { key: "af", label: "市医保报减", page: "派遣市医保 tdcaf_cont", flag: "3", param: "aaa110",
       gen: "PRC_市医保人员增减", emp: null },
-    { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "2", param: "aaa020",
+    { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "3", param: "aaa020",
       gen: "PRC_公积金人员增减", emp: null },
     { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1", param: "aaa110",
       gen: "PRC_省医保人员增减", emp: "PRC_省医保报增员工" },
-    { key: "be", label: "省医保报减", page: "基础版 tdcbe_cont", flag: "2", param: "aaa110",
+    { key: "be", label: "省医保报减", page: "基础版 tdcbe_cont", flag: "3", param: "aaa110",
       gen: "PRC_省医保人员增减", emp: null },
-    { key: "bo", label: "省工伤报减", page: "省工伤 tdcbo_cont", flag: "2", param: "aaa110",
+    { key: "bo", label: "省工伤报减", page: "省工伤 tdcbo_cont", flag: "3", param: "aaa110",
       gen: "PRC_省工伤人员增减", emp: null },
   ];
 

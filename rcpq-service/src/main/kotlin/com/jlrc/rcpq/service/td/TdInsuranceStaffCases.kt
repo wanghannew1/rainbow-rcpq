@@ -85,7 +85,7 @@ class TdInsuranceStaffCases(
             .firstOrNull()?.get("v")?.toString() ?: fallback
     }
 
-    /** 序列三元组 (baz001, baz002, atc9w0/atc9u0) */
+    /** 序列三元组 (baz001, baz002, 业务号 atc9w0/atc9u0/atb910)——返回序固定, 解构须按此序对号 (H03 课: comTc9w 曾按旧源位置序错解构=tb91 三键列串插) */
     private fun seq3(seq: String): Triple<Long, Long, Long> = Triple(
         jdbc.queryForObject("SELECT nextval('seq_sys_baz001')", Long::class.java),
         jdbc.queryForObject("SELECT nextval('seq_sys_baz002')", Long::class.java),
@@ -1740,7 +1740,8 @@ class TdInsuranceStaffCases(
             for (t in ids) {
                 val r9w = jdbc.queryForList("SELECT * FROM tc9w WHERE atc9w0=?::numeric", t.toLongOrNull()).firstOrNull()
                     ?: throw Se("生成社保异动信息出错，错误信息：ORA-01403: 未找到任何数据，请将错误信息发给维护工程师")
-                val (atb910, baz001, baz002) = seq3("seq_tb91_atb910")
+                // seq3 固定返回序 (baz001, baz002, 业务号)——tb91 腿第3元=atb910; 旧源 PACKAGE_BODY_PKG_人才派遣.sql:1399-1405 位置式三列一号域 (H03 修复: 原按 (atb910, baz001, baz002) 错序解构=三键列串插)
+                val (baz001, baz002, atb910) = seq3("seq_tb91_atb910")
                 // 源: V_ATB931 死选列(TB93 查无会抛=外层-1 面), ATB913 注释不填, UPDATE TC9W 注释不写
                 jdbc.queryForObject(
                     "SELECT atb931 FROM tb93 WHERE atb930=(SELECT atb930 FROM tc90 WHERE atc900=?::numeric)",
