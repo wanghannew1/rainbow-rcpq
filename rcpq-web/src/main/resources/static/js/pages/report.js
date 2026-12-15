@@ -31,13 +31,24 @@
     { key: "af", label: "市医保报减", page: "派遣市医保 tdcaf_cont", flag: "3", param: "aaa110",
       gen: "PRC_市医保人员增减", emp: null },
     { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "3", param: "aaa020",
-      gen: "PRC_公积金人员增减", emp: null },
+      gen: "PRC_公积金人员增减", emp: null, clr: true },
     { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1", param: "aaa110",
       gen: "PRC_省医保人员增减", emp: "PRC_省医保报增员工" },
+    // 单409w4 批1①: ay=旧 tdcad 员工市医保报增申请叶承载(md 22 ⑤#5【缺键·本账新立】候选 A
+    // 「KINDS 加市医保报增页签」)——gen=PRC_市医保人员增减 flag='1'(旧 doCreate tdcad_cont.js
+    // :373-418 第三参 "1" verbatim·成功 count 弹窗「报增名册生成成功,共生成N条…」→新=gen 族
+    // 通用「生成名单完成」toast 申报形变)+emp=PRC_市医保报增员工(旧 doGy tdcad_cont.js:57-100
+    // ·⑦ 注已移植 TdInsCybBzProc)。导出新参保/新增/续保三件=导出族随 B 候用户(本波不做)。
+    // PRM_AAA020 位置传参 quirk: 旧 doGy/doCreate 把 aaa100(12 位属地)传入 proc 第 4 位
+    // (=签名 PRM_AAA020); 体真用该参的只有 PRC_公积金报增员工(SUBSTR(,3,2)='99' 省/市分派
+    // audit_PKG_保险人员增减.sql:5620/:5660), PRC_市医保报增员工体不用(:4232-4386)——
+    // 新 emp(k) 统一传 aaa020=st.aaa020 同属 12 位值流, 市医保 handler 弃参=忠实。
+    { key: "ay", label: "市医保报增", page: "市医保报增 tdcad_cont", flag: "1", param: "aaa110",
+      gen: "PRC_市医保人员增减", emp: "PRC_市医保报增员工" },
     { key: "be", label: "省医保报减", page: "基础版 tdcbe_cont", flag: "3", param: "aaa110",
       gen: "PRC_省医保人员增减", emp: null },
     { key: "bo", label: "省工伤报减", page: "省工伤 tdcbo_cont", flag: "3", param: "aaa110",
-      gen: "PRC_省工伤人员增减", emp: null },
+      gen: "PRC_省工伤人员增减", emp: null, clr: true },
   ];
 
   const st = reactive({ tab: "a", aaa030: null, aae002: "", heads: [],
@@ -122,6 +133,29 @@
     yy.busy = false;
   }
 
+  // ── M 波清空/重置键(409w4·ag/bo/yy 五键位·仅 clr 页签渲染) ──
+  function clrGrid(k) { st.grids[k].rows = []; st.grids[k].page = 1; st.grids[k].total = 0; }
+  // 清空条件(旧 tdcag_cont.js:294-311 doReset·tdcbo_cont.js:297-313 doReset):
+  // form_1.reset()(ag form_1 仅年月域 aae002·jsp 亲读)+名单网格 reset+重绑(网格清空)
+  // +解禁置灰键族(新侧无置灰族=不搬申报)。bo 额外 doClearAa03Bz(:126 户头清空)→bo 清
+  // st.aaa030; ag doReset 无户头清=忠实不清。bare alert() quirk(tdcbo_cont.js:298)不搬
+  // (tdcae doGy 同族先例)。年月旧=form_1.reset 清空→新=恢复当前月(与加载默认同值·共享
+  // 条件域不清空防殃及他页签=承载形变申报)。
+  function clrCond(k) {
+    const d = new Date();
+    st.aae002 = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0");
+    if (k === "bo") st.aaa030 = null;
+    clrGrid(k);
+  }
+  // 重置(旧 tdcag_cont.js:105-109/tdcbo_cont.js:113-117 resetForm1):
+  // form_2 报增员工名册查询 store reset+addRow+form_2 rebind(grid_2 不动)——form_2 名册
+  // 查询域未随迁(403 账缺域)=新承载=合同(TC90)选择清空(报增员工键的条件态)·网格不动同旧。
+  function rstCond() { st.tc90sel = null; }
+  // yy 重置(旧 tdcan_cont.js:24-32 doResetSb: form_1.reset+tc9wStore_query reset+addRow
+  // +rebind+tab.selectChild(tab1) 回第一页签)——新 yy 无条件域(37 账② 缺域 5 候用户)
+  // →等义=回页 1 重查(条件清空不可达+回页签无对应=承载形变申报)。
+  function rstYy() { yyLoad(1); }
+
   async function loadAaa030() {
     try { st.heads = (await api.wb("/aaa030s")) || []; } catch (e) { st.heads = []; }
     try { st.districts = (await api.wb("/districts")) || []; } catch (e) { st.districts = []; }
@@ -178,6 +212,18 @@
               note="需后端: 增减确认/过月/过月撤销 3 proc 本险种缺(清单随回执); 批量修改/导入=旧端映射 Q 无独立后端">
               <el-button disabled>过月撤销/批量修改/导入</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.clr" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="查询" btn="清空条件"
+              :note="'东软 btn_reset→' + (K.key === 'bo' ? 'tdcbo_cont.jsp:92' : 'tdcag_cont.jsp:88')
+                + ' doReset: form_1.reset(年月)+名单网格清空' + (K.key === 'bo' ? '+doClearAa03Bz 户头清空' : '')
+                + '+解禁置灰键族(不搬); 新承载=年月恢复当前月' + (K.key === 'bo' ? '+户头清空' : '')
+                + '+名单网格清空回页 1'">
+              <el-button @click="clrCond(K.key)">清空条件</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.clr" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="重置"
+              :note="'东软 btn_reset1→' + (K.key === 'bo' ? 'tdcbo_cont.jsp:160' : 'tdcag_cont.jsp:156')
+                + ' resetForm1: form_2 报增员工名册查询 store reset+rebind(网格不动); 名册查询域未随迁(403 账缺域)→新承载=合同(TC90)选择清空·网格不动'">
+              <el-button @click="rstCond()">重置</el-button>
+            </wb-dsf-tip>
           </el-form>
           <h4>合同(TC90)</h4>
                               <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#1'" :all="['atc900','aac003','aac002','atc90a','atb930','aae100']"></wb-cols-panel>
@@ -219,6 +265,10 @@
               note="GET REQ-tdcan_cont-tc9wStore-Q (tc9wStore_grid) 只读">
               <el-button type="primary" :loading="yy.busy" @click="yyLoad()">查询</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›参保异议查询" page="五险一金 tdcan_cont" area="查询" btn="重置"
+              note="东软 jsid_reset_sb→tdcan_cont.jsp:83 doResetSb: form_1.reset+tc9wStore_query reset+rebind+tab.selectChild(tab1) 回第一页签; 新 yy 无条件域(37 账② 缺域 5 候用户)→等义=回页 1 重查">
+              <el-button @click="rstYy()">重置</el-button>
+            </wb-dsf-tip>
           </el-form>
           <el-table :data="yy.rows" size="small" border :height="tH(340)">
             <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9w2','atc9w8','aaa050']" :key="c" :prop="c" min-width="90">
@@ -237,7 +287,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, loadAaa030, api, zh: WB.zh };
+      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, loadAaa030, api, zh: WB.zh };
     },
   };
 })();

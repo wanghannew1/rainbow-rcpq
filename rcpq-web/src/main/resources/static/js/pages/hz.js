@@ -152,6 +152,30 @@
     } catch (e) { ElementPlus.ElMessage.error(e.message); }
   }
 
+  /* 409w4 批1①: 公积金报增员工键(旧 tdcae_cont.js:449-491 doGy verbatim 承载·md 20【缺键】
+     补齐)。⭐旧 page_init :57 connect 后 :58 btn_gy.domNode.style.display="none" 运行态隐藏
+     →照 409w1 P 件批量审批先例=可见可用实施+候认② 申报。
+     门1 勾选零行「请选择一条数据!」(:451-454)→门2 必录「请校验必录项!」(:455-458·旧
+     form_1.validate→新=户头/属地已选等效必录)→PRC_公积金报增员工 [atc900,aae002,aaa030,
+     aaa100→PRM_AAA020 位,aae011](:469-476)→成功 doQuery1()。
+     承载形变申报: ①旧 grid_2 selectType='single'(tdcae_cont.jsp:169)单行→新=勾选集
+     join(',')——过程体 PRM_ID 原生 REGEXP_SUBSTR 逗号拆分(audit_PKG_保险人员增减.sql
+     :5603-5605)同契约承载; ②旧 aae002=当前DB时间 yyyyMM(:466 覆写 :462 表单值)→新=工作台
+     所选年月 rp.ym(名册行所属月); ③成功=bare alert() 空弹窗 quirk 不搬(R287 先例)→新=
+     success toast; ④doQuery1 名单重查→新=loadRoster() 名册重查。 */
+  async function gyHf() {
+    const s = sel();
+    if (!s.length) { ElementPlus.ElMessage.warning("请选择一条数据!"); return; }
+    if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("请校验必录项!"); return; }
+    try {
+      await api.proc("PKG_保险人员增减.PRC_公积金报增员工", {
+        id: s.map(x => String(x.atc900)).join(","), aae002: rp.ym,
+        aaa030: String(rp.aaa030), aaa020: rp.aaa020, aae011: api.store.oper.aae011 });
+      ElementPlus.ElMessage.success("报增员工完成");
+      loadRoster();
+    } catch (e) { ElementPlus.ElMessage.error("报增员工失败: " + e.message); }
+  }
+
   async function loadBp() {
     if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("先选户头与参保属地"); return; }
     try {
@@ -389,6 +413,14 @@
         </wb-dsf-tip>
         <span class="kv">报增失败=局方反馈未通过, 登记异议后随回盘提交; 延续至下月=社保参保年月+1(与旧系统同: TC90 延续生效, TC9W 更新按旧报错)。</span>
       </div>
+      <div style="margin-bottom:6px" v-if="isHf()">
+        <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+          area="报增员工名册(grid_2 工具栏)" btn="公积金报增员工(doGy)"
+          note="东软 btn_gy→tdcae_cont.jsp:187(doGy :449-491): 勾选行 PRC_公积金报增员工[atc900,当前月,aaa030,aaa100,aae011]→重查名册; ⭐旧 page_init :58 运行态隐藏该键=409w1 P 件候认② 先例, 新=可见可用; 勾选集 join(',')=过程 PRM_ID 原生逗号拆分同契约(旧单选网格承载形变); 成功空 alert() quirk 不搬">
+          <el-button size="small" type="success" @click="gyHf">公积金报增员工(勾选)</el-button>
+        </wb-dsf-tip>
+        <span class="kv">勾选名册行后点键=按行 atc900 调 PRC_公积金报增员工(省/市分派由过程按属地 SUBSTR(,3,2) 判)。</span>
+      </div>
       <el-table :data="rows" size="small" border :height="tH(330)"
                 @selection-change="s => selRows = s">
         <el-table-column type="selection" width="36"/>
@@ -612,7 +644,7 @@
       return { rp, rows, heads, units, bpRows, bpLog, dlg, selRows, bjRows, bjLog,
         isMed, isHf, fileInput, pickFile, uploadBp, push, pushLocked,
         loadHeads, loadRoster, openOk, saveOk, confirmNo, nextMonth, pass, loadBp, check,
-        commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit };
+        commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit, gyHf };
     },
   };
 })();

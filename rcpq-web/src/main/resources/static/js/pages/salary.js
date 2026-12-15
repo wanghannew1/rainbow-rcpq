@@ -995,6 +995,10 @@
     } catch (e) { ElMessage.error(e.message); }
     tddb.busy = false;
   }
+  function tddbReset() { // 单409w4(M族·50 面): 旧 btn_reset(tddb_cont.jsp:114)→doReset(tddb_cont.js:90-94)=form_1.reset(十字段 aab004/aab00a/aab998/aab020/atb904/atb90y/atb90aa/atb90t/aab00e/atb931 jsp:29 form_1 亲读)+v_ab01_tb90_tb93Store_L reset+grid_1 重挂置空→新: q 十键清+rows/total 清+回页 1+选行清(grid 重挂置空忠实); form_2 年月/次数域(atc931/atc932/atc937 jsp:138)不动=旧 doReset 不触 form_2 忠实
+    for (const k of Object.keys(tddb.q)) tddb.q[k] = "";
+    tddb.rows = []; tddb.total = 0; tddb.page = 1; tddb.sel = null;
+  }
   // P13 选行带出(旧 :38-55 逐支同构)
   const _ymShift = (n) => { const d = new Date(); d.setMonth(d.getMonth() + n);
     return d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0"); };
@@ -2013,6 +2017,10 @@
             note="GET REQ-tddb_cont-tb90Store-Q (tb90)">
             <el-button type="primary" :loading="tddb.busy" @click="tddbLoad()">查询</el-button>
           </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_cont" area="查询条件" btn="重置"
+            note="旧 btn_reset(tddb_cont.jsp:114): doReset(tddb_cont.js:90-94)=form_1.reset 十字段+store reset+grid_1 重挂置空→新: 十条件清+网格清+回页1+选行清(年月/次数 form_2 域不动=旧同款)">
+            <el-button @click="tddbReset">重置</el-button>
+          </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导出应发工资名册" page="td/d/b tddb_cont" area="主网格" btn="导出"
             note="东软: 主网格[导出]工具栏(tddb_cont.jsp:136 export=1), 下拉两件 客户端/服务端导出→lemis 定制 rpc→LemisGridExportMgr CSV; 新: 服务端=/interaction/export-csv 全量 CSV(UTF-8 BOM 有意差异), 客户端=当前页 Blob; 文件名 verbatim export.csv">
             <el-dropdown split-button size="small" type="success" style="margin-left:8px"
@@ -2311,7 +2319,7 @@
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgBpLoad, tddgBpExp, tddgPass, tddgPass1,
         tddgAllPass, xm, xmOpen, xmSave, xmClose, XM_TABS, xmd, xmdOpen, xmdSave, xmdClose, XMD_TABS, jexp,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
-        tddbCheckSel, tddbC90View, tddbCodes, TDDB13_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)
+        tddbCheckSel, tddbC90View, tddbCodes, tddbReset, TDDB13_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)+409w4 M族重置
         tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, // I064 P6 重置+P8 leader 收敛单元源
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, TDDX_BACKFILL, tddxAdd, tddxConfirm, tddxReset, tddxQsSearch, tddxQsPick, tddxExp,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,

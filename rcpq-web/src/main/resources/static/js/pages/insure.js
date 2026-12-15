@@ -60,7 +60,112 @@
         } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.busy = false; }
       }
 
-      return { api, rp, search, pick, sbStop, ybStop, bushou, biangeng };
+      // ═══ 409w4 批1②: TC10 退休审批台账写入腿(406 账面 5 行为收窄补齐·xa-metadata tc10Store
+      // /tc10Store_1 在册·四 REQ Q/M 双型全注册 metadataValidate=true) ═══
+      // 待审池查询: tdit doQuery(tdit_cont.js:12-19·REQ-9ca1ad3b tc10Store·form_atc104 preset
+      // '1'=doReset :22)/tdiv doQuery(tdiv_cont.js:15-21·REQ-104b5829 tc10Store·硬拼 atc104='2')
+      // ——旧 form_1 条件域(aab004/aac003/aac002/atc101/atc102)未随迁(缺域候用户)→新=固定
+      // __fx atc104 等值全池查询 50 行(QueryExecutor SELECT *=行含 aaa204/aaa604 全物理列)。
+      const tc = reactive({ sbRows: [], medRows: [], busy: false, ym204: "", ym604: "",
+        sbSel: null, medSel: null, sbSelRows: [], medSelRows: [], last: "" });
+      async function tcLoad(kind) {
+        const sb = kind === "sb";
+        tc.busy = true;
+        try {
+          const r = await api.iquery(
+            sb ? "REQ-9ca1ad3b314f4cb7b5db4fcc08066a20" : "REQ-104b582980df44339a065937d1f594e8",
+            { store: sb ? "tc10Store" : "tc10Store_1",
+              __fx: JSON.stringify([{ c: "atc104", o: "eq", v: sb ? "1" : "2" }]),
+              page: "1", pageSize: "50" });
+          if (sb) tc.sbRows = r.rows || []; else tc.medRows = r.rows || [];
+        } catch (e) { ElementPlus.ElMessage.error(e.message); }
+        tc.busy = false;
+      }
+      // 审批保存腿公共体: TC10 实体列型 TC10.kt——atc103/aaa204/aaa604=Long(yyyyMM 数值),
+      // aae136=LocalDate(旧 getCurrentDBTime 全时刻→新落日期=时刻截断 323 课申报)。
+      const ymNum = s => (/^\d{6}$/.test(s || "") ? Number(s) : null);
+      function sbFields(row, ym) {
+        const o = api.operAae();
+        const now = new Date();
+        const ymNow = now.getFullYear() + String(now.getMonth() + 1).padStart(2, "0");
+        return Object.assign({}, row, {
+          atc103: Number(ymNow), atc104: "2", aaa204: ymNum(ym), atc105: "1",
+          aae111: o.aae011, aae117: o.aae017, aae136: api.fmtD(api.nowLocal()),
+          aae119: o.aae019, aae120: o.aae020, aae122: o.aae022, __state: "modified" });
+      }
+      // 审批(tdit doLeader tdit_cont.js:26-66 verbatim): 门1 必录「请校验必录项!」(:27-30·旧
+      // form_2.validate 唯一域 aaa204 社保停保年月 jsp:129)→门2 单选「请选择一条审核信息！」
+      // (:31/:63-65)→10 字段 setItemValue(:33-42)→REQ-7c237fc2 save(:43-44)→PRC_社保退休停保
+      // [atc900,aaa204](:45-47)→errMsg/「保存成功」(:49-61)。
+      async function sbLeader() {
+        if (!/^\d{6}$/.test(tc.ym204 || "")) { ElementPlus.ElMessage.warning("请校验必录项!"); return; }
+        if (!tc.sbSel) { ElementPlus.ElMessage.warning("请选择一条审核信息！"); return; }
+        tc.busy = true;
+        try {
+          await api.interaction("REQ-7c237fc26a6342fc98966f92b38aec60", {
+            store: "tc10Store", aae011: api.store.oper.aae011, rows: [sbFields(tc.sbSel, tc.ym204)] });
+          await api.proc(ZR + "PRC_社保退休停保", { atc900: tc.sbSel.atc900, aaa204: tc.ym204 });
+          ElementPlus.ElMessage.success("保存成功");
+          tcLoad("sb");
+        } catch (e) { ElementPlus.ElMessage.error(e.message); }
+        tc.busy = false;
+      }
+      // 医保审批(tdiv doLeader tdiv_cont.js:28-64): 门单选「请选择一条审核信息！」(:29/:61-63·
+      // 无 form_2.validate 门=忠实不加)→confirm「确认审批通过？」(:30-31)→aaa604 setItemValue(:34)
+      // →REQ-f7f486d9 save(:35-36)→PRC_医保退休停保[atc900,aaa604](:37-39)→「保存成功」(:41-53)。
+      async function medLeader() {
+        if (!tc.medSel) { ElementPlus.ElMessage.warning("请选择一条审核信息！"); return; }
+        try { await ElementPlus.ElMessageBox.confirm("确认审批通过？", "医保退休审批"); }
+        catch (e) { return; }
+        tc.busy = true;
+        try {
+          await api.interaction("REQ-f7f486d9b45844c899359e2e22182568", {
+            store: "tc10Store_1", aae011: api.store.oper.aae011,
+            rows: [Object.assign({}, tc.medSel, { aaa604: ymNum(tc.ym604), __state: "modified" })] });
+          await api.proc(ZR + "PRC_医保退休停保", { atc900: tc.medSel.atc900, aaa604: tc.ym604 });
+          ElementPlus.ElMessage.success("保存成功");
+          tcLoad("med");
+        } catch (e) { ElementPlus.ElMessage.error(e.message); }
+        tc.busy = false;
+      }
+      // 批量审批两键: 旧 btn_confirm 运行态隐藏(tdit_cont.js:8/tdiv_cont.js:10 setVisible(false))
+      // →照 409w1 P 件先例=可见可用实施+候认② 申报。
+      // tdit doPass(:67-96): 门「请至少选择一条数据!」(:72/:93-95)+form_2.validate(:68-71)
+      // →逐行 10 字段→save(:86-92)·无 PRC(批量=台账写入 only 忠实); 旧 getRow(i) 写 RowSet 前
+      // N 行与勾选集脱钩=旧缺陷面不搬(P 件候认① 先例)→新=按勾选集提交(有意差异候认①)。
+      async function sbPass() {
+        if (!/^\d{6}$/.test(tc.ym204 || "")) { ElementPlus.ElMessage.warning("请校验必录项!"); return; }
+        if (!tc.sbSelRows.length) { ElementPlus.ElMessage.warning("请至少选择一条数据!"); return; }
+        tc.busy = true;
+        try {
+          await api.interaction("REQ-7c237fc26a6342fc98966f92b38aec60", {
+            store: "tc10Store", aae011: api.store.oper.aae011,
+            rows: tc.sbSelRows.map(r => sbFields(r, tc.ym204)) });
+          ElementPlus.ElMessage.success("保存成功");
+          tcLoad("sb");
+        } catch (e) { ElementPlus.ElMessage.error(e.message); }
+        tc.busy = false;
+      }
+      // tdiv doPass(:65-88): 门「请至少选择一条数据!」(:66/:85-87)→confirm「确认审批通过？」
+      // (:68-69)→save 无字段改动(旧=行内编辑值提交·EditManager singleClickEdit :9)→「保存成功」
+      // ·无 PRC。新=勾选集整行 modified 提交(行值即现值=旧行内编辑未改等价)。
+      async function medPass() {
+        if (!tc.medSelRows.length) { ElementPlus.ElMessage.warning("请至少选择一条数据!"); return; }
+        try { await ElementPlus.ElMessageBox.confirm("确认审批通过？", "医保退休批量审批"); }
+        catch (e) { return; }
+        tc.busy = true;
+        try {
+          await api.interaction("REQ-f7f486d9b45844c899359e2e22182568", {
+            store: "tc10Store_1", aae011: api.store.oper.aae011,
+            rows: tc.medSelRows.map(r => Object.assign({}, r, { __state: "modified" })) });
+          ElementPlus.ElMessage.success("保存成功");
+          tcLoad("med");
+        } catch (e) { ElementPlus.ElMessage.error(e.message); }
+        tc.busy = false;
+      }
+
+      return { api, rp, tc, search, pick, sbStop, ybStop, bushou, biangeng,
+        tcLoad, sbLeader, medLeader, sbPass, medPass, zh: WB.zh };
     },
     template: `
     <div class="page">
@@ -130,6 +235,79 @@
           </el-form-item>
         </el-form>
         <div v-if="rp.last" class="kv">{{ rp.last }}</div>
+      </div>
+
+      <!-- ═══ 409w4 批1②: TC10 退休审批台账(旧 tdit 社保/tdiv 医保两独立页→工作台区段承载·
+           406 账面 5 行为收窄补齐) ═══ -->
+      <div style="margin-top:16px">
+        <h4>退休审批台账(TC10) — 社保待审池(atc104='1') / 医保池(atc104='2')</h4>
+        <el-form inline @submit.prevent>
+          <el-form-item label="社保停保年月(aaa204)">
+            <el-input v-model="tc.ym204" placeholder="如 202610" style="width:110px"/>
+          </el-form-item>
+          <el-form-item>
+            <wb-dsf-tip menu="员工管理" page="td/i/t 社保退休审批" area="审批" btn="审批(doLeader)"
+              note="东软 tdit_cont.js:26-66 doLeader: 必录门「请校验必录项!」+单选门「请选择一条审核信息！」→TC10 十字段(atc103=当前月/atc104='2'/aaa204/atc105='1'/aae111/117/136/119/120/122)REQ-7c237fc2 保存→PRC_社保退休停保[atc900,aaa204]→「保存成功」">
+              <el-button type="primary" :loading="tc.busy" @click="sbLeader">社保退休审批</el-button>
+            </wb-dsf-tip>
+          </el-form-item>
+          <el-form-item>
+            <wb-dsf-tip menu="员工管理" page="td/i/t 社保退休审批" area="审批" btn="批量审批(doPass)"
+              note="东软 btn_confirm 运行态隐藏(tdit_cont.js:8)=409w1 P 件候认② 先例新为可见可用; 旧 getRow(i) 写 RowSet 前 N 行与勾选集脱钩=旧缺陷面不搬(候认①)→按勾选集提交; 批量=TC10 台账写入 only 无停保过程(忠实)">
+              <el-button :loading="tc.busy" @click="sbPass">社保批量审批(勾选)</el-button>
+            </wb-dsf-tip>
+          </el-form-item>
+          <el-form-item>
+            <el-button size="small" :loading="tc.busy" @click="tcLoad('sb')">查询社保待审池</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table :data="tc.sbRows" size="small" border :height="tH(200)" highlight-current-row
+          @current-change="r => tc.sbSel = r" @selection-change="rows => tc.sbSelRows = rows">
+          <el-table-column type="selection" width="36"/>
+          <el-table-column v-for="c in ['atc100','aac003','aac002','aac004','aab004','aaa031','atc101','atc107','atc102','atc103','atc104','aaa204','aae013','aae019','aae020','aae036','aae119','aae120','aae136']"
+            :key="c" :prop="c" min-width="90" show-overflow-tooltip>
+            <template #header>
+              <div style="line-height:1.15;padding:1px 0">
+                <div>{{ zh(c) }}</div>
+                <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <el-form inline @submit.prevent style="margin-top:10px">
+          <el-form-item label="医保停保年月(aaa604)">
+            <el-input v-model="tc.ym604" placeholder="如 202610" style="width:110px"/>
+          </el-form-item>
+          <el-form-item>
+            <wb-dsf-tip menu="员工管理" page="td/i/v 医保退休审批" area="审批" btn="审批(doLeader)"
+              note="东软 tdiv_cont.js:28-64 doLeader: 单选门「请选择一条审核信息！」(无必录门=忠实)→confirm「确认审批通过？」→TC10 aaa604 保存 REQ-f7f486d9→PRC_医保退休停保[atc900,aaa604]→「保存成功」">
+              <el-button type="primary" :loading="tc.busy" @click="medLeader">医保退休审批</el-button>
+            </wb-dsf-tip>
+          </el-form-item>
+          <el-form-item>
+            <wb-dsf-tip menu="员工管理" page="td/i/v 医保退休审批" area="审批" btn="批量审批(doPass)"
+              note="东软 btn_confirm 运行态隐藏(tdiv_cont.js:10)=候认② 可见可用; 旧行内编辑值提交(EditManager singleClickEdit)→新=勾选集整行提交等价; 批量无停保过程(忠实)">
+              <el-button :loading="tc.busy" @click="medPass">医保批量审批(勾选)</el-button>
+            </wb-dsf-tip>
+          </el-form-item>
+          <el-form-item>
+            <el-button size="small" :loading="tc.busy" @click="tcLoad('med')">查询医保池</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table :data="tc.medRows" size="small" border :height="tH(200)" highlight-current-row
+          @current-change="r => tc.medSel = r" @selection-change="rows => tc.medSelRows = rows">
+          <el-table-column type="selection" width="36"/>
+          <el-table-column v-for="c in ['atc100','aac003','aac002','aac004','aab004','aaa031','aaa604','aae013','atb931']"
+            :key="c" :prop="c" min-width="90" show-overflow-tooltip>
+            <template #header>
+              <div style="line-height:1.15;padding:1px 0">
+                <div>{{ zh(c) }}</div>
+                <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+        <div class="kv">旧 tdit/tdiv form_1 条件域(单位/姓名/身份证/险种系)未随迁=缺域候用户, 池查询=全量固定 atc104; 池行 atc100 主键升序同旧 grid。</div>
       </div>
     </div>`,
   };

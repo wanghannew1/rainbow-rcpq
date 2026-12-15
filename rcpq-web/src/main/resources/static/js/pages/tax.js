@@ -60,13 +60,13 @@
   // ── 报盘三页(生成报盘按键→3 参 /proc; 高危约束见横幅) ──
   const BAOPAN = [
     { key: "ar", label: "人员增减报盘", proc: "PRC_税务人员增减", grid: "/tax/bp01",
-      page: "td/c/ar 人员增减(07 §3)", exportName: "税务人员增减报盘",
+      page: "td/c/ar 人员增减(07 §3)", exportName: "税务人员增减报盘", jsp: "tdcar_cont.jsp:72",
       note: "三游标: 合同增员/工资增员(TC8M 当月)/合同减员(TC32 反查+无在册合同门); 生成 TC30_BP01" },
     { key: "as", label: "薪金报盘", proc: "PRC_税务薪金报盘", grid: "/tax/bp02",
-      page: "td/c/as 薪金报盘(07 §4)", exportName: "税务薪金报盘",
+      page: "td/c/as 薪金报盘(07 §4)", exportName: "税务薪金报盘", jsp: "tdcas_cont.jsp:72",
       note: "双游标(合同存活五组条件/TC93 当月终止宽限); 六列聚合(AA-BE-BD-K / W4+W21 / BAA001~003 / CAA002); ⚠重新生成会覆盖已提交报盘行(源无守卫)" },
     { key: "at", label: "一次性奖金报盘", proc: "PRC_税务一次性奖金报盘", grid: "/tax/bp03",
-      page: "td/c/at 奖金报盘(07 §5)", exportName: "税务一次性奖金报盘",
+      page: "td/c/at 奖金报盘(07 §5)", exportName: "税务一次性奖金报盘", jsp: "tdcat_cont.jsp:72",
       note: "新签/终止合同事件月游标; 奖金额=SUM(TC93.ATC93K WHERE ATC931=报盘月); >0 才落 TC30_BP03(带提交态守卫)" },
   ];
 
@@ -190,6 +190,29 @@
     r.busy = false;
   }
   function mqPreset() { IMPORTS.forEach(t => { if (t.main && mq[t.key]) mq[t.key].ym = st.ym; }); }
+
+  // ── M 波清空键(409w4): 旧七面 btn_reset/btn_reset1 resetForm 族 ──
+  // tdcbk_cont.js:21-25: resetForm(){tc32Store_query.reset()+addRow({})+form_1 rebind}(页面 init :8 即跑)
+  // tdci_cont.js:10-14: 同构 tc93_ssStore(纯清条件, 网格 tc93_ssStore_grid 不动)
+  // ⭐两面查询域整域未随迁=40 账②【缺域】候用户(bk 旧 5 查询域 aae002/aaa030/aac002/aac003/ryzt;
+  // i 旧 form_1 aac003/aac002/year/month——新仓仅 aq/ap/br 三回盘面有主表查询面 mq, i/bk 无)。
+  // 本波只补键位, 键落点=导入批次预览态清空(ace/rows/agg/log·file 保留), 形态改铸申报。
+  // (run2 实弹逮出初版 mq.i 分支必炸: mq 只为 t.main 面建, i 无 main→mq.i=undefined。)
+  function clearImp(k) {
+    const r = runs[k]; r.ace = null; r.rows = []; r.agg = ""; r.log = "";
+  }
+  // tdcar_cont.js:30-36/tdcas:32-38/tdcat:30-36: resetForm(){query store reset+addRow+rebind
+  // +id_aae002.setValue(aae002_)+doClearAa03Bz()}——aae002_=dateFormat(getCurrentDBTime,'yyyyMM')
+  // (tdcar_cont.js:1)=当前月; doClearAa03Bz=清户头(aaa030_bz)。新面共享条件=st.ym/st.head,
+  // 等义=恢复当前月+户头清空(预览网格 runs[k].rows 留=旧 reset 不清网格同形)。
+  function clearBp() {
+    const d = new Date();
+    st.ym = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0");
+    st.head = null;
+  }
+  // tdcj_cont.js:12-16/tdcm_cont.js:13-17: resetForm(){tc93_dbStore.reset()+addRow+form rebind}
+  // (网格不动)——新侧条件域收敛为年度一件, 等义=st.year 清空。
+  function clearYear() { st.year = ""; }
 
   async function downloadTemplate(k) {
     const t = IMPORTS.find(x => x.key === k);
@@ -345,6 +368,13 @@
               <el-button size="small" type="danger" plain :disabled="!runs[t.key].ace || runs[t.key].busy"
                          @click="commit(t.key)">提交</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'bk' || t.key === 'i'" :menu="'税务组'" :page="t.page" area="主页面板" btn="清空"
+              :note="'东软 btn_reset→' + (t.key === 'bk' ? 'tdcbk_cont.jsp:79' : 'tdci_cont.jsp:70')
+                + ' resetForm: 查询条件清空(网格不动); 旧查询域整域未随迁(40 账②缺域候用户'
+                + (t.key === 'bk' ? ': aae002/aaa030/aac002/aac003/ryzt 五件' : ': aac003/aac002/year/month 四件')
+                + '), 新承载=导入批次预览态清空(ace/rows/agg/log·file 保留)形变申报'">
+              <el-button size="small" plain @click="clearImp(t.key)">清空</el-button>
+            </wb-dsf-tip>
             <span style="margin-left:8px" v-if="runs[t.key].file">{{ runs[t.key].file.name }}</span>
           </div>
           <div class="kv">{{ t.note }}</div>
@@ -419,6 +449,10 @@
               <el-button size="small" type="danger" plain :disabled="st.genBusy"
                          @click="genBaopan(t.key)">生成报盘</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip :menu="'税务组'" :page="t.page" area="主页面板" btn="清空条件"
+              :note="'东软 btn_reset→' + t.jsp + ' resetForm: 条件清空+年月恢复当前月+户头清空(doClearAa03Bz·网格不动); 新承载=报盘年月恢复当前月+险金户头清空(共享条件 st.ym/st.head)'">
+              <el-button size="small" plain @click="clearBp">清空条件</el-button>
+            </wb-dsf-tip>
             <el-button size="small" plain @click="loadBpGrid(t.key)">刷新预览</el-button>
             <el-button size="small" plain @click="csv(runs[t.key].rows, t.exportName)">导出 CSV</el-button>
           </el-form>
@@ -452,6 +486,10 @@
             <wb-dsf-tip :menu="'税务组'" :page="'td/c/j 税收比对确认(07 §9)'" area="主页面板" btn="全部确认"
               note="tc93_dbStore AllConfirm — 按年度批量 aae214='1'+经办章(DC 框架审计五件套)">
               <el-button size="small" type="danger" plain @click="allConfirm">全部确认</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip :menu="'税务组'" :page="'td/c/j 税收比对确认(07 §9)'" area="主页面板" btn="清空"
+              note="东软 btn_reset→tdcj_cont.jsp:83 resetForm(tc93_dbStore reset+addRow+rebind·网格不动); 新承载=年度条件清空(新侧条件域收敛为一件)">
+              <el-button size="small" plain @click="clearYear">清空</el-button>
             </wb-dsf-tip>
             <el-button size="small" plain @click="loadDb">刷新</el-button>
             <el-button size="small" plain @click="csv(st.dbRows, '税收比对确认')">导出 CSV</el-button>
@@ -487,6 +525,10 @@
               <el-button size="small" type="primary" plain @click="loadDb">查询</el-button>
             </wb-dsf-tip>
             <el-button size="small" plain @click="csv(st.dbRows, '补退费查询')">导出 CSV</el-button>
+            <wb-dsf-tip :menu="'税务组'" :page="'td/c/m 补退费查询(07 §10)'" area="主页面板" btn="清空"
+              note="东软 btn_reset→tdcm_cont.jsp:78 resetForm(tc93_dbStore reset+addRow+rebind·网格不动); 新承载=年度条件清空(新侧条件域收敛为一件)">
+              <el-button size="small" plain @click="clearYear">清空</el-button>
+            </wb-dsf-tip>
           </el-form>
           <wb-cols-panel v-if="!legacyOn()" :k="'tax|m#0'" :all="['aac003','aac002','aae002','ssje','bdce','isbt','aae214','aaa031']"></wb-cols-panel>
           <el-table v-if="!legSwap('tax|m', 0) && st.dbRows.length" :data="st.dbRows" size="small" border :height="tH(380)">
@@ -508,6 +550,7 @@
       onMounted(loadBase);
       return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads, mq,
         onFile, pickFile, upload, check, commit, downloadTemplate, mainQuery,
+        clearImp, clearBp, clearYear,
         genBaopan, loadBpGrid, compare, loadDb, confirmRow, nobtRow, allConfirm, csv, api , zh: WB.zh };
     },
   };

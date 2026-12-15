@@ -88,6 +88,11 @@
         api.csvDownload(out, ["aac003", "aac002", "hd", "js", "aaa300", "atb930", "aab004"],
           ["姓名", "身份证号", "核对状态", "申报基数", "上年月均工资", "结算单元", "单位"]); // 网格列 label 同款
       }
+      function hdReset() { // 单409w4(M族·27 面 4 行): 旧 jsid_reset(tdcq_cont.jsp:85·四核对工作台同族 tdcab:85/tdcac:85/tdch:85)→doReset(tdcq_cont.js:106-110 同族 tdcab:105-109/tdcac:104-108/tdch:104-108)=doClearAa03(:34-39 户头清+aa97Store_1 reset+网格置空)+jsid_form.reset()+jsid_aae001.setValue(aae002_=当前年 :1 dateFormat(getCurrentDBTime,'yyyy'))→新: 共享条件域恢复(年=当前年/户头/属地清·aae002_1 社保生效月份旧无 page_init 预置=初值空→rp.aae002="")+rows=[](网格置空忠实); 险种 line=新工作台参数(旧四页各自固化无此域)不动·atc90p 人员状态域新面未随迁=缺域候用户
+        rp.aae001 = String(new Date().getFullYear());
+        rp.aaa030 = null; rp.aaa020 = null; rp.aae002 = "";
+        rows.value = [];
+      }
 
       // ---- 导入校验/提交 ----
       const imp = reactive({ ace100: null, rows: [] });
@@ -123,6 +128,10 @@
         const titles = ["行号", "姓名", "身份证号", "调整年度", "社保申报", "省医保", "市医保",
           "省公积金", "市公积金", "省工伤", "市工伤", "状态", "原因"]; // 网格列 label 同款
         api.csvDownload(imp.rows, cols, titles, "基数批次行.csv");
+      }
+      function impReset() { // 单409w4(M族·28 面): 旧 jsid_reset(tdcl_cont.jsp:102)→doReset(tdcl_cont.js:320-324)=jsid_form.reset()+jsid_aae001.setValue(aae001_=当前年 :12 dateFormat(getCurrentDBTime,'yyyy'))→新: 批次域清(新导入通道承载形变·旧 form_1 无 ace100)+共享年域恢复当前年(旧 jsid_aae001 同义·rp 共享域承载形变); imp.rows 留=旧网格不动忠实; 旧 form_1 其余查询域 aaa030/aaa100/aaa110/aaa120/aac002/aac003/atb930 新 imp 面未随迁=40 账②缺域候用户
+        imp.ace100 = null;
+        rp.aae001 = String(new Date().getFullYear());
       }
 
       // ---- 上下限 ----
@@ -188,6 +197,13 @@
         const titles = ["主键", "调整年月", "姓名", "原基数", "调整后", "补缴", "单位月缴", "个人月缴", "审核", "驳回原因"]; // 网格列 label 同款
         api.csvDownload(sx.audits, cols, titles, "公积金上下限审核.csv");
       }
+      function sxClear() { // 单409w4(M族·29 面①): 旧 btn_reset「清空」(tdcc_cont.jsp:78)→resetForm(tdcc_cont.js:14-20)=tc0aStore reset+addRow({})+form_1 重绑+aae036_b/e=当前DB时间(:12-13 同款 page_init)→新: 查询域恢复空(旧 form_1 域 aac002/aac003/atb930/atb931/aae036_b/e→新承载 atb930+批次域; 其余未随迁=缺域候用户); sx.rows 留=旧网格不动忠实
+        sx.atb930 = null; sx.ace100 = null;
+      }
+      function sxReset() { // 单409w4(M族·29 面②): 旧 btn_reset「重置」(tdcd_cont.jsp:111)→resetForm(tdcd_cont.js:36-44)=tc0aStore reset+addRow({})+form_1 重绑+tc0aStore_1 reset+grid_1 置空+aae036_b/e=当前DB时间+doClearAa03(:27-33)→新: 审核台查询域清(旧 form_1 域 aaa030/aaa020/aac002/aac003/aae002/aae013/aae114/atb931/atc0a1/aae036_b/e→新承载 aae002/aae114/aae013 驳回原因=rejectReason)+audits=[](grid_1 置空忠实)+sel=[](勾选随网格清); 旧 aaa030 户头(doClearAa03)等域新面未随迁=缺域候用户; 批次域 sx.ace100=tdcc form_1 域不动忠实
+        sx.aae002 = ""; sx.aae114 = ""; sx.rejectReason = "";
+        sx.audits = []; sx.sel = [];
+      }
 
       // ---- 未申报 ----
       const wsb = reactive({ line: "gjj", rows: [], detail: [], cur: null });
@@ -218,9 +234,9 @@
       });
 
       const stLabel = s => ST_LABEL[s] || (s || "未校验");
-      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, stLabel,
-               imp, loadBp, impCheck, impCommit, loadBatches, impExp,
-               sx, sxTemplate, loadSxBp, sxCheck, sxCommit, loadAudit, audit, sxBpExp, sxAuditExp,
+      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, hdReset, stLabel,
+               imp, loadBp, impCheck, impCommit, loadBatches, impExp, impReset,
+               sx, sxTemplate, loadSxBp, sxCheck, sxCommit, loadAudit, audit, sxBpExp, sxAuditExp, sxClear, sxReset,
                wsb, wsbGen, wsbLoad, wsbDetail };
     },
     template: `
@@ -268,6 +284,11 @@
                 <el-button type="success" plain @click="hdGridExp">网格导出</el-button>
               </wb-dsf-tip>
               <el-button @click="load">查询</el-button>
+              <wb-dsf-tip :menu="'员工异动/补退费管理'" :page="LINES.find(l => l.key === rp.line).page"
+                area="缴费基数核对" btn="重置"
+                note="旧 jsid_reset(tdcq_cont.jsp:85·四核对工作台同族 tdcab:85/tdcac:85/tdch:85): doReset(tdcq_cont.js:106-110)=doClearAa03 户头清+网格置空+form reset+年恢复当前年(aae002_=dateFormat(getCurrentDBTime,'yyyy') :1)→新: 年=当前年/户头/属地/生效月份清+网格清(承载形变: 旧四页各自表单=新共享条件域·险种 line 为新工作台参数不动)">
+                <el-button @click="hdReset">重置</el-button>
+              </wb-dsf-tip>
             </el-form-item>
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
@@ -311,6 +332,10 @@
                 <el-button @click="impExp">网格导出</el-button>
               </wb-dsf-tip>
               <el-button @click="loadBp">查询批次行</el-button>
+              <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/l 基数导入工作台 (29)" area="导入批次" btn="重置"
+                note="旧 jsid_reset(tdcl_cont.jsp:102): doReset(tdcl_cont.js:320-324)=form reset+年恢复当前年(aae001_=dateFormat(getCurrentDBTime,'yyyy') :12)→新: 批次域清+共享年域恢复当前年(旧 form_1 其余查询域 aaa030/aaa100/aaa110/aaa120/aac002/aac003/atb930 新面未随迁=缺域候用户·网格不动忠实)">
+                <el-button @click="impReset">重置</el-button>
+              </wb-dsf-tip>
             </el-form-item>
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
@@ -354,6 +379,10 @@
                 note="东软: tdcc_cont.jsp:108 toolbar export=1(调整批次网格→unieap ExportManager→lemis 定制 rpc export CSV)→新: 批次行(TC0A_BP)客户端 CSV(409w3 补·29 面 fix 族)">
                 <el-button @click="sxBpExp">网格导出</el-button>
               </wb-dsf-tip>
+              <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/c 上下限调整 (20)" area="查询条件" btn="清空"
+                note="旧 btn_reset「清空」(tdcc_cont.jsp:78): resetForm(tdcc_cont.js:14-20)=tc0aStore reset+addRow({})+form_1 重绑+起止时间恢复当前(:12-13)→新: 结算单元/批次域清(旧 form_1 其余域 aac002/aac003/atb931/aae036_b/e 新面未随迁=缺域候用户·网格不动忠实)">
+                <el-button @click="sxClear">清空</el-button>
+              </wb-dsf-tip>
             </el-form-item>
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
@@ -395,6 +424,10 @@
               <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/d 上下限审核 (21)" area="审核列表" btn="网格导出"
                 note="东软: tdcd_cont.jsp:143 toolbar export=1(审核网格→unieap ExportManager→lemis 定制 rpc export CSV)→新: 审核台(TC0A)客户端 CSV(409w3 补·29 面 fix 族)">
                 <el-button @click="sxAuditExp">网格导出</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/d 上下限审核 (21)" area="审核列表" btn="重置"
+                note="旧 btn_reset「重置」(tdcd_cont.jsp:111): resetForm(tdcd_cont.js:36-44)=form_1 重绑+审核网格置空+起止时间恢复当前+户头清(doClearAa03 :27-33)→新: 调整年月/审核标识/驳回原因清+审核网格清(旧 form_1 其余域 aaa030/aaa020/aac002/aac003/atb931/atc0a1/aae036_b/e 新面未随迁=缺域候用户)">
+                <el-button @click="sxReset">重置</el-button>
               </wb-dsf-tip>
             </el-form-item>
           </el-form>

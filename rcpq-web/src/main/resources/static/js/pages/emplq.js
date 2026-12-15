@@ -19,6 +19,11 @@
     { key: "bc", label: "员工信息变更申请", page: "员工信息查询 tdbc_cont", sort: "aae036",
       note: "V_TC90_TC90LIST 待审合同镜像(旧 tdbc 主网格 v_tc90_tc90listStore 同款, 152 pin); saveUpdate/changeJbxx 路由在网关; 非 leader 固定过滤 zzz011=本经办人(299 池② I005 P4: 旧 doQuery :163-168 con zzz011 活过滤→__fx 绑参, leader 时不挂)",
       q: "REQ-tdbc_cont-tc90Store-Q", store: "v_tc90_tc90listStore",
+      // 单409w4(B1): 显式列预设=旧网格 27 列序 verbatim(tdbc_cont.jsp:83 grid_1 cells·397 冻结对
+      // emplq|bc 同源 old_seq)——姓名 aac003=旧首数据列(:85)+doFormatter 蓝链入口(tdbc_cont.js
+      // :183-185)→弹窗 12-tdbc:61。原无 cols=新模式默认 allCols.slice(0,12) 行键序意外形(395 实拍
+      // 12 列如实记录·姓名不在)→蓝链默认态不可达; 列集形变申报: 新默认 12 列→旧 27 列序。
+      cols: ["aac003", "aac002", "aac004", "atb90r", "aab004", "aab004_1", "atb904", "atc909", "atc90a", "atc90f", "atc90b", "atc90c", "atc90d", "atc90e", "atc90g", "atc90h", "aaa401", "aaa402", "aaa403", "aaa404", "aaa405", "aaa407", "aaa406", "aae013", "aae019", "aae020", "aae036"],
       fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
     { key: "bb", label: "合同终止或解除申请", page: "员工信息查询 tdbb_cont", note: "V_TC90 全量合同宽视图(旧 tdbb 主网格 v_tc90Store 同款, 152 pin); 页名恢复旧登记(09册裁决①, 原「新增员工信息申请」系同族页名错挂); 网关无 tdbbService 定制路由", sort: "aae036",
       q: "REQ-tdbb_cont-tc90Store-Q", store: "v_tc90Store" },
@@ -455,7 +460,13 @@
     return isNaN(d.getTime()) ? "—" : String(Math.floor((Date.now() - d.getTime()) / 31557600000));
   }
   function boV(row, c) { const v = row[c]; return v === undefined || v === null || v === "" ? "—" : String(v); }
-  function onDbl(k, row) { if (k === "bo") boDetOpen(row); }
+  // 单409w4 批1③: bc 蓝链详情弹窗补挂(md 12-tdbc:61【行为缺失·本账新立】唯一真缺口·候补
+  // 「仿 bo onDbl 加 bc 分支复用 bod 弹窗」照准)。旧 tdbc 蓝链=网格 aac003 列
+  // format.dataFormat='doFormatter'(tc90_listStore.ds.js:122 实锚)→蓝字 onclick openDialog
+  // (tdbc_cont.js:183-200·atc900+atb930→tdbb_dialog_detail.jsp「员工详细信息」580×1200)
+  // ——与 bo(tdbo 双击)同一弹窗文件=复用 boDetOpen(同两 REQ 查询·v_tc90_tc90list 行含
+  // atc900/atb930/aac001 已核)。旧=单击蓝链开窗; 新=蓝链单击+行双击双通道(bo 同款)。
+  function onDbl(k, row) { if (k === "bo" || k === "bc") boDetOpen(row); }
   async function boDetOpen(row) {
     if (!row) return;
     const d = st.bod; d.row = {}; d.tb93 = {}; d.note = ""; d.fls3 = false; d.open = true; d.busy = true;
@@ -793,6 +804,11 @@
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl'" type="selection" width="42"/>
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
+              <!-- 单409w4 批1③: bc 姓名蓝链(旧 tdbc aac003 dataFormat=doFormatter 蓝字 onclick
+                   openDialog·tdbc_cont.js:183-185 verbatim 形)→单击开员工详细信息弹窗 -->
+              <template v-if="t.key === 'bc' && c === 'aac003'" #default="s">
+                <span style="color:blue;cursor:pointer" @click="boDetOpen(s.row)">{{ s.row.aac003 }}</span>
+              </template>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -1220,8 +1236,8 @@
               <el-button size="small" @click="dfDlg.open = false">关闭</el-button>
             </div>
           </el-dialog>
-          <!-- ═══ 单313 I010 bo 双击详情弹窗(旧 tdbo_cont.js:26+tdbb_dialog_detail.jsp 883 行 7 FieldSet 只读整面) ═══ -->
-          <el-dialog v-if="t.key === 'bo'" v-model="st.bod.open" title="员工详细信息" width="92%" top="4vh" destroy-on-close>
+          <!-- ═══ 单313 I010 bo 双击详情弹窗(旧 tdbo_cont.js:26+tdbb_dialog_detail.jsp 883 行 7 FieldSet 只读整面)·单409w4 批1③ bc 蓝链复用同弹窗(旧 tdbc openDialog :187-200 同文件 580×1200) ═══ -->
+          <el-dialog v-if="t.key === 'bo' || t.key === 'bc'" v-model="st.bod.open" title="员工详细信息" width="92%" top="4vh" destroy-on-close>
             <div v-loading="st.bod.busy" style="max-height:70vh;overflow:auto">
               <div style="border:1px solid #dcdfe6;border-radius:4px;padding:8px;margin-bottom:8px">
                 <b>结算单元信息</b>
