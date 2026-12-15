@@ -22,7 +22,7 @@
     { key: "dc", label: "导入工资信息维护", page: "派遣工资 tddc_cont", note: "V_AB01_TB90_TB93 单位宽视图(旧 tddc 主网格 v_ab01_tb90_tb93Store_L 同款, 152 pin); /import/tddc 等价表单路线在册", sort: "aae036",
       q: "REQ-tddc_cont-tb90Store-Q", store: "v_ab01_tb90_tb93Store_L" },
     { key: "dag", label: "险金计算器查询", page: "险金计算器 tddag_cont", sort: "aae036",
-      note: "TC01 险金计算结果行(页名按旧登记「险金计算器」更正, 09册裁决②; 原「到账批次查询」系页名错挂); 查询腿活; 结算单元必录门+所属年月预填=旧面前置门族(299 池② I035 P4: 旧 doQuery :37-39 form_1.validate 拦「请校验必录项!」+page_init :5 ksny 预填当前月用户可清; 计算键 PRC_险金计算器=池③/④域未并入)",
+      note: "TC01 险金计算结果行(页名按旧登记「险金计算器」更正, 09册裁决②; 原「到账批次查询」系页名错挂); 查询腿活; 结算单元必录门+所属年月预填=旧面前置门族(299 池② I035 P4: 旧 doQuery :37-39 form_1.validate 拦「请校验必录项!」+page_init :5 ksny 预填当前月用户可清; 计算键=409 子波2 补挂 doCreate :24-47 逐字·PKG_费用结算.PRC_险金计算器 2 参)",
       q: "REQ-1ad4d531c0d245dbb60866f367945c03",
       fields: [{ col: "atb930", label: "结算单元", kind: "unit", required: true }],
       preset: { col: "ksny", val: "@curYm" } },
@@ -465,6 +465,131 @@
     load(sub && st.grids[sub] ? sub : "da");
   }
 
+    // ═══ 单409 子波2 L+J(49/58 册 fix A·缺口权威=406/408 签收三账·旧锚回源实文 verbatim) ═══
+    // J: 计算(旧 tddag_cont.js doCreate :24-47 逐字): 门「请校验必录项!」(form_1.validate
+    // 拦·半角叹号 verbatim)→PKG_费用结算.PRC_险金计算器 2 参(:26-29 [qs_atb931,ksny]·新参名
+    // atb930/aae002=TdSettleMisc.xianjinJisuanqi 实文 :510)→-1 支 alert errMsg+旧 doQueryTab1
+    // ("commit")=undefined ReferenceError 崩溃 quirk 不复刻→重查(有意差异申报)→ok「数据提交
+    // 完毕！」(全角叹号 verbatim)+doQuery。
+    async function dagCalc() {
+      const g = st.grids.dag;
+      if (!g.fv.atb930) { ElMessage.warning("请校验必录项!"); return; }
+      try {
+        await api.proc("PKG_费用结算.PRC_险金计算器",
+          { atb930: String(g.fv.atb930), aae002: g.f.val || curYm() }); // ksny=快捷条件所属年月(旧 jsid_ksny 页面预填当前月同源·用户可清改)
+        ElementPlus.ElMessageBox.alert("数据提交完毕！"); // 旧 :44-46 全角 verbatim(字符串形·run2 课对象形被 EP 串化)
+        load("dag");
+      } catch (e) {
+        ElementPlus.ElMessageBox.alert(e.message);
+        load("dag");
+      }
+    }
+    // L①: 工资细项调整(旧 tdda_cont.js jsid_mod :150 label verbatim→doConfirm :28-71):
+    // 门「请至少选择一条结算单元信息！」(:71 verbatim)→doCheckSelect(:73-82 选行即拦→新按键
+    // 时拦=承载形变申报)「该结算单元已经维护了工资细项信息,请单独进行操作!」(半角 verbatim)
+    // →模板源 aa80 勾选优先/默认 aaa802='1'(:31-43; 新面无 aa80 网格=默认路径, 模板勾选路径
+    // 无承载=形态改铸申报)缺则「不存在默认工资项目模板,请选择一条工资模板!」(:35 半角
+    // verbatim)→弹「工资细项设置」1200×550→resetForm(:82-108 aa81 模板行→aa90 形新行预填
+    // 经办六件+aae036=当前·atb900/atb930 占'0')→保存 REQ-tdda_dialog_salsryset-aa90Store-
+    // Update dc{atb930,atb900}(:152-170 verbatim 同号·tddaService.update=cloneTemplatesTo
+    // Agreements)→「保存成功！」+关窗(:172-176 verbatim)。单选承载: 旧多选 atb900/atb930 串
+    // →新单行(形状差异申报)。
+    const daSet = reactive({ open: false, busy: false, rows: [], aaa800: null, unit: "" });
+    async function daSetOpen() {
+      const sel = st.grids.da.sel;
+      if (!sel) { ElMessage.warning("请至少选择一条结算单元信息！"); return; } // 旧 :71 verbatim
+      const has = await api.iquery("REQ-tdda_dialog_mod-aa90Store-Q",
+        { store: "aa90Store", atb930: String(sel.atb930), page: "1", pageSize: "1" }); // 旧 checkIsHave count(*) AA90 where atb930=X(:74)同谓词
+      if ((has.rows || []).length) {
+        ElMessage.warning("该结算单元已经维护了工资细项信息,请单独进行操作!"); return; // 旧 :75 verbatim
+      }
+      const r = await api.iquery("REQ-tdda_cont-tb90Store-Q",
+        { store: "aa80Store_L", aaa802: "1", page: "1", pageSize: "10" }); // 旧 :33 select aaa800 from AA80 where aaa802='1' 同义
+      const t = (r.rows || [])[0];
+      if (!t || t.aaa800 == null) {
+        ElMessage.warning("不存在默认工资项目模板,请选择一条工资模板!"); return; // 旧 :35 verbatim
+      }
+      daSet.aaa800 = t.aaa800; daSet.unit = sel.atb931 || sel.atb900;
+      const rq = await api.iquery("REQ-tdda_dialog_salsryset-aa90Store-Q",
+        { store: "aa81Store", aaa800: String(t.aaa800), page: "1", pageSize: "200" }); // 旧 :84-87 aa81Store verbatim 同号
+      const u = api.store.oper;
+      daSet.rows = (rq.rows || []).map(x => ({
+        aaa800: x.aaa800, aaa810: x.aaa810, aaa901: x.aaa901, aaa902: x.aaa902, acb208: x.acb208,
+        aae011: u.aae011, aae017: u.aae017, aae019: u.aae019, aae020: u.aae020, aae022: u.aae022,
+        aae036: api.nowLocal(), atb900: "0", atb930: "0", __edit: false })); // 旧 :88-102 预填 verbatim 语义
+      daSet.open = true;
+    }
+    async function daSetSave() {
+      const names = daSet.rows.map(r => String(r.aaa902 == null ? "" : r.aaa902).replace(/,/g, "，"));
+      const dup = names.find((n, i) => n !== "" && names.indexOf(n) !== i);
+      if (dup) { ElMessage.warning("该细项名称已经存在，不允许重复。"); return; } // 旧 salaryset doAaa902 :60-68 文案 verbatim(编辑即拦→保存时拦=承载形变申报)
+      daSet.rows.forEach(r => { r.aaa902 = String(r.aaa902 == null ? "" : r.aaa902).replace(/,/g, "，"); }); // 旧 :46-48 逗号→全角
+      daSet.busy = true;
+      try {
+        const sel = st.grids.da.sel;
+        await api.interaction("REQ-tdda_dialog_salsryset-aa90Store-Update",
+          { store: "aa90Store", rows: daSet.rows,
+            atb900: String(sel.atb900), atb930: String(sel.atb930) }); // 旧 :153-170 dc setParameter verbatim 同号
+        load("da");
+        ElementPlus.ElMessageBox.alert("保存成功！", "提示信息"); // 旧 :172-176 verbatim(approval.js :310 房规字符串形)
+        daSet.open = false; // 旧 onComplete doClose
+      } catch (e) { ElMessage.error("保存失败: " + e.message); }
+      daSet.busy = false;
+    }
+    // L②: 工资细项维护(旧 tdda_cont.js 网格列链接 openDialog :121-135→tdda_dialog_mod):
+    // 键化=承载形变申报(旧行链接无门文案); 弹「工资细项维护」1200×550 5 列(aaa901 码表只读/
+    // aaa902/acb208 码表可编辑/aae019/020/036 只读=旧 mod jsp :27-33 verbatim); 保存
+    // REQ-491c60023d8c4d39bb23633b9c15786a(copyUpdateAa90 复制改删: 有 aaa900 行=插新删旧)
+    // →「保存成功!」(半角 verbatim)+重查不关窗(旧 doSave :66-78); 与模板解绑 confirm
+    // 「解绑后将无法进行费用结算，确认解绑？」(旧 doDel :18 verbatim)→旧 doAjax tdda_tddaAjax
+    // 整绑删→新 M-channel 逐行删(通道形变申报·同删净效果; 物理删=旧忠实行为·铁律8 改造清单
+    // 候选)→「解绑成功!」(半角 verbatim)+关窗。
+    const daMod = reactive({ open: false, busy: false, rows: [], unit: "" });
+    async function daModOpen() {
+      const sel = st.grids.da.sel;
+      if (!sel) { ElMessage.warning("请选择一条结算单元信息！"); return; } // 旧行链接打开无门→键化承载形变
+      daMod.unit = sel.atb931 || sel.atb900;
+      const r = await api.iquery("REQ-tdda_dialog_mod-aa90Store-Q",
+        { store: "aa90Store", atb900: String(sel.atb900), atb930: String(sel.atb930),
+          page: "1", pageSize: "200" }); // 旧 initPage :80-86 verbatim 同号
+      daMod.rows = (r.rows || []).map(x => Object.assign({}, x, { __edit: false }));
+      daMod.open = true;
+    }
+    async function daModSave() {
+      const names = daMod.rows.map(r => String(r.aaa902 == null ? "" : r.aaa902).replace(/,/g, "，"));
+      const dup = names.find((n, i) => n !== "" && names.indexOf(n) !== i);
+      if (dup) { ElMessage.warning("该细项名称已经存在，不允许重复。"); return; } // 旧 mod doAaa902 :44-62 verbatim
+      daMod.rows.forEach(r => { if (r.__edit) r.aaa902 = String(r.aaa902 == null ? "" : r.aaa902).replace(/,/g, "，"); });
+      daMod.busy = true;
+      try {
+        await api.interaction("REQ-491c60023d8c4d39bb23633b9c15786a",
+          { store: "aa90Store", rows: daMod.rows.filter(r => r.__edit) }); // 旧 doSave :66-70 verbatim 同号(仅改动行·无 aaa900 新行旧弹窗亦无新增键)
+        ElMessage.success("保存成功!"); // 旧 showMsg :71 verbatim 文案
+        const sel = st.grids.da.sel;
+        const r = await api.iquery("REQ-tdda_dialog_mod-aa90Store-Q",
+          { store: "aa90Store", atb900: String(sel.atb900), atb930: String(sel.atb930),
+            page: "1", pageSize: "200" }); // 旧 :72-78 重查不关窗 verbatim
+        daMod.rows = (r.rows || []).map(x => Object.assign({}, x, { __edit: false }));
+        load("da");
+      } catch (e) { ElMessage.error("保存失败: " + e.message); }
+      daMod.busy = false;
+    }
+    function daModDel() {
+      if (!daMod.rows.length) { ElMessage.warning("无可操作数据！"); return; } // 旧 doDel :15-16 verbatim
+      ElementPlus.ElMessageBox.confirm("解绑后将无法进行费用结算，确认解绑？", "提示信息") // 旧 :18 verbatim
+        .then(async () => {
+          daMod.busy = true;
+          try {
+            await api.interaction("REQ-tdda_dialog_mod-aa90Store-U",
+              { store: "aa90Store", rows: daMod.rows.map(r => ({ __state: "deleted", aaa900: r.aaa900 })) });
+            ElementPlus.ElMessageBox.alert("解绑成功!", "提示信息"); // 旧 :26-29 verbatim 半角
+            daMod.open = false; // 旧 onComplete 关窗
+            load("da");
+          } catch (e) { ElMessage.error("解绑失败: " + e.message); }
+          daMod.busy = false;
+        }).catch(() => {});
+    }
+
   WB.pages.fees = {
     template: `
     <div class="page">
@@ -474,8 +599,7 @@
           <el-form inline size="small" style="margin:4px 0" @submit.prevent>
             <el-form-item v-for="fd in (t.fields || [])" :key="fd.col" :label="fd.label">
               <el-select v-if="fd.kind === 'unit'" v-model="st.grids[t.key].fv[fd.col]" clearable filterable
-                         :loading="st.unitsBusy" placeholder="选择结算单元" style="width:240px"
-                         @change="onUnitChange(t.key)">
+                         :loading="st.unitsBusy" placeholder="选择结算单元" style="width:240px">
                 <el-option v-for="u in st.units" :key="u.atb930" :value="String(u.atb930)"
                            :label="u.atb931 + '(' + u.atb930 + ')'"/>
               </el-select>
@@ -536,6 +660,18 @@
             <wb-dsf-tip v-if="t.key === 'hdd'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="查看费用清单"
               note="旧 btn_query_fy 隐藏但连接活(tdhdd_cont.js:5 connect＋jsp:10 display:none 双证=A55 同族口径→新侧可见可用重建): doViewTb96(:31-47) 选行门「请选择一条发票信息！」→atb960→弹「费用清单详细」(550/0.95 宽)→弹窗 setCondition atb960=X→REQ-9a52802(store=tb96Store 单支显式传)→23 列(fixed 5+header 18 verbatim); 旧 doViewTb97 到账详细=活函数但无键无 connect=死函数不搬(如实记)">
               <el-button size="small" type="warning" @click="fy96Open()">查看费用清单</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'dag'" menu="人才派遣管理›派遣费用管理›险金计算器" page="险金计算器 tddag_cont" area="工具栏" btn="计算"
+              note="旧 btn_create「计算」(tddag_cont.jsp:72)→doCreate(:24-47 逐字): 门「请校验必录项!」(form_1.validate 半角 verbatim)→PKG_费用结算.PRC_险金计算器 2 参〔atb930,ksny→新参名 aae002〕tc01 重建(aae00p 1,5×参保态门→engine.calc 逐行)→-1 alert errMsg+旧 doQueryTab1 崩溃 quirk 不复刻→ok「数据提交完毕！」(全角 verbatim)+doQuery(58 册 fix A·409 子波2 补键)">
+              <el-button size="small" type="primary" @click="dagCalc()">计算</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'da'" menu="人才派遣管理›派遣费用管理›工资项目细项设置" page="派遣工资 tdda_cont" area="工具栏" btn="工资细项调整"
+              note="旧 jsid_mod「工资细项调整」(tdda_cont.jsp:150)→doConfirm(:28-71 逐字): 门「请至少选择一条结算单元信息！」+doCheckSelect(:73-82 已维护拦 半角 verbatim)+默认模板 aaa802='1' 缺则「不存在默认工资项目模板,请选择一条工资模板!」→弹 tdda_dialog_salaryset「工资细项设置」(aa81 模板行预填经办六件)→保存 REQ-tdda_dialog_salsryset-aa90Store-Update(tddaService.update=AA90 克隆到协议)→「保存成功！」关窗(49 册 fix A·409 子波2 补键·单选承载/模板勾选路径无承载=形变申报)">
+              <el-button size="small" type="primary" @click="daSetOpen()">工资细项调整</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'da'" menu="人才派遣管理›派遣费用管理›工资项目细项设置" page="派遣工资 tdda_cont" area="工具栏" btn="工资细项维护"
+              note="旧 tdda_cont.js 网格列链接 openDialog(:121-135)→tdda_dialog_mod「工资细项维护」(键化=承载形变申报·旧行链接无门文案): aa90Store atb900+atb930 载行(initPage :80-86 verbatim)·5 列(aaa901 码表只读/aaa902+acb208 可编辑/aae019/020/036 只读)→保存 REQ-491c60023d8c4d39bb23633b9c15786a(copyUpdateAa90 复制改删)→「保存成功!」重查不关窗(:66-78)→与模板解绑 confirm「解绑后将无法进行费用结算，确认解绑？」(doDel :18 verbatim)→逐行删→「解绑成功!」关窗(409 子波2 补键)">
+              <el-button size="small" type="warning" @click="daModOpen()">工资细项维护</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'dab'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="修改"
               note="旧 tddab 页=QS 选人→表单编辑→btn_save「保存」(jsp:159)整页形: doSave(:20-34) validate「请校验必录项！」+isModifiedAndValidate 无修改静默+REQ-08b24c93 update→「保存成功」; bbb001 工资帐号唯一可编辑(jsp:129/:132); 新=网格选行+弹窗编辑(承载形变申报·azbb/I071 先例同族); 行点击选中=旧 setGridRowClickSelect 同构">
@@ -1223,6 +1359,49 @@
               <el-button size="small" @click="st.htb.open = false">关闭</el-button>
             </template>
           </el-dialog>
+
+          <!-- 单409 子波2 L①: 工资细项设置弹窗(旧 tdda_dialog_salaryset: aa81 模板行预填→Update 克隆) -->
+          <el-dialog v-if="t.key === 'da'" v-model="daSet.open" title="工资细项设置" width="900px" top="5vh" destroy-on-close>
+            <div style="margin-bottom:6px;color:#909399;font-size:12px">结算单元: {{ daSet.unit }} · 模板 aaa800={{ daSet.aaa800 }} (aa81 模板行预填·可改细项名称)</div>
+            <el-table :data="daSet.rows" size="small" border max-height="360">
+              <el-table-column prop="aaa901" label="工资项目代码" width="110"/>
+              <el-table-column label="细项名称" min-width="180">
+                <template #default="{ row }">
+                  <el-input v-model="row.aaa902" style="width:100%" @change="() => { row.__edit = true; }"/>
+                </template>
+              </el-table-column>
+              <el-table-column prop="acb208" label="扣缴方式" width="100"/>
+              <el-table-column prop="aae019" label="经办人" width="100"/>
+              <el-table-column prop="aae020" label="经办人名称" width="120"/>
+              <el-table-column prop="aae036" label="经办日期" width="160"/>
+            </el-table>
+            <template #footer>
+              <el-button type="primary" size="small" :loading="daSet.busy" @click="daSetSave">保存</el-button>
+              <el-button size="small" @click="daSet.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+
+          <!-- 单409 子波2 L②: 工资细项维护弹窗(旧 tdda_dialog_mod: aa90 行编辑+复制改删+解绑) -->
+          <el-dialog v-if="t.key === 'da'" v-model="daMod.open" title="工资细项维护" width="900px" top="5vh" destroy-on-close>
+            <div style="margin-bottom:6px;color:#909399;font-size:12px">结算单元: {{ daMod.unit }} (aa90 已维护细项·细项名称可改·保存=复制改删)</div>
+            <el-table :data="daMod.rows" size="small" border max-height="360">
+              <el-table-column prop="aaa901" label="工资项目代码" width="110"/>
+              <el-table-column label="细项名称" min-width="180">
+                <template #default="{ row }">
+                  <el-input v-model="row.aaa902" style="width:100%" @change="() => { row.__edit = true; }"/>
+                </template>
+              </el-table-column>
+              <el-table-column prop="acb208" label="扣缴方式" width="100"/>
+              <el-table-column prop="aae019" label="经办人" width="100"/>
+              <el-table-column prop="aae020" label="经办人名称" width="120"/>
+              <el-table-column prop="aae036" label="经办日期" width="160"/>
+            </el-table>
+            <template #footer>
+              <el-button type="danger" size="small" :loading="daMod.busy" @click="daModDel">与模板解绑</el-button>
+              <el-button type="primary" size="small" :loading="daMod.busy" @click="daModSave">保存</el-button>
+              <el-button size="small" @click="daMod.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
         </el-tab-pane>
       </el-tabs>
     </div>
@@ -1230,7 +1409,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, DAB_FIELDS, EXPORT_EMPTY, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, dabAdd, dabEdit, dabEditOpen, dabPick, dabQSearch, dabSave, dabShow, dabTpl, defCols, dfDlg, dfDlgClosed, dfDlgOpen, dfDlgSave, dfFmt, dfd, dfdAaa902, dfdAdd, dfdDel, dfdDirty, dfdLoad, dfdOnMaster, dfdRowClick, dfdSave, expClient, expCols, expServer, load, loadUnits, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, DAB_FIELDS, EXPORT_EMPTY, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, dabAdd, dabEdit, dabEditOpen, dabPick, dabQSearch, dabSave, dabShow, dabTpl, daMod, daModDel, daModOpen, daModSave, daSet, daSetOpen, daSetSave, dagCalc, defCols, dfDlg, dfDlgClosed, dfDlgOpen, dfDlgSave, dfFmt, dfd, dfdAaa902, dfdAdd, dfdDel, dfdDirty, dfdLoad, dfdOnMaster, dfdRowClick, dfdSave, expClient, expCols, expServer, load, loadUnits, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
     },
   };
 })();

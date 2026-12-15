@@ -634,8 +634,7 @@
           <el-form inline size="small" style="margin:4px 0" @submit.prevent>
             <el-form-item v-for="fd in (t.fields || [])" :key="fd.col" :label="fd.label">
               <el-select v-if="fd.kind === 'unit'" v-model="st.grids[t.key].fv[fd.col]" clearable filterable
-                         :loading="st.unitsBusy" placeholder="选择结算单元" style="width:240px"
-                         @change="onUnitChange(t.key)">
+                         :loading="st.unitsBusy" placeholder="选择结算单元" style="width:240px">
                 <el-option v-for="u in st.units" :key="u.atb930" :value="String(u.atb930)"
                            :label="u.atb931 + '(' + u.atb930 + ')'"/>
               </el-select>

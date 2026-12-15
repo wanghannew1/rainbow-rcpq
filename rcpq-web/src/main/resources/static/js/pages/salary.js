@@ -591,16 +591,46 @@
       tddg.rows = r.rows || []; tddg.total = r.totalCount || 0;
     } catch (e) { tddg.rows = []; }
   }
+  // 单409 子波2 随修(407 先例族·定因=考据不足申报回执): 旧 note 声称「AA99 80% 基线门」
+  // 而实现无门=文档与实现不符。补齐旧 doPass(tddg_dialog_tc93List.js :248-266 逐字语义):
+  // ①AA99 80% 硬门(基线 round(aaa992*0.8,2) 文件头 :4·:263-266 「工资总额不能小于最低工资
+  // 的80%！」verbatim; atc937=='1' 且 atc93l 空零行才进门=旧 :253-262 同条件)②年终奖一年一
+  // 度查重(:36-40 同 doPass1)③PRC_TC93_PASS 全 7 参 operAae(旧 3 参面缺经办印记·118.6 万
+  // 同步行 aae211 零 'null' 字面量运行时证据定谳=旧键实写经办人)。
   async function tddgPass() {
-    const keys = tddg.sel.map(r => r.atc930);
-    if (!keys.length) { ElMessage.warning("先勾选工资行"); return; }
+    const rows = tddg.sel.slice();
+    if (!rows.length) { ElMessage.warning("先勾选工资行"); return; }
+    const aaa992 = await tddgAA99(tddg.aae002);
+    if (aaa992 == null) { ElMessage.error("无有效最低工资标准(AA99 窗口不含该工资年月)"); return; }
+    if (String(tddg.atc937) === "1") {
+      for (const row of rows) {
+        const l = row.atc93l;
+        if (l == null || l === "" || parseFloat(l) === 0) {
+          if (parseFloat(row.atc93aa) < parseFloat(aaa992)) {
+            ElMessage.error("工资总额不能小于最低工资的80%!"); return;
+          }
+        }
+      }
+    }
+    const year = api.YMD.slice(0, 4);
+    for (const row of rows) {
+      if ((Number(row.atc93k) || 0) > 0) {
+        const r = await iquery("REQ-tddd_dialog_compute-tc93Store-Q",
+          { store: "tc93Store", atc900: String(row.atc900), page: "1", pageSize: "500" });
+        const old = (r.rows || []).filter(x => String(x.atc930) !== String(row.atc930)
+          && String(x.aae001).slice(0, 4) === year)
+          .reduce((s, x) => s + (Number(x.atc93k) || 0), 0);
+        if (old > 0) { ElMessage.error("年终奖一年度只能发放一次!"); return; }
+      }
+    }
     try {
-      await ElMessageBox.confirm(`审核通过 ${keys.length} 行(TC93_PASS, atc93p 审计七列面)。确认?`, "审核通过");
+      await ElMessageBox.confirm(`审核通过 ${rows.length} 行(TC93_PASS, atc93p 审计七列面)。确认?`, "审核通过");
     } catch (e) { return; }
     tddg.passLog = "";
     try {
       const r = await api.proc(W + "PRC_TC93_PASS",
-        { atc930: keys.join(","), atc932: tddg.aae002, aae011: api.store.oper.aae011 });
+        Object.assign({ atc930: rows.map(x => x.atc930).join(","), atc932: tddg.aae002 },
+          api.operAae()));
       tddg.passLog = "审核通过完成: " + JSON.stringify(r).slice(0, 120);
       ElMessage.success("审核通过完成");
       tddgLoad(tddg.page);
@@ -636,6 +666,264 @@
       ElMessage.success("审核通过保存成功!");
       tddgLoad(tddg.page);
     } catch (e) { tddg.passLog = "审核失败: " + e.message; }
+  }
+
+  // ═══ 单409 子波2 B1 键族(H/I/J·缺口权威=406/408 签收三账·旧锚全回源实文 file:line) ═══
+  // AA99 最低工资基线(旧 tddg_dialog_tc93List.js 文件头 :4 getValueByHql 同义:
+  //   round(aaa992*0.8,2) where aaa996<=工资月<=aaa997 and aaa991='1';
+  //   通道 REQ-ae2d6c175d8e46c4b93cfdeaf1674d7d=aa99Store 同号直用·本地实弹
+  //   2010/窗口 201701-202001 实测)。
+  async function tddgAA99(atc931) {
+    const r = await iquery("REQ-ae2d6c175d8e46c4b93cfdeaf1674d7d",
+      { store: "aa99Store", aaa991: "1", page: "1", pageSize: "50" });
+    const hit = (r.rows || []).find(x =>
+      Number(x.aaa996) <= Number(atc931) && Number(x.aaa997) >= Number(atc931));
+    return hit ? Math.round(Number(hit.aaa992) * 0.8 * 100) / 100 : null;
+  }
+  // I 缺口: jsid_all「全部通过」(旧 tddg_dialog_tc93List.js doAllPass :91-175 逐字语义):
+  // 空门「无可操作数据！」(:169-171 半角叹号 verbatim)→行集=tc93Store atc93p='1' 待审面
+  // (旧 resetForm nopass 条件 :300 同族)→AA99 基线(:4)+年终奖一年一度查重(:141-148 同
+  // doPass1 :36-40 全行扫)+80% 计数(:96-105)>0 时 confirm「工资总额小于最低工资标准80%
+  // 的人员将被跳过，确认审核通过？」(:110-135)→跳过谓词=tddgAjax.java :59-86 服务端循环
+  // 同构(atc937='1' 且 atc93l 空零 且 atc93aa<基线→跳; 其余 SH 9 参=PRC_TC93_PASS 批量
+  // 同语义)→「审核通过保存成功！」(:131/:159 verbatim)。经办印记 operAae(实名证据定谳);
+  // 基线缺失=fail-fast(旧=BigDecimal("null")→过程 -30032 异常·有意差异申报)。
+  async function tddgAllPass() {
+    const r = await iquery("REQ-tddd_dialog_compute-tc93Store-Q",
+      { store: "tc93Store", atb930: String(tddg.atb930), atc931: String(tddg.aae002),
+        atc937: String(tddg.atc937), atc93p: "1", page: "1", pageSize: "500" });
+    const rows = r.rows || [];
+    if (!rows.length) { ElMessage.warning("无可操作数据!"); return; }
+    const aaa992 = await tddgAA99(tddg.aae002);
+    if (aaa992 == null) { ElMessage.error("无有效最低工资标准(AA99 窗口不含该工资年月)"); return; }
+    const year = api.YMD.slice(0, 4);
+    for (const row of rows) {
+      if ((Number(row.atc93k) || 0) > 0) {
+        const rr = await iquery("REQ-tddd_dialog_compute-tc93Store-Q",
+          { store: "tc93Store", atc900: String(row.atc900), page: "1", pageSize: "500" });
+        const old = (rr.rows || []).filter(x => String(x.atc930) !== String(row.atc930)
+          && String(x.aae001).slice(0, 4) === year)
+          .reduce((s, x) => s + (Number(x.atc93k) || 0), 0);
+        if (old > 0) { ElMessage.error("年终奖一年度只能发放一次!"); return; }
+      }
+    }
+    let count = 0;
+    if (String(tddg.atc937) === "1") {
+      for (const row of rows) {
+        const l = row.atc93l;
+        if (l == null || l === "" || parseFloat(l) === 0) {
+          if (parseFloat(row.atc93aa) < parseFloat(aaa992)) count++;
+        }
+      }
+    }
+    const go = async () => {
+      const passed = rows.filter(row => { // 旧 tddgAjax :59-86 跳过谓词同构
+        if (String(tddg.atc937) !== "1") return true;
+        const l = row.atc93l;
+        if (l == null || l === "" || parseFloat(l) === 0) {
+          return parseFloat(row.atc93aa) >= parseFloat(aaa992);
+        }
+        return true;
+      });
+      tddg.passLog = "";
+      try {
+        await api.proc(W + "PRC_TC93_PASS",
+          Object.assign({ atc930: passed.map(x => x.atc930).join(","), atc932: tddg.aae002 },
+            api.operAae()));
+        tddg.passLog = "全部通过: 提交 " + passed.length + "/" + rows.length
+          + " 行(低于基线跳过 " + (rows.length - passed.length) + ")";
+        ElMessage.success("审核通过保存成功!");
+        tddgLoad(tddg.page);
+      } catch (e) { tddg.passLog = "审核失败: " + e.message; }
+    };
+    if (count > 0) {
+      try { await ElMessageBox.confirm("工资总额小于最低工资标准80%的人员将被跳过，确认审核通过？", "提示信息"); }
+      catch (e) { return; } // 旧 :110-135 取消支=静默返回
+      await go();
+    } else await go();
+  }
+  // tc94 细项 str 形(旧 tddg_dialog_salarydetail.js :169-231 verbatim 同构):
+  // "aaa902：atc941" 全角冒号+全角逗号连接, 末行无逗号(null 值旧 JS 拼 "null" 字面=忠实不修)。
+  function tddgStr(rows) {
+    return rows.map((r, i) => String(r.aaa902) + "：" + String(r.atc941)
+      + (i < rows.length - 1 ? "，" : "")).join("");
+  }
+  // H 缺口①: jsid_mod「细项调整」(旧 td/d/g tddg_dialog_salarydetail 8 组 tc94; 旧
+  // tddg_cont.js :8 doModify 连接注释死+页无键=死腿复活 候认①; 写回链 tddg_cont.js
+  // :300-360 verbatim: 弹窗标题「细项工资维护」:309·门==1「请选择一条工资名册信息！」)。
+  // 保存序=旧 :158 saveWithOther [yf,[kk,bf,ms,nzj,sj,bcj,bj]](REQ-c2b5c56e… 8 支);
+  // sum 列映射 yf→atc933/kk→atc934/bf→atc935/ms→atc936/nzj→atc93k/sj→atc93l/bcj→atc93m/
+  // bj→atc93y(RAW 不归零)+str1-8→atc938/939/93a/93b/93h/93i/93j/93z(REQ-tddg_cont-U
+  // store tc93Store_Q)→doQuery+「保存成功」(:355 verbatim 无叹号)。承载形变申报: 旧单
+  // POST 原子 saveWithOther→新逐 store POST; 旧 HQL sum(保存后库真)→新客户端求和(刚存
+  // 值同真·并发改面旧新同险)。doClose「页面数据有更改，是否确认关闭页面。」verbatim。
+  const XM_TABS = [ // 展示序=旧 jsp 页签序(病假 aaa901='8' 先于 经济补偿金 aaa901='7')
+    { k: "tc94Store_yf", t: "应发工资", aaa901: "1", sum: "atc933", str: "atc938" },
+    { k: "tc94Store_kk", t: "扣款", aaa901: "2", sum: "atc934", str: "atc939" },
+    { k: "tc94Store_bf", t: "补发", aaa901: "3", sum: "atc935", str: "atc93a" },
+    { k: "tc94Store_ms", t: "免税", aaa901: "4", sum: "atc936", str: "atc93b" },
+    { k: "tc94Store_nzj", t: "年终奖", aaa901: "5", sum: "atc93k", str: "atc93h" },
+    { k: "tc94Store_sj", t: "事假", aaa901: "6", sum: "atc93l", str: "atc93i" },
+    { k: "tc94Store_bj", t: "病假", aaa901: "8", sum: "atc93y", str: "atc93z" },
+    { k: "tc94Store_bcj", t: "经济补偿金", aaa901: "7", sum: "atc93m", str: "atc93j" },
+  ];
+  const xm = reactive({ open: false, busy: false, dirty: false, aac003: "", atc930: null, cur: "tc94Store_yf", groups: {} });
+  async function xmOpen() {
+    if ((tddg.sel || []).length !== 1) { ElMessage.warning("请选择一条工资名册信息！"); return; } // 旧 :300/:331 verbatim
+    xm.atc930 = tddg.sel[0].atc930; xm.aac003 = tddg.sel[0].aac003 || "";
+    xm.dirty = false; xm.cur = "tc94Store_yf"; xm.groups = {};
+    for (const g of XM_TABS) {
+      const r = await iquery("REQ-8643ea11082b45b996494bda636aced2",
+        { store: g.k, atc930: String(xm.atc930), aaa901: g.aaa901, page: "1", pageSize: "200" });
+      xm.groups[g.k] = (r.rows || []).map(x => Object.assign({}, x));
+    }
+    xm.open = true;
+  }
+  async function xmSave() {
+    xm.busy = true;
+    try {
+      const strOf = {}; // 保存序=旧 saveWithOther :158: yf→[kk,bf,ms,nzj,sj,bcj,bj](XM_SAVE 序)
+      for (const g of XM_SAVE.map(k => XM_TABS.find(x => x.k === k))) {
+        const rows = (xm.groups[g.k] || []).filter(r => r.__edit);
+        if (rows.length) {
+          await api.interaction("REQ-c2b5c56e31944c0fbabf81ff247cfd43",
+            { store: g.k, rows: rows.map(r => ({ __state: "modified", atc940: r.atc940, atc941: r.atc941 })) });
+        }
+        strOf[g.str] = tddgStr(xm.groups[g.k] || []);
+      }
+      const sums = {}; // 旧 returnValue :337+ HQL sum(atc941) 逐组→客户端求和(承载形变申报)
+      for (const g of XM_TABS) sums[g.sum] = (xm.groups[g.k] || []).reduce((s, r) => s + (Number(r.atc941) || 0), 0);
+      const r93 = await iquery("REQ-tddg_cont-Q", { store: "tc93Store_Q", atc930: String(xm.atc930) }); // 旧 :306-311 requery verbatim 同号
+      const row = (r93.rows || [])[0];
+      if (!row) throw new Error("TC93 行查失(atc930=" + xm.atc930 + ")");
+      const up = { __state: "modified", atc930: row.atc930 };
+      XM_TABS.forEach(g => { up[g.sum] = sums[g.sum]; up[g.str] = strOf[g.str]; });
+      await api.interaction("REQ-tddg_cont-U", { store: "tc93Store_Q", rows: [up] }); // 旧 :329-340 写回 verbatim 同号
+      tddgLoad(tddg.page); // 旧 :341 doQuery
+      ElMessageBox.alert("保存成功"); // 旧 :342-344 verbatim 无叹号·不关弹窗(run2 实弹: 对象形参被 EP 串化·房规=字符串形 approval.js :310)
+      xm.dirty = false;
+    } catch (e) { ElMessage.error("保存失败: " + e.message); }
+    xm.busy = false;
+  }
+  function xmClose() {
+    if (!xm.dirty) { xm.open = false; return; }
+    ElMessageBox.confirm("页面数据有更改，是否确认关闭页面。", "提示信息") // 旧 doClose verbatim
+      .then(() => { xm.open = false; }).catch(() => {});
+  }
+  // H 缺口②: 「细项工资维护」dc 链(51 册 fix A 通路替换归口落位·候认②; 旧
+  // tddc_dialog_import.js doModify :293-390 verbatim): 门>0「请选择一条工资名册信息！」
+  // →弹 tddc_dialog_salarydetail「细项工资维护」700×500(12 组: jbgz 基本工资+tc94
+  // aaa901 1-11)→保存序=旧 :224 saveWithOther [yf,[kk,bf,ms,nzj,sj,bcj,bj,sh,fhdw,grjn,
+  // jbgz]]→写回(:317-382 verbatim): 11 组 sum 归零(!v||v==0?0:v)+atc93p='1'+11 str+
+  // atc93x=str12+atc93aa=(str12+yf-kk-sj-bj+bcj+sh+fhdw+grjn+ms+bf+nzj).toFixed(2)
+  // (旧 :361-373 公式逐项)→REQ-tddc_dialog_import-tc94Store-Save store tc93Store_tmp
+  // (写回前 requery 走 REQ-tddc_dialog_import-tb90Store-Q=旧 :316 怪癖 verbatim·
+  // interactions.json tc93Store_tmp 在册)→重查网格+「保存成功」。
+  const XMD_TABS = [ // 展示序=旧 tddc_dialog_salarydetail.jsp 页签序(应发第2·病假先于经济补偿金)
+    { k: "tc94Store_yf", t: "应发工资", aaa901: "1", sum: "atc933", str: "atc938" },
+    { k: "tc94Store_kk", t: "扣款", aaa901: "2", sum: "atc934", str: "atc939" },
+    { k: "tc94Store_bf", t: "补发", aaa901: "3", sum: "atc935", str: "atc93a" },
+    { k: "tc94Store_ms", t: "免税", aaa901: "4", sum: "atc936", str: "atc93b" },
+    { k: "tc94Store_nzj", t: "年终奖", aaa901: "5", sum: "atc93k", str: "atc93h" },
+    { k: "tc94Store_sj", t: "事假", aaa901: "6", sum: "atc93l", str: "atc93i" },
+    { k: "tc94Store_bj", t: "病假", aaa901: "8", sum: "atc93y", str: "atc93z" },
+    { k: "tc94Store_bcj", t: "经济补偿金", aaa901: "7", sum: "atc93m", str: "atc93j" },
+    { k: "tc94Store_sh", t: "税后扣除费用", aaa901: "9", sum: "atc93z3", str: "atc93z4" },
+    { k: "tc94Store_fhdw", t: "返还单位", aaa901: "10", sum: "atc93x1", str: "atc93x2" },
+    { k: "tc94Store_grjn", t: "个人交纳", aaa901: "11", sum: "atc93x3", str: "atc93x4" },
+  ];
+  // 保存序=旧 saveWithOther 主 store+尾随数组序(tddg :158 / tddc :224 verbatim): yf 先,
+  // [kk,bf,ms,nzj,sj,bcj,bj(,sh,fhdw,grjn,jbgz)] 后 — 与展示序脱钩(bj 展示在前·保存在后)。
+  const XM_SAVE = ["tc94Store_yf", "tc94Store_kk", "tc94Store_bf", "tc94Store_ms",
+    "tc94Store_nzj", "tc94Store_sj", "tc94Store_bcj", "tc94Store_bj"];
+  const XMD_SAVE = ["tc94Store_yf", "tc94Store_kk", "tc94Store_bf", "tc94Store_ms",
+    "tc94Store_nzj", "tc94Store_sj", "tc94Store_bcj", "tc94Store_bj", "tc94Store_sh",
+    "tc94Store_fhdw", "tc94Store_grjn"];
+  const xmd = reactive({ open: false, busy: false, dirty: false, aac003: "", atc930: null, cur: "jbgz", groups: {}, atc93x: null });
+  async function xmdOpen() {
+    if (!(tddg.sel || []).length) { ElMessage.warning("请选择一条工资名册信息！"); return; } // 旧 :294/:389 门>0
+    xmd.atc930 = tddg.sel[0].atc930; xmd.aac003 = tddg.sel[0].aac003 || "";
+    xmd.dirty = false; xmd.cur = "jbgz"; xmd.groups = {};
+    const r0 = await iquery("REQ-tddc_dialog_salarydetail-tc94Store-Q",
+      { store: "tc93Store_jbgz", atc930: String(xmd.atc930), page: "1", pageSize: "10" }); // 旧 :212-216 jbgz 组 verbatim 同号
+    xmd.atc93x = (r0.rows || [])[0] ? (r0.rows[0].atc93x == null ? null : r0.rows[0].atc93x) : null;
+    for (const g of XMD_TABS) {
+      const r = await iquery("REQ-tddc_dialog_salarydetail-tc94Store-Q",
+        { store: g.k, atc930: String(xmd.atc930), aaa901: g.aaa901, page: "1", pageSize: "200" });
+      xmd.groups[g.k] = (r.rows || []).map(x => Object.assign({}, x));
+    }
+    xmd.open = true;
+  }
+  async function xmdSave() {
+    xmd.busy = true;
+    try {
+      const strOf = {}; // 保存序=旧 saveWithOther :224: yf→[kk,bf,ms,nzj,sj,bcj,bj,sh,fhdw,grjn,jbgz](XMD_SAVE 序·jbgz=tc93 行走写回)
+      for (const g of XMD_SAVE.map(k => XMD_TABS.find(x => x.k === k))) {
+        const rows = (xmd.groups[g.k] || []).filter(r => r.__edit);
+        if (rows.length) {
+          await api.interaction("REQ-tddc_dialog_salarydetail-tc94Store-Save",
+            { store: g.k, rows: rows.map(r => ({ __state: "modified", atc940: r.atc940, atc941: r.atc941 })) });
+        }
+        strOf[g.str] = tddgStr(xmd.groups[g.k] || []);
+      }
+      const nz = v => (!v || Number(v) === 0) ? 0 : v; // 旧 :319-329 归零 verbatim
+      const sums = {};
+      for (const g of XMD_TABS) sums[g.sum] = nz((xmd.groups[g.k] || []).reduce((s, r) => s + (Number(r.atc941) || 0), 0));
+      const r93 = await iquery("REQ-tddc_dialog_import-tb90Store-Q",
+        { store: "tc93Store_tmp", atc930: String(xmd.atc930) }); // 旧 :316 requery 怪癖 verbatim 同号
+      const row = (r93.rows || [])[0];
+      if (!row) throw new Error("TC93 行查失(atc930=" + xmd.atc930 + ")");
+      const up = { __state: "modified", atc930: row.atc930, atc93p: "1" }; // 旧 :331 atc93p='1'
+      XMD_TABS.forEach(g => { up[g.sum] = sums[g.sum]; up[g.str] = strOf[g.str]; });
+      up.atc93x = String(xmd.atc93x == null ? "" : xmd.atc93x) === "" ? null : xmd.atc93x; // 旧 :357 str12=row0.atc93x
+      up.atc93aa = (parseFloat(xmd.atc93x == null ? 0 : xmd.atc93x) // 旧 :358-373 公式逐项 verbatim
+        + parseFloat(sums.atc933) - parseFloat(sums.atc934) - parseFloat(sums.atc93l)
+        - parseFloat(sums.atc93y) + parseFloat(sums.atc93m) + parseFloat(sums.atc93z3)
+        + parseFloat(sums.atc93x1) + parseFloat(sums.atc93x3) + parseFloat(sums.atc936)
+        + parseFloat(sums.atc935) + parseFloat(sums.atc93k)).toFixed(2);
+      await api.interaction("REQ-tddc_dialog_import-tc94Store-Save",
+        { store: "tc93Store_tmp", rows: [up] }); // 旧 :374-380 save verbatim 同号
+      tddgLoad(tddg.page); // 旧 :381-383 重查网格
+      ElMessageBox.alert("保存成功"); // 旧 :384-386 verbatim
+      xmd.dirty = false;
+    } catch (e) { ElMessage.error("保存失败: " + e.message); }
+    xmd.busy = false;
+  }
+  function xmdClose() {
+    if (!xmd.dirty) { xmd.open = false; return; }
+    ElMessageBox.confirm("页面数据有更改，是否确认关闭页面。", "提示信息") // 旧 doClose verbatim
+      .then(() => { xmd.open = false; }).catch(() => {});
+  }
+  // J 缺口②(53 册 fix A·旧 tddd_cont.js doExcelNew :292-328 逐字): 「导出应发花名册」——
+  // 门「没有可操作的数据」(:293-295 无叹号 verbatim)→PRC_工资名册导出保存 7 参(:303
+  // [atb930,"",atc931,atc932,atc937,"0",aae011]·isall='0'·参名承 tddbExportNew 先例)
+  // →6 列行集(:312 hql TC93⋈TC90 aac003/aac002/aae00b/atc931/aae002/atb931·通道
+  // REQ-tddb_dialog_export-tc93Store-Q+tc90Store e00 映射=297 先例)→文件名
+  // atb931+atc931+"名册"(:316 verbatim)→列头=模板前 6 列(tddd_export_hmc.xls 行0
+  // xlrd 实读)。xls→CSV 收敛(295/323 在册); 承载形变: 旧=网格勾选行集定门, 新=stl 区
+  // 单元+月条件定面(过程落库面全量同语义)。
+  const JEXP_COLS = ["aac003", "aac002", "e00", "atc931", "aae002", "atb931"];
+  const JEXP_TITLES = ["姓名", "身份证号", "职工号", "工资年月", "累计计税年月", "所属用人单位"];
+  async function jexp() {
+    if (!stl.atb930) { ElMessage.warning("没有可操作的数据"); return; }
+    if (!/^\d{6}$/.test(String(stl.atc931 || ""))) {
+      ElMessage.error("请正确输入工资所属年月信息，例如201101！"); return; // 旧同文件 :43-:130 文案族 verbatim
+    }
+    try {
+      await api.proc(W + "PRC_工资名册导出保存",
+        { atb930: String(stl.atb930), flag: "", atc931: stl.atc931, atc932: stl.atc932,
+          atc937: String(stl.atc937), isall: "0", aae011: api.store.oper.aae011 });
+      const rows = await tddbQall("REQ-tddb_dialog_export-tc93Store-Q",
+        { store: "tc93Store_save", atb930: String(stl.atb930), atc931: stl.atc931,
+          atc937: String(stl.atc937) });
+      const c90 = await tddbQall("REQ-tddb_dialog_export-tc90Store-Q",
+        { store: "tc90Store", atb930: String(stl.atb930) });
+      const m = {}; c90.forEach(x => { m[String(x.atc900)] = x.aae00b; }); // 旧 :312 b.aae00b
+      const data = rows.map(x => Object.assign({}, x, { e00: m[String(x.atc900)] }));
+      const unit = (settleUnits.value || []).find(u => String(u.atb930) === String(stl.atb930)) || {}; // ref 解包(:70 ref[]·:513 同形; ui409w2 run6 实锚 settleUnits.find is not a function)
+      api.csvDownload(data, JEXP_COLS, JEXP_TITLES,
+        (unit.atb931 || "") + stl.atc931 + "名册.csv");
+    } catch (e) { ElMessageBox.alert(e.message); } // 旧 :305-309 -1 支 alert errMsg verbatim 形
   }
 
   // ── ④ 导出工资名册 (tddb) ──
@@ -1224,6 +1512,10 @@
               note="旧 tddd 主面 btn_confirm「月费用结算」(tddd_cont.js:22/:207-259)开 tddd_dialog_compute「工资社保结算」窗——单301 T3 窗面补挂(P6/P7/P8/P10/P11/P16/P17+P20·I028); stl 区直调键维持(P3 合并形态并存)">
               <el-button type="primary" plain @click="swOpen">结算工作窗</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›派遣费用管理›月费用结算" page="td/d/d tddd_cont" area="月费用结算" btn="导出应发花名册"
+              note="旧 btn_export「导出应发花名册」(tddd_cont.jsp:136)→doExcelNew(:292-328 逐字): 门「没有可操作的数据」(无叹号 verbatim)+月文案族「请正确输入工资所属年月信息，例如201101！」→PRC_工资名册导出保存 7 参 isall='0'(:303)→6 列行集(:312 hql TC93⋈TC90)→文件名 atb931+atc931+「名册」(:316)·列头=模板前 6 列(tddd_export_hmc.xls xlrd 实读)(53 册 fix A·409 子波2 补键·xls→CSV 收敛申报)">
+              <el-button type="primary" plain @click="jexp">导出应发花名册</el-button>
+            </wb-dsf-tip>
           </el-form-item>
         </el-form>
         <pre class="log" v-if="stl.log">{{ stl.log }}</pre>
@@ -1554,20 +1846,80 @@
         <wb-pager :page="tddg.page" :page-size="tddg.pageSize" :total="tddg.total" @change="(p, s) => tddgLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过"
-            note="jsid_pass: doPass — AA99 80% 基线门(round(aaa992*0.8,2), 文件头 :5)+PRC_TC93_PASS 3 参面">
+            note="jsid_pass: doPass(:248-266) — AA99 80% 硬门(基线 round(aaa992*0.8,2) 文件头 :4; :263-266「工资总额不能小于最低工资的80%！」verbatim)+年终奖查重(:36-40)+PRC_TC93_PASS 全 7 参 operAae(409 子波2 随修补齐·原 3 参面=考据不足)">
             <el-button type="success" @click="tddgPass">审核通过</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过(不校验最低工资限制)"
-            note="jsid_pass_1: doPass1 — js 层年终奖一年一度查重(:36-40)+PRC_TC93_PASS 全 7 参·无 80% 门(旧有意行为, 271 补键); atc937=='1' 显(旧 :19-23)">
+            note="jsid_pass_1: doPass1(:27-71) — js 层年终奖一年一度查重(:36-40)+PRC_TC93_PASS 全 7 参·无 80% 门(旧有意行为, 271 补键); atc937=='1' 显(旧 :19-23)">
             <el-button v-if="String(tddg.atc937)==='1'" type="success" plain @click="tddgPass1">审核通过(不校验最低工资限制)</el-button>
           </wb-dsf-tip>
-          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_salarydetail" area="工资细项" btn="jsid_mod 细项调整"
-            note="未接线: AA90 细项模板域无前端面(二阶段)">
-            <el-button disabled>细项调整</el-button>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="全部通过"
+            note="jsid_all: doAllPass(:91-175 逐字) — 空门「无可操作数据！」(:169-171 verbatim)+AA99 基线(:4)+年终奖查重(:141-148)+80% 计数>0 confirm「工资总额小于最低工资标准80%的人员将被跳过，确认审核通过？」(:110-135)+跳过谓词=tddgAjax.java :59-86 服务端循环同构→「审核通过保存成功！」(409 子波2 补键)">
+            <el-button type="success" plain @click="tddgAllPass">全部通过</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_cont(弹窗)" area="工资信息" btn="细项调整"
+            note="jsid_mod 死腿复活(旧 tddg_cont.js :8 连接注释死+页无键·候认①): 弹 tddg_dialog_salarydetail「细项工资维护」700×500(:303-313) 8 组 tc94(应发/扣款/补发/免税/年终奖/事假/病假/经济补偿金·展示序=旧 jsp 页签序)→saveWithOther(:158) 8 支→写回 atc933-936/93k/93l/93m/93y+str1-8(:329-340 verbatim·REQ-tddg_cont-U)→「保存成功」(:355 verbatim 无叹号)">
+            <el-button type="warning" plain @click="xmOpen">细项调整</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/c tddc_dialog_import(弹窗)" area="工资信息" btn="细项工资维护"
+            note="旧 tddc_dialog_import.js doModify(:293-390 逐字) dc 链落位(51 册 fix A 通路替换归口·候认②): 弹 tddc_dialog_salarydetail「细项工资维护」12 组(jbgz+tc94 aaa901 1-11)→写回 11 组 sum 归零+atc93p='1'+atc93aa=(str12+yf-kk-sj-bj+bcj+sh+fhdw+grjn+ms+bf+nzj).toFixed(2)(:358-373 公式逐项)→REQ-tddc_dialog_import-tc94Store-Save tc93Store_tmp→「保存成功」">
+            <el-button type="warning" plain @click="xmdOpen">细项工资维护</el-button>
           </wb-dsf-tip>
           <el-button @click="tddgLoad()">刷新工资行</el-button>
         </el-form>
         <pre class="log" v-if="tddg.passLog">{{ tddg.passLog }}</pre>
+
+        <!-- 单409 子波2 H①: 细项调整弹窗(旧 tddg_dialog_salarydetail 8 组·写回 tddg_cont :300-360) -->
+        <el-dialog v-model="xm.open" title="细项工资维护" width="860px" top="5vh" destroy-on-close>
+          <div style="margin-bottom:6px;color:#909399;font-size:12px">工资名册: {{ xm.aac003 }} (atc930={{ xm.atc930 }}) — 8 组细项(旧 jsp 页签序)</div>
+          <el-tabs v-model="xm.cur">
+            <el-tab-pane v-for="g in XM_TABS" :key="g.k" :name="g.k" :label="g.t">
+              <el-table :data="xm.groups[g.k]" size="small" border max-height="320">
+                <el-table-column prop="aaa902" label="工资项目" min-width="160"/>
+                <el-table-column label="金额" width="200">
+                  <template #default="{ row }">
+                    <el-input-number :model-value="row.atc941" :controls="false" style="width:180px"
+                      @change="v => { row.atc941 = v; row.__edit = true; xm.dirty = true; }"/>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </el-tab-pane>
+          </el-tabs>
+          <template #footer>
+            <el-button type="primary" :loading="xm.busy" @click="xmSave">保存</el-button>
+            <el-button @click="xmClose">关闭</el-button>
+          </template>
+        </el-dialog>
+
+        <!-- 单409 子波2 H②: 细项工资维护 dc 链弹窗(旧 tddc_dialog_salarydetail 12 组·写回 :317-382 公式) -->
+        <el-dialog v-model="xmd.open" title="细项工资维护" width="860px" top="5vh" destroy-on-close>
+          <div style="margin-bottom:6px;color:#909399;font-size:12px">工资名册: {{ xmd.aac003 }} (atc930={{ xmd.atc930 }}) — 基本工资+11 组细项</div>
+          <el-tabs v-model="xmd.cur">
+            <el-tab-pane name="jbgz" label="基本工资">
+              <el-form inline style="margin-top:8px" @submit.prevent>
+                <el-form-item label="基本工资(atc93x)">
+                  <el-input-number v-model="xmd.atc93x" :controls="false" style="width:180px"
+                    @change="() => { xmd.dirty = true; }"/>
+                </el-form-item>
+              </el-form>
+            </el-tab-pane>
+            <el-tab-pane v-for="g in XMD_TABS" :key="g.k" :name="g.k" :label="g.t">
+              <el-table :data="xmd.groups[g.k]" size="small" border max-height="320">
+                <el-table-column prop="aaa902" label="工资项目" min-width="160"/>
+                <el-table-column label="金额" width="200">
+                  <template #default="{ row }">
+                    <el-input-number :model-value="row.atc941" :controls="false" style="width:180px"
+                      @change="v => { row.atc941 = v; row.__edit = true; xmd.dirty = true; }"/>
+                  </template>
+                </el-table-column>
+              </el-table>
+            </el-tab-pane>
+          </el-tabs>
+          <template #footer>
+            <el-button type="primary" :loading="xmd.busy" @click="xmdSave">保存</el-button>
+            <el-button @click="xmdClose">关闭</el-button>
+          </template>
+        </el-dialog>
       </el-tab-pane>
 
       <el-tab-pane name="tddb" label="导出工资名册">
@@ -1907,6 +2259,7 @@
         bzLoad, bzAdd, bzSave, bzDel, v2Load, v2Reset, v2Flag, v2Set,
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
+        tddgAllPass, xm, xmOpen, xmSave, xmClose, XM_TABS, xmd, xmdOpen, xmdSave, xmdClose, XMD_TABS, jexp,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
         tddbCheckSel, tddbC90View, tddbCodes, TDDB13_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)
         tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, // I064 P6 重置+P8 leader 收敛单元源
