@@ -463,8 +463,14 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
     @GetMapping("/invoices")
     fun invoices(@RequestParam(required = false) aae011: String?): List<Map<String, Any?>> {
         if (aae011.isNullOrBlank()) return emptyList()
+        // 单399 供数硬门二批: 补旧 tdlb 发票网格列域 17 列全集(atb991/992/atb994_1..6/994_8
+        // +尾部 aae013/aaa031/aae019/aae036) — 只读扩列: 零 DDL/零写路径(删除/开具守卫不动)/
+        // 同步表不受影响, 响应只增键(迁移影响分析)。
         return jdbcTemplate.queryForList(
-            """SELECT atb990, atb99y, atb994, aab004, atb993 FROM tb99
+            """SELECT atb990, atb99y, atb994, aab004, atb993,
+                      atb991, atb992, atb994_1, atb994_2, atb994_3, atb994_4, atb994_5,
+                      atb994_6, atb994_8, aae013, aaa031, aae019, aae036
+               FROM tb99
                WHERE dstatus IN ('0','1') AND aae011 = ? ORDER BY atb990 DESC LIMIT 50""", aae011)
     }
 

@@ -32,9 +32,14 @@ class JishuViewController(private val jdbc: JdbcTemplate) {
         val ln = lineOf(line) ?: return emptyList()
         val (xz, cols) = ln
         val (dCol, stCol, baseCol) = cols
+        // 单399 供数硬门二批: 补旧 tdch 核对网格列域(atb931/aaa009/aaa305/atc90pb; aaa305_1
+        // 仅 gs 线已作 baseCol 在选列中须去重) — 只读查询面扩列: 零 DDL/零写路径/同步表不受影响,
+        // 响应只增键不改键, 原消费者按码取值不受影响(迁移影响分析)。
+        val x305 = if (baseCol == "aaa305_1") "" else ", aaa305_1"
         return jdbc.queryForList(
             """SELECT aaa970, aac001, aac003, aac002, $stCol, $baseCol, aaa300,
-                      atb930, aab004, aaa100, aaa110, aaa120, aaa130,
+                      atb930, atb931, aab004, aaa100, aaa110, aaa120, aaa130,
+                      aaa009, aaa305, atc90pb$x305,
                       aae002_1, aae002_2, aae002_3, aae002_4
                FROM aa97 WHERE aae001=? AND aaa030=? AND $dCol=?
                ORDER BY aac003 NULLS LAST LIMIT 500""",
@@ -72,10 +77,13 @@ class JishuViewController(private val jdbc: JdbcTemplate) {
     @GetMapping("/tc0a")
     fun tc0a(@RequestParam(required = false) aae002: Long?,
              @RequestParam(required = false) aae114: String?): List<Map<String, Any?>> {
+        // 单399 供数硬门二批: 补旧 tdcc 审核网格列域(atb931/aaa031/aae019/aae119/aae136) —
+        // 只读扩列: 零 DDL/零写路径/同步表不受影响, 响应只增键(迁移影响分析)。
         var sql = """SELECT atc0a0, aae002, atc900, aac003, aac002, aaa020, aaa021,
                             atc905, aaa303, aaa303_1, atc0a1, atc0a2, atc0a3,
                             atb90s_dw, atb90s_gr, abp00c, abp00d, abp00e,
-                            aae114, aae113, aae011, aae036
+                            aae114, aae113, aae011, aae036,
+                            atb931, aaa031, aae019, aae119, aae136
                      FROM tc0a WHERE atc0a0 >= 10000001"""
         val args = mutableListOf<Any>()
         if (aae002 != null) { sql += " AND aae002=?"; args += aae002 }

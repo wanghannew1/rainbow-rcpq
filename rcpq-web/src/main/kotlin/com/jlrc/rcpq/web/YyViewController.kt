@@ -22,9 +22,12 @@ class YyViewController(private val jdbc: JdbcTemplate) {
              @RequestParam(required = false) cbsign: String?,
              @RequestParam(required = false) safesign: String?,
              @RequestParam(required = false) bae011: String?): List<Map<String, Any?>> {
+        // 单399 供数硬门二批: 补旧 tdcf 异议网格列域(zynum/aaa031/atc905/atc90c/atc90d/
+        // aaa201/aae019/aae036) — 只读扩列: 零 DDL/零写路径/同步表不受影响, 响应只增键(迁移影响分析)。
         var sql = """SELECT tc90yyid, safesign, aae002, atc900, aac001, aac003, aac002,
                             atb930, atb931, aab004, aaa310, aaa020, aaa021,
-                            backsign, insign, cbsign, aae013, aae011, aae111
+                            backsign, insign, cbsign, aae013, aae011, aae111,
+                            zynum, aaa031, atc905, atc90c, atc90d, aaa201, aae019, aae036
                      FROM tc90_yy WHERE tc90yyid >= 10000001"""
         val args = mutableListOf<Any>()
         if (!backsign.isNullOrBlank()) { sql += " AND backsign=?"; args += backsign }

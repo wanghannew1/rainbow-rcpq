@@ -1538,7 +1538,8 @@
           </wb-dsf-tip>
         </el-form>
         <pre class="log" v-if="tddg.log">{{ tddg.log }}</pre>
-        <el-table :data="tddg.rows" size="small" border :height="tH(400)" @selection-change="r=>tddg.sel=r">
+        <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddg#0'" :all="['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']"></wb-cols-panel>
+        <el-table v-if="!legSwap('salary|tddg', 0)" :data="tddg.rows" size="small" border :height="tH(400)" @selection-change="r=>tddg.sel=r">
           <el-table-column type="selection" width="36"/>
           <el-table-column v-for="c in ['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']" :key="c" :prop="c" min-width="90">
               <template #header>
@@ -1549,6 +1550,7 @@
               </template>
             </el-table-column>
         </el-table>
+        <wb-legacy-table v-if="legSwap('salary|tddg', 0)" :face="'salary|tddg'" :ti="0" :rows="tddg.rows" :height="tH(400)"></wb-legacy-table>
         <wb-pager :page="tddg.page" :page-size="tddg.pageSize" :total="tddg.total" @change="(p, s) => tddgLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过"

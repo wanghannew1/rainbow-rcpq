@@ -233,6 +233,9 @@
     const it = (arr || []).find(x => x.v === v);
     return it ? (it.v + "-" + it.zh) : (v || "");
   }
+  function lxOpts(arr) { // 单399 补(388 拆页 lxopts 块漏路由本页·blCodeLoad 引用未定义=ATB911/912 转译静默失效, ui397 run12 pageerror 实弹曝光); approval.js :556 opts 先例: "102-103"→{v,zh}(codes() 回 item 串数组) — finq.js:284 同文
+    return (arr || []).map(it => { const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) }; });
+  }
   function blOldName() { // 调转前单元名称(旧 userStore.atc90x=doSelectTb93Old :222 选中行 atb931 同构:
     const u = st.units.find(x => String(x.atb930) === String(st.grids.bl.fv.atb930));
     return u ? u.atb931 : ""; // fields unit 行同源; 未选=""=登录上下文装载体 oper 无单元归属件差异申报)
@@ -1393,7 +1396,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
     },
   };
 })();

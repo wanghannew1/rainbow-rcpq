@@ -191,7 +191,8 @@
             </el-form-item>
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
-          <el-table :data="rows" size="small" border :height="tH(340)">
+          <wb-cols-panel v-if="!legacyOn()" :k="'jishu|hd#0'" :all="['aac003','aac002','aaa300','atb930','aab004']"></wb-cols-panel>
+          <el-table v-if="!legSwap('jishu|hd', 0)" :data="rows" size="small" border :height="tH(340)">
             <el-table-column prop="aac003" label="姓名" width="90"/>
             <el-table-column prop="aac002" label="身份证号" width="170"/>
             <el-table-column label="核对状态" width="120">
@@ -204,6 +205,7 @@
             <el-table-column prop="atb930" label="结算单元" width="100"/>
             <el-table-column prop="aab004" label="单位" min-width="180"/>
           </el-table>
+          <wb-legacy-table v-if="legSwap('jishu|hd', 0)" :face="'jishu|hd'" :ti="0" :rows="rows" :height="tH(340)"></wb-legacy-table>
         </el-tab-pane>
 
         <el-tab-pane label="基数导入" name="imp">
@@ -304,7 +306,8 @@
               </wb-dsf-tip>
             </el-form-item>
           </el-form>
-          <el-table :data="sx.audits" size="small" border :height="tH(360)"
+          <wb-cols-panel v-if="!legacyOn()" :k="'jishu|sx#1'" :all="['atc0a0','aae002','aac003','aaa303','aaa303_1','atc0a1','abp00d','abp00e','aae113']"></wb-cols-panel>
+          <el-table v-if="!legSwap('jishu|sx', 1)" :data="sx.audits" size="small" border :height="tH(360)"
                     @selection-change="s => sx.sel = s" ref="auditTable">
             <el-table-column type="selection" width="40"/>
             <el-table-column prop="atc0a0" label="主键" width="110"/>
@@ -320,6 +323,7 @@
             </el-table-column>
             <el-table-column prop="aae113" label="驳回原因" min-width="140"/>
           </el-table>
+          <wb-legacy-table v-if="legSwap('jishu|sx', 1)" :face="'jishu|sx'" :ti="1" :rows="sx.audits" :height="tH(360)"></wb-legacy-table>
         </el-tab-pane>
 
         <el-tab-pane label="未申报名单" name="wsb">

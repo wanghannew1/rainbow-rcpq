@@ -488,7 +488,8 @@
             </wb-dsf-tip>
             <el-button size="small" plain @click="csv(st.dbRows, '补退费查询')">导出 CSV</el-button>
           </el-form>
-          <el-table v-if="st.dbRows.length" :data="st.dbRows" size="small" border :height="tH(380)">
+          <wb-cols-panel v-if="!legacyOn()" :k="'tax|m#0'" :all="['aac003','aac002','aae002','ssje','bdce','isbt','aae214','aaa031']"></wb-cols-panel>
+          <el-table v-if="!legSwap('tax|m', 0) && st.dbRows.length" :data="st.dbRows" size="small" border :height="tH(380)">
             <el-table-column prop="aac003" label="姓名" width="100"/>
             <el-table-column prop="aac002" label="身份证" width="170"/>
             <el-table-column prop="aae002" label="年度" width="70"/>
@@ -498,6 +499,7 @@
             <el-table-column prop="aae214" label="确认状态" width="90"/>
             <el-table-column prop="aaa031" label="户头" min-width="160" show-overflow-tooltip/>
           </el-table>
+          <wb-legacy-table v-if="legSwap('tax|m', 0)" :face="'tax|m'" :ti="0" :rows="st.dbRows" :height="tH(380)"></wb-legacy-table>
         </el-tab-pane>
 
       </el-tabs>

@@ -623,14 +623,18 @@
             <wb-pager :page="st.azad.page" :page-size="st.azad.pageSize" :total="st.azad.total" @change="(p, s) => loadAzad(p, s)"/>
             </el-tab-pane>
             <el-tab-pane label="变更历史" name="2">
-              <el-table :data="st.azad.ab06" size="small" border height="300">
+              <wb-cols-panel v-if="!legacyOn()" :k="'unitfile|azad/i1#0'" :all="AZAD_AB06_COLS.map(c => c[0])"></wb-cols-panel>
+              <el-table v-if="!legSwap('unitfile|azad/i1', 0)" :data="st.azad.ab06" size="small" border height="300">
                 <el-table-column v-for="c in AZAD_AB06_COLS" :key="c[0]" :prop="c[0]" :label="c[1]" min-width="110" show-overflow-tooltip/>
               </el-table>
+              <wb-legacy-table v-if="legSwap('unitfile|azad/i1', 0)" :face="'unitfile|azad/i1'" :ti="0" :rows="st.azad.ab06" :height="300"></wb-legacy-table>
             </el-tab-pane>
             <el-tab-pane label="联系人列表" name="3">
-              <el-table :data="st.azad.ab07" size="small" border height="300">
+              <wb-cols-panel v-if="!legacyOn()" :k="'unitfile|azad/i2#0'" :all="AZAD_AB07_COLS.map(c => c[0])"></wb-cols-panel>
+              <el-table v-if="!legSwap('unitfile|azad/i2', 0)" :data="st.azad.ab07" size="small" border height="300">
                 <el-table-column v-for="c in AZAD_AB07_COLS" :key="c[0]" :prop="c[0]" :label="c[1]" min-width="110" show-overflow-tooltip/>
               </el-table>
+              <wb-legacy-table v-if="legSwap('unitfile|azad/i2', 0)" :face="'unitfile|azad/i2'" :ti="0" :rows="st.azad.ab07" :height="300"></wb-legacy-table>
             </el-tab-pane>
           </el-tabs>
           <el-dialog v-model="st.azad.det.open" title="单位基本信息查询--详细" width="720px" append-to-body>

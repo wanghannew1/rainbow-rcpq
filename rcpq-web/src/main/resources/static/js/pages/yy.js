@@ -100,7 +100,8 @@
       </el-form>
       <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
 
-      <el-table :data="rp.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="show">
+      <wb-cols-panel v-if="!legacyOn()" :k="'yy|#0'" :all="['tc90yyid','safesign','aae002','aac003','aac002','atb931','aaa310','backsign','insign','cbsign','aae013']"></wb-cols-panel>
+      <el-table v-if="!legSwap('yy|', 0)" :data="rp.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="show">
         <el-table-column prop="tc90yyid" label="异议号" width="110"/>
         <el-table-column label="险种" width="80">
           <template #default="{ row }">{{ SAFE[row.safesign] || row.safesign }}</template>
@@ -121,6 +122,7 @@
         </el-table-column>
         <el-table-column prop="aae013" label="异议原因" min-width="140"/>
       </el-table>
+      <wb-legacy-table v-if="legSwap('yy|', 0)" :face="'yy|'" :ti="0" :rows="rp.rows" :height="tH(340)"></wb-legacy-table>
 
       <div v-if="rp.detail" style="margin-top:10px">
         <h4>选中: {{ rp.detail.aac003 }} · {{ SAFE[rp.detail.safesign] }} · 异议号 {{ rp.detail.tc90yyid }}</h4>
