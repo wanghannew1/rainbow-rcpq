@@ -30,6 +30,9 @@
     azad: { q: { aab004: "" }, rows: [], busy: false,
             tab: "1", sel: null, ab06: [], ab07: [], det: { open: false, row: {} } },
     tdaa: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "11", atb912: "2", atb913: "" },
+            // 单407 件1: 单位绑定(旧 qs_aab004 quicksearch→doSelectAb01 载 ab01Store·lv=1 一级单位)
+            ab: { q: "", rows: [], busy: false, sel: null, open: false },
+            atb904Opts: [], // atb904 表单下拉候选(AA10 ATB904·01-05·旧 FilteringSelect 同义)
             tb93: { open: false, rows: [], sel: null, form: {}, busy: false } },
     tdab: { rows: [], busy: false, sel: null, q: { aab004__like: "" },
             xq: { open: false, row: null, form: {}, newForm: {}, busy: false },
@@ -50,6 +53,80 @@
 
   // ── 协议族 tdaa ──
   const TB90COLS = ["atb903", "atb904", "atb905", "atb906", "atb907", "atb90a", "atb90r", "atb909", "atb90y"];
+  // 单407 件2: 重复签约门四分支文案(旧 tdaa_cont.js doCheckAtb904 :537-548 逐字·【】内旧
+  // getText()=码表名, 新侧走 /wb/codes?category=ATB904 码表通道同译)
+  const ATB904_DUP = [
+    { r: "1", t: a => `当前单位下已经存在【${a}】的派遣协议,状态为【暂存】!` },
+    { r: "2", t: a => `当前单位下已经存在【${a}】的派遣协议,状态为【提交审核】!` },
+    { r: "3", t: a => `当前单位下已经存在【${a}】的有效的派遣协议!` },
+    { r: "4", t: a => `当前单位下已经存在【${a}】的派遣协议,状态为【审核不通过（打回）】!` },
+  ];
+  // atb904 码表名(旧 jsid_atb904.getText() 同义·aa10 ATB904 五值·单401 台账「可译」)
+  // api.codes 返回 "代码-名称" 串数组(WorkbenchController /codes 库内存储格式, api.js 映射 r.item)
+  let atb904Names = null;
+  async function atb904Name(code) {
+    if (!code) return "";
+    if (!atb904Names) atb904Names = await api.codes("ATB904"); // 码表通道失败=空表(api.js catch)
+    const c = String(code);
+    const hit = (atb904Names || []).find(x => x.indexOf(c + "-") === 0);
+    return hit ? hit.slice(c.length + 1) : c; // 码表未命中回落码值(401 裸显归口)
+  }
+  // atb904 表单下拉候选(旧 jsid_atb904=FilteringSelect aa10 ATB904 同义·码域 01-05; ui407 run2 课:
+  // 裸输入收域外值 "1"→文案回落码值【1】+门比对错域; 网格列码值裸显仍归单401 普查)
+  async function loadAtb904Opts() {
+    if (st.tdaa.atb904Opts.length) return;
+    const xs = await api.codes("ATB904");
+    st.tdaa.atb904Opts = (xs || []).map(s => { const i = s.indexOf("-"); return { v: s.slice(0, i), t: s.slice(i + 1) }; });
+  }
+  // 件1 查单位: 旧 qs_aab004 QuickSearch configId=azaa_ab01→「FROM V_AB01 WHERE ... and lv=1」
+  // (QuickSearchConfig.xml:2962 实文+tdaa_cont.js :20-21 value_1="lv=1")——v_ab01 定义=递归
+  // 树(pg_views 实文·lv=根起深度)→lv=1 ⇔ parentid=根 id, ab01Store 同义集复达(库面零改动)
+  const AB01_ROOT = "000000000000000000000000000000000000000000000";
+  async function searchAb() {
+    st.tdaa.ab.busy = true; st.tdaa.ab.open = true;
+    try {
+      const r = await iquery("REQ-azaa_cont-ab01Store-query", Object.assign({
+        store: "ab01Store", page: "1", pageSize: "50", parentid: AB01_ROOT,
+      }, st.tdaa.ab.q ? { aab004__like: st.tdaa.ab.q } : {}));
+      st.tdaa.ab.rows = r.rows || [];
+    } catch (e) { ElMessage.error(e.message); }
+    st.tdaa.ab.busy = false;
+  }
+  function pickAb(row) {
+    if (!row) return; // el-table 数据重灌发 current-change(null) 伪事件(有残留 currentRow 时)——非用户点选, 忽略(ui407 U2 弹窗自关课: 响应 200 行已到手被 null 事件秒关)
+    st.tdaa.ab.sel = row; st.tdaa.ab.open = false; // 旧 doSelectAb01 :558-565 载 ab01 行→绑定单位
+  }
+  // 件2 重复签约门: 旧 doCheckAtb904 :518-556 HQL 五条件逐字
+  // 「atb90r!='5' and atb904=? and aab001=? [and atb900<>?(修改腿排自身)」非空按 atb90r 四文案拒
+  async function checkAtb904Dup(aab001, atb904, selfAtb900) {
+    if (!atb904 || !aab001) return null;
+    const fx = [{ c: "atb90r", o: "ne", v: "5" }, { c: "atb904", o: "eq", v: String(atb904) },
+                { c: "aab001", o: "eq", v: String(aab001) }];
+    if (selfAtb900) fx.push({ c: "atb900", o: "ne", v: String(selfAtb900) }); // 旧 :526 atb900<>自身
+    try {
+      const r = await iquery("REQ-tdaa_cont-tb90Store-Q", { store: "tb90Store", page: "1", pageSize: "1",
+        __fx: JSON.stringify(fx) });
+      if ((r.totalCount || 0) > 0) {
+        const hit = (r.rows || [])[0];
+        const gd = ATB904_DUP.find(g => g.r === String(hit.atb90r)); // 旧 getValueByHql 取首行 atb90r 四分支
+        return gd ? gd.t(await atb904Name(atb904)) : null; // 旧: 非 1-4 值无文案不放拦(同形)
+      }
+    } catch (e) { ElMessage.error(e.message); }
+    return null;
+  }
+  // 旧门时机=jsid_atb904 onChange(tdaa_cont.js :28 connect)——无单位选类别即拦(:549-552)
+  async function onAtb904Change() {
+    const v = st.tdaa.form.atb904;
+    if (!v) return; // 旧 :519 if(atb904)
+    const aab001 = st.tdaa.ab.sel && st.tdaa.ab.sel.aab001;
+    if (!aab001) { // 旧 :549-552 逐字
+      ElMessage.error("请先选择单位基本信息!");
+      st.tdaa.form.atb904 = "";
+      return;
+    }
+    const dup = await checkAtb904Dup(aab001, v, st.tdaa.sel && st.tdaa.sel.atb900);
+    if (dup) { ElMessage.error(dup); st.tdaa.form.atb904 = ""; } // 旧 :538 setValue(null) 同款清空
+  }
   async function loadTdaa(page, size) {
     st.tdaa.busy = true; st.tdaa.page = page || 1;
     st.tdaa.pageSize = size || st.tdaa.pageSize || 10;
@@ -76,21 +153,69 @@
       t: "该单位派遣协议信息已被打回，请到审核信息处理模块操作。" },
   ];
   function pickTdaa(row) {
+    if (!row) return; // current-change(null) 伪事件守卫(重灌数据·同 pickAb 课)
     const gd = TDAA_GUARDS.find(g => g.m(row));
     if (gd) { ElMessage.error(gd.t); return; }
     st.tdaa.sel = row; st.tdaa.form = {};
     TB90COLS.forEach(c => { st.tdaa.form[c] = row[c] != null ? String(row[c]) : ""; });
+    // 单407 件1: 行选即绑单位(旧编辑腿 ab01Store 单位=qs 重选; 行自带 aab001/aab004/aab00a
+    // 同源 tb90 列, 重复签约门/文案取此)——显示与门一致性
+    if (row.aab001) st.tdaa.ab.sel = { aab001: row.aab001, aab004: row.aab004, aab00a: row.aab00a };
   }
-  function newTdaa() { st.tdaa.sel = null; st.tdaa.form = {}; TB90COLS.forEach(c => { st.tdaa.form[c] = ""; }); }
+  function newTdaa() {
+    st.tdaa.sel = null; st.tdaa.form = {}; st.tdaa.ab.sel = null;
+    st.tdaa.au.atb910 = null; // 清屏同清日志号(防新腿误挂上一协议 tb91 行)
+    TB90COLS.forEach(c => { st.tdaa.form[c] = ""; });
+    // 清屏随旧 resetForm(:573 getRS("ab01Store").reset 清单位)+resetFormTb90(:585-591)
+    // 预置四件(atb90p='1'/aae100="0"/atb905/906=DB 当前时间/atb90t='1'/atb90r='1';
+    // aae019/020/036 经办三件由 api.operBae() 在保存载荷侧同盖)——预置缺则新签行
+    // (r/t 空)进不了 r=1/t=1 网格
+    const now = api.nowLocal().slice(0, 10); // atb905/906=LocalDate 列, 日期形(ISO 时刻形 Jackson 拒)
+    st.tdaa.form.atb90p = "1"; st.tdaa.form.aae100 = "0";
+    st.tdaa.form.atb905 = now; st.tdaa.form.atb906 = now;
+    st.tdaa.form.atb90t = "1"; st.tdaa.form.atb90r = "1";
+  }
   async function tdaaSave(kind) {
     const tb90 = Object.assign({}, st.tdaa.sel || {}, st.tdaa.form);
+    const isNew = !(st.tdaa.sel && st.tdaa.sel.atb900);
+    // 件2 存前兜底拦(旧门在类别 onChange :28; 新面手输中途可换单位→存前同 HQL 复判一次, 判定集逐字同)
+    if (tb90.atb904) {
+      const dup = await checkAtb904Dup(st.tdaa.ab.sel && st.tdaa.ab.sel.aab001, tb90.atb904,
+        st.tdaa.sel && st.tdaa.sel.atb900);
+      if (dup) { ElMessage.error(dup); st.tdaa.form.atb904 = ""; return; }
+    }
+    if (isNew) {
+      // 件1 新签腿单位绑定(旧 doSave :225-227 tb90←ab01Store 三件); 旧必录校验
+      // isModifiedAndValidate([jsid_form_ab01,...])(:221)拦无单位, 新侧同文案前置门(旧 :549)
+      if (!st.tdaa.ab.sel || !st.tdaa.ab.sel.aab001) {
+        return ElMessage.error("请先选择单位基本信息!");
+      }
+      tb90.aab001 = st.tdaa.ab.sel.aab001;   // 旧 :225
+      tb90.aab004 = st.tdaa.ab.sel.aab004;   // 旧 :226
+      tb90.aab00a = st.tdaa.ab.sel.aab00a;   // 旧 :227
+      // 件3 审核内容自动文案(旧 :231 逐字·新增分支无条件覆盖=aab004+于+atb905+签订派遣
+      // 协议，协议类别为【atb904 码表名】，请审核)
+      st.tdaa.au.atb913 =
+        `${tb90.aab004 || ""}于${st.tdaa.form.atb905 || ""}签订派遣协议，协议类别为【${await atb904Name(tb90.atb904)}】，请审核`;
+    }
     const tb91 = { atb911: st.tdaa.au.atb911, atb912: st.tdaa.au.atb912, atb913: st.tdaa.au.atb913,
                    aae036: api.nowLocal(),  // aae036=旧 TB91 addRow 必带字段(253 W2 同族补)
+                   // atb910 复用原日志行(旧端 save→commit=同一 tb91Store 行 atb912 1→2 翻转,
+                   // tdaa_cont :140-141 setItemValue 即存原行; 缺则服务端 persist 第二行=双日志形变)
+                   atb910: (st.tdaa.sel && st.tdaa.sel.atb910) || st.tdaa.au.atb910 || null,
                    ...api.operBae() };
+    if (kind === "commit") {
+      // 件4 提交确认(旧 doConfirm :133-135「是否确定《提交到审核》？」verbatim·tdab openZz
+      // ElMessageBox.confirm 同款形制); 前置须先暂存门(旧 :120-123 if(!atb900) 同文案)
+      if (!tb90.atb900) return ElMessage.error("请先保存协议信息，再进行提交操作。");
+      try { await ElMessageBox.confirm("是否确定《提交到审核》？", "提示信息", { type: "warning" }); }
+      catch (e) { return; }
+    }
     try {
       const r = kind === "save"
         ? await api.interaction("REQ-tdaa_cont-Save", { tb90, tb91, aae011: api.store.oper.aae011 })
         : await api.interaction("REQ-tdaa_cont-Commit", { tb90, tb91, aae011: api.store.oper.aae011 });
+      if (kind === "save" && r.saved && r.saved.atb910) st.tdaa.au.atb910 = r.saved.atb910; // 存后收日志号供 commit 复用
       ElMessage.success(kind === "save" ? "已暂存 (doSave)" : "已提交到审核 (doCommit)");
       loadTdaa();
     } catch (e) { ElMessage.error("失败: " + e.message); }
@@ -104,6 +229,7 @@
     st.tdaa.tb93.busy = false;
   }
   function pickTb93(row) {
+    if (!row) return; // current-change(null) 伪事件守卫(同 pickAb 课)
     st.tdaa.tb93.sel = row; st.tdaa.tb93.form = {};
     ["atb931", "atb900", "bbb002", "atb932", "atb933"].forEach(c => {
       st.tdaa.tb93.form[c] = row[c] != null ? String(row[c]) : ""; });
@@ -272,7 +398,11 @@
     st.tdac.pageSize = size || st.tdac.pageSize || 10;
     try {
       // 339 ghost 隐藏面: 协议管理列表补 bae_void=0(338 裁①挂账清偿·旧物理删=行不可见·probe337 D1 实锚面)
-      const r = await iquery("REQ-tdac_cont-tb90Store-Q", { store: "tb90Store", bae_void: "0", page: String(st.tdac.page), pageSize: String(st.tdac.pageSize) });
+      // 单407 件5: 候选预置过滤补齐(旧 tdac_cont.js :16-17 qs_1.setBindingVars
+      // 「atb90r <> '5' and atb90p <> '0' and aae100='1'」逐字——主网格同候选集,
+      // 缺则 作废(r=5)/暂停(p=0)/无效(aae100≠1) 协议混入可选变更)
+      const r = await iquery("REQ-tdac_cont-tb90Store-Q", { store: "tb90Store", bae_void: "0", page: String(st.tdac.page), pageSize: String(st.tdac.pageSize),
+        __fx: JSON.stringify([{ c: "atb90r", o: "ne", v: "5" }, { c: "atb90p", o: "ne", v: "0" }, { c: "aae100", o: "eq", v: "1" }]) });
       st.tdac.rows = r.rows || []; st.tdac.total = r.totalCount || 0;
     } catch (e) { ElMessage.error(e.message); }
     st.tdac.busy = false;
@@ -283,7 +413,17 @@
   // 10 变更列 `_`（旧 qsSelect :104-209 填原值起步, 用户可改）
   const TB92CHG = ["aab004_", "atb90y_", "atb90aa_", "atb90ab_", "atb905_", "atb906_",
     "atb907_", "atb90a_", "atb90b_", "atb90z_"];
+  // 单407 件6: 变更候选三段状态门(旧 tdac_cont.js qsSelect :68-83 逐字——'1'暂存/'2'提交
+  // 审核/'3'生效且 atb90p='0' 三文案拒; 名值支('暂存'等)旧侧判 PG 码列不可达, 不译)
+  const TDAC_GUARDS = [
+    { m: r => r.atb90r === "1", t: "该单位派遣协议信息协议类型为暂存，不能进行变更。" },
+    { m: r => r.atb90r === "2", t: "该单位派遣协议信息已经提交待审核，不能进行变更。" },
+    { m: r => r.atb90r === "3" && r.atb90p === "0", t: "该单位派遣协议续签提交审核中，不能进行变更。" },
+  ];
   function pickTdac(row) {
+    if (!row) return; // current-change(null) 伪事件守卫(同 pickAb 课)
+    const gd = TDAC_GUARDS.find(g => g.m(row));
+    if (gd) { ElMessage.error(gd.t); return; } // 旧 qsSelect 选行即拦不载变更表单
     st.tdac.sel = row; st.tdac.form = {};
     // 旧 qsSelect :100-129: 13 原值列拷入+10 变更列置原值起步
     TB92COPY.forEach(c => { st.tdac.form[c] = row[c] != null ? String(row[c]) : ""; });
@@ -332,6 +472,7 @@
     // 单389 补漏单: 深链接仅有效名直载——无效名直设 st.tab=激活页签 None=主区空白回归
     if (sub && ["tdaa", "tdab", "tdac"].includes(sub)) { st.tab = sub; onTab(sub); } // ?tab=unitagr&sub=tdaa
     loadTdaa();
+    loadAtb904Opts(); // atb904 表单下拉候选拉取(旧 jsid_atb904 FilteringSelect 同义)
   }
 
   WB.pages.unitagr = {
@@ -347,8 +488,26 @@
             <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb906','atb907','atb90a','atb90b','atb90r','aae100','aae013','aae019','aae036']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
             <wb-pager :page="st.tdaa.page" :page-size="st.tdaa.pageSize" :total="st.tdaa.total" @change="(p, s) => loadTdaa(p, s)"/>
+          <!-- 单407 件1: 单位绑定恢复(旧 qs_aab004 QuickSearch 单位检索→doSelectAb01) -->
+          <el-form inline size="small" @submit.prevent>
+            <el-form-item label="单位">
+              <el-input v-model="st.tdaa.ab.q" placeholder="单位名称" style="width:150px" @keyup.enter="searchAb"/>
+              <wb-dsf-tip menu="人才派遣管理›单位协议管理›新签单位协议申请" page="td/a/a tdaa_cont" area="单位基本信息" btn="单位检索"
+                note="旧 qs_aab004 QuickSearch(configId=azaa_ab01·FROM V_AB01 and lv=1 一级单位)→doSelectAb01 载 ab01Store 绑定 aab001/aab004/aab00a">
+                <el-button :loading="st.tdaa.ab.busy" @click="searchAb">查单位</el-button>
+              </wb-dsf-tip>
+              <span v-if="st.tdaa.ab.sel" style="margin-left:8px">{{ st.tdaa.ab.sel.aab004 }}<template v-if="st.tdaa.ab.sel.aab00a">({{ st.tdaa.ab.sel.aab00a }})</template></span>
+            </el-form-item>
+          </el-form>
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
-            <el-form-item v-for="c in TB90COLS" :key="c" :label="zh(c)"><el-input v-model="st.tdaa.form[c]" style="width:100px"/></el-form-item>
+            <!-- atb904 onChange 挂重复签约门(旧 :28 dojo.connect jsid_atb904 onChange→doCheckAtb904);
+                 atb904=下拉(旧 jsid_atb904 FilteringSelect 同义·码域 01-05), 余列裸输入 -->
+            <el-form-item v-for="c in TB90COLS" :key="c" :label="zh(c)">
+              <el-select v-if="c === 'atb904'" v-model="st.tdaa.form[c]" style="width:110px" @change="onAtb904Change()">
+                <el-option v-for="o in st.tdaa.atb904Opts" :key="o.v" :label="o.t" :value="o.v"/>
+              </el-select>
+              <el-input v-else v-model="st.tdaa.form[c]" style="width:100px"/>
+            </el-form-item>
           </el-form>
           <el-form inline size="small" @submit.prevent>
             <el-form-item label="审核类型"><el-input v-model="st.tdaa.au.atb911" style="width:60px"/></el-form-item>
@@ -381,6 +540,13 @@
                 <el-button type="warning" @click="syncTb93">同步结算单元名称</el-button>
               </wb-dsf-tip>
             </el-form>
+          </el-dialog>
+          <!-- 单407 件1: 单位选择弹窗(V_AB01 一级单位候选=ab01Store parentid=48零根同义集;
+               列=旧 QuickSearch 可检索三字段 aab004/aab00a/aab00e + 键 aab001) -->
+          <el-dialog title="单位选择" v-model="st.tdaa.ab.open" width="640px">
+            <el-table :data="st.tdaa.ab.rows" size="small" border max-height="300" highlight-current-row @current-change="pickAb">
+              <el-table-column v-for="c in ['aab004','aab00a','aab00e','aab001']" :key="c" :prop="c" :label="zh(c)" min-width="130"/>
+            </el-table>
           </el-dialog>
         </el-tab-pane>
         <el-tab-pane name="tdab" label="协议续签/中止">
@@ -478,7 +644,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onMountedAll, onTab, openDet, openXq, openZz, pickTb93, pickTdaa, pickTdac, saveTb93, syncTb93, tdaaSave, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
+      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, saveTb93, searchAb, syncTb93, tdaaSave, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
     },
   };
 })();
