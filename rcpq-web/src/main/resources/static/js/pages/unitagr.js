@@ -340,7 +340,11 @@
         <el-tabs v-model="st.tab" @tab-change="onTab">
         <el-tab-pane name="tdaa" label="新签协议申请">
           <el-table :data="st.tdaa.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickTdaa">
-            <el-table-column v-for="c in ['atb900','atb903','atb904','atb905','atb907','atb90a','atb90r','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+            <!-- 单402: 补显示内容(用户直令 2026-12-15) 8→14 列——旧面无网格(形态改铸),
+                 列语义锚=旧 qs_1 弹窗(单位名称/协议编号/协议类别)+协议信息 FieldSet
+                 (atb906/90b)+底部经办三件(aae013/019/036); aab004 列本体在 PG tb90
+                 (tb90Store.ds.js :388 同载), 端点 SELECT * 实测全返回, 纯前端补显 -->
+            <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb906','atb907','atb90a','atb90b','atb90r','aae100','aae013','aae019','aae036']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
           </el-table>
             <wb-pager :page="st.tdaa.page" :page-size="st.tdaa.pageSize" :total="st.tdaa.total" @change="(p, s) => loadTdaa(p, s)"/>
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
