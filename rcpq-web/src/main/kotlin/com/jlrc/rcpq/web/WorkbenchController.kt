@@ -205,6 +205,10 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                 "abp00u", "abp00v", "abp00w", "abp00x", "abp00y", "aae002", "ace10a", "ace10b"),
             "tc32_bp" to listOf("aac002", "aac003", "aae002", "abp005", "ace10a", "ace10b"),
             "tc93_ssbp" to listOf("aac002", "aac003", "s_date", "sslb", "ssje", "year", "ace10a", "ace10b"),
+            // 单409 子波3 (52 tddg): 工资导入批次行表=tc95_bp 批次(ace100+ace10a 校验态+ace10b 原因);
+            // 旧面=失败数据/成功数据双页签 tc93_bp1Store_no/ok(tddg_cont.jsp :171/:190), 新通道=tc95_bp
+            // 引擎批次(过程异名已申报族)→批次行面挂 /wb/batch 尾位(仅无更早族命中该 ace 时可达)
+            "tc95_bp" to listOf("aac002", "aac003", "ace10a", "ace10b"),
         )
         for ((table, cols) in specs) {
             val rows = jdbcTemplate.queryForList(

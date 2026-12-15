@@ -47,7 +47,7 @@
         required: ["aaa993", "aaa994", "aaa995"],
         cols: ["aaa992", "aaa993", "aaa994", "aaa995"] } },
     tdgf: { label: "个人信息更新", page: "td/g/f tdgf_cont", area: "员工个人编号信息列表", readOnly: true,
-      note: "TC90 203 列选关键列只读; 导出列表/个人编号导入更新=无后端 tip(导入通道属 import 域)",
+      note: "TC90 203 列选关键列只读; 导出列表=已接线(409w3·旧 tdgf_cont.js:25-35 doExport 6 列 CSV); 个人编号导入更新=无后端 tip(导入通道属 import 域)",
       g: { t: "TC90 个人编号", store: "tc90Store", q: "REQ-tdgf_cont-tc90Store-Q", pk: "atc900",
         cols: ["atc900", "aac003", "aac002", "atc904", "atc90a", "aae100", "aab004"] } },
     tdgj: { label: "险金户信息", page: "td/g/j tdgj_cont", area: "险金户头信息",
@@ -101,9 +101,30 @@
   // query + doSave1/doSave2 :62-92 各自保存——原 dual[0] 硬编码致 AA93 永不载入)
   Object.keys(GRIDS).forEach(k => {
     st.grids[k] = (GRIDS[k].dual || [GRIDS[k].g]).map(() =>
-      ({ rows: [], busy: false, sel: null, form: {}, isNew: false, page: 1, total: 0 }));
+      ({ rows: [], allCols: [], busy: false, sel: null, form: {}, isNew: false, page: 1, total: 0 }));
   });
   function iquery(code, params) { return api.iquery(code, params); }
+
+  // ── 单409w3 K族: 网格导出五面(63 tdga/64 tdgb/65 tdgc/67 tdgh/68 tdgi·旧 unieap toolbar
+  // export=1 标准件→lemis /ria_pojo.do?method=export→LemisGridExportMgr CSV; 新=295/323 已承载族同法
+  // /interaction/export-csv 全量 CSV) ──
+  const EXPORT_EMPTY = "无可导出数据，请重新设置查询条件后再导出"; // lemis/rpc.js:767-773 文案逐字
+  const EXPORT_FACES = { tdga: 1, tdgb: 1, tdgc: 1, tdgh: 1, tdgi: 1 };
+  function expG(k, idx) {
+    const g = GRIDS[k].dual ? GRIDS[k].dual[idx] : GRIDS[k].g, cfg = gAt(k, idx);
+    if (!cfg.total) return ElMessage.warning(EXPORT_EMPTY);
+    // 全列池=响应行键(cfg.allCols·query.js expServer 同形=旧 toolbar 全列+中文标题忠实; g.cols 为网格显示列子集,
+    // 含店元数据外列时被 /interaction/export-csv 白名单拒→回退全列裸名, run1 实锚 A2)
+    const cols = (cfg.allCols && cfg.allCols.length ? cfg.allCols.slice() : g.cols);
+    return api.exportCsv(g.q, Object.assign({ store: g.store }, g.fixed || {}), cols, cols.map(c => WB.zh(c)));
+  }
+  function tdgfExp() { // 69 tdgf 导出列表(旧 tdgf_cont.js:25-35 doExport 逐字: hql 6 列 TC90→specialExport2 文件名=个人信息更新名册; 题尾 tdgf_export=模块标记非列·xls→CSV 收敛)
+    const cfg = gAt("tdgf");
+    if (!cfg.total) return ElMessage.warning(EXPORT_EMPTY);
+    return api.exportCsv("REQ-tdgf_cont-tc90Store-Q", { store: "tc90Store" },
+      ["atc900", "aac003", "aac002", "aaa001", "aaa004", "aaa003"],
+      ["流水号(勿动)", "姓名", "公民身份证号", "社保个人编号", "公积金账号", "医保卡号"]);
+  }
 
   // ── 参数族通用: 查询/选中/新增/保存(idx=网格实例序; dual 页 loadG 不带 idx=全成员齐载) ──
   function gAt(k, idx) { const arr = st.grids[k]; return arr[idx != null ? idx : 0]; }
@@ -117,8 +138,13 @@
       if (page != null) cfg.page = page;
       if (size || !cfg.pageSize) cfg.pageSize = size || 10;
       try { const r = await iquery(g.q, Object.assign({ store: g.store, page: String(cfg.page), pageSize: String(cfg.pageSize) }, g.fixed || {}));
-        cfg.rows = r.rows || []; cfg.total = r.totalCount || 0; }
-      catch (e) { ElMessage.error(e.message); }
+        cfg.rows = r.rows || []; cfg.total = r.totalCount || 0;
+        // 单409w3: 导出全列池=店元数据物理列序(响应 cols=白名单权威·后端注释「旧 store 全列口径」),
+        // 行键兜底。响应行键可含店元数据外物理列(AA93+aaa935/AA99+aaa998·999 实锚), 白名单拒→标题整落
+        const rcols = r.cols;
+        cfg.allCols = (rcols && rcols.length ? rcols.slice()
+          : (cfg.rows.length ? Object.keys(cfg.rows[0]) : cfg.allCols));
+      } catch (e) { ElMessage.error(e.message); }
       cfg.busy = false;
     }
   }
@@ -459,6 +485,10 @@
                 note="未接线: 审批.md 删除键无独立接口信号; 铁律=逻辑删除(作废标记), 二阶段按改造清单处理">
                 <el-button disabled>删除</el-button>
               </wb-dsf-tip>
+              <wb-dsf-tip v-if="EXPORT_FACES[k]" :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="导出"
+                note="东软: 网格 toolbar export=1 标准件(参数管理 tdaa~tdgi_cont.jsp 导出族·toolbar.js:278→lemis /ria_pojo.do?method=export→LemisGridExportMgr CSV)→新: /interaction/export-csv 全量 CSV(GBK→UTF-8 BOM 有意差异·文件名 verbatim export.csv)">
+                <el-button type="success" @click="expG(k, p.idx)">导出</el-button>
+              </wb-dsf-tip>
               <template v-if="k==='tdgb'">
                 <wb-dsf-tip :menu="'人才派遣管理›参数管理›社保参数'" page="td/g/b tdgb_cont" area="查询列表" btn="新增"
                   note="旧 btn_add 弹窗腿(I016·DialogUtil dialogData{flag:'A'}→/wb/tdgb-dialog-gate 交叉门+REQ-tdgb_dialog_addmodify-aa94Store-Save)">
@@ -503,8 +533,8 @@
                 <el-button type="primary" :loading="st.grids[k][p.idx].busy" @click="loadG(k, null, null, p.idx)">查询</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="导出列表"
-                note="未接线: 无后端导出通道(报盘 POI 域另行评估)">
-                <el-button disabled>导出列表</el-button>
+                note="东软: tdgf_cont.js:25-35 doExport(hql select atc900,aac003,aac002,aaa001,aaa004,aaa003 from TC90→specialExport2 文件名=个人信息更新名册·题=流水号(勿动),姓名,公民身份证号,社保个人编号,公积金账号,医保卡号·尾件 tdgf_export=模块标记非列)→新: /interaction/export-csv 6 列同题全量 CSV(GBK→UTF-8 BOM 有意差异·xls→CSV 收敛)">
+                <el-button @click="tdgfExp()">导出列表</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="个人编号导入更新"
                 note="未接线: 旧端 tdgf_dialog_import 无注册码, 导入通道属 /import 域二阶段">
@@ -637,7 +667,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, dlgReqMiss, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, api };
+      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api };
     },
   };
 })();

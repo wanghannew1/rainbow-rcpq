@@ -63,6 +63,15 @@
     } catch (e) { salary.log += "错误: " + e.message + "\n"; }
     salary.busy = false;
   }
+  // 单409w3(53): 旧 grid_1 12 列 verbatim(tddd_cont.jsp:117-133: fixed atb931+header aab004/atb90aa/atb90ae/aab00e/atb903/atb904/atb90r/atb905/atb906/atb907/atb90t)
+  const TDBB_EXP_COLS = ["atb931", "aab004", "atb90aa", "atb90ae", "aab00e", "atb903", "atb904", "atb90r", "atb905", "atb906", "atb907", "atb90t"];
+  async function checkExp() { // 旧 tddd 主网格「单位派遣协议信息列表」(jsp:117+:134 toolbar export=1)承载=工资核对区(53 md 形态改铸); 旧条件域工作流化未随迁→全量导出(有意差异申报); EXPORT_EMPTY/TDDB_FX 定义在后=tddb 区, 调用期已初始化
+    const probe = await iquery("REQ-tddb_cont-tb90Store-Q", { store: "v_ab01_tb90_tb93Store_L",
+      __fx: JSON.stringify(TDDB_FX), page: "1", pageSize: "1" });
+    if (!probe.totalCount) return ElMessage.warning(EXPORT_EMPTY);
+    return api.exportCsv("REQ-tddb_cont-tb90Store-Q", { store: "v_ab01_tb90_tb93Store_L", __fx: JSON.stringify(TDDB_FX) },
+      TDBB_EXP_COLS, TDBB_EXP_COLS.map(c => WB.zh(c)));
+  }
 
   // ── ② 费用结算确认/取消 (原有; 桥单144 改接活跃键: 旧 doConfirm :419/doDel :232) ──
   const stl = reactive({ atb930: null, atc931: "202611", atc932: "202611", atc937: "1",
@@ -536,7 +545,7 @@
 
   // ── ③ 导入工资审核 (tddg) ──
   const tddg = reactive({ file: null, ace: "", atb930: null, aae002: _now(), atc937: "1",
-    log: "", busy: false, rows: [], sel: [], passLog: "", page: 1, total: 0, pageSize: 10 });
+    log: "", busy: false, rows: [], sel: [], passLog: "", page: 1, total: 0, pageSize: 10, bpRows: [] });
   async function tddgTemplate() {
     // FB-003 根修(桥单 087): 引擎模板生成器已支持 data_from=0 面 → 下载键补齐(旧 500 根因=POI row(-1))
     try {
@@ -564,6 +573,7 @@
       tddg.ace = (j.ce10 || [])[0] || "";
       tddg.log = `导入成功: 批次 ${tddg.ace}` +
         ((j.errors || []).length ? `, 超长列 ${j.errors.length} 处` : "");
+      tddgBpLoad(); // 单409w3(52): 导入成功即载批次行面(旧页导入后失败数据 tab 即现)
     } catch (e) { tddg.log = "导入失败: " + e.message; }
     tddg.busy = false;
   }
@@ -590,6 +600,16 @@
           page: String(tddg.page), pageSize: String(tddg.pageSize) });
       tddg.rows = r.rows || []; tddg.total = r.totalCount || 0;
     } catch (e) { tddg.rows = []; }
+  }
+  async function tddgBpLoad() { // 单409w3(52): 批次行面=旧 tddg_cont 失败数据/成功数据双页签 tc93_bp1(jsp:171/:190)承载归口→tc95_bp 引擎批次(过程异名已申报族)/wb/batch 尾位
+    if (!tddg.ace) return;
+    try { const j = await api.wb("/batch/" + tddg.ace); tddg.bpRows = j.rows || []; }
+    catch (e) { tddg.bpRows = []; }
+  }
+  function tddgBpExp() { // 单409w3(52): 旧 tddg_cont.jsp:185 失败数据 tab toolbar export=1(lemis 定制 rpc export CSV·成功数据 :190 同族)→新=tc95_bp 批次行客户端 CSV(xls→CSV 收敛)
+    if (!(tddg.bpRows || []).length) return ElMessage.warning(EXPORT_EMPTY);
+    return api.csvDownload(tddg.bpRows, ["aac003", "aac002", "ace10a", "ace10b"],
+      ["姓名", "公民身份证号", "校验状态", "原因"], "工资导入批次行.csv");
   }
   // 单409 子波2 随修(407 先例族·定因=考据不足申报回执): 旧 note 声称「AA99 80% 基线门」
   // 而实现无门=文档与实现不符。补齐旧 doPass(tddg_dialog_tc93List.js :248-266 逐字语义):
@@ -1241,6 +1261,10 @@
     } catch (e) { tddx.rows = []; }
     tddx.busy = false;
   }
+  function tddxExp() { // 单409w3(54): 旧 tddx_cont.jsp:274 toolbar export=1(lemis 定制 rpc export CSV)→新=面冻结 10 列(397 frozenPairs 在册)全量 CSV; 列集=当前面列(承载族 expServer 同语义)
+    if (!tddx.total) return ElMessage.warning(EXPORT_EMPTY);
+    return api.exportCsv("REQ-tddg_cont-Q", { store: "td04Store_no" }, TD04COLS, TD04COLS.map(c => WB.zh(c)));
+  }
   function tddxPick(row) {
     tddx.sel = row; tddx.form = {};
     TD04COLS.forEach(c => { tddx.form[c] = row[c] != null ? String(row[c]) : ""; });
@@ -1446,6 +1470,10 @@
           <el-form-item label="本次工资总额">
             <el-input-number v-model="salary.atc93aa" :min="0" :precision="2" :controls="false" style="width:130px"/></el-form-item>
         </el-form>
+        <wb-dsf-tip menu="人才派遣管理›派遣费用管理›派遣单位月费用结算" page="td/d/d tddd_cont" area="单位派遣协议信息列表" btn="网格导出"
+          note="东软: tddd_cont.jsp:117 grid_1 v_ab01_tb90_tb93Store_L 12 列+:134 toolbar export=1(lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV; btn_export 导出应发花名册 :136 已另行接线=jexp)→新: /interaction/export-csv 12 列同款全量 CSV(旧主面查询区→工资核对一键流承载=53 md 形态改铸·条件域工作流化未随迁→全量导出有意差异申报·GBK→UTF-8 BOM)">
+          <el-button size="small" type="success" @click="checkExp">网格导出</el-button>
+        </wb-dsf-tip>
         <wb-contract-pick @pick="onPick"/>
         <template v-if="salary.contract">
           <el-descriptions :column="4" border size="small" style="margin:10px 0">
@@ -1830,6 +1858,24 @@
           </wb-dsf-tip>
         </el-form>
         <pre class="log" v-if="tddg.log">{{ tddg.log }}</pre>
+        <!-- 单409w3(52): 批次行面=旧 tddg_cont 失败数据/成功数据双页签 tc93_bp1Store_no/ok(jsp:171/:190)承载归口→tc95_bp 引擎批次(过程异名已申报族·ace10a 校验态折叠双页签语义) -->
+        <template v-if="tddg.bpRows.length">
+          <h4>导入批次行 (tc95_bp·批次 {{ tddg.ace }})</h4>
+          <el-table :data="tddg.bpRows" size="small" border max-height="300">
+            <el-table-column prop="aac003" label="姓名" width="110"/>
+            <el-table-column prop="aac002" label="公民身份证号" width="170"/>
+            <el-table-column label="校验" width="90">
+              <template #default="{ row }">
+                <el-tag :type="api.batchType(row.ace10a)" size="small">{{ api.batchLabel(row.ace10a) }}</el-tag>
+              </template>
+            </el-table-column>
+            <el-table-column prop="ace10b" label="原因" min-width="220" show-overflow-tooltip/>
+          </el-table>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_cont" area="失败数据" btn="网格导出"
+            note="东软: tddg_cont.jsp:185 toolbar export=1(失败数据 tab tc93_bp1Store_no·成功数据 :190 同族; lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV)→新: tc95_bp 批次行客户端 CSV 同四列(过程异名已申报族·xls→CSV 收敛)">
+            <el-button size="small" type="success" @click="tddgBpExp">网格导出</el-button>
+          </wb-dsf-tip>
+        </template>
         <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddg#0'" :all="['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']"></wb-cols-panel>
         <el-table v-if="!legSwap('salary|tddg', 0)" :data="tddg.rows" size="small" border :height="tH(400)" @selection-change="r=>tddg.sel=r">
           <el-table-column type="selection" width="36"/>
@@ -2110,6 +2156,10 @@
             note="td04Store_no(通用 Q 码+显式 store 兜底, 零新增后端)">
             <el-button :loading="tddx.busy" @click="tddxLoad()">查询</el-button>
           </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="网格导出"
+            note="东软: tddx_cont.jsp:274 toolbar export=1(lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV)→新: /interaction/export-csv 面冻结 10 列(397 frozenPairs 在册)全量 CSV(GBK→UTF-8 BOM 有意差异·文件名 verbatim export.csv)">
+            <el-button size="small" type="success" @click="tddxExp">网格导出</el-button>
+          </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="批量导入"
             note="已在 special.js 补偿金路(td04_bp)接线, 此处不重复">
             <el-button disabled>批量导入</el-button>
@@ -2251,19 +2301,19 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { tab, salary, step, batchRows, onPick, run, stl, settleUnits, settleRun,
+      return { tab, salary, step, batchRows, onPick, run, checkExp, stl, settleUnits, settleRun,
         fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
         vw, vwOpen, vwLoad, vwReset, V3_COLS, V4_COLS, // I028 P18/P19 只读明细双窗(单299 池②)
         sw, SW_COLS, SW_LABELS, V5_FIELDS, V2_COLS, // I028 结算工作窗族(单301 T3)
         swOpen, swLoad, swSave, swGet, swFee, swView, v5Save,
         bzLoad, bzAdd, bzSave, bzDel, v2Load, v2Reset, v2Flag, v2Set,
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
-        tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgPass, tddgPass1,
+        tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgBpLoad, tddgBpExp, tddgPass, tddgPass1,
         tddgAllPass, xm, xmOpen, xmSave, xmClose, XM_TABS, xmd, xmdOpen, xmdSave, xmdClose, XMD_TABS, jexp,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
         tddbCheckSel, tddbC90View, tddbCodes, TDDB13_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)
         tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, // I064 P6 重置+P8 leader 收敛单元源
-        tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, TDDX_BACKFILL, tddxAdd, tddxConfirm, tddxReset, tddxQsSearch, tddxQsPick,
+        tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, TDDX_BACKFILL, tddxAdd, tddxConfirm, tddxReset, tddxQsSearch, tddxQsPick, tddxExp,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,
         tddaeExport, tddaeFeelist, TDDAECOLS, ATC8M3ZH,
         api, zh: WB.zh };

@@ -161,6 +161,21 @@
     aq.busy = false;
   }
   function arrReset() { arrPreset(); aq.aab004 = ""; arrLoad(1); }
+  function arrExp() { // 单409w3(59): 旧 tdly_cont.jsp:89 toolbar export=1(tb97Store_1 主列表·批次表导出 bankExport 在而主列表导出无=408 fix A)→新: /interaction/export-csv 同码同店同条件全量 CSV(GBK→UTF-8 BOM 有意差异)
+    if (!aq.total) {
+      ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); // lemis/rpc.js:767-773 逐字
+      return;
+    }
+    const fx = [{ c: "aae011", o: "eq", v: api.store.oper.aae011 || "" }];
+    if (aq.d1) fx.push({ c: "aae036", o: "ge", v: aq.d1 });
+    if (aq.d2) { const e = new Date(aq.d2); e.setDate(e.getDate() + 1);
+      fx.push({ c: "aae036", o: "lt", v: _dstr(e) }); }
+    const cols = ["atb970", "atb974", "aab004", "atb931", "atb971", "atb972", "atb973"];
+    const titles = ["到账号", "日期", "单位", "结算单元", "单位缴", "个人缴", "合计"]; // 网格列 label verbatim
+    api.exportCsv("REQ-376802645ecf424583ec804a52ef92f6", {
+      store: "tb97Store_1", sort: "atb970", order: "asc",
+      __fx: JSON.stringify(fx), aab004__rlike: aq.aab004 }, cols, titles);
+  }
 
   // ===== 到账认领(桥单136: 旧 td/l/d 到账(个人转账确认) 工作台化) =====
   const cl = reactive({ kw: "", emp: null, log: "", busy: false });
@@ -452,6 +467,10 @@
             note="旧 page_init :9-12 重置形=双日期回填当前日(:10/:18 setValue verbatim)">
             <el-button @click="arrReset">重置</el-button>
           </wb-dsf-tip>
+          <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="网格1" btn="网格导出"
+            note="东软: tdly_cont.jsp:89 toolbar export=1(tb97Store_1 主列表→unieap ExportManager→lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV)→新: /interaction/export-csv 同码同店同条件全量 CSV(409w3 补·批 7 列=网格列 label verbatim·atb974 原值出·xls→CSV 收敛)">
+            <el-button size="small" type="success" @click="arrExp">网格导出</el-button>
+          </wb-dsf-tip>
           <wb-dsf-tip menu="收款(到账核销)" page="td/l/y 银行到账导入" area="网格1" btn="删除"
             note="旧 doDel: 守卫 atb972>0 已核销不可删(无 dstatus 限定)→DSTATUS='-1' 逻辑删; 报『有的已核销欠费，无法批量删除!』">
             <el-button size="small" type="danger" plain :disabled="cl.busy" @click="arrivalDelete">删除选中</el-button>
@@ -495,7 +514,7 @@
     setup() {
       onMounted(() => { loadLists(); loadClaim(); });
       return { arr, inv, arrRows, invRows, arrivals, invoices, arriveRun, invoiceRun,
-        aq, arrLoad, arrReset, // I139 P20 tdly 主面查询条件件(单299 池②)
+        aq, arrLoad, arrReset, arrExp, // I139 P20 tdly 主面查询条件件(单299 池②)+409w3 主列表导出
         bk, banks: BANKS, curBank, onBankFile, pickBankFile,
         uploadBank, checkBank, commitBank, downloadBankTemplate, bankExport, api,
         cl, claimPool, claimed, searchEmp, claimConfirm, claimUnconfirm, arrivalDelete,

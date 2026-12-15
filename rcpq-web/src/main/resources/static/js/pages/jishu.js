@@ -49,6 +49,45 @@
         rows.value = (await api.wb(`/jishu/aa97?aae001=${rp.aae001}&aaa030=${rp.aaa030}` +
           `&aaa020=${encodeURIComponent(rp.aaa020)}&line=${rp.line}`)) || [];
       }
+      // 单409w3(27): 旧 jsid_export「导出基数申报名单」(tdcq_cont.jsp:110·四核对工作台活键同族
+      // tdcab:110/tdcac:113/tdch:11 connect): doExport 必录门「请校验必录项!」(tdcq_cont.js:222 半角)
+      // →PRC_<险种>缴费基数核对 3 参重算→名册导出。旧 hql 列域含 aaa001(sb)/aaa005(yb)/aaa004+abp 族
+      // (gjj 省 14 列)=/wb/jishu/aa97 行集未含→未随迁列如实申报(296 族·xls→CSV 收敛);
+      // 行域=工作台行集 client 筛 aae214_x in('1','3')(旧 WHERE 核心可复现部)。
+      const HD_FILENAME = { sb: "社保基数申报表", yb: "医保基数申报表", gjj: "公积金基数申报表", gs: "工伤基数申报表" };
+      async function hdExp() {
+        if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("请校验必录项!"); return; }
+        const cur = LINES.find(l => l.key === rp.line);
+        rp.busy = true;
+        try {
+          await api.proc("PKG_缴费基数.PRC_" + cur.hd,
+            { aae001: rp.aae001, aaa030: rp.aaa030, aaa020: rp.aaa020 });
+          await load();
+          const stCol = { sb: "aae214_1", yb: "aae214_2", gjj: "aae214_3", gs: "aae214_4" }[rp.line];
+          const baseCol = { sb: "aaa301_1", yb: "aaa302_1", gjj: "aaa303_1", gs: "aaa305_1" }[rp.line];
+          const list = rows.value.filter(r => ["1", "3"].includes(String(r[stCol] ?? "")));
+          if (!list.length) {
+            ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); // lemis/rpc.js:767-773 逐字
+            return;
+          }
+          const out = list.map((r, i) => ({ xh: i + 1, aac003: r.aac003, aac002: r.aac002, js: r[baseCol] }));
+          api.csvDownload(out, ["xh", "aac003", "aac002", "js"],
+            ["序号", "姓名", "公民身份证号", "申报基数"], HD_FILENAME[rp.line] + ".csv");
+        } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.busy = false; }
+      }
+      function hdGridExp() { // 单409w3(27·toolbar 支): 旧 tdcq_cont.jsp:102 网格 toolbar export=1(四核对工作台同族 tdcab:102/tdcac:106/tdch:102·unieap ExportManager→lemis 定制 rpc export CSV)→新: 工作台网格 7 列客户端 CSV(承载形变: 旧四页=新 hd 单工作台 line 参数化; xls→CSV 收敛 295/323 族·文件名 export.csv 默认)
+        if (!rows.value.length) {
+          ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); // lemis/rpc.js:767-773 逐字
+          return;
+        }
+        const stCol = { sb: "aae214_1", yb: "aae214_2", gjj: "aae214_3", gs: "aae214_4" }[rp.line];
+        const baseCol = { sb: "aaa301_1", yb: "aaa302_1", gjj: "aaa303_1", gs: "aaa305_1" }[rp.line];
+        const out = rows.value.map(r => ({
+          aac003: r.aac003, aac002: r.aac002, hd: stLabel(r[stCol] ?? r.aae214_1),
+          js: r[baseCol] ?? r.aaa300, aaa300: r.aaa300, atb930: r.atb930, aab004: r.aab004 }));
+        api.csvDownload(out, ["aac003", "aac002", "hd", "js", "aaa300", "atb930", "aab004"],
+          ["姓名", "身份证号", "核对状态", "申报基数", "上年月均工资", "结算单元", "单位"]); // 网格列 label 同款
+      }
 
       // ---- 导入校验/提交 ----
       const imp = reactive({ ace100: null, rows: [] });
@@ -73,6 +112,17 @@
       }
       async function loadBatches() {
         try { imp.batches = (await api.wb("/jishu/batches")) || []; } catch (e) { imp.batches = []; }
+      }
+      function impExp() { // 单409w3(28): 旧 tdcl_cont.jsp:142 toolbar export=1(主网格 AA97 基数面→unieap ExportManager→lemis rpc export CSV)→新: 批次行网格(AA97_BP)客户端 CSV·网格承载形变申报(named 导出键族 id_export display:none :49/connect 注释 :29=旧死键·勘微入回执)
+        if (!(imp.rows || []).length) {
+          ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); // lemis/rpc.js:767-773 逐字
+          return;
+        }
+        const cols = ["id", "aac003", "aac002", "aae001", "aaa301_1", "aaa302_1", "aaa302_2",
+          "aaa303_1", "aaa303_2", "aaa305_1", "aaa305_2", "ace10a", "ace10b"];
+        const titles = ["行号", "姓名", "身份证号", "调整年度", "社保申报", "省医保", "市医保",
+          "省公积金", "市公积金", "省工伤", "市工伤", "状态", "原因"]; // 网格列 label 同款
+        api.csvDownload(imp.rows, cols, titles, "基数批次行.csv");
       }
 
       // ---- 上下限 ----
@@ -118,6 +168,26 @@
           rp.msg = r.errMsg; await loadAudit();
         } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.busy = false; }
       }
+      function sxBpExp() { // 单409w3(29): 旧 tdcc_cont.jsp:108 toolbar export=1(上下限调整批次网格→lemis rpc export CSV)→新: 批次行(TC0A_BP)客户端 CSV
+        if (!(sx.rows || []).length) {
+          ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); // lemis/rpc.js:767-773 逐字
+          return;
+        }
+        const cols = ["id", "aac003", "aaa303_1", "aaa303_2", "atc0a1", "atc0a2", "atc0a3",
+          "abp00d", "abp00e", "ace10a", "ace10b"];
+        const titles = ["行号", "姓名", "原基数", "调整后", "补缴", "起", "止", "单位月缴", "个人月缴", "状态", "原因"]; // 网格列 label 同款
+        api.csvDownload(sx.rows, cols, titles, "公积金上下限批次行.csv");
+      }
+      function sxAuditExp() { // 单409w3(29): 旧 tdcd_cont.jsp:143 toolbar export=1(审核网格→lemis rpc export CSV)→新: 审核台(TC0A)客户端 CSV
+        if (!(sx.audits || []).length) {
+          ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); // lemis/rpc.js:767-773 逐字
+          return;
+        }
+        const cols = ["atc0a0", "aae002", "aac003", "aaa303", "aaa303_1", "atc0a1",
+          "abp00d", "abp00e", "aae114", "aae113"];
+        const titles = ["主键", "调整年月", "姓名", "原基数", "调整后", "补缴", "单位月缴", "个人月缴", "审核", "驳回原因"]; // 网格列 label 同款
+        api.csvDownload(sx.audits, cols, titles, "公积金上下限审核.csv");
+      }
 
       // ---- 未申报 ----
       const wsb = reactive({ line: "gjj", rows: [], detail: [], cur: null });
@@ -148,9 +218,9 @@
       });
 
       const stLabel = s => ST_LABEL[s] || (s || "未校验");
-      return { api, tab, rp, rows, LINES, hd, qr, load, stLabel,
-               imp, loadBp, impCheck, impCommit, loadBatches,
-               sx, sxTemplate, loadSxBp, sxCheck, sxCommit, loadAudit, audit,
+      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, stLabel,
+               imp, loadBp, impCheck, impCommit, loadBatches, impExp,
+               sx, sxTemplate, loadSxBp, sxCheck, sxCommit, loadAudit, audit, sxBpExp, sxAuditExp,
                wsb, wsbGen, wsbLoad, wsbDetail };
     },
     template: `
@@ -186,6 +256,16 @@
               <wb-dsf-tip :menu="'员工异动/补退费管理'" :page="LINES.find(l => l.key === rp.line).page"
                 area="缴费基数核对" btn="确认" note="基数落 TC90 + AA97 置'1'+经办件套; 仅对 AAE214='3' 行生效">
                 <el-button type="success" :loading="rp.busy" @click="qr">确认</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip :menu="'员工异动/补退费管理'" :page="LINES.find(l => l.key === rp.line).page"
+                area="缴费基数核对" btn="导出基数申报名单"
+                note="旧 jsid_export(tdcq_cont.jsp:110·四核对工作台活键同族 tdcab:110/tdcac:113/tdch): doExport(tdcq_cont.js:221-253) 必录门「请校验必录项!」:222 半角→PRC_<险种>缴费基数核对 3 参重算→名册 xls; 旧 hql 列域含 aaa001/aaa004/aaa005/abp 族=/wb/jishu/aa97 行集未含→未随迁列申报(296 族·xls→CSV 收敛); 新: 同 proc 重算+工作台行集筛 aae214 in('1','3') 4 列 CSV(文件名=旧 verbatim 社保/医保/公积金/工伤基数申报表)">
+                <el-button type="success" plain @click="hdExp">导出基数申报名单</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip :menu="'员工异动/补退费管理'" :page="LINES.find(l => l.key === rp.line).page"
+                area="缴费基数核对" btn="网格导出"
+                note="东软: tdcq_cont.jsp:102 网格 toolbar export=1(四核对工作台同族 tdcab:102/tdcac:106/tdch:102·unieap ExportManager→lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV)→新: 工作台网格 7 列客户端 CSV(承载形变: 旧四页=新 hd 单工作台 line 参数化·xls→CSV 收敛 295/323 族·文件名 export.csv)">
+                <el-button type="success" plain @click="hdGridExp">网格导出</el-button>
               </wb-dsf-tip>
               <el-button @click="load">查询</el-button>
             </el-form-item>
@@ -225,6 +305,10 @@
               <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/l 基数导入工作台 (29)" area="导入批次" btn="提交"
                 note="AA97 落库(属地择一)+AA97_BP 置'1'; UK 命中走 UPDATE(已确认线 AAE214=1 不覆写)">
                 <el-button type="success" :loading="rp.busy" @click="impCommit">提交</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/l 基数导入工作台 (29)" area="导入批次" btn="网格导出"
+                note="东软: tdcl_cont.jsp:142 toolbar export=1(主网格 AA97 基数面→unieap ExportManager→lemis 定制 rpc export CSV)→新: 批次行网格(AA97_BP)客户端 CSV(网格承载形变申报·named 导出键 id_export=旧死键: display:none tdcl_cont.js:49+connect 注释 :29·勘微入回执)">
+                <el-button @click="impExp">网格导出</el-button>
               </wb-dsf-tip>
               <el-button @click="loadBp">查询批次行</el-button>
             </el-form-item>
@@ -266,6 +350,10 @@
                 <el-button type="success" :loading="rp.busy" @click="sxCommit">提交</el-button>
                 <el-button @click="loadSxBp">查询批次行</el-button>
               </wb-dsf-tip>
+              <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/c 上下限调整 (20)" area="导入批次" btn="网格导出"
+                note="东软: tdcc_cont.jsp:108 toolbar export=1(调整批次网格→unieap ExportManager→lemis 定制 rpc export CSV)→新: 批次行(TC0A_BP)客户端 CSV(409w3 补·29 面 fix 族)">
+                <el-button @click="sxBpExp">网格导出</el-button>
+              </wb-dsf-tip>
             </el-form-item>
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
@@ -303,6 +391,10 @@
                 <el-button type="danger" @click="audit('2')">驳回</el-button>
                 <el-button @click="audit('3')">取消审核</el-button>
                 <el-input v-model="sx.rejectReason" placeholder="驳回原因" style="width:140px;margin-left:8px"/>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/d 上下限审核 (21)" area="审核列表" btn="网格导出"
+                note="东软: tdcd_cont.jsp:143 toolbar export=1(审核网格→unieap ExportManager→lemis 定制 rpc export CSV)→新: 审核台(TC0A)客户端 CSV(409w3 补·29 面 fix 族)">
+                <el-button @click="sxAuditExp">网格导出</el-button>
               </wb-dsf-tip>
             </el-form-item>
           </el-form>

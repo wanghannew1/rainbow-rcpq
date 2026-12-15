@@ -76,7 +76,7 @@
     jbx: { open: false, busy: false, form: {}, saved: "" },
     mod1: { open: false, busy: false, form: {}, atb913: "" },
     htb: { open: false, busy: false, form: {}, atb913: "", leader: false } });
-  TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null,
+  TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null, selRows: [],
     f: t.preset ? { col: t.preset.col, val: t.preset.val === "@curYm" ? curYm() : t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1'; 299: bt atc931/dag ksny @curYm=旧 resetForm/page_init 预填当前月, 用户可清; 303: tdhaa aae002 费用清单月预填当前月=旧 page_init :7 同款)
     fv: {}, // fields 专用输入面(299): {col: 值} — unit 下拉/month/text
     adv: { join: "and", rows: (t.advPreset || []).map(r => ({ c: r.c, o: r.o, v: "" })) }, filterable: [] }; });  // f=快捷条件; adv=高级组合条件(join=and/or; 303: tdhaa2 advPreset 预置六条件行=旧 form_2 六字段操作符预选, 值空用户填值即查); allCols=物理全池(显示/字段勾选), filterable=store 元数据白名单(过滤下拉, 防元数据缺列静默空转); sel=当前选中行(303: dab 编辑/fy96 钻取选行依赖=旧 setGridRowClickSelect 同构)
@@ -373,6 +373,15 @@
     st.grids[k].sel = r;
     if (k === "df") dfdOnMaster(r);
   }
+  function onGridSelAll(k, rows) { // 单409w3: 勾选集暂存(模板 @selection-change 早已引用此名但函数未定义=409w2④ onUnitChange 同族死腿, bl/hm 有勾选列才触发)
+    st.grids[k].selRows = rows || [];
+  }
+  function expChecked(k) { // hm 勾选导出(旧 tdhm_cont.js:468-487 doExport 逐字: 门「无可导出数据!」:472→勾选行导出; 49列tc90_exp.xls模板+码表转译不复刻=296 族收敛为当前面列 CSV)
+    const rows = st.grids[k].selRows || [];
+    if (!rows.length) { ElMessage.warning("无可导出数据!"); return; }
+    const g = st.grids[k];
+    api.csvDownload(rows, g.show.slice(), g.show.map(c => WB.layoutKit.showZh(k, c)), "员工基本信息导出.csv");
+  }
   function onSave(k, row) {
     const t = TABS.find(x => x.key === k);
     if (!t.save) return;
@@ -542,12 +551,16 @@
                 </template>
               </el-dropdown>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'hm'" :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="勾选导出"
+              note="东软: 员工信息查询面[勾选导出]键(tdhm_cont.jsp:308 btn_exp label=勾选导出·tdhm_cont.js:468-487 doExport: 门「无可导出数据!」:472→勾选行 atc900 IN→module tc90_exp specialExport1 xls 文件名=员工基本信息导出)→新: 勾选行客户端 CSV 同名(49列tc90_exp模板+码表转译不复刻=296 有意差异族·xls→CSV 收敛)">
+              <el-button size="small" type="success" style="margin-left:8px" @click="expChecked(t.key)">勾选导出</el-button>
+            </wb-dsf-tip>
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px"
             highlight-current-row @current-change="r => onGridSel(t.key, r)"
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
-            <el-table-column v-if="t.key === 'bl'" type="selection" width="42"/>
+            <el-table-column v-if="t.key === 'bl' || t.key === 'hm'" type="selection" width="42"/>
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -1207,7 +1220,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, load, loadUnits, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
     },
   };
 })();
