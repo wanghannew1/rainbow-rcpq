@@ -30,8 +30,9 @@
       q: "REQ-tdis_cont-tc04Store-Q" },
     { key: "tdic", label: "退休申报", page: "退休申报 tdic_cont", note: "V_TC90_TB90_TB93 合同宽视图(旧 tdic 主网格 v_tc90_tb90_tb93Store 同款 REQ, 04卷:11/:27; 默认候选序落 TC10 基表与旧主网格不符, 显式 pin)", sort: "aae036",
       q: "REQ-a7e07973764549e49c7ff812819e380d", store: "v_tc90_tb90_tb93Store" },
-    { key: "tdiu", label: "退休待遇审批", page: "退休待遇审批 tdiu_cont", note: "TC10 退休行(旧 tdiu 主网格 tc10Store 同款查询 REQ cont.js:14, 04卷:13/:54; 行内保存走 :36/:59 REQ-83ee8bc9 update 通道另挂)", sort: "aae036",
-      q: "REQ-319992e09e47431190f4a55f6d04dbc0" },
+    { key: "tdiu", label: "退休待遇审批", page: "退休待遇审批 tdiu_cont", note: "TC10 退休行(旧 tdiu 主网格 tc10Store 同款查询 REQ cont.js:14, 04卷:13/:54; 行保存走 :28-43 REQ-83ee8bc9 update 通道, 409 子波1 P 挂接审批两键)", sort: "aae036",
+      q: "REQ-319992e09e47431190f4a55f6d04dbc0",
+      save: "REQ-83ee8bc92db2468a8a1af86343f5cf8d" },
     { key: "nb", label: "月结算汇总", page: "月结算情况 tdnb_cont", note: "实接 REQ=月结算汇总统计(旧 tdnb=月结算情况); 旧『提醒事项管理』tdna 经 12册考据+回执 159 裁判系旧侧活功能(判死翻案), 333 批已接独立页签 na; 331 批消费面整面已接=统计写键(PRC_结算汇总表·写 TJ0Z3/TJ0Z4)+9 字段钻取弹窗族(旧 9 connect 六函数五弹窗文件七弹窗位·钻取总闸不搬=立档 ⑥② 裁定)", sort: "aae002",
       q: "REQ-353af68215864109a067b80c718d8225" },
     { key: "na", label: "提醒事项管理", page: "提醒事项管理 tdna_cont", note: "333 批整面已接=开始计算写键(PRC_WARM_SUGGESTION·写 TJ016 计数行·TdStatCases.kt :697)+8 计数钻取弹窗族(旧 9 connect 中 8 活: 八函数四弹窗文件八弹窗位·页签激活自动算=旧 page_init :21 doTj 自执行照搬·每次激活重算=旧每次页面加载同语义); 八钻取各自空值门照搬(旧 if(!id_atj016X.getValue()) 静默 return=未算不出弹·'0' 串真值可弹空窗=旧同态); 旧回填不按用户过滤缺陷面维持不搬(R287 判词·新侧恒 aae011=本经办人·过滤通路=naQuery 裸 aae011 等值参→tj016Store 元数据增补 aae011 列[旧导出 17 列残缺·物理表 18 列对齐·333 批申报·无增补则参数静默丢弃=全表前 10 行假回填 probe run2 实锚]); 后端 /wb/tdna-drill 8 窗=达龄 OR 嵌套不可平铺 __fx 通路形变申报(律⑬)·v_ab01_tb90_1 PG 缺(禁 DDL)inline join 同形",
@@ -45,8 +46,13 @@
     bod: { open: false, busy: false, row: {}, tb93: {}, note: "", fls3: false },
     jbx: { open: false, busy: false, form: {}, saved: "" },
     mod1: { open: false, busy: false, form: {}, atb913: "" },
-    htb: { open: false, busy: false, form: {}, atb913: "", leader: false } });
-  TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null,
+    htb: { open: false, busy: false, form: {}, atb913: "", leader: false },
+    // 单409 子波1: ipd=生育津贴支付确认弹窗(旧 tdip_dialog_update 整面·disp=只读显示面含 qsSelect
+    // :22-27 预填确认人三件 219/220/236; form=五可改字段面)·ud=退休待遇审批弹窗(旧 doLeader 表单域
+    // 承载改铸)+批量审批域(bbusy); selAll=tdiu 勾选集(批量审批用)
+    ipd: { open: false, busy: false, row: {}, disp: {}, form: {}, o43: [] },
+    ud: { open: false, busy: false, bbusy: false, row: {}, atc106: "" } });
+  TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null, selAll: [],
     f: t.preset ? { col: t.preset.col, val: t.preset.val === "@curYm" ? curYm() : t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1'; 299: bt atc931/dag ksny @curYm=旧 resetForm/page_init 预填当前月, 用户可清; 303: tdhaa aae002 费用清单月预填当前月=旧 page_init :7 同款)
     fv: {}, // fields 专用输入面(299): {col: 值} — unit 下拉/month/text
     adv: { join: "and", rows: (t.advPreset || []).map(r => ({ c: r.c, o: r.o, v: "" })) }, filterable: [] }; });  // f=快捷条件; adv=高级组合条件(join=and/or; 303: tdhaa2 advPreset 预置六条件行=旧 form_2 六字段操作符预选, 值空用户填值即查); allCols=物理全池(显示/字段勾选), filterable=store 元数据白名单(过滤下拉, 防元数据缺列静默空转); sel=当前选中行(303: dab 编辑/fy96 钻取选行依赖=旧 setGridRowClickSelect 同构)
@@ -543,6 +549,74 @@
     }).catch(e => ElMessage.error("保存失败: " + e.message));
   }
 
+  // ═══ 单409 子波1 O/P: 生育津贴支付确认 + 退休待遇审批两键 ═══
+  // 经办五件映射=旧侧显式 aae 族(tdiu_cont.js doLeader :32-39 / tdip_dialog_update.js doSave :26-31):
+  // aae211←getUserInfo.aae011 / 217←017 / 219←019 / 220←020 / 222←022 + aae236=now——
+  // 注意是 aae 族非 bae 族, 不能走 api.operBae()(321 课)
+  function aaeStamps() { const a = api.operAae();
+    return { aae211: a.aae011, aae217: a.aae017, aae219: a.aae019, aae220: a.aae020, aae222: a.aae022 }; }
+  const IPD_EDIT = ["atc90c", "atc90d", "atc043", "atc042_dw", "atc042_gr"];
+  const IPD_ZH = { aac002: "公民身份号码", aac003: "姓名", aac004: "性别", aac006: "出生日期",
+    atb931: "结算单元名称", atc041: "日期", atc042: "生育补助金", aae002: "费款所属期",
+    aae219: "确认人", aae236: "确认日期", aae220: "确认机构" }; // 旧 tdip_dialog_update.jsp desc verbatim
+  const IPD_RO = ["aac002", "aac003", "aac004", "aac006", "atb931", "atc041", "atc042", "aae002", "aae219", "aae236", "aae220"]; // 旧只读面字段序(jsp :39-155)
+  function ipdShow(c) { const v = st.ipd.disp[c]; return v == null ? "" : String(v); }
+  function ipCommOpen() { // 旧 doComm(tdip_cont.js:44-66): 门「请选择一条生育津贴信息！」(:63 全角)→
+    // DialogUtil「生育津贴确认」dialogData{atc040}→弹窗 qsSelect(:15-28) 载行+预填确认人三件
+    const r = st.grids.ip.sel;
+    if (!r) { ElMessage.error("请选择一条生育津贴信息！"); return; }
+    if (!st.ipd.o43.length) api.codes("AAA401").then(a => { st.ipd.o43 = lxOpts(a); }); // 旧 lemis_codelist_aaa401
+    const f = {}; IPD_EDIT.forEach(c => { f[c] = r[c] == null ? "" :
+      String(r[c]).slice(0, c === "atc90c" || c === "atc90d" ? 10 : 999); });
+    st.ipd.row = r;
+    st.ipd.disp = { ...r, aae219: api.operAae().aae019, aae220: api.operAae().aae020,
+      aae236: api.fmtD(api.nowLocal()) }; // 旧 qsSelect :22-27 预填同形(只读面显示当前经办人/当日)
+    st.ipd.form = f; st.ipd.open = true;
+  }
+  function ipCommSave() { // 旧 tdip_dialog_update.js doSave(:23-46): isModifiedAndValidate 无修改
+    // 「数据没有修改！」(:41 全角)→aae214='1'(:25)+经办五件+aae236(:26-31)→REQ-09cae331(:33·
+    // TABS.ip.save)→「保存成功」(:37 无标点·弹窗不关=旧同款); 关闭触发父 doQuery(:60-62 等义)
+    const f = st.ipd.form, r = st.ipd.row;
+    const dirty = IPD_EDIT.some(c => String(f[c] == null ? "" : f[c]) !==
+      (r[c] == null ? "" : String(r[c]).slice(0, c === "atc90c" || c === "atc90d" ? 10 : 999)));
+    if (!dirty) { ElMessage.warning("数据没有修改！"); return; }
+    st.ipd.busy = true;
+    api.interaction(TABS.find(x => x.key === "ip").save,
+      { rows: [{ ...r, ...f, aae214: "1", ...aaeStamps(), aae236: api.fmtD(api.nowLocal()) }] })
+      .then(() => { st.ipd.busy = false; ElMessage.success("保存成功");
+        st.ipd.row = { ...r, ...f }; }) // 行面同步=旧 setItemValue 后 form 与行同值, 再点确认=「数据没有修改！」同态
+      .catch(e => { st.ipd.busy = false; ElMessage.error("保存失败: " + e.message); });
+  }
+  function ipCommClosed() { load("ip"); } // 旧 doComm onComplete doQuery(:60-62) 等义
+  function tdiuLeader() { // 旧 doLeader(tdiu_cont.js:25-45): 门==1「请选择一条审核信息！」(:44 全角)→
+    // atc106←查询区 jsid_atc106 + atc105='2' + 经办六件(:31-39)→REQ-83ee8bc9(:40)→「保存成功」(:42-43)
+    const r = st.grids.tdiu.sel;
+    if (!r) { ElMessage.error("请选择一条审核信息！"); return; }
+    st.ud.row = r; st.ud.atc106 = r.atc106 == null ? "" : String(r.atc106); st.ud.open = true; // atc106 行预填=承载形变申报(旧取查询区输入)
+  }
+  function tdiuLeaderSave() { // 旧无 doQuery 收尾→新关弹窗+刷新=等义收尾(申报)
+    const r = st.ud.row;
+    st.ud.busy = true;
+    api.interaction(TABS.find(x => x.key === "tdiu").save,
+      { rows: [{ ...r, atc106: st.ud.atc106 === "" ? null : st.ud.atc106, atc105: "2",
+        ...aaeStamps(), aae236: api.fmtD(api.nowLocal()) }] })
+      .then(() => { st.ud.busy = false; ElMessage.success("保存成功"); st.ud.open = false; load("tdiu"); })
+      .catch(e => { st.ud.busy = false; ElMessage.error("保存失败: " + e.message); });
+  }
+  function tdiuPass() { // 旧 doPass(tdiu_cont.js:47-71): 门>0「请至少选择一条数据!」(:71 半角 verbatim)→
+    // 循环 atc105='2'+经办六件(:52-64)→REQ-83ee8bc9(:66)→「保存成功」(旧无 doQuery→新补刷新=等义收尾)。
+    // 两有意差异候认: ①旧 getRow(i) 写 RowSet 前 N 行与勾选集脱钩=旧缺陷面→新按勾选集提交;
+    // ②旧 page_init :8 btn_confirm.setVisible(false) 运行态隐藏→新可见可用
+    const rs = st.grids.tdiu.selAll || [];
+    if (!rs.length) { ElMessage.error("请至少选择一条数据!"); return; }
+    st.ud.bbusy = true;
+    const rows = rs.map(r => ({ ...r, atc105: "2", ...aaeStamps(), aae236: api.fmtD(api.nowLocal()) }));
+    api.interaction(TABS.find(x => x.key === "tdiu").save, { rows })
+      .then(() => { st.ud.bbusy = false; ElMessage.success("保存成功"); load("tdiu"); })
+      .catch(e => { st.ud.bbusy = false; ElMessage.error("保存失败: " + e.message); });
+  }
+  function onGridSelAll(k, rows) { if (st.grids[k]) st.grids[k].selAll = rows; } // 勾选集(tdiu 批量审批用)
+
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
@@ -610,6 +684,18 @@
             <wb-dsf-tip v-if="t.key === 'iw'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="删除"
               note="旧 btn_del→doDel(tdiw_cont.js:76-98): 空选门「请选择一条到账信息！」(:97 旧文案 quirk verbatim 如实不统一·候追认)→confirm「请确认是否删除此条数据。」(:79 verbatim)→deleteRow+REQ-3e6e79c3 save→「保存成功」(:87 无句号 verbatim)→doQuery; 取消支静默(:90-91); 旧物理删链=LemisBusinessMgr.update→HibernateTemplate.delete(javap 反汇编亲读·work/ddcp349 kanA【7】)→铁律8 TC40 列改造=网关 deleted 行拦截逻辑删 TdiwCases.deleteTc40Logical(等价面三断: iw 主网格 bae_void='0' 固定过滤查询不见+物理 COUNT 不减+值域'1')">
               <el-button size="small" type="danger" :loading="iwFp.delBusy" @click="iwDel()">删除</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'ip'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="支付确认"
+              note="旧 jsid_comm→doComm(tdip_cont.js:44-66): 选中门「请选择一条生育津贴信息！」(:63 全角)→DialogUtil 弹 tdip_dialog_update.jsp「生育津贴确认」dialogData{atc040}→弹窗 qsSelect 载行+预填确认人三件(aae219/220=经办人·aae236=now :22-27)→doSave(:23-46) aae214='1'+经办五件(aae211/217/219/220/222)+aae236→REQ-09cae331 update→「保存成功」(弹窗不关=旧同款)→关闭 onComplete doQuery(:60-62 等义); 打印拨付单键(jsid_print jsp:167)=打印族挂账不在本批; atc043 工资是否发放 codelist=lemis_codelist_aaa401 同款 /wb/codes AAA401">
+              <el-button size="small" type="primary" @click="ipCommOpen()">支付确认</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdiu'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="审批"
+              note="旧 btn_leader→doLeader(tdiu_cont.js:25-45): 选中门==1「请选择一条审核信息！」(:44 全角)→atc106←查询区 jsid_atc106+atc105='2'+经办六件(aae211/217/219/220/222+aae236 :31-39)→REQ-83ee8bc9 update(:40)→「保存成功」(:42-43·旧无 doQuery); 新=弹窗承载 atc106 录入(行值预填=承载形变申报)+保存后刷新(等义收尾申报)">
+              <el-button size="small" type="primary" @click="tdiuLeader()">审批</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdiu'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="批量审批"
+              note="旧 btn_confirm→doPass(tdiu_cont.js:47-71): 门>0「请至少选择一条数据!」(:71 半角 verbatim)→循环 atc105='2'+经办六件(:52-64)→REQ-83ee8bc9(:66)→「保存成功」; 两有意差异候认: ①旧 getRow(i) 写 RowSet 前 N 行与勾选集脱钩=旧缺陷面→新按勾选集提交; ②旧 page_init :8 btn_confirm.setVisible(false) 运行态隐藏→新可见可用; 旧无 doQuery→新补刷新=等义收尾">
+              <el-button size="small" type="warning" :loading="st.ud.bbusy" @click="tdiuPass()">批量审批</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'lx'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="历史开票记录"
               note="旧 btn_ls→tdlx_dialog_view1 弹窗(299 池② I142 P6 补面): doQuery :16-35 非 leader atb99z='2' and aae011=经办人/leader 仅 atb99z='2'; setPageSize(-1)=全量→新分页=形制差异; setOrder aae036 desc; REQ-231acdbd 同号直用; 弹窗 4 键 查询/重置/取消发票申请/关闭; atb99y 旧 like %v% 包含→新前缀=有意差异">
@@ -711,7 +797,7 @@
             highlight-current-row @current-change="r => onGridSel(t.key, r)"
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
-            <el-table-column v-if="t.key === 'bl'" type="selection" width="42"/>
+            <el-table-column v-if="t.key === 'bl' || t.key === 'tdiu'" type="selection" width="42"/>
             <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -901,6 +987,54 @@
               @change="(p, s) => dfdLoad(p, s)"/>
           </div>
           <div v-if="t.save" class="kv" style="margin-top:6px">确认键=update 通道(选中行经 api.interaction 提交, 前端逐行)——在表格下方表单用</div>
+          <!-- ═══ 单409 子波1 O: 生育津贴支付确认弹窗(旧 tdip_dialog_update.jsp 550×1200·字段序/labels verbatim) ═══ -->
+          <el-dialog v-if="t.key === 'ip'" v-model="st.ipd.open" title="生育津贴确认" width="640px" top="6vh"
+            destroy-on-close @closed="ipCommClosed">
+            <el-form label-width="210px" size="small" @submit.prevent>
+              <el-form-item v-for="c in IPD_RO" :key="c" :label="IPD_ZH[c] + '(' + c + ')'">
+                <el-input :model-value="ipdShow(c)" disabled/>
+              </el-form-item>
+              <el-form-item label="合同开始日期(atc90c)">
+                <el-date-picker v-model="st.ipd.form.atc90c" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
+              </el-form-item>
+              <el-form-item label="合同终止日期(atc90d)">
+                <el-date-picker v-model="st.ipd.form.atc90d" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
+              </el-form-item>
+              <el-form-item label="工资是否发放(atc043)">
+                <el-select v-model="st.ipd.form.atc043" clearable style="width:200px">
+                  <el-option v-for="o in st.ipd.o43" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="拨付单位生育补助金(atc042_dw)"><el-input v-model="st.ipd.form.atc042_dw"/></el-form-item>
+              <el-form-item label="拨付个人生育补助金(atc042_gr)"><el-input v-model="st.ipd.form.atc042_gr"/></el-form-item>
+            </el-form>
+            <div style="display:flex;gap:8px">
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="生育津贴确认弹窗" btn="确认"
+                note="旧 btn_save→doSave(tdip_dialog_update.js:23-46): isModifiedAndValidate 无修改「数据没有修改！」(:41 全角)→aae214='1'(:25)+经办五件(aae211/217/219/220/222 :26-31)+aae236→REQ-09cae331(:33)→「保存成功」(:37 无标点·弹窗不关=旧同款); 关闭弹窗触发父 doQuery(:60-62 onComplete 等义); 打印拨付单=打印族挂账不在本批">
+                <el-button type="primary" size="small" :loading="st.ipd.busy" @click="ipCommSave">确认</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" disabled title="打印族挂账不在本批(旧 jsid_print jsp:167)">打印拨付单</el-button>
+              <el-button size="small" @click="st.ipd.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
+          <!-- ═══ 单409 子波1 P: 退休待遇审批弹窗(旧 doLeader 查询区 jsid_atc106 承载改铸) ═══ -->
+          <el-dialog v-if="t.key === 'tdiu'" v-model="st.ud.open" title="退休待遇审批" width="560px" destroy-on-close>
+            <div class="kv">审批额度(atc106)按行预填(旧取查询区 jsid_atc106=承载形变申报), 保存写 atc105='2'+经办六件</div>
+            <el-form label-width="180px" size="small" @submit.prevent>
+              <el-form-item label="姓名(aac003)"><el-input :model-value="boV(st.ud.row, 'aac003')" disabled/></el-form-item>
+              <el-form-item label="公民身份号码(aac002)"><el-input :model-value="boV(st.ud.row, 'aac002')" disabled/></el-form-item>
+              <el-form-item label="申请退休年月(atc102)"><el-input :model-value="boV(st.ud.row, 'atc102')" disabled/></el-form-item>
+              <el-form-item label="审批标志(atc105)"><el-input model-value="1(未审核) → 2(审批)" disabled/></el-form-item>
+              <el-form-item label="审批额度(atc106)"><el-input v-model="st.ud.atc106"/></el-form-item>
+            </el-form>
+            <div style="display:flex;gap:8px">
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="退休待遇审批弹窗" btn="保存"
+                note="旧 doLeader(tdiu_cont.js:28-43): atc106+atc105='2'+经办六件(aae211/217/219/220/222+aae236 :31-39)→REQ-83ee8bc9 update(:40)→「保存成功」(:42-43); 旧无 doQuery→新保存后关弹窗刷新(等义收尾申报)">
+                <el-button type="primary" size="small" :loading="st.ud.busy" @click="tdiuLeaderSave">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="st.ud.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
           <!-- lx 历史开票记录弹窗(299 池② I142 P6: 旧 tdlx_dialog_view1 整面·view1.jsp 结构) -->
           <el-dialog v-if="t.key === 'lx'" v-model="lxv.open" title="历史开票记录" width="92%" top="4vh" destroy-on-close>
             <el-form inline size="small" @submit.prevent>
@@ -1316,7 +1450,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
     },
   };
 })();

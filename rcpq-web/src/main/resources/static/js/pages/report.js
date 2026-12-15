@@ -129,7 +129,7 @@
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
     const sub0 = q.get("sub");
-    if (sub0 && KINDS.some(k => k.key === sub0)) st.tab = sub0; // ?tab=report&sub=a 深链接(单391: 无效 sub 落默认首签 a=389 同病守卫)
+    if (sub0 && (KINDS.some(k => k.key === sub0) || sub0 === "yy")) st.tab = sub0; // ?tab=report&sub=a 深链接(单391: 无效 sub 落默认首签 a=389 同病守卫; 409 子波1 F: yy=静态参保异议页签(旧 tdcan 落点)放行——守卫只认 KINDS 会静默拒掉深链接)
     st.aae002 = new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0");
     loadAaa030();
   }

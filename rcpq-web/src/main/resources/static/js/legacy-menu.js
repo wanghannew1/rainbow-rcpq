@@ -835,7 +835,7 @@
       "state": "page",
       "target": {
         "tab": "report",
-        "sub": null
+        "sub": "yy"
       },
       "gseq": 5
     },
