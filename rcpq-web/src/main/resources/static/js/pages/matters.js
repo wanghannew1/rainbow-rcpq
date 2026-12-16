@@ -28,8 +28,9 @@
       q: "REQ-tdiq_cont-tc02Store-Q" },
     { key: "tdis", label: "生育津贴查询", page: "生育津贴查询 tdis_cont", note: "TC04 津贴行(旧 tdis 主网格 tc04Store 同款 REQ; 与 ip 同实体)", sort: "aae036",
       q: "REQ-tdis_cont-tc04Store-Q" },
-    { key: "tdic", label: "退休申报", page: "退休申报 tdic_cont", note: "V_TC90_TB90_TB93 合同宽视图(旧 tdic 主网格 v_tc90_tb90_tb93Store 同款 REQ, 04卷:11/:27; 默认候选序落 TC10 基表与旧主网格不符, 显式 pin)", sort: "aae036",
-      q: "REQ-a7e07973764549e49c7ff812819e380d", store: "v_tc90_tb90_tb93Store" },
+    { key: "tdic", label: "退休申报", page: "退休申报 tdic_cont", note: "V_TC90_TB90_TB93 合同宽视图(旧 tdic 主网格 v_tc90_tb90_tb93Store 同款 REQ, 04卷:11/:27; 默认候选序落 TC10 基表与旧主网格不符, 显式 pin); 写腿三键=411 子波1(icAdd/icMod/icDel 弹窗承载·icSave REQ-1f5d7e32=旧 btn_save「审批」)", sort: "aae036",
+      q: "REQ-a7e07973764549e49c7ff812819e380d", store: "v_tc90_tb90_tb93Store",
+      save: "REQ-1f5d7e326a8b45b6bc97c7b94dfa85d3" },
     { key: "tdiu", label: "退休待遇审批", page: "退休待遇审批 tdiu_cont", note: "TC10 退休行(旧 tdiu 主网格 tc10Store 同款查询 REQ cont.js:14, 04卷:13/:54; 行保存走 :28-43 REQ-83ee8bc9 update 通道, 409 子波1 P 挂接审批两键)", sort: "aae036",
       q: "REQ-319992e09e47431190f4a55f6d04dbc0",
       save: "REQ-83ee8bc92db2468a8a1af86343f5cf8d" },
@@ -51,7 +52,11 @@
     // :22-27 预填确认人三件 219/220/236; form=五可改字段面)·ud=退休待遇审批弹窗(旧 doLeader 表单域
     // 承载改铸)+批量审批域(bbusy); selAll=tdiu 勾选集(批量审批用)
     ipd: { open: false, busy: false, row: {}, disp: {}, form: {}, o43: [] },
-    ud: { open: false, busy: false, bbusy: false, row: {}, atc106: "" } });
+    ud: { open: false, busy: false, bbusy: false, row: {}, atc106: "" },
+    // 单411 子波1: ic=退休申报弹窗(旧 tdic_cont.jsp form_1「人员信息」+form_2「退休信息」整页承载改铸·
+    // dab/I071 先例族; 检索选人区=旧 jsid_aac002 QS configId=v_tc90_tb90_tb93_1 等义)
+    ic: { open: false, busy: false, isNew: false, row: {}, view: {}, snap: {}, q: "", qBusy: false,
+      qRows: [], qSel: null, o101: [], o104: [], o107: [] } });
   TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null, selAll: [],
     f: t.preset ? { col: t.preset.col, val: t.preset.val === "@curYm" ? curYm() : t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1'; 299: bt atc931/dag ksny @curYm=旧 resetForm/page_init 预填当前月, 用户可清; 303: tdhaa aae002 费用清单月预填当前月=旧 page_init :7 同款)
     fv: {}, // fields 专用输入面(299): {col: 值} — unit 下拉/month/text
@@ -617,6 +622,123 @@
   }
   function onGridSelAll(k, rows) { if (st.grids[k]) st.grids[k].selAll = rows; } // 勾选集(tdiu 批量审批用)
 
+  // ═══ 单411 子波1: tdic 退休申报写腿三键(旧 tdic_cont.jsp 整页表单→网格选行+弹窗编辑承载形变·dab/I071 先例族) ═══
+  // 旧面结构(jsp 亲读): 双 QS(qs_1 configId=tc10 查已申报人→qsSelect 载行 :10-22; aac002=QuickSearch
+  // jsid_aac002 configId=v_tc90_tb90_tb93_1→qsSelectAac002 带出 :23-33) + form_1「人员信息」9 域(bind
+  // v_tc90_tb90_tb93Store 全 readonly·aac004 codelist lemis_codelist_aac004) + form_2「退休信息」8 域(bind
+  // tc10Store·atc101/102/107/aae013 可录·atc104 codelist lemis_codelist_atc104 readonly·aae036/019/020 readonly;
+  // jsp :107-:181 零 required meta=校验面恒过) + 三键 btn_add「新增」→resetForm(:34-47)/btn_save「审批」→doSave
+  // (:48-69)/btn_del「删除」→doDel(:70-97)。新承载: 工具栏 新增(icAdd=resetForm+弹窗新增态)/修改(icMod=qsSelect
+  // 等义·网格选行→aac001 载 TC10 行)/删除(icDel=doDel 等义·同选行承载), 弹窗内 审批(icSave=doSave 等义·label=旧
+  // btn_save verbatim)+检索选人区(icQSearch=jsid_aac002 QS 等义·iwQSearch 先例同构)
+  const IC_COPY = ["aac001", "aac002", "aac003", "aac004", "aab001", "aab004", "aaa030", "aaa031", "atb900", "atb930", "atb931", "atc900"]; // 旧 copyFrom(:29 "all","all",["system"]) 等义面=视图∩TC10 元数据交集 12 列(bab305/aae005/aac007 三视图列只进显示面不进 TC10·承载列单申报)
+  function icZh4(v, opts) { const it = opts.find(x => x.v === String(v == null ? "" : v)); return it ? it.zh : (v == null ? "" : String(v)); }
+  function icCodeLoad() { // 旧 codelist 三件(atc101/atc104/atc107)+aac004 显示转译(iwCodes 共享 AAC004)
+    if (!st.ic.o101.length) api.codes("ATC101").then(v => st.ic.o101.push(...lxOpts(v))).catch(() => {});
+    if (!st.ic.o104.length) api.codes("ATC104").then(v => st.ic.o104.push(...lxOpts(v))).catch(() => {});
+    if (!st.ic.o107.length) api.codes("ATC107").then(v => st.ic.o107.push(...lxOpts(v))).catch(() => {});
+    iwCodeLoad();
+  }
+  function icTpl() { // 旧 resetForm :36-41 addRow 四件(经办人/机构=登录者·经办日期=getCurrentDBTime·atc104='1' 未审批)
+    const u = api.store.oper || {};
+    return { aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: api.nowLocal(), atc104: "1" };
+  }
+  function icAdd() { // 旧 btn_add→resetForm(:34-47): tc10Store reset+addRow 四件+form 重 bind+弹窗新增态
+    icCodeLoad();
+    st.ic.isNew = true; st.ic.row = Object.assign({}, icTpl()); st.ic.view = {}; st.ic.snap = {};
+    st.ic.q = ""; st.ic.qRows = []; st.ic.qSel = null; st.ic.open = true;
+  }
+  async function icQSearch() { // 旧 jsid_aac002 QS(jsp :47 meta configId=v_tc90_tb90_tb93_1·popup 身份证号 aac002
+    // 200px/姓名 aac003 100px/单位名称 aab004 200px 三列 verbatim·defaultText「输入公民身份号码或姓名查询已审批的信息」)
+    const v = (st.ic.q || "").trim(); if (!v) return;
+    st.ic.qBusy = true;
+    try {
+      const r = await api.iquery("REQ-a7e07973764549e49c7ff812819e380d",
+        { store: "v_tc90_tb90_tb93Store", aac002__rlike: v, page: "1", pageSize: "20" });
+      st.ic.qRows = r.rows || [];
+      if (!st.ic.qRows.length) ElMessage.warning("未检索到员工");
+    } catch (e) { ElMessage.error(e.message); }
+    st.ic.qBusy = false;
+  }
+  function icPick() { // 旧 qsSelectAac002(:23-33) 等义: resetForm 后 copyFrom(v_tc90 行→tc10 行,"all","all",["system"])
+    const r = st.ic.qSel; if (!r) return;
+    st.ic.row = Object.assign({}, icTpl());
+    IC_COPY.forEach(c => { st.ic.row[c] = r[c]; }); // 12 列=两 store 元数据交集(旧 all 等义面·system 列族=经办四件 icTpl 预填不覆盖)
+    st.ic.view = Object.assign({}, r); // 显示面含 bab305/aae005/aac007 视图-only 列(form_1 bind 视图 store 同构)
+  }
+  async function icMod() { // 旧 qs_1→qsSelect(:10-22) 等义: resetForm→v_tc90 query atc900=X→tc10Store query
+    // aac001=X(同 REQ 双 store :13-20 直译)。旧 qs_1 configId=tc10 只列已申报人=载行恒命中; 新网格=全视图→
+    // 未申报人选行防御门(补强差异申报·407 先例族); 选行门=新侧防御(旧 QS 无空选路径·文案=通用门族)
+    const r = st.grids.tdic.sel;
+    if (!r) { ElMessage.warning("请选择一条数据!"); return; }
+    icCodeLoad();
+    st.ic.busy = true;
+    try {
+      const q = await api.iquery("REQ-a7e07973764549e49c7ff812819e380d",
+        { store: "tc10Store", aac001: r.aac001, page: "1", pageSize: "1" });
+      const row = (q.rows || [])[0];
+      if (!row) { st.ic.busy = false; ElMessage.warning("该人暂无退休申报记录，请通过「新增」申报"); return; }
+      st.ic.isNew = false; st.ic.row = Object.assign({}, row); st.ic.snap = Object.assign({}, row);
+      st.ic.view = Object.assign({}, r);
+      st.ic.q = ""; st.ic.qRows = []; st.ic.qSel = null; st.ic.open = true;
+    } catch (e) { ElMessage.error(e.message); }
+    st.ic.busy = false;
+  }
+  function icDirty() { // 旧 doSave :49 isModifiedAndValidate([form_2])=tc10 行改动判定(jsp 零 required meta=校验面恒过·
+    // 新增态 addRow=NEWMODIFIED 恒真; 修改态=任一绑定域变更)——新=可录四域 dirty 对拍(无修改静默 return=旧同款)
+    return ["atc101", "atc102", "atc107", "aae013"].some(c =>
+      String(st.ic.row[c] == null ? "" : st.ic.row[c]) !== String(st.ic.snap[c] == null ? "" : st.ic.snap[c]));
+  }
+  async function icSave() { // 旧 doSave(:48-69) 逐门等义: isModifiedAndValidate→dup 门→atc104 门→save→「保存成功」
+    if (st.ic.isNew && !st.ic.qSel) { ElMessage.warning("请先检索并选择员工!"); return; } // 新增态未选人防御门(旧空人行直批=孤儿 TC10 行 quirk 不搬·R287 申报)
+    if (!st.ic.isNew && !icDirty()) return; // 旧 :49 外门 false=静默 return(无文案·如实照搬)
+    // 旧 :50-54 dup 门=getCountByHql("count TC10 where aac002='..'")>0 拦——无自我排除=修改态保存亦恒被拦
+    // (旧源直译如实照搬·审批键实义=首次申报专用·候认①申报回执)
+    const dup = await api.iquery("REQ-a7e07973764549e49c7ff812819e380d",
+      { store: "tc10Store", aac002: st.ic.row.aac002, page: "1", pageSize: "1" });
+    if ((dup.totalCount || 0) > 0) { ElMessage.error("该人已申报过退休，无法再次申报！"); return; } // :52 verbatim(全角叹号)
+    if (String(st.ic.row.atc104) === "2") { ElMessage.error("该信息审批通过，无法修改！"); return; } // :55-60(dup 门恒先拦=旧序忠实·死门如实保留)
+    st.ic.busy = true;
+    try {
+      const payload = Object.assign({}, st.ic.row, { __state: st.ic.isNew ? "new" : "modified" });
+      if (st.ic.isNew) delete payload.atc100; // 新增勿传主键(执行器协议·JPA SEQ_TC10_ATC100 发号=411 发号器 delta 断言化腿)
+      await api.interaction(TABS.find(x => x.key === "tdic").save,
+        { store: "tc10Store", rows: [payload], aae011: api.store.oper.aae011 }); // registry 双 store 候选=显式传 tc10Store(301 恒行)
+      ElMessage.success("保存成功"); // :63-65 verbatim·弹窗不关不刷新=忠实(旧 save 回调仅 alert)
+      if (st.ic.isNew) { st.ic.isNew = false; st.ic.snap = Object.assign({}, st.ic.row); } // 保存后行态 NEWMODIFIED→NORMAL=旧 DataStore 提交态同构(再点审批=无修改静默·删除门可过)
+    } catch (e) { ElMessage.error(e.message); }
+    st.ic.busy = false;
+  }
+  async function icDel() { // 旧 doDel(:70-97) 逐门等义: NEWMODIFIED 门「无可操作数据！」(:71-74·旧=form 行未保存
+    // (新增/带出)态拦; 新承载=网格选行无 TC10 行同门文案)→atc104='2' 门「该信息审批通过，无法删除！」(:75-80)
+    // →confirm「此操作不能回退，是否确认删除该条数据?」title 提示信息(:92-96 半角问号 verbatim)→deleteRow+
+    // REQ save(:83-85)→「删除成功！」(:86)+resetForm(:87); 取消支静默(:90); 旧物理删=铁律8 候选改造清单
+    // (TC10 无逻辑删列·忠实不顺手改·申报回执)
+    const r = st.grids.tdic.sel;
+    if (!r) { ElMessage.warning("无可操作数据！"); return; }
+    st.ic.busy = true;
+    let row = null;
+    try {
+      const q = await api.iquery("REQ-a7e07973764549e49c7ff812819e380d",
+        { store: "tc10Store", aac001: r.aac001, page: "1", pageSize: "1" });
+      row = (q.rows || [])[0];
+    } catch (e) { ElMessage.error(e.message); }
+    st.ic.busy = false;
+    if (!row) { ElMessage.warning("无可操作数据！"); return; } // 未申报人无可删=旧 NEWMODIFIED 门同面(承载形变申报)
+    if (String(row.atc104) === "2") { ElMessage.error("该信息审批通过，无法删除！"); return; } // :75-80 verbatim
+    ElementPlus.ElMessageBox.confirm("此操作不能回退，是否确认删除该条数据?", "提示信息", { type: "warning" }).then(async () => {
+      st.ic.busy = true;
+      try {
+        await api.interaction(TABS.find(x => x.key === "tdic").save,
+          { store: "tc10Store", rows: [Object.assign({}, row, { __state: "deleted" })], aae011: api.store.oper.aae011 });
+        ElMessage.success("删除成功！"); // :86 verbatim(全角叹号)
+        st.ic.open = false; // 行已删=弹窗若开即关(resetForm 形态重置等义·网格刷新收尾申报)
+        load("tdic");
+      } catch (e) { ElMessage.error(e.message); }
+      st.ic.busy = false;
+    }).catch(() => {}); // 取消支静默(:90)
+  }
+
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
@@ -695,6 +817,18 @@
             <wb-dsf-tip v-if="t.key === 'tdiu'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="批量审批"
               note="旧 btn_confirm→doPass(tdiu_cont.js:47-71): 门>0「请至少选择一条数据!」(:71 半角 verbatim)→循环 atc105='2'+经办六件(:52-64)→REQ-83ee8bc9(:66)→「保存成功」; 两有意差异候认: ①旧 getRow(i) 写 RowSet 前 N 行与勾选集脱钩=旧缺陷面→新按勾选集提交; ②旧 page_init :8 btn_confirm.setVisible(false) 运行态隐藏→新可见可用; 旧无 doQuery→新补刷新=等义收尾">
               <el-button size="small" type="warning" :loading="st.ud.bbusy" @click="tdiuPass()">批量审批</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdic'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="新增"
+              note="旧 btn_add「新增」→resetForm(tdic_cont.js:34-47): tc10Store reset+addRow 四件(经办人 aae019/机构 aae020=登录者·经办日期 aae036=getCurrentDBTime·atc104='1' 未审批)+form_2/form_1 重 bind+jsid_aac002.clearStateNoEvent; 新=同模板预填+弹窗新增态+检索选人区(旧 jsid_aac002 QS configId=v_tc90_tb90_tb93_1 主路径同构·iwAdd 先例·承载形变申报)">
+              <el-button size="small" type="primary" @click="icAdd()">新增</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdic'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="修改"
+              note="旧面无此键=qs_1 QuickSearch(configId=tc10 查已申报人)选人载行路径承载改铸: qsSelect(tdic_cont.js:10-22) resetForm→v_tc90 query atc900=X→tc10Store query aac001=X(同 REQ-a7e07973 双 store); 新=网格选行→aac001 载 TC10 行弹窗编辑(未申报人防御门「该人暂无退休申报记录」=补强差异申报·旧 qs_1 只列已申报人恒命中); 旧 btn_save「审批」=保存键移弹窗内(label verbatim)">
+              <el-button size="small" type="warning" :loading="st.ic.busy" @click="icMod()">修改</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdic'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="删除"
+              note="旧 btn_del→doDel(tdic_cont.js:70-97): NEWMODIFIED 门「无可操作数据！」(:71-74 全角)→atc104='2' 门「该信息审批通过，无法删除！」(:75-80)→confirm「此操作不能回退，是否确认删除该条数据?」title 提示信息(:92-96 半角问号 verbatim)→deleteRow+REQ-1f5d7e32 save→「删除成功！」(:86)+resetForm(:87); 新承载=网格选行→aac001 载行同门链(旧=form 行态门·形变申报); 旧物理删=铁律8 候选改造清单(TC10 无逻辑删列·忠实不顺手改)">
+              <el-button size="small" type="danger" :loading="st.ic.busy" @click="icDel()">删除</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'lx'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="历史开票记录"
               note="旧 btn_ls→tdlx_dialog_view1 弹窗(299 池② I142 P6 补面): doQuery :16-35 非 leader atb99z='2' and aae011=经办人/leader 仅 atb99z='2'; setPageSize(-1)=全量→新分页=形制差异; setOrder aae036 desc; REQ-231acdbd 同号直用; 弹窗 4 键 查询/重置/取消发票申请/关闭; atb99y 旧 like %v% 包含→新前缀=有意差异">
@@ -1032,6 +1166,70 @@
                 <el-button type="primary" size="small" :loading="st.ud.busy" @click="tdiuLeaderSave">保存</el-button>
               </wb-dsf-tip>
               <el-button size="small" @click="st.ud.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
+          <!-- ═══ 单411 子波1: 退休申报弹窗(旧 tdic_cont.jsp form_1「人员信息」+form_2「退休信息」整页承载改铸;
+               域 label/desc verbatim jsp :46-:176·布局 6 列 formtable→纵向 el-form 承载形变申报) ═══ -->
+          <el-dialog v-if="t.key === 'tdic'" v-model="st.ic.open" title="退休申报" width="720px" top="6vh" destroy-on-close>
+            <el-form v-if="st.ic.isNew" inline size="small" @submit.prevent>
+              <el-form-item label="检索员工(身份证前缀)">
+                <el-input v-model="st.ic.q" placeholder="输入公民身份号码或姓名查询已审批的信息" style="width:220px" @keyup.enter="icQSearch"/>
+              </el-form-item>
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="退休申报弹窗" btn="检索"
+                note="旧 jsid_aac002 QuickSearch(jsp :46-:47 renderType=aac002 meta configId=v_tc90_tb90_tb93_1·popup 高200宽500 三列 身份证号 aac002/姓名 aac003/单位名称 aab004 verbatim·defaultText 同款)→qsSelectAac002(tdic_cont.js:23-33); 新=检索选人区(iwQSearch 先例同构·aac002 前缀)">
+                <el-button type="primary" size="small" :loading="st.ic.qBusy" @click="icQSearch">检索</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" :disabled="!st.ic.qSel" @click="icPick">带入该员工</el-button>
+            </el-form>
+            <el-table v-if="st.ic.isNew" :data="st.ic.qRows" size="small" border height="160"
+              highlight-current-row @current-change="r => st.ic.qSel = r" style="margin-bottom:8px">
+              <el-table-column prop="aac002" label="身份证号" min-width="150"/>
+              <el-table-column prop="aac003" label="姓名" min-width="100"/>
+              <el-table-column prop="aab004" label="单位名称" min-width="200" show-overflow-tooltip/>
+            </el-table>
+            <div class="kv" style="font-weight:600;margin:2px 0 6px">人员信息</div>
+            <el-form label-width="200px" size="small" @submit.prevent>
+              <el-form-item label="公民身份号码(aac002)"><el-input :model-value="st.ic.row.aac002 == null ? '' : String(st.ic.row.aac002)" disabled/></el-form-item>
+              <el-form-item label="姓名(aac003)"><el-input :model-value="boV(st.ic.view, 'aac003')" disabled/></el-form-item>
+              <el-form-item label="性别(aac004)">
+                <el-input :model-value="iwZhCode(st.ic.view.aac004)" disabled/>
+              </el-form-item>
+              <el-form-item label="户口所在地(bab305)"><el-input :model-value="boV(st.ic.view, 'bab305')" disabled/></el-form-item>
+              <el-form-item label="单位名称(aab004)"><el-input :model-value="boV(st.ic.view, 'aab004')" disabled/></el-form-item>
+              <el-form-item label="联系电话(aae005)"><el-input :model-value="boV(st.ic.view, 'aae005')" disabled/></el-form-item>
+              <el-form-item label="结算单元名称(atb931)"><el-input :model-value="boV(st.ic.view, 'atb931')" disabled/></el-form-item>
+              <el-form-item label="参加工作时间(aac007)"><el-input :model-value="boV(st.ic.view, 'aac007')" disabled/></el-form-item>
+              <el-form-item label="险金户头名称(aaa031)"><el-input :model-value="boV(st.ic.view, 'aaa031')" disabled/></el-form-item>
+            </el-form>
+            <div class="kv" style="font-weight:600;margin:6px 0 6px">退休信息</div>
+            <el-form label-width="200px" size="small" @submit.prevent>
+              <el-form-item label="是否社保本单位退休(atc101)">
+                <el-select v-model="st.ic.row.atc101" clearable style="width:200px">
+                  <el-option v-for="o in st.ic.o101" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="申请退休年月(atc102)"><el-input v-model="st.ic.row.atc102" placeholder="yyyyMM" style="width:200px"/></el-form-item>
+              <el-form-item label="审批退休标识(atc104)">
+                <el-select v-model="st.ic.row.atc104" disabled style="width:200px">
+                  <el-option v-for="o in st.ic.o104" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="是否医保本单位退休(atc107)">
+                <el-select v-model="st.ic.row.atc107" clearable style="width:200px">
+                  <el-option v-for="o in st.ic.o107" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="备注(aae013)"><el-input v-model="st.ic.row.aae013"/></el-form-item>
+              <el-form-item label="经办日期(aae036)"><el-input :model-value="api.fmtDT(st.ic.row.aae036)" disabled/></el-form-item>
+              <el-form-item label="经办人(aae019)"><el-input :model-value="st.ic.row.aae019 == null ? '' : String(st.ic.row.aae019)" disabled/></el-form-item>
+              <el-form-item label="经办机构(aae020)"><el-input :model-value="st.ic.row.aae020 == null ? '' : String(st.ic.row.aae020)" disabled/></el-form-item>
+            </el-form>
+            <div style="display:flex;gap:8px">
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="退休申报弹窗" btn="审批"
+                note="旧 btn_save「审批」→doSave(tdic_cont.js:48-69): isModifiedAndValidate([form_2]) 无修改静默(jsp 零 required meta)→dup 门 getCountByHql(count TC10 by aac002)>0「该人已申报过退休，无法再次申报！」(:50-54 verbatim·无自我排除=修改态亦拦=审批键实义首次申报专用·候认①)→atc104='2' 门「该信息审批通过，无法修改！」(:55-60·dup 门恒先拦=死门如实保留)→REQ-1f5d7e32 save(:61-62)→「保存成功」(:63-65 verbatim·弹窗不关不刷新=忠实); 新增支 TC10.atc100=SEQ 发号(411 发号器 delta 断言化腿)">
+                <el-button type="primary" size="small" :loading="st.ic.busy" @click="icSave">审批</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="st.ic.open = false">关闭</el-button>
             </div>
           </el-dialog>
           <!-- lx 历史开票记录弹窗(299 池② I142 P6: 旧 tdlx_dialog_view1 整面·view1.jsp 结构) -->
@@ -1449,7 +1647,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, icAdd, icDel, icMod, icPick, icQSearch, icSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
     },
   };
 })();

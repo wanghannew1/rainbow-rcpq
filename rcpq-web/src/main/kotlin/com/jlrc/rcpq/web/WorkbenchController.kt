@@ -402,7 +402,12 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             "ATB90I", "ATB90J", "ATB935", "ATC907", "ATC90AA", "ATC90AF", "ATC90AG", "ATC90AH",
             "ATC90AI", "ATC90AJ", "ATC90AM", "ATC90AS", "ATC90AT", "ATC90AW", "ATC90F", "ATC90G",
             "ATC90H", "ATC90L", "ATC90M", "ATC90N", "ATC90R", "ATC90PB", "ATC90T1", "ATC90T2",
-            "ATC90T3", "ATC90T4", "ATC90T5", "ATC90T6", "ATC9WC")
+            "ATC90T3", "ATC90T4", "ATC90T5", "ATC90T6", "ATC9WC",
+            // 单411 子波1 tdic 退休申报弹窗 3 族: 是否社保本单位退休+审批退休标识+是否医保本单位退休
+            // (旧 tdic_cont.jsp :122 atc101/:137 atc104/:147 atc107 codelist lemis_codelist_atc101/
+            // atc104/atc107 绑定亲读; PG aa10 在册实拍 ATC101 2/ATC104 2/ATC107 2 行 2026-12-16·
+            // matters.js ic 弹窗 icCodeLoad; ui411w1 run1 逮住=下拉恒空空数组·313 I016 同族扩面)
+            "ATC101", "ATC104", "ATC107")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

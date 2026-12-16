@@ -409,3 +409,10 @@ SELECT setval('seq_ac10_id', GREATEST((SELECT COALESCE(last_value,0) FROM seq_ac
 -- 与 baz002 PG 段(5e7)不相交。不回落式抬段(幂等·305 勘A 教义)。
 SELECT setval('seq_tc90_list_ikey', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc90_list_ikey),
     (SELECT COALESCE(max(ikey),0)::bigint FROM tc90_list), 10000001), true);
+
+-- 20261216 单411子波1(退休申报 tdic 写腿·TC10 首开插入通路)净发现: seq_tc10_atc100 地板
+-- 1820 被同步爬升追上(tc10 max(atc100)=1842>1820 实拍·同步族 tc10 键域 102-1842)→tdic
+-- 新增腿 JPA SEQ 发号=1821 撞 pk_tc10(duplicate key 实弹·255 课 seq 地板两半齐再现: 静态
+-- "零消耗"表不实, 通路一开即耗)。同 349 形不回落式抬段(GREATEST 三支幂等·305 勘A 教义):
+SELECT setval('seq_tc10_atc100', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc10_atc100),
+    (SELECT COALESCE(max(atc100),0)::bigint FROM tc10), 10000001), true);
