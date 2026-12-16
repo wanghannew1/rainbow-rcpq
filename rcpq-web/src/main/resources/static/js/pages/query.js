@@ -67,6 +67,51 @@
     // ── 09册裁决⑤补接线 (152): td/i+td/h 七页签, 八码网关探针全通(登记页名=角色界面清单 04/05卷) ──
     { key: "tdhz", label: "退休查询", page: "退休查询 tdhz_cont", note: "TC10 退休行(旧 tdhz 主网格 tc10Store 同款 REQ, 05卷:120)", sort: "aae036",
       q: "REQ-1066d519918b4255b3e539b18d24f914" },
+    // ── 单433 子波1 A 级 5 叶复活(tdha/tdhbb/tdhee 族·仿旧菜单叶 state disabled→tab·gen391 REVIVE_OVR) ──
+    { key: "tdha", label: "单位派遣协议查询", page: "单位派遣协议查询 tdha_cont",
+      note: "V_DW_TB90 单位派遣协议宽视图(单433 子波1 复活叶·旧 tdha 主网格同款 REQ); store 显式 pin v_dw_tb90Store_1(旧 root_grid binding 同名 tdha_cont.jsp:142·候选序首 v_dw_tb90Store 系表单 binding jsp:26=甄别件); 非 leader 固定过滤 aaz011=本经办人(旧 :15-17 verbatim isLeader 分支→__fx 绑参·列名 aaz011 非 zzz011·PG v_dw_tb90 列在册 information_schema 实拍); 排序=无(旧两 ds order=\"\"+无 setOrder=自然序·QueryExecutor 主键升序同态申报); 28 列=旧 root_grid verbatim(fixed aab004/aab003+header 26·旧 jsp :144-:170 亲读·码表转译列显示原值=296 先例族); 条件=组合 14 行=旧 form_1 verbatim(sqlopera 恰 5: aab004/aae004/aab013 like+atb905 ge/le·余 eq; 码值下拉填码值=296 先例族); 详细弹窗=旧 btn_detail 活键(A55 族可见可用重建): 未选门「请选择一条单位派遣协议信息！」(:39-41 verbatim)→REQ-tdha_dialog_detail-tb90Store-Q by atb900→四 FieldSet 41 域全只读(基本信息16/协议信息12/社保信息8/终止解除信息5·旧 tdha_dialog_detail.jsp :25-:360 亲读); 联系人子面=旧侧不存在(分级表「tb90_contacts 子面」注记考据翻案: tb90Store_detail_tb90_contactsSet.ds.js 系孤儿 ds·全域 grep 零 include 零绑定零 REQ 零触发=旧运行态无此面)→新侧不复刻=旧同态(tb90_contacts 表现存 0 行另注); 无写按键",
+      q: "REQ-tdha_cont-tb90Store-Q", store: "v_dw_tb90Store_1",
+      cols: ["aab004", "aab003", "aab00e", "aaa021", "aab998", "aab020", "aab022", "atb905", "atb906", "atb907",
+        "atb90t", "atb90r", "aab021", "aae004", "aae005", "aab013", "aab014", "aae007", "aae015", "aae006",
+        "atb908", "atb90ac", "atb909", "atb90y", "atb90ab", "atb90c", "atb903", "atb904"],
+      advPreset: [{ c: "aab004", o: "like" }, { c: "aae004", o: "like" }, { c: "aab013", o: "like" },
+        { c: "atb905", o: "ge" }, { c: "atb905", o: "le" }, { c: "aab998", o: "eq" }, { c: "aab003", o: "eq" },
+        { c: "aab020", o: "eq" }, { c: "aab00e", o: "eq" }, { c: "aab021", o: "eq" }, { c: "atb903", o: "eq" },
+        { c: "atb904", o: "eq" }, { c: "atb90t", o: "eq" }, { c: "atb90r", o: "eq" }],
+      fixed: [{ c: "aaz011", o: "eq", oper: true, leaderOnly: true }] },
+    { key: "tdhbb", label: "到账信息查询", page: "到账信息查询 tdhbb_cont", sort: "atb970", order: "asc",
+      note: "TB97 到账行(单433 子波1 复活叶·旧 tdhbb 主网格同款 REQ); store 显式 pin tb97Store(旧 grid_1 binding tdhbb_cont.jsp:108·结果 store 恰候选序首仍显式 pin=恒行; tb97Store_1 系查询表单 binding jsp:26=甄别件); 排序 atb970 asc=旧 setOrder(到账流水号升序 tdhbb_cont.js:15)同款(旧 views orderType client 客户端排序→服务端 sort 同语义); dstatus='1' 预填=旧 init(cont.js:7-10 jsid_dstatus='1')同款用户可清; 15 列=旧 grid_1 verbatim(fixed atb976/aab004/aac002/aac003+header 11·旧 jsp :110-:126 亲读·码表转译列 atb976/dstatus/aae114 显示原值=296 先例族); 条件=快捷 dstatus+组合 8 行=旧 form_1 verbatim(aae036 ge/le+atb974 ge/le+atb976 eq+aab004 rlike+aac002 eq+aac003 rlike·旧 sqlopera 6 亲读; 旧 init aae036_b/e 预填当前DB时间不复刻=日期区间预填形变申报·既有页签族同形); 旧 toolbar export=1 导出腿=导出键族既有覆盖; 无写按键",
+      q: "REQ-c7c3de421cde41aaa05745c1172f3064", store: "tb97Store",
+      cols: ["atb976", "aab004", "aac002", "aac003", "atb971", "atb974", "aae013", "atb973_1", "atb973",
+        "atb972", "dstatus", "aae114", "aae136", "aae019", "aae036"],
+      preset: { col: "dstatus", val: "1" },
+      advPreset: [{ c: "aae036", o: "ge" }, { c: "aae036", o: "le" }, { c: "atb974", o: "ge" },
+        { c: "atb974", o: "le" }, { c: "atb976", o: "eq" }, { c: "aab004", o: "rlike" },
+        { c: "aac002", o: "eq" }, { c: "aac003", o: "rlike" }] },
+    { key: "tdhee", label: "单位欠费核销记录", page: "清欠信息查询 tdhee_cont", sort: "aae036",
+      note: "V_TB9A 清欠视图=旧 tdhee tab1(单433 子波1 复活叶·旧页 TabContainer 上下三 tab 拆三页签承载=tdhaa/tdhaa2 先例形·tab 标题 verbatim「单位欠费核销记录」tdhee_cont.jsp:30); store 显式 pin v_tb9aStore_1(旧 grid_1 binding jsp:92·结果 store=候选序第 2·无后缀三 store 系查询表单 binding=甄别件); 排序 aae036 desc=旧 setOrder 同款(tdhee_cont.js:34); 非 leader 固定过滤 zzz011=本经办人(旧 :28-32 verbatim·PG 三视图 zzz011 列在册 information_schema 实拍); dstatus='1' 预填=旧 init(cont.js:10)同款; 11 列=旧 grid_1 verbatim(fixed atb931/aae002/atc937/atb961/atb9a1+header dzzt/atb971/atb974/dzzy/aae019/aae036·旧 jsp :94-:106 亲读·码表转译列显示原值=296 先例族); 条件=快捷 dstatus+组合 5 行=旧 form_1 tab1 verbatim(aae036 ge/le+atb931 like+aae002 eq+atc937 eq); 旧 grid_1 内嵌 查看费用清单/查看到账信息 两键 init display:none 且无显示代码(cont.js:11-12)=永久隐藏死 UI 不搬(与 hdd A55 重建面区分: 彼有 connect 活·此无); 无写按键",
+      q: "REQ-f5aa55e90fcb441ebb32f2940104c45c", store: "v_tb9aStore_1",
+      cols: ["atb931", "aae002", "atc937", "atb961", "atb9a1", "dzzt", "atb971", "atb974", "dzzy", "aae019", "aae036"],
+      preset: { col: "dstatus", val: "1" },
+      advPreset: [{ c: "aae036", o: "ge" }, { c: "aae036", o: "le" }, { c: "atb931", o: "like" },
+        { c: "aae002", o: "eq" }, { c: "atc937", o: "eq" }],
+      fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
+    { key: "tdhee2", label: "个人欠费核销记录", page: "清欠信息查询 tdhee_cont", sort: "aae036",
+      note: "V_TB9A_GR 个人清欠视图=旧 tdhee tab2(旧 tab 标题 verbatim jsp:117); store 显式 pin v_tb9a_grStore_1(旧 grid_2 binding jsp:179); 排序 aae036 desc=旧 doQuery1 :53 同款; 非 leader 固定过滤 zzz011=本经办人(旧 :47-51 同款); dstatus='1' 预填=旧 init jsid_dstatus1(cont.js:18)同款; 12 列=旧 grid_2 verbatim(fixed aac003/aac002/atb931/atc931+header atc937/atc93e/atb9a1/atb971/atb974/dzzy/aae019/aae036·旧 jsp :181-:194 亲读·fixed 列上两 codelist 系旧复制残留不随迁=如实); 条件=快捷 dstatus+组合 5 行=旧 form_2 verbatim(aac002 rlike+aac003 rlike+atb931 like+atc931 eq+atc937 eq); 旧 doQuery1 两病(条件源写死 form_1 cont.js:48 跨 tab 取条件+结果回填 grid_1 :56 grid_2 永不填充=真 bug)新侧均不搬: 条件取自身条件行+结果绑自身网格=修复面如实记(tdhaa tab2 同先例)",
+      q: "REQ-cbf2592970af47bfab71bc400813ad7b", store: "v_tb9a_grStore_1",
+      cols: ["aac003", "aac002", "atb931", "atc931", "atc937", "atc93e", "atb9a1", "atb971", "atb974",
+        "dzzy", "aae019", "aae036"],
+      preset: { col: "dstatus", val: "1" },
+      advPreset: [{ c: "aac002", o: "rlike" }, { c: "aac003", o: "rlike" }, { c: "atb931", o: "like" },
+        { c: "atc931", o: "eq" }, { c: "atc937", o: "eq" }],
+      fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
+    { key: "tdhee3", label: "单位一次性费用核销", page: "清欠信息查询 tdhee_cont", sort: "aae036",
+      note: "V_TB9A_YCX 一次性核销视图=旧 tdhee tab3(旧 tab 标题 verbatim jsp:200); store 显式 pin v_tb9a_ycxStore_1(旧 grid_3 binding jsp:250·doQuery2 唯一正确回填 cont.js:75); 排序 aae036 desc=旧 doQuery2 :72 同款; 非 leader 固定过滤 zzz011=本经办人(旧 :66-70 同款); dstatus 无预填=旧 init 复制残留如实照搬(cont.js:24 写 jsid_dstatus 应为 dstatus2·tab3 默认值从未设置=旧侧自身缺陷面); 8 列=旧 grid_3 verbatim(fixed dzzt/atb9a1+header atb971/atb974/dzzy/aae013/aae019/aae036·旧 jsp :252-:261 亲读); 条件=组合 4 行=旧 form_3 verbatim(aae036 ge/le+dstatus eq+dzzt like)",
+      q: "REQ-0d2efdc5f4154c659367d60eba3ad22a", store: "v_tb9a_ycxStore_1",
+      cols: ["dzzt", "atb9a1", "atb971", "atb974", "dzzy", "aae013", "aae019", "aae036"],
+      advPreset: [{ c: "aae036", o: "ge" }, { c: "aae036", o: "le" }, { c: "dstatus", o: "eq" },
+        { c: "dzzt", o: "like" }],
+      fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
   ];
 
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
@@ -367,6 +412,39 @@
     } catch (e) { ElMessage.error(e.message); }
     fy96.busy = false;
   }
+  // ── tdha 详细弹窗(单433 子波1·旧 btn_detail 活键 A55 族可见可用重建): doDetail(tdha_cont.js
+  // :39-41 门 verbatim「请选择一条单位派遣协议信息！」)→REQ-tdha_dialog_detail-tb90Store-Q(store
+  // v_dw_tb90Store_1 单支)by atb900→form_1 binding 自动渲染四 FieldSet(旧 tdha_dialog_detail.jsp
+  // :25-:360 亲读: 基本信息16/协议信息12/社保信息8/终止解除信息5=41 域全 readonly·btn_close 关闭);
+  // 码表列(aac/atb codelist 族)+tree 列(aab301 参保属地)显示原值=296 先例族; aab004 旧侧系
+  // QuickSearch 只读件(meta readonly)→新侧 el-descriptions 只读=同承载)。
+  const tdd = reactive({ open: false, busy: false, row: {} });
+  const TDD_COLS = {
+    基本信息: [["aab004", "单位名称"], ["aab003", "组织机构代码"], ["atb90w", "单位类型"], ["atb904", "协议类别"],
+      ["aab007", "工商登记执照号码"], ["aab020", "经济类型"], ["aab022", "行业代码"], ["aab021", "隶属关系"],
+      ["aae004", "单位联系人"], ["aae005", "联系电话"], ["aab013", "法定代表人"], ["aab014", "法定代表人身份证号"],
+      ["aae007", "邮政编码"], ["aae015", "电子信箱"], ["aab998", "统一社会信用代码"], ["aae006", "地址"]],
+    协议信息: [["atb903", "协议编号"], ["atb90y", "是否代发工资"], ["atb905", "协议签订日期"],
+      ["atb908", "协议是否自动延续"], ["atb906", "协议开始日期"], ["atb907", "协议终止日期"],
+      ["atb909", "协议存放位置"], ["atb90c", "是否个人社保单位承担"], ["atb90t", "协议类型"],
+      ["atb90a", "单位服务费月标准（元/人）"], ["atb90b", "单位代收管理服务费月标准（元/人）"], ["aae013", "备注"]],
+    社保信息: [["atb90d", "是否缴纳养老保险"], ["atb90e", "是否缴纳医疗保险"], ["atb90f", "是否缴纳失业保险"],
+      ["atb90g", "是否缴纳工伤保险"], ["atb90h", "是否缴纳生育保险"], ["atb90i", "是否缴纳公积金"],
+      ["atb90j", "是否参加商业意外险"], ["aab301", "参保属地"]],
+    终止解除信息: [["atb90u", "终/中止解除日期"], ["atb90v", "终/中止解除原因"], ["bae019", "注销经办人"],
+      ["bae020", "注销经办机构"], ["bae036", "注销日期"]],
+  };
+  async function tddOpen() {
+    const g = st.grids.tdha;
+    if (!g.sel || g.sel.atb900 == null) { ElMessage.error("请选择一条单位派遣协议信息！"); return; } // 旧 :39-41 verbatim
+    tdd.open = true; tdd.row = g.sel; tdd.busy = true;
+    try {
+      const r = await api.iquery("REQ-tdha_dialog_detail-tb90Store-Q",
+        { store: "v_dw_tb90Store_1", atb900: String(g.sel.atb900) });
+      if ((r.rows || []).length) tdd.row = r.rows[0];
+    } catch (e) { /* 保原行(azadDetOpen 同形) */ }
+    tdd.busy = false;
+  }
   function boV(row, c) { const v = row[c]; return v === undefined || v === null || v === "" ? "—" : String(v); }
   function onDbl(k, row) { if (k === "bo") boDetOpen(row); }
   function onGridSel(k, r) { // 主网格选行(原内联箭头改函数: df 页签挂明细带出钩·其余页签行为不变)
@@ -463,6 +541,10 @@
             <wb-dsf-tip v-if="t.key === 'lx'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="开发票申请"
               note="旧 btn_add(:cont :40-76)→doAdd: 选中门「请至少选择一条到账信息!」(半角叹号 :76 实锚)→行取 aac003/aaa030/aaa031+atb971 parseFloat 累加→「发票信息新增」弹窗(tdlx_dialog.jsp 17 字段 8 明细)→doSave(:74-121) 八明细 null→'0'+合计门「各项目金额合计与发票总额不一致，请核实!」(:118 半角)→REQ-8097c0f7d6904ed0814565c80e37b7dd INSERT TB99→「保存成功。」不关弹窗; 新=单选网格单行(旧多选累加=形状差异申报); atb994_8 弹窗可录·历史列表不显=旧同形状(P8 裁处不搬)">
               <el-button size="small" type="primary" @click="lxFpOpen()">开发票申请</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdha'" menu="统计查询(td/h)" :page="t.page" area="工具栏" btn="详细"
+              note="旧 btn_detail→doDetail(tdha_cont.js:39-41): 未选门「请选择一条单位派遣协议信息！」verbatim→REQ-tdha_dialog_detail-tb90Store-Q by atb900→tdha_dialog_detail.jsp 四 FieldSet 41 域全只读(基本信息16/协议信息12/社保信息8/终止解除信息5·jsp :25-:360 亲读)+btn_close; A55 族可见可用重建(旧活键照搬)">
+              <el-button size="small" type="warning" @click="tddOpen()">详细</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'hdd'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="查看费用清单"
               note="旧 btn_query_fy 隐藏但连接活(tdhdd_cont.js:5 connect＋jsp:10 display:none 双证=A55 同族口径→新侧可见可用重建): doViewTb96(:31-47) 选行门「请选择一条发票信息！」→atb960→弹「费用清单详细」(550/0.95 宽)→弹窗 setCondition atb960=X→REQ-9a52802(store=tb96Store 单支显式传)→23 列(fixed 5+header 18 verbatim); 旧 doViewTb97 到账详细=活函数但无键无 connect=死函数不搬(如实记)">
@@ -923,6 +1005,21 @@
               <el-button size="small" @click="fy96.open = false">关闭</el-button>
             </div>
           </el-dialog>
+          <!-- tdha 单位派遣协议详细弹窗(单433 子波1: 旧 tdha_dialog_detail 四 FieldSet 41 域只读
+               承载形变=el-descriptions 三列分组·码表/tree 列显示原值=296 先例族) -->
+          <el-dialog v-if="t.key === 'tdha'" v-model="tdd.open" title="单位派遣协议详细" width="1100px" top="4vh" destroy-on-close>
+            <div v-loading="tdd.busy">
+              <el-descriptions v-for="(fs, name) in TDD_COLS" :key="name" :title="name" :column="3" border
+                size="small" style="margin-bottom:10px">
+                <el-descriptions-item v-for="f in fs" :key="f[0]" :label="f[1]">
+                  {{ tdd.row[f[0]] == null || tdd.row[f[0]] === "" ? "—" : tdd.row[f[0]] }}
+                </el-descriptions-item>
+              </el-descriptions>
+            </div>
+            <template #footer>
+              <el-button size="small" @click="tdd.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
           <!-- nb 钻取弹窗(331 批 I002 P3: 旧 tdnb 七弹窗位统一壳=dialog js 六文件五行集同构; 列集 NB_DLG_COLS 逐文件 jsp header verbatim) -->
           <el-dialog v-if="t.key === 'nb'" v-model="nb.dlg.open" :title="nb.dlg.title" width="92%" top="4vh" destroy-on-close>
             <el-table :data="nb.dlg.rows" v-loading="nb.dlg.busy" size="small" border height="440" style="margin-top:4px">
@@ -1220,7 +1317,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
     },
   };
 })();

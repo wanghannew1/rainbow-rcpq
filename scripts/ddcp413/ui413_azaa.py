@@ -14,7 +14,7 @@
   B. 叶点击落点: URL tab=unitfile&sub=azaa+活动 pane-azaa+loadAz GET 通道+网格数据面 rows>0
      +B7/B8 保存键禁灰面(单435 2026-12-16 用户直令·H12 修复前停用·435 修订史)
   C. 深链接双路: ?tab=unitfile&sub=azaa 直落·?tab=approval&sub=azaa remap 保 sub 透传直落
-  D. 简洁模式零变化: 26 项无 azaa 叶(仿旧独有)+置灰 27 账(25+2·azaa 移出)
+  D. 简洁模式零变化: 26 项无 azaa 叶(仿旧独有)+置灰 22 账(20+2·azaa 移出=单413·五叶复活递减=单433)
   E. 挂载惰性: unitfile 默认载 azab·azaa 仅点击/深链才 loadAz(挂载窗口零 azaa GET)
   F. 全程零 POST 零 pageerror 零缺陷 toast 零 API ≥400
 """
@@ -93,14 +93,16 @@ with sync_playwright() as pw:
     chk("A3 悬停 tip=已复活文案(单413)", "已复活可点" in tip and "已隐藏" not in tip,
         f"tip={tip!r}")
 
-    # ══ D2 仿旧树置灰 27 账(azaa 移出·独立复核 ui391 C2 新形) ══
+    # ══ D2 仿旧树置灰 22 账(azaa 移出=单413·五叶复活递减=单433 子波1 azbc/tdha/tdhbb/tdhee/tdir
+    #    state disabled→tab·gen391 REVIVE_OVR 持久源·map 产源禁写故探针侧同步过滤) ══
+    REVIVED = {"azbc", "tdha", "tdhbb", "tdhee", "tdir"}
     dis = pg.evaluate("""() => [...document.querySelectorAll('.el-aside .el-menu-item.is-disabled > span')]
         .filter(s => s.previousElementSibling === null)
         .map(s => s.textContent.trim())""")
-    exp_dis = [lf["title"] for lf in MAP if lf["state"] in ("disabled", "dead")
+    exp_dis = [lf["title"] for lf in MAP if (lf["state"] in ("disabled", "dead") and lf["code"] not in REVIVED)
                or (lf["state"] == "hidden" and lf["code"] != "azaa")]
-    chk("D2 仿旧置灰 27 账(25 未迁移+2 旧侧停用·azaa 移出=单413)",
-        len(dis) == 27 and dis == exp_dis, f"got={len(dis)} exp={len(exp_dis)} diff={set(dis) ^ set(exp_dis)}")
+    chk("D2 仿旧置灰 22 账(20 未迁移+2 旧侧停用·azaa 移出=单413·五叶复活递减=单433)",
+        len(dis) == 22 and dis == exp_dis, f"got={len(dis)} exp={len(exp_dis)} diff={set(dis) ^ set(exp_dis)}")
 
     # ══ B. 叶点击落点+loadAz 通道+数据面 ══
     e0, r0 = errsnap()

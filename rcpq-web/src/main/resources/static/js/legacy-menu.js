@@ -1,6 +1,7 @@
 /* 仿旧模式菜单数据(单391·单393 组序 v2): 旧系统左侧树 150 叶逐项深链映射——机读标准答案 verbatim 转制。
-   产源=rainbowpq work/ddcp388_dir/legacy_menu_map_391_v2.json(指导方 f9 产出·自检账:
-   可点 122=tab 62+page 60·置灰 28=disabled 25+dead 2+hidden 1·62 sub 全校验在有效页签集;
+   产源=rainbowpq work/ddcp388_dir/legacy_menu_map_391_v2.json(指导方 f9 产出·自检账+单409 SUB_OVR
+   +单433 REVIVE_OVR+单413 AZAA_OVR(单433 补立) 生成器侧持久 override:
+   可点 127=tab 67+page 60·置灰 23=disabled 20+dead 2+hidden 1·置灰 27→22 账=单433 五叶复活递减;
    组序=gseq asc·ORDERID 并列物理行序破列(人才派遣首组=单位协议管理·综合子组=系统参数→在线问题);
    人读版=rainbowpq docs/新旧菜单对照表-2026-12-14.md)。本文件由 work/ddcp_menu/gen391.py
    生成, 勿手改; 渲染/切换逻辑在 index.html(挂载点级·逐行申报), 本文件仅数据+纯函数。 */
@@ -193,9 +194,12 @@
       "code": "azbc",
       "ledger": "I072·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "unitfile",
+        "sub": "azbc"
+      },
       "gseq": 3
     },
     {
@@ -1656,9 +1660,12 @@
       "code": "tdha",
       "ledger": "I036·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "query",
+        "sub": "tdha"
+      },
       "gseq": 9
     },
     {
@@ -1744,9 +1751,12 @@
       "code": "tdhbb",
       "ledger": "I042·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "query",
+        "sub": "tdhbb"
+      },
       "gseq": 9
     },
     {
@@ -1787,9 +1797,12 @@
       "code": "tdhee",
       "ledger": "I045·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "query",
+        "sub": "tdhee"
+      },
       "gseq": 9
     },
     {
@@ -1974,9 +1987,12 @@
       "code": "tdir",
       "ledger": "I058·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "matters",
+        "sub": "tdir"
+      },
       "gseq": 10
     },
     {

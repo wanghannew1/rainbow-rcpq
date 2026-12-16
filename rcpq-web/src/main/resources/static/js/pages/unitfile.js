@@ -34,6 +34,14 @@
     azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {} },
     azad: { q: { aab004: "" }, rows: [], busy: false,
             tab: "1", sel: null, ab06: [], ab07: [], det: { open: false, row: {} } },
+    // 单433 子波1 复活叶 azbc(个人基本信息查询·旧 az/b/c): 13 条件(基础 9+高级区间 4
+    // aac006/aae036 各 ge/le=旧 sqlopera '>='+ '<+' 含当日→le 直等承载=411 atc90e 先例族)
+    // ·advOpen=旧 doAdvanced hideTableRows([3,4,5]) 收展 flag(旧 init doAdvanced 自调用=
+    // 默认收起同态)·tab1 结果列表/tab2 变更记录(旧 jsp :171/:237 title verbatim)
+    azbc: { q: { aac002: "", aac003: "", aac004: "", aac009: "", aab301: "", aac011: "", aae00b: "",
+                 aac013: "", aae00p: "", aac006_b: "", aac006_e: "", aae036_b: "", aae036_e: "" },
+            advOpen: false, rows: [], busy: false, page: 1, pageSize: 10, total: 0,
+            sel: null, tab: "1", ac06: [], det: { open: false, row: {} } },
     tdaa: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "11", atb912: "2", atb913: "" },
             tb93: { open: false, rows: [], sel: null, form: {}, busy: false } },
     tdab: { rows: [], busy: false, sel: null, q: { aab004__like: "" },
@@ -295,6 +303,118 @@
       if ((r.rows || []).length) st.azad.det.row = r.rows[0];
     } catch (e) { /* 保原行(openDet 同形) */ }
   }
+  // ═══ 单433 子波1 复活叶 azbc 个人基本信息查询整域(旧 az/b/c azbc_cont.jsp+azbc_cont.js
+  //     +azbc_dialog.jsp 亲读实录; 桥 a747e77·开工令桥 01c7553 §四) ═══
+  // 主网格 52 列=旧 root_2_1 cells verbatim(jsp :174-:228; label=ac01Store_QueryList.ds.js
+  // renderType label 实文 regex 提取·铁律 10); 码表 renderType 列显示原值=296 先例族申报。
+  // 旧列序首列 aac002=doFormatter 链接列(:217-:219 →showDetail 弹窗)。
+  const AZBC_COLS = [["aac002", "公民身份号码"], ["aac003", "姓名"], ["aac009", "户口性质"],
+    ["aac006", "出生日期"], ["aac004", "性别"], ["age", "年龄"], ["bab305", "原户籍所在地"],
+    ["cab305", "现户籍所在地"], ["aac005", "民族"], ["aac024", "政治面貌"], ["aac033", "健康状况"],
+    ["aac011", "文化程度"], ["aae005", "联系电话"], ["aae006", "现居住地详细地址"], ["aae007", "家庭详细地址"],
+    ["aac180", "毕业学校"], ["aac181", "毕业时间"], ["aac182", "所学专业名称"], ["aac007", "参加工作时间"],
+    ["aac015", "国家职业资格等级"], ["aac184", "取得职业资格日期"], ["aca112", "职业（工种）资格"],
+    ["bac014", "专业技术职务"], ["aac185", "取得专技资格日期"], ["aac017", "婚姻状况"], ["aac025", "籍贯"],
+    ["aae008", "邮编"], ["atc90r", "是否困难户"], ["aae009", "档案所在地"], ["aae00a", "职工号"],
+    ["aae00b", "员工号"], ["aae00c", "手机号"], ["aae00d", "邮箱"], ["aae00e", "传真"], ["aae00f", "qq号码"],
+    ["aae00g", "微信号"], ["aae00h", "项目负责人"], ["aae00i", "项目负责人手机号"], ["aae00j", "紧急联系人"],
+    ["aae00k", "紧急联系人手机号"], ["acc029", "是否有残疾证"], ["acc030", "残疾证号码"], ["aae00m", "档案号"],
+    ["acc0m1", "就业创业证号"], ["aae00n", "原就业援助证号"], ["aac013", "招工性质"], ["bbb001", "银行账户"],
+    ["aae00p", "用工性质"], ["aae013", "备注"], ["aae019", "经办人"], ["aae020", "经办机构"], ["aae036", "经办日期"]];
+  // tab2 变更记录 7 列=旧 jsid_ac06 fixed aae035/aae0b2+header 5(jsp :239-:249 verbatim;
+  // 与 azad ab06Store 同列族)
+  const AZBC_AC06_COLS = [["aae035", "变更日期"], ["aae0b2", "变更字段注释"], ["aae0b3", "变更前内容"],
+    ["aae0b4", "变更后内容"], ["aae019", "经办人"], ["aae020", "经办机构"], ["aae036", "经办日期"]];
+  // 详细弹窗 5 FieldSet 52 域=旧 azbc_dialog.jsp verbatim(:26 基本信息/:236 学历信息/:278
+  // 职业资格信息/:328 用工信息/:412 经办信息·全 readonly+jsid_clsoe 关闭键 :457);
+  // label=旧 desc verbatim(弹窗侧字段键 aab299/aca111/aac014 与网格侧 bab305/aca112/bac014
+  // 系旧两 ds 各自声明差异·如实分记)
+  const AZBC_DET = {
+    基本信息: [["aac002", "公民身份号码"], ["aac003", "姓名"], ["age", "年龄"], ["aac004", "性别"],
+      ["aac005", "民族"], ["aac006", "出生日期"], ["aac009", "户口性质"], ["aac024", "政治面貌"],
+      ["aac033", "健康状况"], ["aac017", "婚姻状况"], ["aae005", "联系电话"], ["aac007", "参加工作时间"],
+      ["aae00c", "手机号"], ["aae00d", "邮箱"], ["aae00e", "传真"], ["aae00f", "qq号码"], ["aae00g", "微信号"],
+      ["aae008", "邮编"], ["atc90r", "是否困难户"], ["acc029", "是否有残疾证"], ["acc030", "残疾证号码"],
+      ["acc0m1", "就业创业证号"], ["aae00n", "原就业援助证号"], ["aab299", "原户籍所在地"], ["aac025", "籍贯"],
+      ["cab299", "现户籍所在地"], ["aab301", "居住所在地区划"], ["aae006", "现居住地详细地址"], ["aae007", "家庭详细地址"]],
+    学历信息: [["aac011", "文化程度"], ["aac181", "毕业时间"], ["aac182", "所学专业名称"], ["aac180", "毕业学校"]],
+    职业资格信息: [["aac015", "国家职业资格等级（工人技术等级）"], ["aac184", "取得职业资格日期"],
+      ["aca111", "职业（工种）资格"], ["aac185", "取得专技资格日期"], ["aac014", "专业技术职务"]],
+    用工信息: [["aae00a", "职工号"], ["aae00b", "员工号"], ["aae00h", "项目负责人"],
+      ["aae00i", "项目负责人手机号"], ["aae00j", "紧急联系人"], ["aae00k", "紧急联系人手机号"],
+      ["aac013", "招工性质"], ["aae00p", "用工性质"], ["aae00m", "档案号"], ["aae009", "档案所在地"]],
+    经办信息: [["aae013", "备注"], ["aae019", "经办人"], ["aae020", "经办机构"], ["aae036", "经办日期"]],
+  };
+  // doQuery(azbc_cont.js :193-:226)承载: 13 条件直传(基础 9 like/eq·高级 4 走 __f{i}c/o/v
+  // 区间组+__join and=QueryExecutor 参数契约·azad __fx 直传先例同族); 空条件门 :215
+  // showMsg「至少选择一个查询条件！」verbatim; QuickSearch aab001/aab001_1 单位/部门腿
+  // (cont.js :74-:88 双 QuickSearch 联动)不复刻=申报(与 azaa/azab 面族同口径·单位条件
+  // 走 aab301 区划替代承载形变)。
+  async function loadAzbc(page, size) {
+    const q = st.azbc.q;
+    const BASE = ["aac002", "aac003", "aac004", "aac009", "aab301", "aac011", "aae00b", "aac013", "aae00p"];
+    const hasBase = BASE.some(c => q[c] != null && String(q[c]).trim() !== "");
+    const hasAdv = ["aac006_b", "aac006_e", "aae036_b", "aae036_e"].some(c => q[c] != null && String(q[c]).trim() !== "");
+    if (!hasBase && !hasAdv) { ElMessage.warning("至少选择一个查询条件！"); return; } // 旧 :215 verbatim(showMsg→EP warning 承载形变)
+    st.azbc.busy = true; st.azbc.page = page || 1;
+    st.azbc.pageSize = size || st.azbc.pageSize || 10;
+    try {
+      const params = { store: "ac01Store_QueryList", page: String(st.azbc.page), pageSize: String(st.azbc.pageSize) };
+      if (String(q.aac002 || "").trim() !== "") params.aac002__like = q.aac002;   // 旧 sqlopera:'like'(jsp :44)
+      if (String(q.aac003 || "").trim() !== "") params.aac003__like = q.aac003;   // 旧 sqlopera:'like'(jsp :50)
+      BASE.slice(2).forEach(c => { if (String(q[c] || "").trim() !== "") params[c] = q[c]; }); // 6 eq(codelist/tree/plain·jsp :56-:110)
+      const adv = [];
+      if (String(q.aac006_b || "").trim() !== "") adv.push({ c: "aac006", o: "ge", v: q.aac006_b }); // 旧 '>='(jsp :78)
+      if (String(q.aac006_e || "").trim() !== "") adv.push({ c: "aac006", o: "le", v: q.aac006_e }); // 旧 '<+' 含当日→le 直等承载(411 atc90e 先例族·jsp :84)
+      if (String(q.aae036_b || "").trim() !== "") adv.push({ c: "aae036", o: "ge", v: q.aae036_b }); // 旧 '>='(jsp :118)
+      if (String(q.aae036_e || "").trim() !== "") adv.push({ c: "aae036", o: "le", v: q.aae036_e }); // 旧 '<+'(jsp :124)
+      adv.forEach((r, i) => { params["__f" + i + "c"] = r.c; params["__f" + i + "o"] = r.o; params["__f" + i + "v"] = r.v; });
+      if (adv.length) params.__join = "and";
+      const r = await iquery("REQ-azbc_cont-ac01Store-Query", params);
+      st.azbc.rows = r.rows || []; st.azbc.total = r.totalCount || 0;
+    } catch (e) { ElMessage.error(e.message); }
+    st.azbc.busy = false;
+  }
+  function resetAzbc() { // 旧 doReset(:143-:157)承载: 清条件+清网格
+    ["aac002", "aac003", "aac004", "aac009", "aab301", "aac011", "aae00b", "aac013", "aae00p",
+     "aac006_b", "aac006_e", "aae036_b", "aae036_e"].forEach(c => { st.azbc.q[c] = ""; });
+    st.azbc.rows = []; st.azbc.total = 0; st.azbc.page = 1; st.azbc.sel = null;
+  }
+  function azbcAdv() { // 旧 doAdvanced(:136-:141)hideTableRows([3,4,5]) 收展·init 自调用=默认收起同态
+    st.azbc.advOpen = !st.azbc.advOpen;
+  }
+  function azbcSel(row) { st.azbc.sel = row; } // 单选=旧 indexs.length==1 同义(highlight-current-row)
+  // tabButtonEvent(azbc_cont.js :83-:105)承载: tab2 空选门「请先选择一条基本信息！」
+  // (MessageBox.alert title「提示信息」:89 verbatim·EP warning 承载形变)+selectChild(tab1)
+  // 强回=before-leave return false 同末态(azadGate 先例形·345 课 tab-change 内 reset 不生效)
+  function azbcGate(name) {
+    if (name !== "1" && (!st.azbc.sel || !st.azbc.sel.aac001)) {
+      ElMessage.warning("请先选择一条基本信息！");
+      return false;
+    }
+    return true;
+  }
+  function azbcTab(name) {
+    if (name === "2") loadAzbcAc06(); // 旧 :96-:101 ac06Store setCondition aac001=X→同码 REQ
+  }
+  function loadAzbcAc06() {
+    st.azbc.ac06 = [];
+    iquery("REQ-azbc_cont-ac01Store-Query", { store: "ac06Store", aac001: st.azbc.sel.aac001, pageSize: 200 })
+      .then(r => { st.azbc.ac06 = r.rows || []; }).catch(e => ElMessage.error(e.message));
+  }
+  // 详细弹窗(旧 showDetail :250→azbc_dialog.jsp+azbc_dialog.js: setCondition aac001=X→
+  // REQ-66de08ab ac01Store_detail+jsid_clsoe 关闭): 网格首列 aac002 链接入口=doFormatter
+  // (:217-:219 onclick=showDetail(num))同形——显式传行(旧 num=行号同义·单元格内直点先于
+  // current-change, sel 时序不可赖·run1 实锚); tab2 门路径无参回落 sel=同文案门; 失败保原行
+  async function azbcDetOpen(row) {
+    const r0 = row || st.azbc.sel;
+    if (!r0 || !r0.aac001) { ElMessage.warning("请先选择一条基本信息！"); return; }
+    st.azbc.det.open = true; st.azbc.det.row = r0;
+    try {
+      const r = await iquery("REQ-66de08ab", { store: "ac01Store_detail", aac001: r0.aac001 });
+      if ((r.rows || []).length) st.azbc.det.row = r.rows[0];
+    } catch (e) { /* 保原行(azadDetOpen 同形) */ }
+  }
   // ── azba 家族表单(桥单 104 补面: azba/azbb/azbd 同族一次表单化) ──
   // 单345 波A 扩面: tab1/2/3(旧 azba_cont.jsp tab1「个人基本信息」/tab2「教育背景」/tab3
   // 「工作简历」三页签)＋删除腿+导入弹窗壳+jybj/gzjl 弹窗(承载形变·旧弹窗 500×800)
@@ -509,8 +629,8 @@
     const sub = q.get("sub");
     // 单389 补漏单: 深链接仅有效名直载(azaa 仅 azaaOn=true 时有效; 门关态落默认 azab
     // 「结果列表」不空白——?tab=unitfile&sub=azaa 直达即此形, 389 探针 E2 实测)
-    if (sub && (["azab", "azad", "azba"].includes(sub) || (sub === "azaa" && st.az.azaaOn)))
-      { st.tab = sub; onTab(sub); }
+    if (sub && (["azab", "azad", "azba", "azbc"].includes(sub) || (sub === "azaa" && st.az.azaaOn)))
+      { st.tab = sub; onTab(sub); } // 单433: azbc 入深链白名单(落 pane 不自动查询=门拦空查询旧同态)
     loadAzab();
   }
 
@@ -653,6 +773,78 @@
             </template>
           </el-dialog>
         </el-tab-pane>
+        <el-tab-pane name="azbc" label="个人信息查询">
+          <!-- 单433 子波1 复活叶 azbc(旧 az/b/c azbc_cont): 13 条件(基础 9+高级 4 区间行
+               doAdvanced 默认收起=旧 init 自调用同态)+tab1 结果列表/tab2 变更记录(旧 jsp
+               :171/:237 verbatim)+首列 aac002 链接详细弹窗(doFormatter :217→showDetail :250);
+               QuickSearch 单位/部门双腿(:74-:88)不复刻=申报; 信封打印 LODOP 缺位 disabled
+               (azad 先例形·旧 doPrint :280 门 :293); 死候选 azbc_dialog_detail.jsp+
+               azbc_dialog_ysda.jsp(一生档案 yisheng display:none 不可达)=死 UI 不搬申报 -->
+          <div class="kv">个人基本信息查询(只读): 旧 azbc 查询条件直传(身份证/姓名 like·余 eq·高级=出生日期/经办日期区间); 结果列表首列身份证可点开详细(5 组 52 域只读); 变更记录页签=AC06 变更留痕(需先选中一行)。旧 QuickSearch 单位/部门联动腿与信封打印(LODOP)未迁=如实挂账。</div>
+          <el-form inline size="small" @submit.prevent>
+            <el-form-item label="公民身份号码"><el-input v-model="st.azbc.q.aac002" style="width:150px" @keyup.enter="loadAzbc()"/></el-form-item>
+            <el-form-item label="姓名"><el-input v-model="st.azbc.q.aac003" style="width:110px" @keyup.enter="loadAzbc()"/></el-form-item>
+            <el-form-item label="性别"><el-input v-model="st.azbc.q.aac004" style="width:70px"/></el-form-item>
+            <el-form-item label="户口性质"><el-input v-model="st.azbc.q.aac009" style="width:70px"/></el-form-item>
+            <el-form-item label="文化程度"><el-input v-model="st.azbc.q.aac011" style="width:70px"/></el-form-item>
+            <el-form-item label="员工号"><el-input v-model="st.azbc.q.aae00b" style="width:90px" @keyup.enter="loadAzbc()"/></el-form-item>
+            <el-form-item label="招工性质"><el-input v-model="st.azbc.q.aac013" style="width:70px"/></el-form-item>
+            <el-form-item label="用工性质"><el-input v-model="st.azbc.q.aae00p" style="width:70px"/></el-form-item>
+            <el-form-item label="居住所在地区划"><el-input v-model="st.azbc.q.aab301" style="width:110px"/></el-form-item>
+            <wb-dsf-tip menu="人才派遣管理›员工管理›个人基本信息查询" page="az/b/c azbc_cont" area="查询条件" btn="查询"
+              note="GET REQ-azbc_cont-ac01Store-Query (ac01Store_QueryList 52 列); 空条件门=旧 :215「至少选择一个查询条件！」verbatim">
+              <el-button type="primary" :loading="st.azbc.busy" @click="loadAzbc()">查询</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›员工管理›个人基本信息查询" page="az/b/c azbc_cont" area="查询条件" btn="高级查询"
+              note="旧 doAdvanced(:136-:141) hideTableRows([3,4,5]) 收展出生日期/经办日期区间行·init 自调用=默认收起">
+              <el-button @click="azbcAdv">{{ st.azbc.advOpen ? "收起高级" : "高级查询" }}</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›员工管理›个人基本信息查询" page="az/b/c azbc_cont" area="查询条件" btn="重置"
+              note="旧 doReset(:143-:157) 清条件+清网格">
+              <el-button @click="resetAzbc">重置</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›员工管理›个人基本信息查询" page="az/b/c azbc_cont" area="查询条件" btn="信封打印(jsid_print)"
+              note="腿内拆挂(azad 先例形): 旧 doPrint(:280-:305) 多选+PrintCenter LODOP 打印·空选门 :293「请至少选择一条个人信息进行打印!」——打印域 LODOP 基建缺位=挂账候后续波次">
+              <el-button disabled>信封打印</el-button>
+            </wb-dsf-tip>
+          </el-form>
+          <el-form v-if="st.azbc.advOpen" inline size="small" @submit.prevent>
+            <el-form-item label="出生日期"><el-input v-model="st.azbc.q.aac006_b" placeholder="起" style="width:110px"/></el-form-item>
+            <el-form-item label="至"><el-input v-model="st.azbc.q.aac006_e" placeholder="止(含当日)" style="width:110px"/></el-form-item>
+            <el-form-item label="经办日期"><el-input v-model="st.azbc.q.aae036_b" placeholder="起" style="width:110px"/></el-form-item>
+            <el-form-item label="至"><el-input v-model="st.azbc.q.aae036_e" placeholder="止(含当日)" style="width:110px"/></el-form-item>
+          </el-form>
+          <el-tabs v-model="st.azbc.tab" :before-leave="azbcGate" @tab-change="azbcTab">
+            <el-tab-pane label="结果列表" name="1">
+              <el-table :data="st.azbc.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="azbcSel">
+                <el-table-column v-for="c in AZBC_COLS" :key="c[0]" :prop="c[0]" min-width="95" show-overflow-tooltip>
+                  <template #header>{{ c[1] }}</template>
+                  <template #default="{ row }">
+                    <span v-if="c[0] === 'aac002'" style="color:#409eff;cursor:pointer" @click="azbcDetOpen(row)">{{ row.aac002 }}</span>
+                    <span v-else>{{ row[c[0]] == null ? "" : row[c[0]] }}</span>
+                  </template>
+                </el-table-column>
+              </el-table>
+              <wb-pager :page="st.azbc.page" :page-size="st.azbc.pageSize" :total="st.azbc.total" @change="(p, s) => loadAzbc(p, s)"/>
+            </el-tab-pane>
+            <el-tab-pane label="变更记录" name="2">
+              <el-table :data="st.azbc.ac06" size="small" border height="300">
+                <el-table-column v-for="c in AZBC_AC06_COLS" :key="c[0]" :prop="c[0]" :label="c[1]" min-width="110" show-overflow-tooltip/>
+              </el-table>
+            </el-tab-pane>
+          </el-tabs>
+          <el-dialog v-model="st.azbc.det.open" title="个人基本信息查询--详细" width="1000px" top="3vh" append-to-body>
+            <el-descriptions v-for="(fs, name) in AZBC_DET" :key="name" :title="name" :column="3" border
+              size="small" style="margin-bottom:10px">
+              <el-descriptions-item v-for="f in fs" :key="f[0]" :label="f[1]">
+                {{ st.azbc.det.row[f[0]] == null || st.azbc.det.row[f[0]] === "" ? "—" : st.azbc.det.row[f[0]] }}
+              </el-descriptions-item>
+            </el-descriptions>
+            <template #footer>
+              <el-button @click="st.azbc.det.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+        </el-tab-pane>
         <el-tab-pane key="azba" name="azba" label="员工档案变更(azba)">
           <div class="kv">azba/azbb/azbd 同族一次表单化(桥单 104): 个人基本信息变更 changeJbxx→AC01/TC90/TC90_LIST 留痕; 查询后编辑保存。单345 扩面: 三页签(tab1 个人基本信息/tab2 教育背景/tab3 工作简历·旧 jsp title verbatim)+删除腿(铁律8 逻辑删·bae_void)+导入弹窗壳(候查挂账)+jybj/gzjl 弹窗(承载形变)。旧 page_init :33-34 removeChild tab2/tab3=旧运行态 tab 族不可达死支实锚, 新侧建面激活=有意差异申报候追认。【单357 翻案】346 裁③「建面激活」翻案改裁门关形(用户 2026-12-12 终裁「复刻锚=运行态·没有特殊情况」): tab2/tab3 默认不渲染(azba.tabsOn=false 休眠·与旧运行态精确一致=页签栏仅存「个人基本信息」), 代码全保留=旧侧 tab2addButtonEvent 等在而不可达镜像, 复活=改一处 flag; 旧源实锚勘正=removeChild 实在 page_init :30-31(:33-34 系 346 行号微漂·已在 346 验收追记备案)</div>
           <el-form inline style="margin-top:8px" @submit.prevent>
@@ -770,7 +962,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, AB_REQUIRED, AB_ZH, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS, AZBA_B0_COLS, AZBA_CODE_CATS, AZBA_D0_COLS, AZBA_DLG_DATES, AZBA_DLG_GZJL, AZBA_DLG_JYBJ, AZBA_REQUIRED, AZBA_ZH, AZCOLS, abRequiredCheck, azaaAab00aGates, azadDetOpen, azadGate, azadLoadAb06, azadLoadAb07, azadSel, azadTab, azba, azbaDel, azbaDlgAdd, azbaDlgOpen, azbaDlgSave, azbaFmt, azbaGate, azbaImport, azbaLoad0, azbaLoadB, azbaLoadCodes, azbaNow, azbaSave, azbaSearch, azbaTab, azbaTabDel, azbaTemplate, loadAz, loadAzab, loadAzad, loadContacts, lxOpts, newAz, onMountedAll, onTab, pickAz, pickAzab, saveAz, saveAzab, saveContact, api };
+      return { st, zh: WB.zh, AB_REQUIRED, AB_ZH, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS, AZBC_AC06_COLS, AZBC_COLS, AZBC_DET, AZBA_B0_COLS, AZBA_CODE_CATS, AZBA_D0_COLS, AZBA_DLG_DATES, AZBA_DLG_GZJL, AZBA_DLG_JYBJ, AZBA_REQUIRED, AZBA_ZH, AZCOLS, abRequiredCheck, azaaAab00aGates, azadDetOpen, azadGate, azadLoadAb06, azadLoadAb07, azadSel, azadTab, azba, azbcAdv, azbcDetOpen, azbcGate, azbcSel, azbcTab, azbaDel, azbaDlgAdd, azbaDlgOpen, azbaDlgSave, azbaFmt, azbaGate, azbaImport, azbaLoad0, azbaLoadB, azbaLoadCodes, azbaNow, azbaSave, azbaSearch, azbaTab, azbaTabDel, azbaTemplate, loadAz, loadAzab, loadAzad, loadAzbc, loadAzbcAc06, loadContacts, lxOpts, newAz, onMountedAll, onTab, pickAz, pickAzab, resetAzbc, saveAz, saveAzab, saveContact, api };
     },
   };
 })();
