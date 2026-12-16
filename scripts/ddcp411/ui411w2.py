@@ -17,6 +17,11 @@ configId=tdil_tc90 等义·tlPick=qsSelectAac002 :48-63 带出 8 列 verbatim)�
 门腿: 未选人/空选/confirm 取消支 全验; 经办六件重写(:112-117 verbatim)/无修改静默(:94 外门)/
 内门死支不搬(R287)/二现同值断言。
 audit Δ == interaction POST 数(=5·321 课机械互恰); proc POST=0; seq_tc02_atc020 全程净 delta=+2。
+[单437 修订(2026-12-16·用户直令 TC02 四日期列显示层纯日期化·修订单437 §二恒行⑦)]: +IB 载行
+纯日期腿 6 断(K 后 row1 承载·atc021/022/023+aac006 显示纯·无尾巴负断言·零新 POST)·产品面=
+matters.js boDate 截 10 位(弹窗 aac006 禁灰 input)+mmFmt(主网格日期列)·tdil 三件 picker BEFORE
+实拍已纯(value-format 宽解析)=绑定零触碰·wire T 串原样回传零改(LocalDateTolerant 容忍=127 桥单
+契约)。修订史: 20261216-437=本修订(71→77 断)。
 跑法: cd /home/ubuntu/github/rainbow-rcpq && timeout 600 python3 -u scripts/ddcp411/ui411w2.py [BASE] [RUN] [PGMODE] 2>&1 | tee work/ddcp411/ui411w2_<local|70>_runN.log
   BASE 默认 http://localhost:8080 ; .70 实弹: http://172.16.0.70:18080
   PGMODE local | ssh70 (405 课: ssh 单 argv+shlex.quote)。(403 课: 护栏仅 timeout+tee+PIPESTATUS)"""
@@ -439,6 +444,37 @@ try:
             pg.wait_for_timeout(500)
         chk("K3 删后 load 重载网格剩 row1", still)
         chk("K4 恰 4 POST(新增×2+修改+删除)", len(posts_all) == 4, f"posts={posts_all}")
+
+        # ═══ IB: tlMod 载行纯日期腿(单437·2026-12-16 用户直令「把前台界面改成纯日期型」·恒行⑦随产品态勘正) ═══
+        # 承载=row1(K 后唯一行·F 腿存 atc021/022/023=2026-06-01/07-01/08-01+TL_COPY aac006)。wire 形=T 串
+        # yyyy-MM-ddTHH:mm:ss.000+08:00(127 桥单毒源链·debug437 BEFORE 实拍)→显示层 boDate 截 10 位;
+        # tdil 三件 picker=value-format YYYY-MM-DD 宽解析(BEFORE 已纯实拍=工单「若现显示空/tail」条件不成立
+        # →绑定零触碰)·本腿断言取真实载行(修改键重载·非 UI 保存后回显)。纯显示腿零 POST。
+        pane.locator("tbody tr", has_text=ID_FULL).first.click()
+        pg.wait_for_timeout(500)
+        pane.get_by_role("button", name="修改", exact=True).click()
+        ok_ib = dlg_open(pg)
+        if not ok_ib:  # 407 课: current-change(null) 伪事件守卫·重试一次
+            pane.locator("tbody tr", has_text=ID_FULL).first.click()
+            pg.wait_for_timeout(500)
+            pane.get_by_role("button", name="修改", exact=True).click()
+            ok_ib = dlg_open(pg)
+        chk("IB2 修改弹窗开(row1 承载)", ok_ib)
+        d = dlg(pg)
+        chk("IB3 载行: atc021 显示纯日期(F 腿存值·boDate 截 10 位·单437)",
+            fval(d, "工伤初发日期(atc021)") == "2026-06-01", repr(fval(d, "工伤初发日期(atc021)")))
+        chk("IB4 载行: atc022/023 显示纯日期",
+            fval(d, "工伤认定日期(atc022)") == "2026-07-01" and fval(d, "工伤报销日期(atc023)") == "2026-08-01",
+            fval(d, "工伤认定日期(atc022)") + "/" + fval(d, "工伤报销日期(atc023)"))
+        chk("IB5 载行: aac006 显示纯日期==视图行实值(夹具锚恒行·boDate 截 10 位)",
+            fval(d, "出生日期(aac006)") == PAR["aac006_v"], repr(fval(d, "出生日期(aac006)")))
+        _ib4 = [fval(d, l) for l in ("出生日期(aac006)", "工伤初发日期(atc021)",
+                                      "工伤认定日期(atc022)", "工伤报销日期(atc023)")]
+        chk("IB6 无尾巴负断言: 四值零秒尾零 T 串(+08 亦无·单437)",
+            all("00:00:00" not in v and "T0" not in v and "+08" not in v for v in _ib4), repr(_ib4))
+        chk("IB7 零新 POST(纯显示腿)", len(posts_all) == 4, f"posts={len(posts_all)}")
+        d.get_by_role("button", name="关闭", exact=True).click()
+        pg.wait_for_timeout(400)
 
         # ═══ M: 删 row1 收尾(load 重载清选行→重选再删=恒行·M1 形) ═══
         pane.locator("tbody tr", has_text=ID_FULL).first.click()

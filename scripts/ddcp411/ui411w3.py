@@ -33,6 +33,11 @@ audit Δ == interaction POST 数(321 课机械互恰); proc POST=0。
 注记单435 锚/N4 修改删除两键不动); POST 预期 4→2(修改+删除·零败腿), SEQ 净 delta +2→0,
 audit Δ==POST==2, S5 由「恰预期 2 报错」翻「零 4xx/5xx」。修订史: 20261216-435=本修订;
 20261216-430=初版 64 断言(F 忠实报错腿 6+G 2 双端全绿在档 work/ddcp411/)。
+[单437 修订(2026-12-16·用户直令 TC02 四日期列显示层纯日期化·修订单437 §二恒行⑦)]: 夹具行
++四日期列显式值(列 14→18·铁律5 逐一核对)+H 腿增 4 断(H4b 三日期列显示纯/H5a aac006 纯/
+H5b 无尾巴负断言/H4c atc031 picker 宽解析观察)·产品面=matters.js boDate 截 10 位(弹窗禁灰
+input 四处)+mmFmt(主网格日期列)·wire T 串形原样回传零改(LocalDateTolerant 容忍=127 桥单契约)。
+修订史: 20261216-437=本修订(34→38 断)。
 跑法: cd /home/ubuntu/github/rainbow-rcpq && timeout 600 python3 -u scripts/ddcp411/ui411w3.py [BASE] [RUN] [PGMODE] 2>&1 | tee work/ddcp411/ui411w3_<local|70>_runN.log
   BASE 默认 http://localhost:8080 ; .70 实弹: http://172.16.0.70:18080
   PGMODE local | ssh70 (405 课: ssh 单 argv+shlex.quote)。(403 课: 护栏仅 timeout+tee+PIPESTATUS)"""
@@ -84,10 +89,14 @@ def resid():
 def fix():
     # ── FIX 门②: 我族 marker+夹具键 重入自清(崩溃残留兜底·先清后检) ──
     sql(f"DELETE FROM tc02 WHERE aae034 LIKE '{MARK}%' OR atc020={FIXK}")
-    # ── 夹具行(修改/删除正腿承载·三 NOT NULL 列 atc020/atc900/aac001 全备=探针域显式键) ──
-    sql(f"INSERT INTO tc02 (atc020, atc900, aac001, aac002, aac003, aab004, atc031, atc032, atc033, aae034, "
-        f"aae119, aae120, aae136, aae036) VALUES ({FIXK}, {FIX9}, {FIX1}, '{MARK}证件', '{MARK}姓名', "
-        f"'{MARK}单位', timestamp '2026-05-01 00:00:00', '{LV}', 100.00, '{FIXNOTE}', 'jiaq', '4101', now(), now())")
+    # ── 夹具行(修改/删除正腿承载·三 NOT NULL 列 atc020/atc900/aac001 全备=探针域显式键;
+    #    单437 修订: +四日期列 aac006/021/022/023 显式值=载行纯日期断言承载·列18=值18 逐一核对铁律5) ──
+    sql(f"INSERT INTO tc02 (atc020, atc900, aac001, aac002, aac003, aab004, aac006, atc021, atc022, atc023, "
+        f"atc031, atc032, atc033, aae034, aae119, aae120, aae136, aae036) VALUES "
+        f"({FIXK}, {FIX9}, {FIX1}, '{MARK}证件', '{MARK}姓名', '{MARK}单位', "
+        f"timestamp '1990-02-02 00:00:00', timestamp '2026-06-01 00:00:00', "
+        f"timestamp '2026-07-01 00:00:00', timestamp '2026-08-01 00:00:00', "
+        f"timestamp '2026-05-01 00:00:00', '{LV}', 100.00, '{FIXNOTE}', 'jiaq', '4101', now(), now())")
     # ── FIX 门①: 前置 FAIL-FAST 检(marker 归零+真实行在+夹具行在[A1 只读复用锚+H/K 腿承载]) ──
     gates = [
         ("tc02 我族 marker 归零", int(sql(f"SELECT COUNT(1) FROM tc02 WHERE aae034 LIKE '{MARK}%' AND atc020<>{FIXK}") or 0) == 0),
@@ -280,6 +289,20 @@ try:
             fval(d, "伤残等级鉴定级别(atc032)"))
         chk("H5 载行: aac002=夹具值(行值忠实)", fval(d, "公民身份号码(aac002)") == MARK + "证件",
             repr(fval(d, "公民身份号码(aac002)")))
+        # 单437(2026-12-16 用户直令「把前台界面改成纯日期型」·TC02 四日期列显示层纯日期化·禁 DDL):
+        # 载行显示四字段纯日期断言+无尾巴负断言(恒行⑦随产品态勘正·修订史见 docstring)
+        chk("H4b 载行: atc021/022/023 显示纯日期(boDate 截 10 位·单437·BEFORE 实拍=T 串尾巴坐实)",
+            fval(d, "工伤初发日期(atc021)") == "2026-06-01" and fval(d, "工伤认定日期(atc022)") == "2026-07-01"
+            and fval(d, "工伤报销日期(atc023)") == "2026-08-01",
+            fval(d, "工伤初发日期(atc021)") + "/" + fval(d, "工伤认定日期(atc022)") + "/" + fval(d, "工伤报销日期(atc023)"))
+        chk("H5a 载行: aac006 显示纯日期(boDate·夹具 1990-02-02)",
+            fval(d, "出生日期(aac006)") == "1990-02-02", repr(fval(d, "出生日期(aac006)")))
+        _d4 = [fval(d, l) for l in ("出生日期(aac006)", "工伤初发日期(atc021)",
+                                     "工伤认定日期(atc022)", "工伤报销日期(atc023)")]
+        chk("H5b 无尾巴负断言: 四值零秒尾零 T 串(+08 亦无·单437)",
+            all("00:00:00" not in v and "T0" not in v and "+08" not in v for v in _d4), repr(_d4))
+        chk("H4c atc031 picker 显示纯日期(value-format 宽解析·BEFORE 已纯=437 实拍·零触碰面观察断言)",
+            fval(d, "劳动鉴定申报日期(atc031)") == "2026-05-01", repr(fval(d, "劳动鉴定申报日期(atc031)")))
         chk("H6 载行即写经办三件(:76-78 verbatim·aae119 非空)",
             fval(d, "等级鉴定经办人(aae119)") != "" and fval(d, "等级鉴定经办日期(aae136)") != "",
             f"119={fval(d, '等级鉴定经办人(aae119)')!r} 136={fval(d, '等级鉴定经办日期(aae136)')!r}")

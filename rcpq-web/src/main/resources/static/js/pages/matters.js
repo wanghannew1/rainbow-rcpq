@@ -550,6 +550,18 @@
   // atb99z='2'/atb991='2'/aaa030/aaa031(带出)/dstatus='0'/atb995='0'/atb994=atb971(带出)/
   // atb99y=aac003(带出)/aae019/aae020=user/aae036=now
   function boV(row, c) { const v = row[c]; return v === undefined || v === null || v === "" ? "—" : String(v); }
+  // ═══ 单437(2026-12-16 用户直令「改成纯日期型，或者把前台界面改成纯日期型就行」·前台显示路径·禁 DDL) ═══
+  // TC02 四日期列(aac006/atc021/atc022/atc023·实体 LocalDate·PG timestamp 列)查询腿 wire 形=T 串
+  // ("yyyy-MM-ddTHH:mm:ss.000+08:00"·127 桥单毒源链: QueryExecutor 返回原始 JDBC 对象), boV=String(v)
+  // 原样→弹窗禁灰 input/主网格显尾巴(debug437 BEFORE 实拍)。显示层纯日期化: boDate=boV 日期版(空→"—"
+  // 同 boV·值 slice(0,10)); mmFmt=tdil/tdim 主网格 formatter(非日期列原样透传同 iwFmt 形·行数据零改写)。
+  // 范围仅 tdil/tdim 两面(AC01/TC90 等他面同名列不在本单); 存库/导出数据面零改(wire 原样回传,
+  // WbJacksonConfig LocalDateTolerant 纯日期/T 形两容忍=127 桥单通道契约); tdil 三件 picker+tdim atc031
+  // picker 显示已纯(value-format 宽解析·BEFORE 实拍)零触碰; 可逆=弹窗四处 boDate 还原 boV+grid
+  // formatter 条件去掉即回 7394677 形。
+  function boDate(row, c) { const v = row[c]; return v === undefined || v === null || v === "" ? "—" : String(v).slice(0, 10); }
+  const TD_DATE_COLS = ["aac006", "atc021", "atc022", "atc023"];
+  function mmFmt(row, col, val) { return TD_DATE_COLS.includes(col.property) ? (val == null || val === "" ? "" : String(val).slice(0, 10)) : val; }
   function onDbl(k, row) { if (k === "bo") boDetOpen(row); }
   function onGridSel(k, r) { // 主网格选行(原内联箭头改函数: df 页签挂明细带出钩·其余页签行为不变)
     st.grids[k].sel = r;
@@ -1149,7 +1161,7 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl' || t.key === 'tdiu'" type="selection" width="42"/>
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : ((t.key === 'tdil' || t.key === 'tdim') ? mmFmt : undefined)">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -1475,7 +1487,7 @@
               <el-form-item label="公民身份号码(aac002)"><el-input :model-value="st.tl.row.aac002 == null ? '' : String(st.tl.row.aac002)" disabled/></el-form-item>
               <el-form-item label="姓名(aac003)"><el-input :model-value="st.tl.row.aac003 == null ? '' : String(st.tl.row.aac003)" disabled/></el-form-item>
               <el-form-item label="性别(aac004)"><el-input :model-value="iwZhCode(st.tl.row.aac004)" disabled/></el-form-item>
-              <el-form-item label="出生日期(aac006)"><el-input :model-value="boV(st.tl.row, 'aac006')" disabled/></el-form-item>
+              <el-form-item label="出生日期(aac006)"><el-input :model-value="boDate(st.tl.row, 'aac006')" disabled/></el-form-item>
               <el-form-item label="单位名称(aab004)"><el-input :model-value="boV(st.tl.row, 'aab004')" disabled/></el-form-item>
               <el-form-item label="认定说明(aae013)"><el-input v-model="st.tl.row.aae013"/></el-form-item>
             </el-form>
@@ -1514,14 +1526,14 @@
               <el-form-item label="公民身份号码(aac002)"><el-input :model-value="st.tm.row.aac002 == null ? '' : String(st.tm.row.aac002)" disabled/></el-form-item>
               <el-form-item label="姓名(aac003)"><el-input :model-value="st.tm.row.aac003 == null ? '' : String(st.tm.row.aac003)" disabled/></el-form-item>
               <el-form-item label="性别(aac004)"><el-input :model-value="iwZhCode(st.tm.row.aac004)" disabled/></el-form-item>
-              <el-form-item label="出生日期(aac006)"><el-input :model-value="boV(st.tm.row, 'aac006')" disabled/></el-form-item>
+              <el-form-item label="出生日期(aac006)"><el-input :model-value="boDate(st.tm.row, 'aac006')" disabled/></el-form-item>
               <el-form-item label="单位名称(aab004)"><el-input :model-value="boV(st.tm.row, 'aab004')" disabled/></el-form-item>
             </el-form>
             <div class="kv" style="font-weight:600;margin:6px 0 6px">工伤认定信息</div>
             <el-form label-width="200px" size="small" @submit.prevent>
-              <el-form-item label="工伤初发日期(atc021)"><el-input :model-value="boV(st.tm.row, 'atc021')" disabled/></el-form-item>
-              <el-form-item label="工伤认定日期(atc022)"><el-input :model-value="boV(st.tm.row, 'atc022')" disabled/></el-form-item>
-              <el-form-item label="工伤报销日期(atc023)"><el-input :model-value="boV(st.tm.row, 'atc023')" disabled/></el-form-item>
+              <el-form-item label="工伤初发日期(atc021)"><el-input :model-value="boDate(st.tm.row, 'atc021')" disabled/></el-form-item>
+              <el-form-item label="工伤认定日期(atc022)"><el-input :model-value="boDate(st.tm.row, 'atc022')" disabled/></el-form-item>
+              <el-form-item label="工伤报销日期(atc023)"><el-input :model-value="boDate(st.tm.row, 'atc023')" disabled/></el-form-item>
               <el-form-item label="工伤报销金额(atc024)"><el-input :model-value="st.tm.row.atc024 == null ? '' : String(st.tm.row.atc024)" disabled/></el-form-item>
               <el-form-item label="认定说明(aae013)"><el-input :model-value="st.tm.row.aae013 == null ? '' : String(st.tm.row.aae013)" disabled/></el-form-item>
             </el-form>
@@ -1960,7 +1972,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, icAdd, icDel, icMod, icPick, icQSearch, icSave, tlAdd, tlDel, tlMod, tlPick, tlQSearch, tlSave, tmAdd, tmDel, tmMod, tmSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boDate, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, icAdd, icDel, icMod, icPick, icQSearch, icSave, tlAdd, tlDel, tlMod, tlPick, tlQSearch, tlSave, tmAdd, tmDel, mmFmt, tmMod, tmSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
     },
   };
 })();
