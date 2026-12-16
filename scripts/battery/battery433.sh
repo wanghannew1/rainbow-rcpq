@@ -1,8 +1,9 @@
 #!/bin/bash
 # battery433.sh — 单433 回归电池(池=battery437 全套·日志迁 ddcp433)(battery437.sh 同形制: 逐套 timeout+tee+PIPESTATUS·日志实名 375 立制)
-# = 437 全 18 套 + ui433w1(子波1 五叶) + ui433w2(子波2 资金四叶·PGMODE 显式裁定③) = 本地 20 套
-# .70 口径: minus ui347(ui347 psql 走本地 PG)·ui391/ui388 走 _70 变体(BASE 硬编码课)=19 套
-# ui413_azaa 入池=本波 REVIVED 修订版(D2 18·随复活九叶递减·432 形制)
+# = 437 全 18 套 + ui433w1(子波1 五叶) + ui433w2(子波2 资金四叶·PGMODE 显式裁定③)
+#   + ui433w3(子波3 垫付两叶·I065 护栏 PRC 到 confirm 层即停) = 本地 21 套
+# .70 口径: minus ui347(ui347 psql 走本地 PG)·ui391/ui388 走 _70 变体(BASE 硬编码课)=20 套
+# ui413_azaa 入池=本波 REVIVED 修订版(D2 16·随复活十一叶递减·432 形制)
 # testbed 互斥锁(2026-12-16 裁定①②): 跑前查 rewrite-bridge/testbed.lock——存在且未过期
 # (持有者 PID 存活或 age<7200s)拒跑报持有者; TESTBED_HOLDER 重入(部署重启整段一把锁·外层
 # 持有者负责删锁); 无锁写入(持有者会话·套件·PID·起时)跑完(含失败)删锁·trap 保底。
@@ -62,6 +63,7 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
   "scripts/ddcp433/ui433w1.py|ui433w1|BASE RUN PG"
   "scripts/ddcp433/ui433w2.py|ui433w2|BASE RUN PG"
+  "scripts/ddcp433/ui433w3.py|ui433w3|BASE RUN PG"
 )
 else
 declare -a SUITES=(
@@ -85,6 +87,7 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
   "scripts/ddcp433/ui433w1.py|ui433w1|BASE RUN PG"
   "scripts/ddcp433/ui433w2.py|ui433w2|BASE RUN PG"
+  "scripts/ddcp433/ui433w3.py|ui433w3|BASE RUN PG"
 )
 fi
 for row in "${SUITES[@]}"; do

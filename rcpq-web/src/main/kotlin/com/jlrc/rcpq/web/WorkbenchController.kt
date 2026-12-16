@@ -410,7 +410,14 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // (旧 tdic_cont.jsp :122 atc101/:137 atc104/:147 atc107 codelist lemis_codelist_atc101/
             // atc104/atc107 绑定亲读; PG aa10 在册实拍 ATC101 2/ATC104 2/ATC107 2 行 2026-12-16·
             // matters.js ic 弹窗 icCodeLoad; ui411w1 run1 逮住=下拉恒空空数组·313 I016 同族扩面)
-            "ATC101", "ATC104", "ATC107")
+            "ATC101", "ATC104", "ATC107",
+            // 单433 子波3 tdlt/tdlz 垫付族 2 类: 垫付项目+审核标识(旧 tdlt_cont.jsp :100/:106/
+            // :168/:173 atb982/aae114+tdlz_cont.jsp :55 aae114/:69 atb982 codelist
+            // lemis_codelist_atb982/aae114 绑定亲读; PG aa10 在册实拍 ATB982 3(10-全额垫付/
+            // 20-保险垫付/90-其他垫付)/AAE114 3(0-未审核/1-审核通过/2-审核不通过) 行 2026-12-16·
+            // funds.js c982/c114+cfmt 网格码表列族; ATC937/ATB96Z/AAE119 已在册直用;
+            // AAE002 零行不在册=tdlz 网格 aae002 列原值直显如实申报(333 先例))
+            "ATB982", "AAE114")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

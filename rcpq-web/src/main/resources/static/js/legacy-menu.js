@@ -1,9 +1,10 @@
 /* 仿旧模式菜单数据(单391·单393 组序 v2): 旧系统左侧树 150 叶逐项深链映射——机读标准答案 verbatim 转制。
    产源=rainbowpq work/ddcp388_dir/legacy_menu_map_391_v2.json(指导方 f9 产出·自检账+单409 SUB_OVR
-   +单433 REVIVE_OVR+单413 AZAA_OVR(单433 补立) 生成器侧持久 override:
-   可点 127=tab 67+page 60·置灰 23=disabled 20+dead 2+hidden 1·置灰 27→22 账=单433 五叶复活递减;
+   +单433 REVIVE_OVR(子波1 五+子波2 四+子波3 二=十一叶复活·生成器侧持久源)+单413 AZAA_OVR
+   生成器侧持久 override: 可点 133=tab 73+page 60·置灰 17=disabled 14+dead 2+hidden 1
+   ·置灰 28→17 账=单433 十一叶复活递减(子波1五+子波2四+子波3二);
    组序=gseq asc·ORDERID 并列物理行序破列(人才派遣首组=单位协议管理·综合子组=系统参数→在线问题);
-   人读版=rainbowpq docs/新旧菜单对照表-2026-12-14.md)。本文件由 work/ddcp_menu/gen391.py
+   人读版=rainbowpq docs/新旧菜单对照表-2026-12-14.md)。本文件由 scripts/ddcp_menu/gen391.py
    生成, 勿手改; 渲染/切换逻辑在 index.html(挂载点级·逐行申报), 本文件仅数据+纯函数。 */
 (() => {
   const LEAVES =   [
@@ -1464,9 +1465,12 @@
       "code": "tdlt",
       "ledger": "I145·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "funds",
+        "sub": "tdlt"
+      },
       "gseq": 7
     },
     {
@@ -1477,9 +1481,12 @@
       "code": "tdlz",
       "ledger": "I146·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "funds",
+        "sub": "tdlz"
+      },
       "gseq": 7
     },
     {

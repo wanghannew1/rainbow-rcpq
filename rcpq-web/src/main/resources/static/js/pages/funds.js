@@ -1,18 +1,33 @@
-/* 资金四叶页(单433 子波2: 旧树 人才派遣管理›资金管理 四置灰叶复活·一页四签):
+/* 资金六叶页(单433 子波2 四叶+子波3 两叶: 旧树 人才派遣管理›资金管理 置灰叶复活·一页六签):
    tdls 到账（个人） I140 · tdld 到账（个人转账确认） I150 · tdlw 单位欠费核销 I141 ·
-   tdlc 工资可发确认 I149。宿主=新专页一页四签(sub=叶 code 同名, gen391 REVIVE_OVR 同批;
-   finq 一页多叶 lx/lv 先例+tdla 资金组专页先例)。旧源=rainbowpq pages/td/l/{s,d,w,c}/ 全量
-   亲读(两副本 diff 一致), 行号锚逐键在注释。PRC 入参键=TdFinanceCases.kt/TdSettleMisc.kt 实文。
-   深链 ?tab=funds&sub=tdls|tdld|tdlw|tdlc。
+   tdlc 工资可发确认 I149 · tdlt 垫付申请 I145(双模式 tab) · tdlz 垫付审核 I146。
+   宿主=新专页一页多签(sub=叶 code 同名, gen391 REVIVE_OVR 同批; finq 一页多叶 lx/lv 先例
+   +tdla 资金组专页先例)。旧源=rainbowpq pages/td/l/{s,d,w,c,t,z}/ 全量亲读(两副本 diff
+   一致), 行号锚逐键在注释。PRC 入参键=TdFinanceCases.kt/TdSettleMisc.kt 实文。
+   深链 ?tab=funds&sub=tdls|tdld|tdlw|tdlc|tdlt|tdlz。
    忠实 quirk 清单(对照表同源): ①tdld doQuery1 定义两次(:50/:82) hoisting 后者胜=恒查
    atb976='1' 单位池(doCon 刷新实走单位查询) ②tdld 欠费核销 error 分支调未定义
    doTab1Query=ReferenceError 净可见=alert 后不刷新 ③tdlw doTab2Query createCondition
    ("tab1_form_1") 误引 tab1 表单(:275/:277) ④tdlw tab1 联动查询 aab004='<欠费行.atb931>'
    名称匹配(:66) ⑤tdls/qqjl/view1/view4 日期预填当前日 ⑥tdls_dialog 费用清单钮=忠实死面
-   (REQ-2f6e68e5 未移植+ds 文件两副本皆缺+8091 td/l/ 族 404) ⑦tdlc doTab3Com 变量名
-   aae002 实取行 atc931(:306) ⑧atb971 列挂 lemis_codelist_atc937 码表(tdls/tdld 网格)。
+   (REQ-2f6e68e5 未移植+ds 文件两副本皆缺+8091 td/l/ 族 404·tdlt doView1 :34-57 同实开
+   该弹窗=quirk⑥ 同族三现) ⑦tdlc doTab3Com 变量名 aae002 实取行 atc931(:306) ⑧atb971
+   列挂 lemis_codelist_atc937 码表(tdls/tdld 网格)。
+   子波3 增四 quirk: ⑨tdlt doDel/doDel2 PRC error 支调未定义 doCheckSelect(indexs)/
+   doCheckSelect3(indexs)=ReferenceError→净可见=alert 后不刷新(tdlt_cont.js:196/:317;
+   成功支 :203/:324 直传 grid_1/grid_3 选中序=语义刷新) ⑩tdlt doMod2 onComplete 误调
+   doCheckSelect(跨 tab·应 doCheckSelect3·:293)=tab2 修改保存后网格不刷新 ⑪tdlt tab2
+   弹窗 flag=M alert(atb980) 调试残留净可见(tdlt_dialog_tab2_addmodify.js:9·忠实复刻)
+   ⑫tdlz doCancel confirm 文案与 doConfirm 同串「请确认审核通过选中垫付信息?」=复制残留
+   (tdlz_cont.js:75 vs :34·半角问号 verbatim)。
+   I065 护栏(单433 子波3): 垫付清欠族 PRC 串联腿=PKG_财务.PRC_单位垫付申请(atb960+aae011)/
+   PRC_垫付信息删除(atb980)/PRC_单位垫付审核(atb980 串+flag+aae011)——候 I065 单列, 门与
+   参数腿照验实装(Handler=TdFinanceCases.kt :619/:712/:651 实文), 探针实弹到 confirm 层即停
+   (断文案→取消→零 PRC POST·串联实弹留申报候单)。
    通道形变申报族: 旧 setPageSize(-1) 全量→新 200/页服务端分页; 旧 '<+'(DataStore
-   vts+86400000 再'<')→新 lt(+1day) 同义转译(money.js 先例式)。 */
+   vts+86400000 再'<')→新 lt(+1day) 同义转译(money.js 先例式); AAE002 码表 PG aa10 零行=
+   码表缺→tdlz 网格 aae002 列原值直显(333 先例申报); 弹窗关闭路径 onComplete 刷新收窄为
+   保存成功后刷新(同末态申报)。 */
 (() => {
   const { ref, reactive, onMounted } = Vue;
   const { ElMessage, ElMessageBox } = ElementPlus;
@@ -41,10 +56,36 @@
   api.codes("ATC8M3").then(a => c83.opts = (a || []).map(it => {
     const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) };
   })).catch(() => {});
+  // ── 子波3 码表四族(ATB96Z 已在册直用·ATB982/AAE114 白名单本批扩面·AAE119 已在册;
+  //    ATB982=垫付项目 10/20/90·AAE114=审核标识 0/1/2·PG aa10 实拍各 3 行 2026-12-16) ──
+  const c96z = reactive({ opts: [] });
+  api.codes("ATB96Z").then(a => c96z.opts = (a || []).map(it => {
+    const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) };
+  })).catch(() => {});
+  const c982 = reactive({ opts: [] });
+  api.codes("ATB982").then(a => c982.opts = (a || []).map(it => {
+    const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) };
+  })).catch(() => {});
+  const c114 = reactive({ opts: [] });
+  api.codes("AAE114").then(a => c114.opts = (a || []).map(it => {
+    const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) };
+  })).catch(() => {});
+  const a119 = reactive({ opts: [] });
+  api.codes("AAE119").then(a => a119.opts = (a || []).map(it => {
+    const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) };
+  })).catch(() => {});
   function c937fmt(row) { // 码表挂金额列 quirk⑧: 码中→显 label·码外→原值(旧 codelist 渲染语义)
     const v = row.atb971;
     if (v == null || v === "") return "";
     const hit = c937.opts.find(o => o.v === String(v));
+    return hit ? hit.zh : String(v);
+  }
+  const CFMT = { atc937: c937, atb96z: c96z, atb982: c982, aae114: c114, aae119: a119 };
+  function cfmt(row, col) { // 子波3 网格码表列渲染(quirk⑧ 同式·列名派发): 码中→label·码外→原值
+    const v = row[col];
+    if (v == null || v === "") return "";
+    const obj = CFMT[col];
+    const hit = obj && obj.opts.find(o => o.v === String(v));
     return hit ? hit.zh : String(v);
   }
 
@@ -126,6 +167,23 @@
                det: { open: false, rows: [], busy: false } },
          qq: { open: false, rows: [], busy: false, row: null, page: 1, total: 0 },
          df: { open: false, rows: [], busy: false, row: null, page: 1, total: 0 } },
+    // ═══ tdlt 垫付申请(td/l/t·双模式 tab·单433 子波3) ═══
+    t: { tab: "1",
+         // tab1 费用核算后垫付: form_1 三条件(:34-67)+grid_1 单选(行点联动 grid_2)+grid_2 单选
+         q1: { aae002: "", atb931: "", atc937: "" },
+         g1: [], g1sel: null, g2: [], g2sel: null, b1: false, b2: false, p1: 1, p2: 1, t1: 0, t2: 0,
+         // tab2 费用核算前垫付: form_2 单条件(:123-146)+grid_3 单选(联动 grid_4)+grid_4 单选
+         q2: { atb931: "" },
+         g3: [], g3sel: null, g4: [], g4sel: null, b3: false, b4: false, p3: 1, p4: 1, t3: 0, t4: 0,
+         // tab1 弹窗(tdlt_dialog_addmodify·五域: atb981/aae013 可编+aae019/020/aae036 只读)
+         dlg: { open: false, flag: "A", atb960: null, atb980: null, atb981: null, aae013: "",
+                aae019: "", aae020: "", aae036: "", busy: false },
+         // tab2 弹窗(tdlt_dialog_tab2_addmodify·六域: +aae002 费用年月可编)
+         dlg2: { open: false, flag: "A", atb930: null, atb980: null, atb981: null, aae002: "",
+                 aae013: "", aae019: "", aae020: "", aae036: "", busy: false } },
+    // ═══ tdlz 垫付审核(td/l/z·单选批量·单433 子波3) ═══
+    z: { q1: { d1: "", d2: "", aae114: "", atb931: "", atb982: "" },
+         rows: [], sel: [], busy: false, page: 1, pageSize: 200, total: 0 },
   });
 
   // ═════════ tdls 到账（个人）═════════
@@ -621,16 +679,221 @@
       .catch(e => { ElMessage.error(e.message); st.c.t3.det.busy = false; });
   }
 
+  // ═════════ tdlt 垫付申请(td/l/t·单433 子波3) ═════════
+  // I065 护栏: PRC_单位垫付申请(TdFinanceCases.kt :619 danweiDianfuShenqing·params atb960+aae011)/
+  // PRC_垫付信息删除(:712 dianfuXinxiShanchu·atb980)/PRC_单位垫付审核(:651 danweiDianfuShenhe·
+  // atb980 串+flag+aae011)=垫付清欠族串联腿候 I065 单列——门与参数腿照验实装, 探针实弹到
+  // confirm 层即停(断文案→取消→零 PRC POST·串联实弹留申报候单)。
+  function tReset() { // resetForm :77-86: form_1 清+双网格清+aae002 预填 yyyyMM(:85)
+    st.t.q1 = { aae002: _ym(), atb931: "", atc937: "" };
+    st.t.g1 = []; st.t.g1sel = null; st.t.g2 = []; st.t.g2sel = null;
+  }
+  function tQuery() { // doQuery :58-76: atb96z>='1'[+非 leader zzz011] order aae036 desc(form_1 三条件同挂)
+    const fx = [{ c: "atb96z", o: "ge", v: "1" }, ...zzFx(),
+      { c: "aae002", o: "eq", v: st.t.q1.aae002 || "" }, { c: "atc937", o: "eq", v: st.t.q1.atc937 || "" }];
+    st.t.b1 = true;
+    api.iquery("REQ-6485792ea04e47b0af2949b6b7c1b773", { store: "v_tb96Store_1",
+      __fx: JSON.stringify(fx), atb931__like: st.t.q1.atb931 || undefined,
+      sort: "aae036", order: "desc", page: String(st.t.p1), pageSize: "200" }) // setPageSize(-1)→200/页(形变)
+      .then(r => { st.t.g1 = r.rows || []; st.t.t1 = r.totalCount || 0; st.t.b1 = false; })
+      .catch(e => { ElMessage.error(e.message); st.t.b1 = false; });
+  }
+  function tPage(p, s) { st.t.p1 = p; tQuery(); }
+  function tCheckSel(row) { // doCheckSelect :87-94(grid_1 onAfterSelect 联动 grid_2):
+    // dstatus in('1','0') and atb982 in('10','20') and tkey=<atb960> order tb98_aae036 desc
+    if (!row) return; // current-change(null) 伪事件守卫(407 课恒行)
+    st.t.g1sel = row; st.t.g2sel = null; st.t.p2 = 1;
+    const fx = [{ c: "dstatus", o: "in", v: "1,0" }, { c: "atb982", o: "in", v: "10,20" },
+      { c: "tkey", o: "eq", v: String(row.atb960) }];
+    st.t.b2 = true;
+    api.iquery("REQ-6485792ea04e47b0af2949b6b7c1b773", { store: "v_tb98Store",
+      __fx: JSON.stringify(fx), sort: "tb98_aae036", order: "desc", page: "1", pageSize: "200" })
+      .then(r => { st.t.g2 = r.rows || []; st.t.t2 = r.totalCount || 0; st.t.b2 = false; })
+      .catch(e => { ElMessage.error(e.message); st.t.b2 = false; });
+  }
+  function tView1() { // doView1 :34-57: grid_1 门「请选择一条数据。」→费用清单死面(quirk⑥ 同族三现:
+    // 实开 td/l/s/tdls_dialog.jsp 传参被忽略·其 ds 缺+REQ 未移植+8091 404=旧生产不可达)
+    if (!st.t.g1sel) { ElMessage.warning("请选择一条数据。"); return; } // :36-39
+    ElMessageBox.alert(
+      "费用清单弹窗旧端依赖 td/l/s/tdls_dialog.jsp(tdlt_cont.js doView1 :34-57 实开·传参被忽略): 其数据源 v_tb9a_grStore ds 文件新旧两仓皆缺, 查询 REQ-2f6e68e5 未移植, 8091 实测 td/l/ 族全 404(旧生产不可达置灰叶)——忠实死面不搬, 本钮保留面位申报(单433 子波3)。", "费用清单",
+      { confirmButtonText: "确定" });
+  }
+  function tAdd() { // doAdd :96-131(全额/差额垫付申请): grid_1 门→confirm→PRC_单位垫付申请
+    if (!st.t.g1sel) { ElMessage.warning("请选择一条欠费信息"); return; } // :98-101(无叹号 verbatim)
+    confirmBox("请确认是否为选中的欠费数据申请垫付。").then(() => { // :103 verbatim
+      const aae011 = api.store.oper.aae011 || "";
+      api.proc("PKG_财务.PRC_单位垫付申请", { atb960: String(st.t.g1sel.atb960), aae011 })
+        // :108-124 两支(:112 appCode=-1/:118 else)均 alert errMsg+doCheckSelect(indexs) 刷新
+        .then(r => alertBox(r.errMsg || "操作成功！").then(() => tCheckSel(st.t.g1sel)))
+        .catch(e => alertBox(e.message).then(() => tCheckSel(st.t.g1sel)));
+    }).catch(() => {});
+  }
+  function tAdd1() { // doAdd1 :132-152(部分垫付申请→tab1 弹窗 flag=A)
+    if (!st.t.g1sel) { ElMessage.warning("请先选择一条欠费信息!"); return; } // :134-137(半角叹号 verbatim)
+    st.t.dlg = { open: true, flag: "A", atb960: st.t.g1sel.atb960, atb980: null, atb981: null, aae013: "",
+      aae019: api.store.oper.aae019 || "", aae020: api.store.oper.aae020 || "", aae036: _now(), busy: false };
+    // resetForm :23-34 预填形: {tkey:atb960, aae114:'0', dstatus:'1', atb982:'20', aae019/020, aae036:now}
+  }
+  function tMod() { // doMod :153-178: grid_2 门→aae114='1' 门→弹窗 flag=M 回查 bind
+    if (!st.t.g2sel) { ElMessage.warning("请选择一条垫付信息！"); return; } // :176
+    if (String(st.t.g2sel.aae114) === "1") { ElMessage.warning("无法修改，原因为该垫付信息已审核"); return; } // :159-162
+    st.t.dlg = { open: true, flag: "M", atb960: null, atb980: st.t.g2sel.atb980, atb981: null, aae013: "",
+      aae019: "", aae020: "", aae036: "", busy: true };
+    api.iquery("REQ-9da61768217042879216a8696b56f0d1", { store: "tb98Store", // flag=M 回查 :11-17
+      __fx: JSON.stringify([{ c: "atb980", o: "eq", v: String(st.t.g2sel.atb980) }]), page: "1", pageSize: "1" })
+      .then(r => {
+        const row = (r.rows || [])[0];
+        if (row) { st.t.dlg.atb981 = row.atb981; st.t.dlg.aae013 = row.aae013 == null ? "" : String(row.aae013);
+          st.t.dlg.aae019 = row.aae019 || ""; st.t.dlg.aae020 = row.aae020 || ""; st.t.dlg.aae036 = row.aae036 || ""; }
+        st.t.dlg.busy = false;
+      }).catch(e => { ElMessage.error(e.message); st.t.dlg.busy = false; });
+  }
+  function tDel() { // doDel :179-215: grid_2 门→confirm→PRC_垫付信息删除
+    if (!st.t.g2sel) { ElMessage.warning("请选择一条垫付信息！"); return; } // :213
+    confirmBox("请确认是否删除此条数据。").then(() => { // :183 verbatim
+      api.proc("PKG_财务.PRC_垫付信息删除", { atb980: String(st.t.g2sel.atb980) }) // :188-189 paraIn
+        .then(r => alertBox(r.errMsg || "操作成功！") // 成功支 :203 doCheckSelect(grid_1 选中序)=语义刷新
+          .then(() => { if (st.t.g1sel) tCheckSel(st.t.g1sel); }))
+        .catch(e => alertBox(e.message)); // error 支 :196 doCheckSelect(indexs) indexs 未定义=
+        // ReferenceError→净可见=alert 后不刷新(quirk⑨ 忠实·申报)
+    }).catch(() => {});
+  }
+  function tQuery2() { // doQuery1 :217-235: form_2(单条件 atb931 like)[+非 leader zzz011]·无显式排序(旧同)
+    st.t.b3 = true;
+    api.iquery("REQ-6485792ea04e47b0af2949b6b7c1b773", { store: "v_ab01_tb90_tb93Store_1",
+      __fx: JSON.stringify([...zzFx()]), atb931__like: st.t.q2.atb931 || undefined,
+      page: String(st.t.p3), pageSize: "200" }) // setPageSize(-1)→200/页(形变)
+      .then(r => { st.t.g3 = r.rows || []; st.t.t3 = r.totalCount || 0; st.t.b3 = false; })
+      .catch(e => { ElMessage.error(e.message); st.t.b3 = false; });
+  }
+  function tPage2(p, s) { st.t.p3 = p; tQuery2(); }
+  function tReset2() { // resetForm1 :236-244: form_2 清+双网格清(无预填·旧同)
+    st.t.q2 = { atb931: "" };
+    st.t.g3 = []; st.t.g3sel = null; st.t.g4 = []; st.t.g4sel = null;
+  }
+  function tCheckSel3(row) { // doCheckSelect3 :245-252(grid_3 联动 grid_4):
+    // dstatus in('1','0') and atb982 in('90') and tkey=<atb930> order tb98_aae036 desc
+    if (!row) return; // current-change(null) 伪事件守卫(407 课恒行)
+    st.t.g3sel = row; st.t.g4sel = null; st.t.p4 = 1;
+    const fx = [{ c: "dstatus", o: "in", v: "1,0" }, { c: "atb982", o: "in", v: "90" },
+      { c: "tkey", o: "eq", v: String(row.atb930) }];
+    st.t.b4 = true;
+    api.iquery("REQ-6485792ea04e47b0af2949b6b7c1b773", { store: "v_tb98Store_1",
+      __fx: JSON.stringify(fx), sort: "tb98_aae036", order: "desc", page: "1", pageSize: "200" })
+      .then(r => { st.t.g4 = r.rows || []; st.t.t4 = r.totalCount || 0; st.t.b4 = false; })
+      .catch(e => { ElMessage.error(e.message); st.t.b4 = false; });
+  }
+  function tAdd2() { // doAdd2 :253-273(tab2 垫付申请→tab2 弹窗 flag=A)
+    if (!st.t.g3sel) { ElMessage.warning("请先选择一条结算单元信息!"); return; } // :255-258(半角叹号 verbatim)
+    st.t.dlg2 = { open: true, flag: "A", atb930: st.t.g3sel.atb930, atb980: null, atb981: null,
+      aae002: _ym(), aae013: "", aae019: api.store.oper.aae019 || "", aae020: api.store.oper.aae020 || "",
+      aae036: _now(), busy: false };
+    // resetForm :14-25 预填形: {tkey:atb930, aae114:'0', dstatus:'1', atb982:'90', aae002:yyyyMM, …}
+  }
+  function tMod2() { // doMod2 :274-299: grid_4 门→aae114 门→弹窗 flag=M; quirk③(:9 alert(atb980)
+    // 调试残留净可见·忠实复刻)+quirk②(onComplete :293 误调 doCheckSelect 跨 tab=保存后网格不刷新)
+    if (!st.t.g4sel) { ElMessage.warning("请选择一条垫付信息！"); return; } // :297
+    if (String(st.t.g4sel.aae114) === "1") { ElMessage.warning("无法修改，原因为该垫付信息已审核"); return; } // :280-283
+    st.t.dlg2 = { open: true, flag: "M", atb930: null, atb980: st.t.g4sel.atb980, atb981: null, aae002: "",
+      aae013: "", aae019: "", aae020: "", aae036: "", busy: true };
+    alertBox(String(st.t.g4sel.atb980)).finally(() => { // quirk③ verbatim 复刻(旧 alert 阻塞后续回查)
+      api.iquery("REQ-2bb401092273432cab3d9d5298592b0f", { store: "tb98Store_1", // flag=M 回查 :10-16
+        __fx: JSON.stringify([{ c: "atb980", o: "eq", v: String(st.t.g4sel.atb980) }]), page: "1", pageSize: "1" })
+        .then(r => {
+          const row = (r.rows || [])[0];
+          if (row) { st.t.dlg2.atb981 = row.atb981; st.t.dlg2.aae002 = row.aae002 == null ? "" : String(row.aae002);
+            st.t.dlg2.aae013 = row.aae013 == null ? "" : String(row.aae013);
+            st.t.dlg2.aae019 = row.aae019 || ""; st.t.dlg2.aae020 = row.aae020 || ""; st.t.dlg2.aae036 = row.aae036 || ""; }
+          st.t.dlg2.busy = false;
+        }).catch(e => { ElMessage.error(e.message); st.t.dlg2.busy = false; });
+    });
+  }
+  function tDel2() { // doDel2 :300-336: grid_4 门→confirm→PRC_垫付信息删除(quirk⑨ 同构)
+    if (!st.t.g4sel) { ElMessage.warning("请选择一条垫付信息！"); return; } // :334
+    confirmBox("请确认是否删除此条数据。").then(() => { // :304 verbatim
+      api.proc("PKG_财务.PRC_垫付信息删除", { atb980: String(st.t.g4sel.atb980) }) // :309-310 paraIn
+        .then(r => alertBox(r.errMsg || "操作成功！") // 成功支 :324 doCheckSelect3(grid_3 选中序)=语义刷新
+          .then(() => { if (st.t.g3sel) tCheckSel3(st.t.g3sel); }))
+        .catch(e => alertBox(e.message)); // error 支 :317 doCheckSelect3(indexs) 未定义=ReferenceError
+        // →净可见=alert 后不刷新(quirk⑨ 忠实·申报)
+    }).catch(() => {});
+  }
+  function tDlgSave() { // tab1 弹窗 doSave(tdlt_dialog_addmodify.js :37-42): REQ-01a9500c→「保存成功。」
+    const d = st.t.dlg;
+    if (d.atb981 == null || d.atb981 === "") { ElMessage.warning("请校验必录项！"); return; } // atb981 必录面
+    const row = d.flag === "A"
+      ? { __state: "new", tkey: d.atb960, aae114: "0", dstatus: "1", atb982: "20", // resetForm :24-33 预填 verbatim
+          aae019: api.store.oper.aae019 || "", aae020: api.store.oper.aae020 || "", aae036: _now(),
+          atb981: d.atb981, aae013: (d.aae013 === "" ? null : d.aae013) } // atb980 服务端发号(SEQ_TB98_ATB980)
+      : { __state: "modified", atb980: d.atb980, atb981: d.atb981,
+          aae013: (d.aae013 === "" ? null : d.aae013) };
+    d.busy = true;
+    api.interaction("REQ-01a9500c034441149d03fd8e1a3bc6a1", { store: "tb98Store", rows: [row] })
+      .then(() => { ElMessage.success("保存成功。"); d.open = false; // :40-41 verbatim(句号)
+        tCheckSel(st.t.g1sel); }) // 弹窗 onComplete doCheckSelect(idxs)·关闭路径收窄同末态(申报)
+      .catch(e => { ElMessage.error(e.message); d.busy = false; });
+  }
+  function tDlg2Save() { // tab2 弹窗 doSave(tdlt_dialog_tab2_addmodify.js :35-40): REQ-de7dcd1f
+    const d = st.t.dlg2;
+    if (d.atb981 == null || d.atb981 === "" || !d.aae002) { ElMessage.warning("请校验必录项！"); return; }
+    const row = d.flag === "A"
+      ? { __state: "new", tkey: d.atb930, aae114: "0", dstatus: "1", atb982: "90", // resetForm :15-24 预填 verbatim
+          aae002: d.aae002, aae019: api.store.oper.aae019 || "", aae020: api.store.oper.aae020 || "",
+          aae036: _now(), atb981: d.atb981, aae013: (d.aae013 === "" ? null : d.aae013) }
+      : { __state: "modified", atb980: d.atb980, atb981: d.atb981, aae002: d.aae002,
+          aae013: (d.aae013 === "" ? null : d.aae013) };
+    d.busy = true;
+    api.interaction("REQ-de7dcd1f79f24904a104b859d6b98003", { store: "tb98Store_1", rows: [row] })
+      .then(() => {
+        ElMessage.success("保存成功。"); d.open = false; // :38-39 verbatim(句号)
+        if (d.flag === "A") tCheckSel3(st.t.g3sel); // doAdd2 onComplete :268-270 doCheckSelect3=刷新
+        // flag=M: doMod2 onComplete :293 误调 doCheckSelect 跨 tab=tab2 网格不刷新(quirk② 忠实·不刷新)
+      })
+      .catch(e => { ElMessage.error(e.message); d.busy = false; });
+  }
+
+  // ═════════ tdlz 垫付审核(td/l/z·单433 子波3) ═════════
+  function zReset() { // resetForm :22-30: form 清+网格清+jsid_aae036_b/e 双预填当前日(:28-29 verbatim)
+    st.z.q1 = { d1: _now(), d2: _now(), aae114: "", atb931: "", atb982: "" };
+    st.z.rows = []; st.z.sel = []; st.z.page = 1; st.z.total = 0;
+  }
+  function zQuery() { // doQuery :11-19: form_1 五条件+硬条件 dstatus>'-1' order tb98_aae036 desc
+    const fx = [{ c: "dstatus", o: "gt", v: "-1" }];
+    if (st.z.q1.d1) fx.push({ c: "tb98_aae036", o: "ge", v: st.z.q1.d1 });
+    if (st.z.q1.d2) fx.push({ c: "tb98_aae036", o: "lt", v: _dplus(st.z.q1.d2) }); // '<+' 同义转译(money.js 先例式)
+    fx.push({ c: "aae114", o: "eq", v: st.z.q1.aae114 || "" }, { c: "atb982", o: "eq", v: st.z.q1.atb982 || "" });
+    st.z.busy = true;
+    api.iquery("REQ-fb5f96620bdf48e6a4d9385003bf5d0d", { store: "v_tb98Store_1",
+      __fx: JSON.stringify(fx), atb931__like: st.z.q1.atb931 || undefined,
+      sort: "tb98_aae036", order: "desc", page: String(st.z.page), pageSize: String(st.z.pageSize) })
+      .then(r => { st.z.rows = r.rows || []; st.z.total = r.totalCount || 0; st.z.busy = false; })
+      .catch(e => { ElMessage.error(e.message); st.z.busy = false; });
+  }
+  function zPage(p, s) { st.z.page = p; st.z.pageSize = s; zQuery(); }
+  function zAudit(flag) { // doConfirm :22-56(flag'1')/doCancel :57-91(flag'2') 同体:
+    if (!st.z.sel.length) { ElMessage.warning("请选择一条垫付信息！"); return; } // :23-25/:59-61
+    confirmBox("请确认审核通过选中垫付信息?").then(() => { // :34/:75 同串 verbatim(quirk④ 复制残留·半角问号)
+      const atb980 = " " + st.z.sel.map(r => r.atb980 + ",").join(""); // :38-40/:79-81 串接形 verbatim(首空格+尾逗号)
+      api.proc("PKG_财务.PRC_单位垫付审核", { atb980, flag, aae011: api.store.oper.aae011 || "" })
+        // paraIn :41-45/:82-86; error 支 alert errMsg 不刷新(:46-51/:87-92);
+        // 成功支硬编码「操作成功！」+onComplete:doQuery 刷新(:52-56/:93-97)
+        .then(() => alertBox("操作成功！").then(() => { st.z.page = 1; zQuery(); }))
+        .catch(e => alertBox(e.message));
+    }).catch(() => {});
+  }
+
   // ── 深链+进页预填(resetTab* 同形: 费用清单月/发放年月=当前月·经办人=当前用户) ──
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
-    if (sub && ["tdls", "tdld", "tdlw", "tdlc"].includes(sub)) st.sub = sub;
+    if (sub && ["tdls", "tdld", "tdlw", "tdlc", "tdlt", "tdlz"].includes(sub)) st.sub = sub;
     st.w.t1.q1.aae002 = _ym(); // resetTab1Form :113 jsid_aae002=dateFormat(now,'yyyyMM')
+    st.t.q1.aae002 = _ym(); // tdlt resetForm :85 jsid_aae002 预填同款(单433 子波3)
     const me = api.store.oper;
     st.c.t1.f2.atc8g7 = _ym(); st.c.t2.q1.atc8g7 = _ym(); st.c.t3.q1.atc8g7 = _ym(); // :35/:168/:282
     st.c.t1.q1.aae019 = me.aae019 || ""; st.c.t2.q1.aae019 = me.aae019 || ""; st.c.t3.q1.aae019 = me.aae019 || ""; // :32/:169/:283
     st.c.t1.q1.d1 = _now(); st.c.t1.q1.d2 = _now(); // resetTab1Form :33-34 atb96x_b/e=getCurrentDBTime()
+    st.z.q1.d1 = _now(); st.z.q1.d2 = _now(); // tdlz resetForm :28-29 jsid_aae036_b/e 双预填(子波3)
   }
 
   const D10 = ["aab004", "aac003", "aac002", "atb971", "atb972", "atb973", "atb974", "aae013", "aae019", "aae036"]; // tdld grid_1 列序(:116-127)
@@ -648,6 +911,11 @@
   const HX93 = ["aac003", "aac002", "atb931", "atc93e", "qqje", "qfje", "atc931", "atc937", "aae013", "aae019", "aae036"]; // tdld 欠费核销 g1 列序
   const HX97 = ["aac003", "aac002", "atb931", "atb971", "atb972", "atb973", "atb974", "aae013", "aae019", "aae036"]; // tdld 欠费核销 g2 列序
   const QQ97 = ["aac003", "aac002", "atc931", "atc93e", "atb9a1", "atb971", "atb974", "atb973", "dzzy", "aae019", "aae036"]; // tdld qqjl 网格列序
+  const T96G = ["aae002", "atb931", "atc937", "atb961", "atb962", "atb96z", "aae019", "aae036"]; // tdlt grid_1 列序(2 fixed+6 header·tdlt_cont.jsp :75-86)
+  const T98G = ["aae002", "atc937", "atb931", "atb982", "atb981", "tb98_aae013", "atb961", "aae114", "tb98_aae019", "tb98_aae036"]; // tdlt tab1 grid_2 列序(5 fixed+5 header·:96-109)
+  const TAB93 = ["atb931", "aaa031"]; // tdlt tab2 grid_3 两 fixed 列(:154-157·header 空)
+  const T98G4 = ["aae002", "atc937", "atb931", "atb982", "atb981", "tb98_aae013", "aae114", "tb98_aae019", "tb98_aae036"]; // tdlt tab2 grid_4 列序(5 fixed+4 header·:164-176)
+  const Z98 = ["aae002", "atb931", "atc937", "atb982", "atb981", "tb98_aae013", "aae114", "tb98_aae019", "tb98_aae036", "aae119", "aae136"]; // tdlz grid_1 列序(5 fixed+6 header·tdlz_cont.jsp)
 
   WB.pages.funds = {
     template: `
@@ -1167,6 +1435,155 @@
             </el-tab-pane>
           </el-tabs>
         </el-tab-pane>
+
+        <!-- ═══ tdlt 垫付申请(td/l/t·双模式 tab·单433 子波3) ═══ -->
+        <el-tab-pane name="tdlt" label="垫付申请">
+          <el-tabs v-model="st.t.tab">
+            <el-tab-pane name="1" label="费用核算后垫付">
+              <el-form inline size="small" @submit.prevent>
+                <el-form-item label="费用清单月"><el-input v-model="st.t.q1.aae002" style="width:90px"/></el-form-item>
+                <el-form-item label="结算单元名称"><el-input v-model="st.t.q1.atb931" style="width:140px"/></el-form-item>
+                <el-form-item label="工资发放次数">
+                  <el-select v-model="st.t.q1.atc937" clearable style="width:110px">
+                    <el-option v-for="o in c937.opts" :key="o.v" :value="o.v" :label="o.zh"/>
+                  </el-select>
+                </el-form-item>
+                <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab1 查询条件" btn="查询"
+                  note="旧 doQuery(tdlt_cont.js:58-76): v_tb96Store_1 atb96z>='1'[+非 leader zzz011] order aae036 desc">
+                  <el-button type="primary" @click="st.t.p1 = 1; tQuery()">查询</el-button>
+                </wb-dsf-tip>
+                <el-button size="small" @click="tReset()">重置</el-button>
+              </el-form>
+              <el-table :data="st.t.g1" size="small" border :height="tH(200)" :loading="st.t.b1"
+                highlight-current-row @current-change="tCheckSel">
+                <el-table-column v-for="c in T96G" :key="c" :prop="c" :label="zh(c)" min-width="95">
+                  <template v-if="c === 'atc937' || c === 'atb96z'" #default="{ row }">{{ cfmt(row, c) }}</template>
+                </el-table-column>
+              </el-table>
+              <wb-pager :page="st.t.p1" :page-size="200" :total="st.t.t1" @change="tPage"/>
+              <div style="margin-top:8px">
+                <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab1 grid_1 工具条" btn="费用清单"
+                  note="旧 doView1(tdlt_cont.js:34-57): 实开 td/l/s/tdls_dialog.jsp(quirk⑥ 同族三现·忠实死面)">
+                  <el-button @click="tView1()">费用清单</el-button>
+                </wb-dsf-tip>
+              </div>
+              <div style="margin-top:8px">
+                <div style="font-weight:600;margin-bottom:6px">垫付信息（点上方欠费行带出）</div>
+                <el-table :data="st.t.g2" size="small" border :height="tH(180)" :loading="st.t.b2"
+                  highlight-current-row @current-change="row => st.t.g2sel = row">
+                  <el-table-column v-for="c in T98G" :key="c" :prop="c" :label="zh(c)" min-width="95">
+                    <template v-if="c === 'atc937' || c === 'atb982' || c === 'aae114'" #default="{ row }">{{ cfmt(row, c) }}</template>
+                  </el-table-column>
+                </el-table>
+                <wb-pager :page="st.t.p2" :page-size="200" :total="st.t.t2" @change="(p, s) => { st.t.p2 = p; if (st.t.g1sel) tCheckSel(st.t.g1sel); }"/>
+                <div style="margin-top:8px">
+                  <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab1 grid_2 工具条" btn="全额/差额垫付申请"
+                    note="旧 doAdd(tdlt_cont.js:96-131): grid_1 门→confirm『请确认是否为选中的欠费数据申请垫付。』→PRC_单位垫付申请(atb960, aae011)·I065 护栏候单">
+                    <el-button type="primary" @click="tAdd()">全额/差额垫付申请</el-button>
+                  </wb-dsf-tip>
+                  <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab1 grid_2 工具条" btn="部分垫付申请"
+                    note="旧 doAdd1(tdlt_cont.js:132-152): grid_1 门→弹窗 flag=A(atb982 预设'20')保存 REQ-01a9500c">
+                    <el-button type="primary" @click="tAdd1()">部分垫付申请</el-button>
+                  </wb-dsf-tip>
+                  <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab1 grid_2 工具条" btn="修改"
+                    note="旧 doMod(tdlt_cont.js:153-178): aae114='1' 门『无法修改，原因为该垫付信息已审核』→弹窗 flag=M 回查 REQ-9da61768">
+                    <el-button @click="tMod()">修改</el-button>
+                  </wb-dsf-tip>
+                  <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab1 grid_2 工具条" btn="删除"
+                    note="旧 doDel(tdlt_cont.js:179-215): confirm『请确认是否删除此条数据。』→PRC_垫付信息删除(atb980)·error 支 quirk⑨ 不刷新·I065 护栏候单">
+                    <el-button type="danger" @click="tDel()">删除</el-button>
+                  </wb-dsf-tip>
+                </div>
+              </div>
+            </el-tab-pane>
+
+            <el-tab-pane name="2" label="费用核算前垫付">
+              <el-form inline size="small" @submit.prevent>
+                <el-form-item label="结算单元名称"><el-input v-model="st.t.q2.atb931" style="width:200px"/></el-form-item>
+                <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab2 查询条件" btn="查询"
+                  note="旧 doQuery1(tdlt_cont.js:217-235): v_ab01_tb90_tb93Store_1[+非 leader zzz011]·无显式排序(旧同)">
+                  <el-button type="primary" @click="st.t.p3 = 1; tQuery2()">查询</el-button>
+                </wb-dsf-tip>
+                <el-button size="small" @click="tReset2()">重置</el-button>
+              </el-form>
+              <el-table :data="st.t.g3" size="small" border :height="tH(200)" :loading="st.t.b3"
+                highlight-current-row @current-change="tCheckSel3">
+                <el-table-column v-for="c in TAB93" :key="c" :prop="c" :label="zh(c)" :min-width="c === 'atb931' ? 260 : 180"/>
+              </el-table>
+              <wb-pager :page="st.t.p3" :page-size="200" :total="st.t.t3" @change="tPage2"/>
+              <div style="margin-top:8px">
+                <div style="font-weight:600;margin-bottom:6px">垫付信息（点上方结算单元行带出）</div>
+                <el-table :data="st.t.g4" size="small" border :height="tH(180)" :loading="st.t.b4"
+                  highlight-current-row @current-change="row => st.t.g4sel = row">
+                  <el-table-column v-for="c in T98G4" :key="c" :prop="c" :label="zh(c)" min-width="95">
+                    <template v-if="c === 'atc937' || c === 'atb982' || c === 'aae114'" #default="{ row }">{{ cfmt(row, c) }}</template>
+                  </el-table-column>
+                </el-table>
+                <wb-pager :page="st.t.p4" :page-size="200" :total="st.t.t4" @change="(p, s) => { st.t.p4 = p; if (st.t.g3sel) tCheckSel3(st.t.g3sel); }"/>
+                <div style="margin-top:8px">
+                  <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab2 grid_4 工具条" btn="垫付申请"
+                    note="旧 doAdd2(tdlt_cont.js:253-273): grid_3 门→弹窗 flag=A(tkey=atb930·atb982 预设'90'·aae002 预填月)保存 REQ-de7dcd1f">
+                    <el-button type="primary" @click="tAdd2()">垫付申请</el-button>
+                  </wb-dsf-tip>
+                  <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab2 grid_4 工具条" btn="修改"
+                    note="旧 doMod2(tdlt_cont.js:274-299): aae114 门→弹窗 flag=M·quirk③ alert(atb980) 调试残留净可见复刻+quirk② onComplete 跨 tab 误调=保存后网格不刷新">
+                    <el-button @click="tMod2()">修改</el-button>
+                  </wb-dsf-tip>
+                  <wb-dsf-tip menu="人才派遣管理›资金管理›垫付申请" page="td/l/t tdlt_cont" area="tab2 grid_4 工具条" btn="删除"
+                    note="旧 doDel2(tdlt_cont.js:300-336): confirm→PRC_垫付信息删除(atb980)·error 支 quirk⑨ 不刷新·I065 护栏候单">
+                    <el-button type="danger" @click="tDel2()">删除</el-button>
+                  </wb-dsf-tip>
+                </div>
+              </div>
+            </el-tab-pane>
+          </el-tabs>
+        </el-tab-pane>
+
+        <!-- ═══ tdlz 垫付审核(td/l/z·单433 子波3) ═══ -->
+        <el-tab-pane name="tdlz" label="垫付审核">
+          <el-form inline size="small" @submit.prevent>
+            <el-form-item label="经办日期从">
+              <el-date-picker v-model="st.z.q1.d1" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" style="width:165px"/>
+            </el-form-item>
+            <el-form-item label="至">
+              <el-date-picker v-model="st.z.q1.d2" type="datetime" value-format="YYYY-MM-DD HH:mm:ss" style="width:165px"/>
+            </el-form-item>
+            <el-form-item label="审核标识">
+              <el-select v-model="st.z.q1.aae114" clearable style="width:120px">
+                <el-option v-for="o in c114.opts" :key="o.v" :value="o.v" :label="o.zh"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="结算单元名称"><el-input v-model="st.z.q1.atb931" style="width:140px"/></el-form-item>
+            <el-form-item label="垫付项目">
+              <el-select v-model="st.z.q1.atb982" clearable style="width:120px">
+                <el-option v-for="o in c982.opts" :key="o.v" :value="o.v" :label="o.zh"/>
+              </el-select>
+            </el-form-item>
+            <wb-dsf-tip menu="人才派遣管理›资金管理›垫付审核" page="td/l/z tdlz_cont" area="查询条件" btn="查询"
+              note="旧 doQuery(tdlz_cont.js:11-19): v_tb98Store_1 dstatus>'-1' order tb98_aae036 desc(form_1 五条件同挂·日期至='<'含当日同义转译)">
+              <el-button type="primary" @click="st.z.page = 1; zQuery()">查询</el-button>
+            </wb-dsf-tip>
+            <el-button size="small" @click="zReset()">重置</el-button>
+          </el-form>
+          <el-table :data="st.z.rows" size="small" border :height="tH(400)" :loading="st.z.busy"
+            @selection-change="rows => st.z.sel = rows">
+            <el-table-column type="selection" width="36"/>
+            <el-table-column v-for="c in Z98" :key="c" :prop="c" :label="zh(c)" min-width="95">
+              <template v-if="c === 'atc937' || c === 'atb982' || c === 'aae114' || c === 'aae119'" #default="{ row }">{{ cfmt(row, c) }}</template>
+            </el-table-column>
+          </el-table>
+          <wb-pager :page="st.z.page" :page-size="st.z.pageSize" :total="st.z.total" @change="zPage"/>
+          <div style="margin-top:8px">
+            <wb-dsf-tip menu="人才派遣管理›资金管理›垫付审核" page="td/l/z tdlz_cont" area="操作" btn="审核通过"
+              note="旧 doConfirm(tdlz_cont.js:22-56): confirm→PRC_单位垫付审核(' '+atb980 串, '1', aae011)·成功 alert『操作成功！』+doQuery·I065 护栏候单">
+              <el-button type="primary" @click="zAudit('1')">审核通过</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›资金管理›垫付审核" page="td/l/z tdlz_cont" area="操作" btn="取消审核"
+              note="旧 doCancel(tdlz_cont.js:57-91): 同 PRC flag='2'·confirm 文案与 doConfirm 同串=quirk④ 复制残留·I065 护栏候单">
+              <el-button type="danger" @click="zAudit('2')">取消审核</el-button>
+            </wb-dsf-tip>
+          </div>
+        </el-tab-pane>
         </el-tabs>
 
         <!-- 捞人弹窗(共用·QS v_tc90_tb90_tb93 special.js b06QpSearch 同式) -->
@@ -1184,12 +1601,43 @@
             <el-table-column prop="atb931" label="结算单元名称" min-width="120"/>
           </el-table>
         </el-dialog>
+
+        <!-- tdlt tab1 弹窗(tdlt_dialog_addmodify·五域: atb981/aae013 可编+aae019/020/aae036 只读) -->
+        <el-dialog v-model="st.t.dlg.open" :title="st.t.dlg.flag === 'A' ? '垫付信息新增' : '垫付信息修改'" width="720px" top="8vh">
+          <el-form inline size="small" @submit.prevent>
+            <el-form-item label="垫付金额"><el-input v-model="st.t.dlg.atb981" style="width:140px"/></el-form-item>
+            <el-form-item label="垫付说明"><el-input v-model="st.t.dlg.aae013" style="width:300px"/></el-form-item>
+            <el-form-item label="经办人"><el-input :model-value="st.t.dlg.aae019" readonly style="width:100px"/></el-form-item>
+            <el-form-item label="经办机构"><el-input :model-value="st.t.dlg.aae020" readonly style="width:220px"/></el-form-item>
+            <el-form-item label="经办日期"><el-input :model-value="st.t.dlg.aae036" readonly style="width:150px"/></el-form-item>
+          </el-form>
+          <template #footer>
+            <el-button type="primary" :loading="st.t.dlg.busy" @click="tDlgSave()">保存</el-button>
+            <el-button @click="st.t.dlg.open = false">关闭</el-button>
+          </template>
+        </el-dialog>
+
+        <!-- tdlt tab2 弹窗(tdlt_dialog_tab2_addmodify·六域: +aae002 费用年月可编·flag=M 打开先 alert(atb980)=quirk③) -->
+        <el-dialog v-model="st.t.dlg2.open" :title="st.t.dlg2.flag === 'A' ? '垫付信息新增' : '垫付信息修改'" width="720px" top="8vh">
+          <el-form inline size="small" @submit.prevent>
+            <el-form-item label="垫付金额"><el-input v-model="st.t.dlg2.atb981" style="width:140px"/></el-form-item>
+            <el-form-item label="费用年月"><el-input v-model="st.t.dlg2.aae002" style="width:100px"/></el-form-item>
+            <el-form-item label="垫付说明"><el-input v-model="st.t.dlg2.aae013" style="width:300px"/></el-form-item>
+            <el-form-item label="经办人"><el-input :model-value="st.t.dlg2.aae019" readonly style="width:100px"/></el-form-item>
+            <el-form-item label="经办机构"><el-input :model-value="st.t.dlg2.aae020" readonly style="width:220px"/></el-form-item>
+            <el-form-item label="经办日期"><el-input :model-value="st.t.dlg2.aae036" readonly style="width:150px"/></el-form-item>
+          </el-form>
+          <template #footer>
+            <el-button type="primary" :loading="st.t.dlg2.busy" @click="tDlg2Save()">保存</el-button>
+            <el-button @click="st.t.dlg2.open = false">关闭</el-button>
+          </template>
+        </el-dialog>
       </div>
     `,
     setup() {
       onMounted(onMountedAll); // 深链 ?tab=funds&sub=X+进页预填(前端惯例课: onMounted 必须 setup 内·模块顶挂不注册)
-      return { st, qp, c937, c83, api, S9, D10, W96T1, W96T2, W97, WH1, WH4, C96T1, C8M, CV2, CV3, CV4, HX93, HX97, QQ97,
-        c937fmt, qpOpen, qpSearch, qpPick, needPerson,
+      return { st, qp, c937, c83, c96z, c982, c114, a119, api, S9, D10, W96T1, W96T2, W97, WH1, WH4, C96T1, C8M, CV2, CV3, CV4, HX93, HX97, QQ97, T96G, T98G, TAB93, T98G4, Z98,
+        c937fmt, cfmt, qpOpen, qpSearch, qpPick, needPerson,
         sReset1, sQuery, sPage, sAdd, sAddSave, sDel,
         dReset, dReset2, dQuery, dQuery1, dPage, dCon, dDel, dView1, qqQuery, qqCancel, dView2, hxQuery, hxDo,
         wT1Query, wT1Page, wT1Query1, wT1Page2, wT1Sel, wT1Hx, wT1Ycx, wYcxSave,
@@ -1197,6 +1645,9 @@
         wT2Query, wT2Page, wT2Query1, wT2Page2, wT2Hx,
         cT1Query, cT1Page, cT1Create, cT1Fee, cT1Qq, cQqLoad, cT1Df, cDfLoad,
         cT2Query, cT2Page, cT2Com, cT2Det, cT3Query, cT3Page, cT3Com, cT3Det,
+        tReset, tQuery, tPage, tCheckSel, tView1, tAdd, tAdd1, tMod, tDel,
+        tQuery2, tPage2, tReset2, tCheckSel3, tAdd2, tMod2, tDel2, tDlgSave, tDlg2Save,
+        zReset, zQuery, zPage, zAudit,
         onMountedAll, zh: WB.zh };
     },
   };
