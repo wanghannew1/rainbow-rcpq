@@ -23,8 +23,9 @@
     { key: "tdil", label: "工伤认定", page: "工伤认定 tdil_cont", note: "TC02 工伤行(旧 tdil 主网格 tc02Store 同款 REQ; 079「无注册码」经 09册回源定谳在册可路由); 写腿三键=411 子波2(tlAdd/tlMod/tlDel 弹窗承载·tlSave=旧 btn_save「保存」REQ-tdil_cont-tc02Store-Save·tlDel=REQ-tdil_cont-tc02Store_Form-Del)", sort: "aae036",
       q: "REQ-tdil_cont-tc02Store_new-Q",
       save: "REQ-tdil_cont-tc02Store-Save", del: "REQ-tdil_cont-tc02Store_Form-Del" },
-    { key: "tdim", label: "工伤等级鉴定", page: "工伤等级鉴定 tdim_cont", note: "TC02 工伤行(旧 tdim 主网格 tc02Store_form 同款 REQ)", sort: "aae036",
-      q: "REQ-tdim_cont-tc02Store_new-Query" },
+    { key: "tdim", label: "工伤等级鉴定", page: "工伤等级鉴定 tdim_cont", note: "TC02 工伤行(旧 tdim 主网格 tc02Store_form 同款 REQ); 写腿三键=411 子波3(tmAdd/tmMod/tmDel 弹窗承载·tmSave=旧 btn_save「保存」REQ-tdim_cont-tc02Store-Save·tmDel=REQ-tdim_cont-tc02Store_Form-Del·旧 qsSelectAac002 死函数面如实=新增行人员列空)", sort: "aae036",
+      q: "REQ-tdim_cont-tc02Store_new-Query",
+      save: "REQ-tdim_cont-tc02Store-Save", del: "REQ-tdim_cont-tc02Store_Form-Del" },
     { key: "tdiq", label: "工伤信息查询", page: "工伤信息查询 tdiq_cont", note: "TC02 工伤行(旧 tdiq 主网格 tc02Store 同款 REQ)", sort: "aae036",
       q: "REQ-tdiq_cont-tc02Store-Q" },
     { key: "tdis", label: "生育津贴查询", page: "生育津贴查询 tdis_cont", note: "TC04 津贴行(旧 tdis 主网格 tc04Store 同款 REQ; 与 ip 同实体)", sort: "aae036",
@@ -61,7 +62,10 @@
     // 单411 子波2: tl=工伤认定弹窗(旧 tdil_cont.jsp form_1「人员信息」+form_2「工伤认定项目信息」整页承载
     // 改铸·ic 同族; 检索选人区=旧 form_1 qs_aac002 QS configId=tdil_tc90 等义)
     tl: { open: false, busy: false, isNew: false, row: {}, snap: {}, q: "", qBusy: false,
-      qRows: [], qSel: null } });
+      qRows: [], qSel: null },
+    // 单411 子波3: tm=工伤等级鉴定弹窗(旧 tdim_cont.jsp 四组区整页承载改铸·tl 同族; 无检索选人区=
+    // 旧 qs_aac002 死函数面如实——qsSelectAac002 唯 connect 点在注释块 :6-7 内=生产从未可达)
+    tm: { open: false, busy: false, isNew: false, row: {}, snap: {} } });
   TABS.forEach(t => { st.grids[t.key] = { rows: [], allCols: [], show: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null, selAll: [],
     f: t.preset ? { col: t.preset.col, val: t.preset.val === "@curYm" ? curYm() : t.preset.val, mode: "eq" } : { col: "", val: "", mode: "eq" }, // 预置快捷条件(152: hdd/lx dstatus='1'; 299: bt atc931/dag ksny @curYm=旧 resetForm/page_init 预填当前月, 用户可清; 303: tdhaa aae002 费用清单月预填当前月=旧 page_init :7 同款)
     fv: {}, // fields 专用输入面(299): {col: 值} — unit 下拉/month/text
@@ -844,6 +848,86 @@
     }).catch(() => {}); // 取消支静默(:149)
   }
 
+  // ═══ 单411 子波3: tdim 工伤等级鉴定写腿三键(旧 tdim_cont.jsp 四组区整页→网格选行+弹窗编辑承载形变·tl 同族) ═══
+  // 旧结构: TitlePane「工伤认定」(jsp:24)+form_1「人员信息」5 域全 readonly(jsp:29-:78)+form_3「工伤认定信息」
+  // 5 域全 readonly(jsp:81-:135)+form_2「工伤等级鉴定信息」可录四件(atc031/032/033/aae034·jsp:137-:175 零
+  // required meta=校验面恒过)+readonly 经办三件(aae119/aae120/aae136·jsp:176-:195)+三键 btn_add_c「新增」→
+  // resetForm(:50-62)/btn_save「保存」→doSave(:82-134)/jsid_del「删除」→doDel(:136-158)。
+  // 净发现(旧 js 159 行全文亲读): ①qsSelectAac002(:16-48)=死函数——唯 connect 点在注释块 :6-7 内
+  // (dojo.connect(qs_aac002,"onSelect",qsSelectAac002) 注释态·铁律10 负向断言=全文亲读定谳), 人员带出通路
+  // 旧生产从未可达→不搬(R287·新增行人员列空=旧同款); ②doSave dup 检查块 :85-111=整段注释死(与 tdic 活
+  // dup 门/tdil 无 dup=第三态·不搬); ③经办列族=aae119/aae120/aae136(鉴定经办·resetForm :53-57/qsSelect
+  // :76-78/doSave :112-117 三点重写)+doSave 另写 aae111/aae117/aae122=getUserInfo 五件(:112-116)。
+  function tmTpl() { // 旧 resetForm :50-62: reset+addRow 三件(:53-57 等级鉴定经办人 aae119=getUserInfo().aae019/
+    // 经办机构 aae120=getUserInfo().aae020/经办日期 aae136=lemis.util.getCurrentDBTime verbatim)+form_2/3/1 bind(:58-60)
+    const u = api.store.oper || {};
+    return { aae119: u.aae019 || "", aae120: u.aae020 || "", aae136: api.nowLocal() };
+  }
+  function tmAdd() { // 旧 btn_add_c→resetForm(:50-62) 等义; 新=同模板预填+弹窗新增态(无检索选人区=旧
+    // qs_aac002 死函数面如实·新增行人员列空)
+    iwCodeLoad(); // AAC004 性别码译(人员信息区显示面懒装·tl 同形)
+    st.tm.isNew = true; st.tm.row = Object.assign({}, tmTpl()); st.tm.snap = {}; st.tm.open = true;
+  }
+  async function tmMod() { // 旧 qs_1→qsSelect(:65-81) 等义: resetForm(:66)→setCondition atc020=row.atc020(:69)→
+    // REQ-tdim_cont-tc02Store_new-Query(:70)→query→form_1/2/3 bind(:72-74)→经办三件重写(:76-78 载行即写=旧同款)。
+    // 旧 qs_1 configId=tc02(QuickSearchConfig.xml :3019-3026 FROM TC02 WHERE aac002 LIKE or aac003 LIKE·popup
+    // 身份证号/姓名/工伤认定日期三列 verbatim)只列已存行=载行恒命中; 新网格=选行门=新侧防御(同 tlMod)
+    const r = st.grids.tdim.sel;
+    if (!r) { ElMessage.warning("请选择一条数据!"); return; }
+    iwCodeLoad(); // AAC004 性别码译(修改态显示面·同上)
+    st.tm.busy = true;
+    try {
+      const q = await api.iquery("REQ-tdim_cont-tc02Store_new-Query",
+        { store: "tc02Store_form", atc020: r.atc020, page: "1", pageSize: "1" });
+      const row = (q.rows || [])[0];
+      if (!row) { st.tm.busy = false; ElMessage.warning("该工伤等级鉴定信息不存在，请刷新后重试"); return; } // 竞态防御(选行后被删·ic/tl 同族先例)
+      st.tm.isNew = false; st.tm.row = Object.assign({}, row);
+      const u = api.store.oper || {}; // 载行即写经办三件(:76-78 逐列 verbatim·每次载行重写=旧同款)
+      st.tm.row.aae119 = u.aae019 || ""; st.tm.row.aae120 = u.aae020 || ""; st.tm.row.aae136 = api.nowLocal();
+      st.tm.snap = Object.assign({}, st.tm.row);
+      st.tm.open = true;
+    } catch (e) { ElMessage.error(e.message); }
+    st.tm.busy = false;
+  }
+  async function tmSave() { // 旧 doSave(:82-134) 等义: 外门 isModifiedAndValidate([form_2]) :83——旧门恒过
+    // (新增态 resetForm addRow 三件 :53-57/修改态 qsSelect 三件重写 :76-78 预写 form_2 域=isModified 恒真·
+    // :126-129「数据没有修改！」else 支不可达死支不搬 R287)→新=无脏门直存(忠实·对照表申报); dup 检查块
+    // :85-111 注释死不搬; 经办六件重写 aae111/aae117/aae119/aae120/aae122=getUserInfo+aae136=now
+    // (:112-117 逐列 verbatim·每次保存重写)→REQ-tdim_cont-tc02Store-Save(:118)→「保存成功」(:120-125)
+    st.tm.busy = true;
+    try {
+      const u = api.store.oper || {};
+      st.tm.row.aae111 = u.aae011; st.tm.row.aae117 = u.aae017; st.tm.row.aae119 = u.aae019;
+      st.tm.row.aae120 = u.aae020; st.tm.row.aae122 = u.aae022; st.tm.row.aae136 = api.nowLocal(); // 六件 :112-117
+      const payload = Object.assign({}, st.tm.row, { __state: st.tm.isNew ? "new" : "modified" });
+      if (st.tm.isNew) delete payload.atc020; // 新增勿传主键(执行器协议·SEQ_TC02_ATC020 发号=恒行①抬段两库在册)
+      await api.interaction("REQ-tdim_cont-tc02Store-Save",
+        { store: "tc02Store_form", rows: [payload], aae011: api.store.oper.aae011 }); // registry 单 store=显式传(301 恒行)
+      ElMessage.success("保存成功"); // :120-125 verbatim·弹窗不关不刷新=忠实(旧 save 回调仅 alert)
+      if (st.tm.isNew) { st.tm.isNew = false; st.tm.snap = Object.assign({}, st.tm.row); } // 行态 NEWMODIFIED→NORMAL=旧 DataStore 提交态同构
+    } catch (e) { ElMessage.error(e.message); }
+    st.tm.busy = false;
+  }
+  function tmDel() { // 旧 doDel(:136-158) 逐门等义: NEWMODIFIED 门「无可操作数据！」(:138-141 全角·旧=form 行
+    // 新增态拦; 新承载=网格选行门同文案)→confirm「此操作不能回退，是否确认删除该条数据?」title 提示信息
+    // (:153-157 半角问号 verbatim)→deleteRow+REQ-tdim_cont-tc02Store_Form-Del(:144-146)→「删除成功！」(:147
+    // 全角)+resetForm(:148); 取消支静默; 无审批旗标门(TC02 无 atc104 型列·与 tdic 差异如实); 旧物理删=铁律8
+    // 候选改造清单(TC02 无逻辑删列·忠实不顺手改·tdil 同申报)
+    const r = st.grids.tdim.sel;
+    if (!r) { ElMessage.warning("无可操作数据！"); return; }
+    ElementPlus.ElMessageBox.confirm("此操作不能回退，是否确认删除该条数据?", "提示信息", { type: "warning" }).then(async () => {
+      st.tm.busy = true;
+      try {
+        await api.interaction("REQ-tdim_cont-tc02Store_Form-Del",
+          { store: "tc02Store_form", rows: [Object.assign({}, r, { __state: "deleted" })], aae011: api.store.oper.aae011 });
+        ElMessage.success("删除成功！"); // :147 verbatim(全角叹号)
+        st.tm.open = false; // 行已删=弹窗若开即关(resetForm 形态重置等义)
+        load("tdim");
+      } catch (e) { ElMessage.error(e.message); }
+      st.tm.busy = false;
+    }).catch(() => {}); // 取消支静默
+  }
+
   function onMountedAll() {
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
@@ -946,6 +1030,18 @@
             <wb-dsf-tip v-if="t.key === 'tdil'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="删除"
               note="旧 jsid_del「删除」→doDel(tdil_cont.js:134-156): NEWMODIFIED 门「无可操作数据！」(:136-138 全角)→confirm「此操作不能回退，是否确认删除该条数据?」title 提示信息(:151-155 半角问号 verbatim)→deleteRow+REQ-tdil_cont-tc02Store_Form-Del(:142-147)→「删除成功！」(:145)+resetForm(:146); 新承载=网格选行同门链(旧=form 行态门·形变申报); 无审批旗标门(TC02 无 atc104 型列·与 tdic 差异如实); 旧物理删=铁律8 候选改造清单(TC02 无逻辑删列·忠实不顺手改)">
               <el-button size="small" type="danger" :loading="st.tl.busy" @click="tlDel()">删除</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdim'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="新增"
+              note="旧 btn_add_c「新增」→resetForm(tdim_cont.js:50-62): tc02Store_form reset+addRow 三件(等级鉴定经办人 aae119/经办机构 aae120=getUserInfo·经办日期 aae136=lemis.util.getCurrentDBTime·:53-57 verbatim)+form_2/3/1 重 bind(:58-60); 新=同模板预填+弹窗新增态·无检索选人区(旧 form_1 qs_aac002 死函数面如实——qsSelectAac002 唯 connect 点在注释块 :6-7 内·生产从未可达=R287 不搬·新增行人员列空)">
+              <el-button size="small" type="primary" @click="tmAdd()">新增</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdim'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="修改"
+              note="旧面无此键=qs_1 QuickSearch(jsp:26 configId=tc02 查已存工伤认定·QuickSearchConfig.xml :3019-3026 FROM TC02 aac002 LIKE or aac003 LIKE)载行路径承载改铸: qsSelect(tdim_cont.js:65-81) resetForm→setCondition atc020(:69)→REQ-tdim_cont-tc02Store_new-Query(:70)→form_1/2/3 bind(:72-74)→经办三件重写(:76-78); 新=网格选行→atc020 载 TC02 行弹窗编辑(选行门=新侧防御·旧 QS 无空选路径); 旧 btn_save「保存」=保存键移弹窗内(label verbatim jsp:202)">
+              <el-button size="small" type="warning" :loading="st.tm.busy" @click="tmMod()">修改</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'tdim'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="删除"
+              note="旧 jsid_del「删除」→doDel(tdim_cont.js:136-158): NEWMODIFIED 门「无可操作数据！」(:138-141 全角)→confirm「此操作不能回退，是否确认删除该条数据?」title 提示信息(:153-157 半角问号 verbatim)→deleteRow+REQ-tdim_cont-tc02Store_Form-Del(:144-146)→「删除成功！」(:147)+resetForm(:148); 新承载=网格选行同门链(旧=form 行态门·形变申报); 无审批旗标门(TC02 无 atc104 型列·与 tdic 差异如实); 旧物理删=铁律8 候选改造清单(TC02 无逻辑删列·忠实不顺手改)">
+              <el-button size="small" type="danger" :loading="st.tm.busy" @click="tmDel()">删除</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'lx'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="历史开票记录"
               note="旧 btn_ls→tdlx_dialog_view1 弹窗(299 池② I142 P6 补面): doQuery :16-35 非 leader atb99z='2' and aae011=经办人/leader 仅 atb99z='2'; setPageSize(-1)=全量→新分页=形制差异; setOrder aae036 desc; REQ-231acdbd 同号直用; 弹窗 4 键 查询/重置/取消发票申请/关闭; atb99y 旧 like %v% 包含→新前缀=有意差异">
@@ -1403,6 +1499,47 @@
               <el-button size="small" @click="st.tl.open = false">关闭</el-button>
             </div>
           </el-dialog>
+          <!-- ═══ 单411 子波3: 工伤等级鉴定弹窗(旧 tdim_cont.jsp 四组区整页承载改铸; 域 label/desc verbatim
+               jsp :42-:193·布局 formtable→纵向 el-form 承载形变申报; form_1「人员信息」5 域+form_3「工伤认定
+               信息」5 域全 readonly=jsp meta readonly:'true' 逐件 verbatim·仅 form_2「工伤等级鉴定信息」
+               可录四件可编辑+readonly 经办三件) ═══ -->
+          <el-dialog v-if="t.key === 'tdim'" v-model="st.tm.open" title="工伤等级鉴定" width="720px" top="6vh" destroy-on-close>
+            <div class="kv" style="font-weight:600;margin:2px 0 6px">人员信息</div>
+            <el-form label-width="200px" size="small" @submit.prevent>
+              <el-form-item label="公民身份号码(aac002)"><el-input :model-value="st.tm.row.aac002 == null ? '' : String(st.tm.row.aac002)" disabled/></el-form-item>
+              <el-form-item label="姓名(aac003)"><el-input :model-value="st.tm.row.aac003 == null ? '' : String(st.tm.row.aac003)" disabled/></el-form-item>
+              <el-form-item label="性别(aac004)"><el-input :model-value="iwZhCode(st.tm.row.aac004)" disabled/></el-form-item>
+              <el-form-item label="出生日期(aac006)"><el-input :model-value="boV(st.tm.row, 'aac006')" disabled/></el-form-item>
+              <el-form-item label="单位名称(aab004)"><el-input :model-value="boV(st.tm.row, 'aab004')" disabled/></el-form-item>
+            </el-form>
+            <div class="kv" style="font-weight:600;margin:6px 0 6px">工伤认定信息</div>
+            <el-form label-width="200px" size="small" @submit.prevent>
+              <el-form-item label="工伤初发日期(atc021)"><el-input :model-value="boV(st.tm.row, 'atc021')" disabled/></el-form-item>
+              <el-form-item label="工伤认定日期(atc022)"><el-input :model-value="boV(st.tm.row, 'atc022')" disabled/></el-form-item>
+              <el-form-item label="工伤报销日期(atc023)"><el-input :model-value="boV(st.tm.row, 'atc023')" disabled/></el-form-item>
+              <el-form-item label="工伤报销金额(atc024)"><el-input :model-value="st.tm.row.atc024 == null ? '' : String(st.tm.row.atc024)" disabled/></el-form-item>
+              <el-form-item label="认定说明(aae013)"><el-input :model-value="st.tm.row.aae013 == null ? '' : String(st.tm.row.aae013)" disabled/></el-form-item>
+            </el-form>
+            <div class="kv" style="font-weight:600;margin:6px 0 6px">工伤等级鉴定信息</div>
+            <el-form label-width="200px" size="small" @submit.prevent>
+              <el-form-item label="劳动鉴定申报日期(atc031)">
+                <el-date-picker v-model="st.tm.row.atc031" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
+              </el-form-item>
+              <el-form-item label="伤残等级鉴定级别(atc032)"><el-input v-model="st.tm.row.atc032" style="width:200px"/></el-form-item>
+              <el-form-item label="一次性伤残补助金(atc033)"><el-input v-model="st.tm.row.atc033" style="width:200px"/></el-form-item>
+              <el-form-item label="鉴定说明(aae034)"><el-input v-model="st.tm.row.aae034" style="width:360px"/></el-form-item>
+              <el-form-item label="等级鉴定经办人(aae119)"><el-input :model-value="st.tm.row.aae119 == null ? '' : String(st.tm.row.aae119)" disabled/></el-form-item>
+              <el-form-item label="等级鉴定经办机构(aae120)"><el-input :model-value="st.tm.row.aae120 == null ? '' : String(st.tm.row.aae120)" disabled/></el-form-item>
+              <el-form-item label="等级鉴定经办日期(aae136)"><el-input :model-value="api.fmtDT(st.tm.row.aae136)" disabled/></el-form-item>
+            </el-form>
+            <div style="display:flex;gap:8px">
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="工伤等级鉴定弹窗" btn="保存"
+                note="旧 btn_save「保存」→doSave(tdim_cont.js:82-134): 外门 isModifiedAndValidate([form_2]) :83 恒过(新增态 resetForm addRow 三件 :53-57/修改态 qsSelect 三件重写 :76-78 预写 form_2 域=isModified 恒真·:126-129「数据没有修改！」else 支不可达死支不搬 R287)→dup 检查块 :85-111 整段注释死不搬(与 tdic 活 dup 门/tdil 无 dup=第三态如实)→经办六件重写 aae111/aae117/aae119/aae120/aae122=getUserInfo+aae136=getCurrentDBTime(:112-117 verbatim·每次保存重写)→REQ-tdim_cont-tc02Store-Save(:118)→「保存成功」(:120-125 verbatim·弹窗不关不刷新=忠实); 新增支 TC02.atc020=SEQ 发号(SEQ_TC02_ATC020 批始抬段=411 恒行①·seq_offset.sql 在册)">
+                <el-button type="primary" size="small" :loading="st.tm.busy" @click="tmSave">保存</el-button>
+              </wb-dsf-tip>
+              <el-button size="small" @click="st.tm.open = false">关闭</el-button>
+            </div>
+          </el-dialog>
           <!-- lx 历史开票记录弹窗(299 池② I142 P6: 旧 tdlx_dialog_view1 整面·view1.jsp 结构) -->
           <el-dialog v-if="t.key === 'lx'" v-model="lxv.open" title="历史开票记录" width="92%" top="4vh" destroy-on-close>
             <el-form inline size="small" @submit.prevent>
@@ -1818,7 +1955,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, icAdd, icDel, icMod, icPick, icQSearch, icSave, tlAdd, tlDel, tlMod, tlPick, tlQSearch, tlSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, icAdd, icDel, icMod, icPick, icQSearch, icSave, tlAdd, tlDel, tlMod, tlPick, tlQSearch, tlSave, tmAdd, tmDel, tmMod, tmSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
     },
   };
 })();

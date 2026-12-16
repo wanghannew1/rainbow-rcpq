@@ -351,6 +351,9 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // (旧弹窗 js codelist AAA941/AAA943/AAA981 绑定·PG aa10 在册实拍 12/2/7 行
             // 2026-12-10·ui313 run1 逮住=选择下拉恒空·309 批 I147 同族白名单扩面)
             "AAA941", "AAA943", "AAA981",
+            // 单411 子波3 tdgf 查询条件域: 有效标记(旧 tdgf_cont.jsp :68 codelist lemis_codelist_aae100
+            // 绑定·PG aa10 在册实拍 2 行 0=无效/1=有效 2026-12-16·approval.js tdgf 条件族 AAE100 下拉)
+            "AAE100",
             // 单315 I142 P4 开发票申请弹窗: 借发票/到账发票+专票/普票+发票项目 multi 三族
             // (旧 tdlx_dialog.jsp :49/:55/:69 codelist lemis_codelist_atb991/992/993 绑定·
             // PG aa10 在册实拍 2/2/8 行 2026-12-10·query.js lxFp 族)

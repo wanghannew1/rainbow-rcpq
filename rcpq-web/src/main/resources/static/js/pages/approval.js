@@ -19,7 +19,7 @@
           pk: "aaa930", cols: ["aaa930", "aaa931", "aaa932", "aaa933", "aaa934", "aae013"] },
       ] },
     tdgb: { label: "社保参数", page: "td/g/b tdgb_cont", area: "查询列表",
-      note: "AA94 比例/大病额/有效期; 新增修改=开夹具表单(旧端映射 Q), 删除键无独立后端 tip",
+      note: "AA94 比例/大病额/有效期; 新增修改=开夹具表单(旧端映射 Q), 删除键无独立后端 tip; 条件域=411w3(aaa946_1/aaa947_1 至端·__f le)",
       g: { t: "AA94 社保参数", store: "aa94Store", q: "REQ-tdgb_cont-aa94Store-Q", save: "REQ-tdgb_cont-aa94Store-Save",
         pk: "aaa940", cols: ["aaa941", "aaa100", "aaa942", "aaa943", "aaa944", "aaa945", "aaa946", "aaa947"] } },
     tdgc: { label: "报减异动期", page: "td/g/c tdgc_cont", area: "(页首)",
@@ -31,7 +31,7 @@
           pk: "aaa950", fixed: { aaa952: "2" }, cols: ["aaa100", "aaa101", "aaa951", "aaa952"] },
       ] },
     tdgg: { label: "平均工资基数", page: "td/g/g tdgg_cont", area: "结果列表",
-      note: "AA98 类别(社保/省公积金/市公积金/省医保/市医保/省工伤/市工伤); 9 新增键=旧端映射 Q(同夹具表单), 卷 49 实测",
+      note: "AA98 类别(社保/省公积金/市公积金/省医保/市医保/省工伤/市工伤); 9 新增键=旧端映射 Q(同夹具表单), 卷 49 实测; 条件域=411w3(aaa987_1/aaa988_1 至端·aaa981 类别)",
       g: { t: "AA98 基数区间", store: "aa98Store_list", q: "REQ-tdgg_cont-query", save: "REQ-tdgg_cont-update",
         pk: "id", cols: ["aaa981", "aaa982", "aaa983", "aaa984", "aaa985", "aaa986", "aaa987", "aaa988"] } },
     tdgh: { label: "最低工资", page: "td/g/h tdgh_cont", area: "最低工资标准",
@@ -47,7 +47,7 @@
         required: ["aaa993", "aaa994", "aaa995"],
         cols: ["aaa992", "aaa993", "aaa994", "aaa995"] } },
     tdgf: { label: "个人信息更新", page: "td/g/f tdgf_cont", area: "员工个人编号信息列表", readOnly: true,
-      note: "TC90 203 列选关键列只读; 导出列表=已接线(409w3·旧 tdgf_cont.js:25-35 doExport 6 列 CSV); 个人编号导入更新=无后端 tip(导入通道属 import 域)",
+      note: "TC90 203 列选关键列只读; 导出列表=已接线(409w3·旧 tdgf_cont.js:25-35 doExport 6 列 CSV); 个人编号导入更新=无后端 tip(导入通道属 import 域); 条件域=411w3(7 件·aac003 like/aac002 rlike/atb903 等值/aab004 like/aae100 码表/atc90e 从至)",
       g: { t: "TC90 个人编号", store: "tc90Store", q: "REQ-tdgf_cont-tc90Store-Q", pk: "atc900",
         cols: ["atc900", "aac003", "aac002", "atc904", "atc90a", "aae100", "aab004"] } },
     tdgj: { label: "险金户信息", page: "td/g/j tdgj_cont", area: "险金户头信息",
@@ -61,6 +61,35 @@
         required: ["aaa033"],
         cols: ["aaa031", "aaa032", "aaa033"] } },
   };
+  // ═══ 单411 子波3: 12 查询条件域小面(403 批3 缺域 E1 归口非 N 簇·426 候裁②裁定并子波3): tdgb 2/tdgg 3/tdgf 7 ═══
+  // 缺域码=台账 64/66/69 ②段 verbatim; 旧查询条件组 sqlopera 语义→新 QueryExecutor 通道映射:
+  // eq→直参 <col>·like→<col>__like(包含)·rlike→<col>__rlike(前缀)·ge/le→__f{i}c/o/v 组合条件行
+  // (QueryExecutor 直参无范围操作符·query.js 高级条件同通道); 至端 label 旧组内裸「至」→承载合成申报。
+  const CONDQ = {
+    tdgb: ["aaa946_1", "aaa947_1"], // 旧 tdgb_cont.jsp:64-:70(aaa946_1 至 sqlopera '<=')/:84-:90(aaa947_1 至 '<=')
+    tdgg: ["aaa987_1", "aaa988_1", "aaa981"], // 旧 tdgg_cont.jsp:42-:48(aaa987_1 至 '<=')/:58-:64(aaa988_1 至 '<=')/:69-:71(aaa981 类别 codelist)
+    tdgf: ["aac003", "aac002", "atb903", "aab004", "aae100", "atc90e", "atc90e_1"], // 旧 tdgf_cont.jsp:40-:86 七件
+  };
+  const COND_ZH = { "aaa946_1": "有效开始时间至", "aaa947_1": "有效时间止至", "aaa987_1": "生效时间始至",
+    "aaa988_1": "生效时间止至", aaa981: "类别", aac003: "姓名", aac002: "公民身份号码", atb903: "协议编号",
+    aab004: "结算单元名称", aae100: "有效标记", atc90e: "员工登记日期从", "atc90e_1": "员工登记日期至" }; // 旧 jsp desc verbatim(至端=旧组内裸「至」·承载合成 label 申报)
+  function condZh(c) { return COND_ZH[c] || c; }
+  function condQ(k, cfg) {
+    const q = cfg.q || {}; const p = {}; let fi = 0;
+    const putF = (c, o, v) => { if (v != null && v !== "") { p["__f" + fi + "c"] = c; p["__f" + fi + "o"] = o; p["__f" + fi + "v"] = v; fi++; } };
+    if (k === "tdgb") { putF("aaa946", "le", q["aaa946_1"]); putF("aaa947", "le", q["aaa947_1"]); }
+    if (k === "tdgg") { putF("aaa987", "le", q["aaa987_1"]); putF("aaa988", "le", q["aaa988_1"]); if (q.aaa981) p.aaa981 = q.aaa981; }
+    if (k === "tdgf") {
+      if (q.aac003) p.aac003__like = q.aac003; // 旧 sqlopera 'like'=包含(旧 DataStore.js:178 形·单301 T1.1 同名直参)
+      if (q.aac002) p.aac002__rlike = q.aac002; // 旧 sqlopera 'rlike'=前缀(:174 形·单301 直参)
+      if (q.atb903) p.atb903 = q.atb903; // 旧无 sqlopera=等值
+      if (q.aab004) p.aab004__like = q.aab004;
+      if (q.aae100) p.aae100 = q.aae100; // codelist 选择=等值
+      putF("atc90e", "ge", q.atc90e); // 旧 sqlopera '>='
+      putF("atc90e", "le", q["atc90e_1"]); // 旧 sqlopera '<+'(值+1日含当日·旧 jsp :82 实锚)→atc90e 列型 date 无时刻=le 直等(恒行: 列型 information_schema 先查·2026-12-16 实拍 date)
+    }
+    return p;
+  }
   const st = reactive({
     tab: "tdga",
     grids: {}, // key -> {rows, busy, sel, form, isNew}
@@ -95,13 +124,14 @@
     gcd: { open: false, flag: "", aaa950: null, seg: "1", form: {}, regions: [], kw: "", busy: false },
     ggd: { open: false, id: null, aaa981: "", title: "", form: {}, req: {}, busy: false },
     ghd: { open: false, form: {}, busy: false },
-    cds: { AAA941: [], AAA943: [], AAA981: [] }, // 码表(tdgb 参数项目/可否补结·tdgg 类别·tdla 先例同法)
+    cds: { AAA941: [], AAA943: [], AAA981: [], AAE100: [] }, // 码表(tdgb 参数项目/可否补结·tdgg 类别·tdgf 有效标记=单411w3·tdla 先例同法)
   });
   // 桥单 155/T6: dual 页每网格实例独立 state(旧 tdga_cont.js page_init :30-41 双 store 双
   // query + doSave1/doSave2 :62-92 各自保存——原 dual[0] 硬编码致 AA93 永不载入)
   Object.keys(GRIDS).forEach(k => {
     st.grids[k] = (GRIDS[k].dual || [GRIDS[k].g]).map(() =>
-      ({ rows: [], allCols: [], busy: false, sel: null, form: {}, isNew: false, page: 1, total: 0 }));
+      ({ rows: [], allCols: [], busy: false, sel: null, form: {}, isNew: false, page: 1, total: 0,
+        q: CONDQ[k] ? Object.fromEntries(CONDQ[k].map(c => [c, ""])) : null })); // 单411w3 12 查询条件域
   });
   function iquery(code, params) { return api.iquery(code, params); }
 
@@ -137,7 +167,7 @@
       cfg.busy = true;
       if (page != null) cfg.page = page;
       if (size || !cfg.pageSize) cfg.pageSize = size || 10;
-      try { const r = await iquery(g.q, Object.assign({ store: g.store, page: String(cfg.page), pageSize: String(cfg.pageSize) }, g.fixed || {}));
+      try { const r = await iquery(g.q, Object.assign({ store: g.store, page: String(cfg.page), pageSize: String(cfg.pageSize) }, g.fixed || {}, condQ(k, cfg))); // 单411w3: 查询条件域随查(condQ 直参 eq/like/rlike+__f 范围行·空值不参)
         cfg.rows = r.rows || []; cfg.total = r.totalCount || 0;
         // 单409w3: 导出全列池=店元数据物理列序(响应 cols=白名单权威·后端注释「旧 store 全列口径」),
         // 行键兜底。响应行键可含店元数据外物理列(AA93+aaa935/AA99+aaa998·999 实锚), 白名单拒→标题整落
@@ -456,6 +486,23 @@
           <div class="kv">{{ cfg.note }}</div>
           <div v-for="p in gridPane(k)" :key="p.idx" style="margin-bottom:14px">
             <h4>{{ p.g.t }}</h4>
+            <!-- 单411 子波3: 12 查询条件域(tdgb 2/tdgg 3/tdgf 7·旧查询条件组承载·查询键随查 condQ) -->
+            <el-form v-if="CONDQ[k] && p.idx === 0" inline size="small" style="margin:2px 0" @submit.prevent>
+              <el-form-item v-for="cd in CONDQ[k]" :key="cd" :label="condZh(cd)">
+                <el-date-picker v-if="cd === 'aaa946_1' || cd === 'aaa947_1' || cd === 'aaa987_1' || cd === 'aaa988_1'"
+                  v-model="st.grids[k][p.idx].q[cd]" type="month" value-format="YYYYMM" format="YYYYMM"
+                  placeholder="yyyyMM" style="width:130px"/>
+                <el-date-picker v-else-if="cd === 'atc90e' || cd === 'atc90e_1'"
+                  v-model="st.grids[k][p.idx].q[cd]" type="date" value-format="YYYY-MM-DD" style="width:140px"/>
+                <el-select v-else-if="cd === 'aaa981'" v-model="st.grids[k][p.idx].q[cd]" clearable style="width:180px">
+                  <el-option v-for="o in opts('AAA981')" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+                </el-select>
+                <el-select v-else-if="cd === 'aae100'" v-model="st.grids[k][p.idx].q[cd]" clearable style="width:110px">
+                  <el-option v-for="o in opts('AAE100')" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+                </el-select>
+                <el-input v-else v-model="st.grids[k][p.idx].q[cd]" style="width:150px" @keyup.enter="loadG(k, null, null, p.idx)"/>
+              </el-form-item>
+            </el-form>
             <el-table :data="st.grids[k][p.idx].rows" size="small" border :height="tH(340)" highlight-current-row
                       @current-change="r=>pickG(k, r, p.gi, p.idx)">
               <!-- 单397: 仿旧列序=colOrder(冻结旧列序∩GRIDS 可用)·表头 qcolZh 旧列名 verbatim -->
@@ -667,7 +714,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api };
+      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, CONDQ, condZh, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api };
     },
   };
 })();
