@@ -549,9 +549,13 @@
               note="旧树右键菜单新增(doNew)→平铺面选行作父; aab00a=单位编号自动生成(照旧形 max+1); 保存调 PRC_单位树维护生成45位树id">
               <el-button type="primary" @click="newAz">新增单位信息</el-button>
             </wb-dsf-tip>
+            <!-- 单435(2026-12-16 用户直令「暂时不用，把保存按键改成灰色不可点击」)保存键禁灰:
+                 H12 修复前停用(AzCases rebuildUnitChildIndex 根语义与旧 PRC_CREATE_CHILD 相反→
+                 AB01_CHILD 桶陈旧面·debug bugs/H12.md+432 排期表 §四-6·azaaOn 复活后保存腿转活)
+                 查询/树浏览/展开加载/联系人全保留不动; 可逆=恢复 :disabled="!st.az.sel" 即回 413 交付形 -->
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="保存"
-              note="REQ-azaa_cont-ab01Store-Update→azaaService.update→saveUnitTree(调 PRC_CREATE_CHILD 族)">
-              <el-button type="success" :disabled="!st.az.sel" @click="saveAz">保存</el-button>
+              note="REQ-azaa_cont-ab01Store-Update→azaaService.update→saveUnitTree(调 PRC_CREATE_CHILD 族); 单435(2026-12-16 用户直令「暂时不用」)禁灰: H12 修复前停用(桶陈旧面·432 排期表 §四-6)·查询/浏览/联系人全保留·可逆">
+              <el-button type="success" disabled @click="saveAz">保存</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="联系人"
               note="弹窗: ab07Store 查询+doSave(saveContact)">

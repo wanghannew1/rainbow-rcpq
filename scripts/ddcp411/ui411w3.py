@@ -24,7 +24,15 @@ aae136(resetForm :53-57/qsSelect :76-78/doSave :112-117 三点重写)+doSave 另
 TC02 列型(恒行: 落库日期断言先查 information_schema·2026-12-16 实拍): atc031/aae136=timestamp
 (substring 10 位·323 课族)·atc032=varchar(3) 等级码域(distinct {10,NULL})·aae034=varchar(300)·
 atc033=numeric·aac002/aab004/aac003=varchar。
-audit Δ == interaction POST 数(=4·321 课机械互恰); proc POST=0; seq_tc02_atc020 全程净 delta=+1。
+audit Δ == interaction POST 数(321 课机械互恰); proc POST=0。
+[单435 修订(2026-12-16·用户直令 tdim 新增键禁灰·修订单435 §二.2)]: 工具栏新增键 disabled
+(H12 无关·依据=430 净发现: 新增腿旧侧即坏面 atc900 NOT NULL×死函数双死互洽→旧新增保存必败·
+用户裁暂时不修复→遮蔽防误触; 修改/删除两键不动)。探针随产品态勘正: B 新增态 12 断+F 忠实
+报错腿 7+G 无编辑再存 2=整段退出断言面(入口禁灰不可达·忠实报错腿随停用挂账=单435 §二.4
+「重建挂账」), 替代=N 禁灰面断言 4(N1 disabled+注记在/N2 点击不可点零弹窗零 POST/N3 tip
+注记单435 锚/N4 修改删除两键不动); POST 预期 4→2(修改+删除·零败腿), SEQ 净 delta +2→0,
+audit Δ==POST==2, S5 由「恰预期 2 报错」翻「零 4xx/5xx」。修订史: 20261216-435=本修订;
+20261216-430=初版 64 断言(F 忠实报错腿 6+G 2 双端全绿在档 work/ddcp411/)。
 跑法: cd /home/ubuntu/github/rainbow-rcpq && timeout 600 python3 -u scripts/ddcp411/ui411w3.py [BASE] [RUN] [PGMODE] 2>&1 | tee work/ddcp411/ui411w3_<local|70>_runN.log
   BASE 默认 http://localhost:8080 ; .70 实弹: http://172.16.0.70:18080
   PGMODE local | ssh70 (405 课: ssh 单 argv+shlex.quote)。(403 课: 护栏仅 timeout+tee+PIPESTATUS)"""
@@ -189,7 +197,7 @@ def grid_filter(pg, pane, col, val):
 def uurl(u):
     return urllib.parse.unquote(u)
 
-posts_all = []   # POST /interaction/* (预期恰 4=新增+无编辑再存+修改+删除)
+posts_all = []   # POST /interaction/* (单435 后预期恰 2=修改+删除·新增腿禁灰退出)
 proc_posts = []  # POST /proc/* (预期 0)
 errs, badresp = [], []
 
@@ -230,84 +238,26 @@ try:
         pane.get_by_role("button", name="修改", exact=True).click()
         chk("D1 修改空选门「请选择一条数据!」", wait_msg(pg, "请选择一条数据!"), "toast 未现")
 
-        # ═══ B: tmAdd 新增态(17 域+经办三件默认+无检索区=死函数面) ═══
-        pane.get_by_role("button", name="新增", exact=True).click()
-        ok_b = dlg_open(pg)
-        chk("B1 新增弹窗「工伤等级鉴定」开", ok_b and dlg(pg).locator(".el-dialog__title", has_text="工伤等级鉴定").count() >= 1)
-        if ok_b:
-            d = dlg(pg)
-            chk("B2 新增态无检索选人区(旧 qs_aac002 死函数面如实·R287)",
-                d.locator("input[placeholder='输入身份证号或姓名查询']").count() == 0)
-            # 人员信息 5 域 label 逐字(jsp :42-:71 desc verbatim·全 readonly)
-            for lab in ("公民身份号码(aac002)", "姓名(aac003)", "性别(aac004)", "出生日期(aac006)", "单位名称(aab004)"):
-                chk(f"B3 人员信息域 {lab}", d.locator(".el-form-item", has_text=lab).count() >= 1)
-            # 工伤认定信息 5 域 label 逐字(jsp :94-:129 desc verbatim·全 readonly)
-            for lab in ("工伤初发日期(atc021)", "工伤认定日期(atc022)", "工伤报销日期(atc023)",
-                        "工伤报销金额(atc024)", "认定说明(aae013)"):
-                chk(f"B4 认定信息域 {lab}", d.locator(".el-form-item", has_text=lab).count() >= 1)
-            # 工伤等级鉴定信息 可录四件 label 逐字(jsp :150-:173)
-            for lab in ("劳动鉴定申报日期(atc031)", "伤残等级鉴定级别(atc032)", "一次性伤残补助金(atc033)", "鉴定说明(aae034)"):
-                chk(f"B5 鉴定可录域 {lab}", d.locator(".el-form-item", has_text=lab).count() >= 1)
-            # 经办三件 label 逐字(jsp :178-:193)
-            for lab in ("等级鉴定经办人(aae119)", "等级鉴定经办机构(aae120)", "等级鉴定经办日期(aae136)"):
-                chk(f"B6 鉴定经办域 {lab}", d.locator(".el-form-item", has_text=lab).count() >= 1)
-            chk("B7 经办三件默认非空(resetForm :53-57 addRow 三件 verbatim)",
-                fval(d, "等级鉴定经办人(aae119)") != "" and fval(d, "等级鉴定经办机构(aae120)") != ""
-                and fval(d, "等级鉴定经办日期(aae136)") != "",
-                f"119={fval(d, '等级鉴定经办人(aae119)')!r} 120={fval(d, '等级鉴定经办机构(aae120)')!r} 136={fval(d, '等级鉴定经办日期(aae136)')!r}")
-            chk("B8 经办三件 readonly(disabled·jsp meta readonly:'true' verbatim)",
-                d.locator(".el-form-item", has_text="等级鉴定经办人(aae119)").first.locator("input").first.is_disabled()
-                and d.locator(".el-form-item", has_text="等级鉴定经办机构(aae120)").first.locator("input").first.is_disabled()
-                and d.locator(".el-form-item", has_text="等级鉴定经办日期(aae136)").first.locator("input").first.is_disabled())
-            chk("B9 可录四件 editable(atc031 date-editor+atc032/033/aae034 非 disabled)",
-                d.locator(".el-form-item", has_text="劳动鉴定申报日期(atc031)").first.locator(".el-date-editor").count() == 1
-                and not d.locator(".el-form-item", has_text="伤残等级鉴定级别(atc032)").first.locator("input").first.is_disabled()
-                and not d.locator(".el-form-item", has_text="一次性伤残补助金(atc033)").first.locator("input").first.is_disabled()
-                and not d.locator(".el-form-item", has_text="鉴定说明(aae034)").first.locator("input").first.is_disabled())
-            chk("B10 认定区全 readonly(atc021/atc024 disabled·旧 form_3 meta readonly verbatim·与 tdil 可录差异如实)",
-                d.locator(".el-form-item", has_text="工伤初发日期(atc021)").first.locator("input").first.is_disabled()
-                and d.locator(".el-form-item", has_text="工伤报销金额(atc024)").first.locator("input").first.is_disabled())
-            chk("B11 新增态人员区空(aac002=''=无带出通路·死函数面如实)",
-                fval(d, "公民身份号码(aac002)") == "", f"got={fval(d, '公民身份号码(aac002)')!r}")
-            chk("B12 保存键 label=保存(旧 btn_save verbatim·jsp:202)",
-                d.get_by_role("button", name="保存", exact=True).count() == 1)
-
-        # ═══ F: 新增腿正腿(鉴定四件提交·SEQ 发号显式预期值+落库抽查·经办六件 :112-117) ═══
-        fill_date(pg, d, "劳动鉴定申报日期(atc031)", "2026-09-01")
-        d.locator(".el-form-item", has_text="伤残等级鉴定级别(atc032)").first.locator("input").first.fill(LV)
-        d.locator(".el-form-item", has_text="一次性伤残补助金(atc033)").first.locator("input").first.fill("777.66")
-        d.locator(".el-form-item", has_text="鉴定说明(aae034)").first.locator("input").first.fill(NOTE1)
-        chk("F0 可录四件回读", fval(d, "劳动鉴定申报日期(atc031)") == "2026-09-01"
-            and fval(d, "伤残等级鉴定级别(atc032)") == LV and fval(d, "一次性伤残补助金(atc033)") == "777.66",
-            f"031={fval(d, '劳动鉴定申报日期(atc031)')!r} 032={fval(d, '伤残等级鉴定级别(atc032)')!r} 033={fval(d, '一次性伤残补助金(atc033)')!r}")
-        s_pre = seq2()
-        t0 = toast_snap(pg)
-        capr = {}  # 错误响应形制捕获(status)
-        with pg.expect_response(lambda r: (capr.__setitem__("st", r.status),
-                                           r.request.method == "POST" and REQ_S in r.url)[1], timeout=15000):
-            d.get_by_role("button", name="保存", exact=True).click()
-        chk("F1 新增忠实报错 toast(atc900 NOT NULL×死函数双死互洽·gateway「数据库约束冲突」透出=旧侧必败面镜像)",
-            wait_msg(pg, "数据库约束冲突", t0), f"toast 现场={toast_snap(pg)}")
-        s_post = seq2()
-        cap1 = sql(f"SELECT atc020 FROM tc02 WHERE aae034='{NOTE1}'")
-        chk("F2 SEQ 发号 delta=+1(nextval 非事务性=约束校验前发号·281 课·恒行7 断言化)", s_pre is not None and s_post == s_pre + 1,
-            f"pre={s_pre} post={s_post}")
-        chk("F3 落库无行(F 行不存在=忠实报错面·夹具行除外)", cap1 == "", f"cap={cap1}")
-        chk("F4 错误响应形制 HTTP 400(gateway 127 错误面)", capr.get("st") == 400, f"status={capr.get('st')}")
-        chk("F5 弹窗不关(旧 save 回调仅 alert·忠实)", dlg_open(pg, 3000))
-        chk("F6 恰 1 POST", len(posts_all) == 1, f"posts={posts_all}")
-
-        # ═══ G: 无编辑再点保存=仍 POST 报错(旧外门 isModifiedAndValidate([form_2]) 恒过忠实: 新增态 addRow 三件
-        # :53-57 预写 form_2 域→isModified 恒真·:126-129「数据没有修改！」else 支不可达死支不搬 R287·对照表申报行;
-        # F 败→isNew 未翻→仍 new 态再 INSERT=再耗一号·报错面同 F) ═══
-        wait_quiet(pg)
-        t1 = toast_snap(pg)
-        with pg.expect_response(lambda r: r.request.method == "POST" and REQ_S in r.url, timeout=15000):
-            d.get_by_role("button", name="保存", exact=True).click()
-        chk("G1 无编辑再存仍 POST 报错(POST 恒发=旧外门恒过忠实·报错面)", wait_msg(pg, "数据库约束冲突", t1), f"toast 现场={toast_snap(pg)}")
-        chk("G2 恰 2 POST", len(posts_all) == 2, f"posts={posts_all}")
-        d.get_by_role("button", name="关闭", exact=True).click()
-        pg.wait_for_timeout(400)
+        # ═══ N: 新增键禁灰面(单435·2026-12-16 用户直令「暂时不修复」遮蔽: disabled+不可点+注记在;
+        #     原 B 新增态 12 断+F 忠实报错腿 7+G 再存 2 随入口禁灰整段退出断言面·忠实报错腿挂账候重建=单435 §二.4) ═══
+        btn_add = pane.get_by_role("button", name="新增", exact=True)
+        chk("N1 新增键 disabled(置灰形·430 净发现旧侧即坏面·用户裁暂时不修复)", btn_add.count() == 1 and btn_add.is_disabled())
+        p0 = len(posts_all)
+        btn_add.click(force=True)  # 432 课: EP disabled 控件原生吞 click 事件→force 落点亦零触发(不可点面)
+        pg.wait_for_timeout(1200)
+        chk("N2 点击不可点: 零弹窗零 POST(force 落点被 disabled 控件原生吞)",
+            pg.locator(".el-dialog:visible").count() == 0 and len(posts_all) == p0,
+            f"dlg={pg.locator('.el-dialog:visible').count()} posts={posts_all[p0:]}")
+        btn_add.hover()  # 注记断言=305 形制: WbDsfTip=el-tooltip 无痕渲染(wb-dsf-tip/el-tooltip 双标签均不留 DOM·435 实拍父链 button<span<form)→悬停实 button 断 .el-popper 文本
+        pg.wait_for_timeout(700)
+        tip_txt = " ".join(pg.locator(".el-popper:visible").all_inner_texts())
+        chk("N3 注记在(悬浮 tip 含单435+禁灰缘由·305 popper 形制)",
+            "单435" in tip_txt and "禁灰" in tip_txt, f"tip={tip_txt[:200]!r}")
+        pg.mouse.move(10, 400)  # away 关 tip(331 课: popper 挡后续点击)
+        pg.wait_for_timeout(300)
+        chk("N4 修改/删除两键不动(单435 边界: 操作既有行=活腿)",
+            not pane.get_by_role("button", name="修改", exact=True).is_disabled()
+            and not pane.get_by_role("button", name="删除", exact=True).is_disabled())
 
         # ═══ H: tmMod 修改腿(qsSelect :65-81 等义: 选行→atc020 载行+载行即写经办三件 :76-78·夹具行承载) ═══
         cap1 = FIXK  # H/K 腿承载=夹具行
@@ -345,7 +295,7 @@ try:
         chk("H9 落库 aae136 重写=今日(substring 10 位·timestamp 列型·:112-117 每次保存重写)",
             sql(f"SELECT substring(aae136::text,1,10) FROM tc02 WHERE atc020={cap1}") == sql("SELECT CURRENT_DATE::text"),
             sql(f"SELECT substring(aae136::text,1,10) FROM tc02 WHERE atc020={cap1}"))
-        chk("H10 恰 3 POST(新增+再存+修改)", len(posts_all) == 3, f"posts={posts_all}")
+        chk("H10 恰 1 POST(修改保存·单435 后新增腿退出=首 POST)", len(posts_all) == 1, f"posts={posts_all}")
         d.get_by_role("button", name="关闭", exact=True).click()
         pg.wait_for_timeout(400)
 
@@ -357,7 +307,7 @@ try:
             chk("J2 confirm title=提示信息(:157 verbatim)", box_title(pg) == "提示信息", box_title(pg))
             box_click(pg, "取消")
             pg.wait_for_timeout(1000)
-            chk("J3 取消支静默: 零 POST+行仍在", len(posts_all) == 3 and resid() == "1")
+            chk("J3 取消支静默: 零新 POST+行仍在", len(posts_all) == 1 and resid() == "1")
 
         # ═══ K: tmDel confirm 正腿(物理删=铁律8 候选改造·触发响应的点击在 expect_response 内) ═══
         pane.get_by_role("button", name="删除", exact=True).click()
@@ -369,26 +319,25 @@ try:
         chk("K2 落库物理删(TC02 无逻辑删列=改造清单候选·如实申报)", resid() == "0")
         chk("K3 删后 load 重载网格过滤域空(行已删)", poll(pg, lambda: pane.locator("tbody tr").count() == 0),
             f"rows={pane.locator('tbody tr').count()}")
-        chk("K4 恰 4 POST(新增+再存+修改+删除)", len(posts_all) == 4, f"posts={posts_all}")
+        chk("K4 恰 2 POST(修改+删除·单435 后)", len(posts_all) == 2, f"posts={posts_all}")
 
         # ═══ M: tmDel 空选门(load 重载清选行→NEWMODIFIED 门文案承载·旧 :138-141 全角 verbatim) ═══
         pane.get_by_role("button", name="删除", exact=True).click()
         chk("M1 删除空选门「无可操作数据！」(旧 NEWMODIFIED 门文案承载)", wait_msg(pg, "无可操作数据！"), "toast 未现")
-        chk("M2 零新 POST(门拦)", len(posts_all) == 4, f"posts={posts_all}")
+        chk("M2 零新 POST(门拦)", len(posts_all) == 2, f"posts={posts_all}")
 
-    # ═══ S9: 清场+发号器/audit delta 断言化 ═══
+    # ═══ S9: 清场+发号器/audit delta 断言化(单435 后: 零新增腿→零 SEQ 耗号·零败腿) ═══
     clean = unfix(caps)
     s_end = seq2()
     audit_post = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
-    chk("S1 seq_tc02_atc020 净 delta=+2(F/G 两新增腿各耗一号·nextval 非事务性·更新/删不耗)",
-        seq_pre is not None and s_end == seq_pre + 2, f"pre={seq_pre} end={s_end}")
-    chk("S2 audit Δ==interaction POST 数(321 课机械互恰·含败腿)", audit_post - audit_pre == len(posts_all) == 4,
+    chk("S1 seq_tc02_atc020 净 delta=0(单435 后新增键禁灰=零新增腿耗号·更新/删不耗)",
+        seq_pre is not None and s_end == seq_pre, f"pre={seq_pre} end={s_end}")
+    chk("S2 audit Δ==interaction POST 数(321 课机械互恰·修改+删除)", audit_post - audit_pre == len(posts_all) == 2,
         f"audit Δ={audit_post - audit_pre} posts={len(posts_all)}")
-    chk("S3 POST 集=恰 4 且全 interaction", len(posts_all) == 4 and len(proc_posts) == 0,
+    chk("S3 POST 集=恰 2 且全 interaction", len(posts_all) == 2 and len(proc_posts) == 0,
         f"posts={posts_all} proc={proc_posts}")
     chk("S4 零崩词", not errs, "; ".join(errs[:3]))
-    chk("S5 4xx/5xx=恰预期内 F/G 两报错腿(余零)",
-        len(badresp) == 2 and all("REQ-tdim_cont-tc02Store-Save" in u for u in badresp), "; ".join(badresp[:3]))
+    chk("S5 零 4xx/5xx(单435 后零败腿: 原 F/G 忠实报错面随入口禁灰退出)", not badresp, "; ".join(badresp[:3]))
 except Exception as e:
     import traceback
     traceback.print_exc()

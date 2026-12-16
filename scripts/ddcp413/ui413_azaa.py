@@ -12,6 +12,7 @@
 断言面(纯读形: 零 POST 零 SQL 零夹具=319 S0 合法形制):
   A. 仿旧模式 azaa 叶复活态: 可见+非置灰+角标「已复活可点」+悬停 tip
   B. 叶点击落点: URL tab=unitfile&sub=azaa+活动 pane-azaa+loadAz GET 通道+网格数据面 rows>0
+     +B7/B8 保存键禁灰面(单435 2026-12-16 用户直令·H12 修复前停用·435 修订史)
   C. 深链接双路: ?tab=unitfile&sub=azaa 直落·?tab=approval&sub=azaa remap 保 sub 透传直落
   D. 简洁模式零变化: 26 项无 azaa 叶(仿旧独有)+置灰 27 账(25+2·azaa 移出)
   E. 挂载惰性: unitfile 默认载 azab·azaa 仅点击/深链才 loadAz(挂载窗口零 azaa GET)
@@ -117,6 +118,17 @@ with sync_playwright() as pw:
     chk("B5 azaa 网格数据面 rows>0(ab01 主档正面断言·389 课形)", rows > 0, f"rows={rows}")
     toast_cls = [t.strip() for t in pg.locator(".el-message--error").all_inner_texts()]
     chk("B6 点击腿零缺陷 toast", not toast_cls, "; ".join(toast_cls[:4]))
+    # B7/B8 单435(2026-12-16 用户直令「暂时不用，把保存按键改成灰色不可点击」): 保存键禁灰面断言
+    # (H12 修复前停用·AzCases rebuildUnitChildIndex 根语义相反→AB01_CHILD 桶陈旧·432 排期表 §四-6)
+    az_save = pg.locator("#pane-azaa button", has_text="保存").first  # DOM 计数用 locator(432 get_by_role hidden 课·活 pane 内)
+    chk("B7 azaa 保存键禁灰(单435 用户直令·H12 修复前停用)", az_save.count() >= 1 and az_save.is_disabled(),
+        f"count={az_save.count()} disabled={az_save.is_disabled() if az_save.count() else 'N/A'}")
+    az_save.hover()  # 注记断言=305 形制: WbDsfTip=el-tooltip 无痕渲染(标签不留 DOM)→悬停断 .el-popper 文本
+    pg.wait_for_timeout(700)
+    az_tip = " ".join(pg.locator(".el-popper:visible").all_inner_texts())
+    chk("B8 保存键注记在(悬浮 tip 含单435+禁灰缘由·305 popper 形制)", "单435" in az_tip and "禁灰" in az_tip, f"tip={az_tip[:200]!r}")
+    pg.mouse.move(10, 400)  # away 关 tip(331 课)
+    pg.wait_for_timeout(300)
     assert_clean("B azaa 复活链", e0, r0)
 
     # ══ E. 挂载惰性: 全程至今零 POST(纯读)+azaa 惰性 only-after-click ══

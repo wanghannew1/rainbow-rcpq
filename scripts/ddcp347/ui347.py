@@ -110,11 +110,11 @@ with sync_playwright() as p:
         .map(b => b.textContent.trim() + ':' + b.disabled)""")
     check("U2-entries-present-revived",
           n2re == 4 and not posts_u2
-          and "保存:true" in dis_st and "联系人:true" in dis_st   # 未选行=置灰门(旧活件门族忠实)
+          and "保存:true" in dis_st and "联系人:true" in dis_st   # 保存恒灰=单435(2026-12-16 用户直令·H12 修复前停用); 联系人未选行灰=旧活件门族
           and "新增单位信息:false" in dis_st and "附件管理:true" in dis_st,  # 新增可点·附件恒灰(未接线如实)
           f"四维护键 DOM 计数合计={n2re}(预期 4=复活后 pane 渲染键在 DOM·本探针纯读不点击"
-          f"=写腿实弹归 probe347 API 层)·置灰门形态={dis_st}(保存/联系人未选行灰=旧门·"
-          f"新增活·附件恒灰=未接线)·窗口期 POST={posts_u2}(预期 0)")
+          f"=写腿实弹归 probe347 API 层)·置灰门形态={dis_st}(保存恒灰=单435 禁灰·"
+          f"联系人未选行灰=旧门·新增活·附件恒灰=未接线)·窗口期 POST={posts_u2}(预期 0)")
 
     # ══ U3 数据面通道活维持申报(registry 在册=probe347 API 层实弹维持) ══
     reg = urllib.request.urlopen(f"{BASE}/interaction/registry", timeout=30).read()

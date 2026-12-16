@@ -1031,9 +1031,14 @@
               note="旧 jsid_del「删除」→doDel(tdil_cont.js:134-156): NEWMODIFIED 门「无可操作数据！」(:136-138 全角)→confirm「此操作不能回退，是否确认删除该条数据?」title 提示信息(:151-155 半角问号 verbatim)→deleteRow+REQ-tdil_cont-tc02Store_Form-Del(:142-147)→「删除成功！」(:145)+resetForm(:146); 新承载=网格选行同门链(旧=form 行态门·形变申报); 无审批旗标门(TC02 无 atc104 型列·与 tdic 差异如实); 旧物理删=铁律8 候选改造清单(TC02 无逻辑删列·忠实不顺手改)">
               <el-button size="small" type="danger" :loading="st.tl.busy" @click="tlDel()">删除</el-button>
             </wb-dsf-tip>
+            <!-- 单435(2026-12-16 用户直令「新增按钮暂时设成灰色不可点击，暂时不修复」)新增键禁灰:
+                 新增腿旧侧即坏面(430 净发现: tdim_cont.jsp 全文无 atc900/aac001 表单域+唯一写入者=死函数
+                 +备份库 TC02.ATC900 nullable=N→旧新增保存 ORA-01400 必败; 新侧 430 交付=忠实镜像同败)
+                 用户裁暂时不修复→遮蔽防误触; 修改/删除两键不动(操作既有行=活腿)·弹窗入口经修改键照常;
+                 可逆=删除本 disabled 属性即回 430 交付形 -->
             <wb-dsf-tip v-if="t.key === 'tdim'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="新增"
-              note="旧 btn_add_c「新增」→resetForm(tdim_cont.js:50-62): tc02Store_form reset+addRow 三件(等级鉴定经办人 aae119/经办机构 aae120=getUserInfo·经办日期 aae136=lemis.util.getCurrentDBTime·:53-57 verbatim)+form_2/3/1 重 bind(:58-60); 新=同模板预填+弹窗新增态·无检索选人区(旧 form_1 qs_aac002 死函数面如实——qsSelectAac002 唯 connect 点在注释块 :6-7 内·生产从未可达=R287 不搬·新增行人员列空)">
-              <el-button size="small" type="primary" @click="tmAdd()">新增</el-button>
+              note="旧 btn_add_c「新增」→resetForm(tdim_cont.js:50-62): tc02Store_form reset+addRow 三件(等级鉴定经办人 aae119/经办机构 aae120=getUserInfo·经办日期 aae136=lemis.util.getCurrentDBTime·:53-57 verbatim)+form_2/3/1 重 bind(:58-60); 新=同模板预填+弹窗新增态·无检索选人区(旧 form_1 qs_aac002 死函数面如实——qsSelectAac002 唯 connect 点在注释块 :6-7 内·生产从未可达=R287 不搬·新增行人员列空); 单435(2026-12-16 用户直令)禁灰: 新增腿旧侧即坏面(430 净发现·atc900 NOT NULL×死函数双死互洽→旧新增保存必败)·暂时不修复遮蔽防误触·修改/删除不动·可逆">
+              <el-button size="small" type="primary" disabled @click="tmAdd()">新增</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'tdim'" menu="人才派遣管理(查询与事项)" :page="t.page" area="工具栏" btn="修改"
               note="旧面无此键=qs_1 QuickSearch(jsp:26 configId=tc02 查已存工伤认定·QuickSearchConfig.xml :3019-3026 FROM TC02 aac002 LIKE or aac003 LIKE)载行路径承载改铸: qsSelect(tdim_cont.js:65-81) resetForm→setCondition atc020(:69)→REQ-tdim_cont-tc02Store_new-Query(:70)→form_1/2/3 bind(:72-74)→经办三件重写(:76-78); 新=网格选行→atc020 载 TC02 行弹窗编辑(选行门=新侧防御·旧 QS 无空选路径); 旧 btn_save「保存」=保存键移弹窗内(label verbatim jsp:202)">
