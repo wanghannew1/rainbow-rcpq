@@ -86,9 +86,11 @@ done
 | 5 | seq_offset.sql | 全序列地板抬段（GREATEST(last_value, max+1, floor)，只进不退） | 幂等 | 首次同步**后**再跑一遍收益最大（覆盖同步进来的真实 max）；空库跑也安全 |
 | 6 | column_comments.sql | 状态/代码字段值含义 COMMENT（铁律8，出处已考据） | 可重跑 | 同步后跑（注释须与真实值域对齐） |
 | 7 | seq_sweep.sql | 通用序列地板兜底只抬不降 | 幂等 | 同步后 |
+| 8 | migration_102_perf_indexes.sql | 性能索引 10 枚（桥单 102/104·BC-08 工资核对月键/BC-05 审核台分段/BC-03 探针面） | IF NOT EXISTS | 迁移后即可；**重建库后须重跑**（454 课：.70 漏跑=v_tb96 24s 主因·13 索引 531→544） |
+| 9 | idx_perf.sql | 结算/工资域性能索引 3 枚（桥单 146·feeSettle 大单元 -78%） | IF NOT EXISTS | 同上；同步引擎不落索引故同步后仍持久 |
 
 ```bash
-for f in wb_audit_log 261_defaults_fix seq_offset column_comments seq_sweep; do
+for f in wb_audit_log 261_defaults_fix seq_offset column_comments seq_sweep migration_102_perf_indexes idx_perf; do
   PGPASSWORD=rcpq_dev psql -h localhost -U rcpq -d rainbow_rcpq -v ON_ERROR_STOP=1 \
     -f scripts/db/$f.sql || break
 done

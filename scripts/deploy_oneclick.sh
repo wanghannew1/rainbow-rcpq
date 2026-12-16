@@ -190,6 +190,8 @@ if [ "$DB_FRESH" = 1 ] || [ "$APPLY_PATCHES" = 1 ]; then
   psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/seq_offset.sql          # GREATEST(last_value, max+1, floor) 只进不退(305 课形)
   psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/column_comments.sql     # 铁律8: 值含义 COMMENT, 重建库后重跑
   psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/seq_sweep.sql           # 通用序列地板只抬不降
+  psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/migration_102_perf_indexes.sql  # 单454: 性能索引 10 枚(桥单102/104·IF NOT EXISTS 幂等·册头「重建库后须重跑」——454 课: .70 漏跑=v_tb96 24s 主因)
+  psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/idx_perf.sql                    # 单454: 结算/工资域性能索引 3 枚(桥单146·feeSettle -78%·同步引擎不落索引故持久)
   echo "  补丁册完成"
 else
   echo "  补丁册跳过(库已初始化; 重放加 --apply-patches)"
