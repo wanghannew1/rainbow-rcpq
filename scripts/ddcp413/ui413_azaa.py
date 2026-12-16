@@ -93,16 +93,17 @@ with sync_playwright() as pw:
     chk("A3 悬停 tip=已复活文案(单413)", "已复活可点" in tip and "已隐藏" not in tip,
         f"tip={tip!r}")
 
-    # ══ D2 仿旧树置灰 22 账(azaa 移出=单413·五叶复活递减=单433 子波1 azbc/tdha/tdhbb/tdhee/tdir
-    #    state disabled→tab·gen391 REVIVE_OVR 持久源·map 产源禁写故探针侧同步过滤) ══
-    REVIVED = {"azbc", "tdha", "tdhbb", "tdhee", "tdir"}
+    # ══ D2 仿旧树置灰 18 账(azaa 移出=单413·复活递减=单433 子波1 azbc/tdha/tdhbb/tdhee/tdir
+    #    +子波2 tdls/tdld/tdlw/tdlc·state disabled→tab·gen391 REVIVE_OVR 持久源·
+    #    map 产源禁写故探针侧同步过滤) ══
+    REVIVED = {"azbc", "tdha", "tdhbb", "tdhee", "tdir", "tdls", "tdld", "tdlw", "tdlc"}
     dis = pg.evaluate("""() => [...document.querySelectorAll('.el-aside .el-menu-item.is-disabled > span')]
         .filter(s => s.previousElementSibling === null)
         .map(s => s.textContent.trim())""")
     exp_dis = [lf["title"] for lf in MAP if (lf["state"] in ("disabled", "dead") and lf["code"] not in REVIVED)
                or (lf["state"] == "hidden" and lf["code"] != "azaa")]
-    chk("D2 仿旧置灰 22 账(20 未迁移+2 旧侧停用·azaa 移出=单413·五叶复活递减=单433)",
-        len(dis) == 22 and dis == exp_dis, f"got={len(dis)} exp={len(exp_dis)} diff={set(dis) ^ set(exp_dis)}")
+    chk("D2 仿旧置灰 18 账(16 未迁移+2 旧侧停用·azaa 移出=单413·复活九叶递减=单433 子波1五+子波2四)",
+        len(dis) == 18 and dis == exp_dis, f"got={len(dis)} exp={len(exp_dis)} diff={set(dis) ^ set(exp_dis)}")
 
     # ══ B. 叶点击落点+loadAz 通道+数据面 ══
     e0, r0 = errsnap()

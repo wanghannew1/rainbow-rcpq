@@ -222,7 +222,9 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
 
         /** 单299 池②·A45 扩围: __fx 行解析——列白名单+操作白名单+值按列分型绑定(禁直拼红线);
          *  操作集含 nn(=列 IS NOT NULL, 299 批新增: 旧 createCondition 直拼串 "comm_2 is not null"
-         *  〔tdcba_cont.js:139〕族无条件件的绑参承接——无值谓词, v 允许缺省) */
+         *  〔tdcba_cont.js:139〕族无条件件的绑参承接——无值谓词, v 允许缺省)
+         *  与 nl(=列 IS NULL, 单433 子波2 增补: nn 镜像操作——tdlc_dialog_view4.js:14
+         *  "bbb002 is null"(工资有误明细腿)无条件件的绑参承接, 同无值谓词豁免形) */
         private fun parseFx(raw: String, validCols: Map<String, ColumnMeta>,
                             out: MutableList<Pair<String, List<Any>>>) {
             val rows = runCatching {
@@ -236,7 +238,7 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                 val meta = validCols[col] ?: continue
                 val op = row["o"]?.toString() ?: "eq"
                 val v = row["v"]?.toString() ?: ""
-                if (v.isEmpty() && op != "nn") continue   // nn=无值谓词豁免(v 允许缺省)
+                if (v.isEmpty() && op != "nn" && op != "nl") continue   // nn/nl=无值谓词豁免(v 允许缺省)
                 when (op) {
                     "in", "nin" -> {
                         val vals = v.split(",").map { it.trim() }.filter { it.isNotEmpty() }.take(MAX_IN_VALUES)
@@ -246,6 +248,7 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                     "like" -> if (isStringType(meta.jdbcType)) out += "$col LIKE ?" to listOf<Any>("%$v%")
                     "rlike" -> if (isStringType(meta.jdbcType)) out += "$col LIKE ?" to listOf<Any>("$v%")
                     "nn" -> out += "$col IS NOT NULL" to emptyList<Any>()
+                    "nl" -> out += "$col IS NULL" to emptyList<Any>()
                     else -> ops[op]?.let {
                         // 323 净发现①引擎面(同 adv 支注): 字符串列序比较 COLLATE "C"=Oracle 二进制序
                         out += (if (it in setOf(">", ">=", "<", "<=") && isStringType(meta.jdbcType))
@@ -271,8 +274,20 @@ class QueryExecutor(private val jdbcTemplate: JdbcTemplate) {
                 java.sql.Types.NUMERIC, java.sql.Types.DECIMAL, java.sql.Types.FLOAT,
                 java.sql.Types.REAL, java.sql.Types.DOUBLE ->
                     value.toBigDecimalOrNull() ?: value
-                java.sql.Types.DATE, java.sql.Types.TIMESTAMP, java.sql.Types.TIME ->
-                    runCatching { java.sql.Date.valueOf(value) }.getOrDefault(value)
+                java.sql.Types.TIMESTAMP, java.sql.Types.TIME ->
+                    // 单433 子波2 tdlc tab1 atb96x 当日窗实弹发现: 带时分秒值("yyyy-MM-dd HH:mm:ss"
+                    // ·funds.js _now()=旧 getCurrentDBTime 预填族)走 Date.valueOf 抛异常回退 String
+                    // 绑定→PG timestamp 比较炸 500——先 Timestamp.valueOf(完整形)再 Date.valueOf
+                    // (纯日期形)再原串, 与 SysImportController.typed 同保守策略
+                    runCatching { java.sql.Timestamp.valueOf(value) }.getOrDefault(
+                        runCatching { java.sql.Date.valueOf(value) }.getOrDefault(value))
+                java.sql.Types.DATE ->
+                    // 元数据 DATE(91) 标注+PG timestamp 实存列族单433 子波2 tdlc tab1 atb96x 实弹
+                    // (旧 Oracle DATE 本含时间·MetaDataBean 导出标 91·旧侧 createCondition 直拼不走
+                    // jdbc 绑定故无此撞)——带时分秒值 Date.valueOf 抛后兜 Timestamp.valueOf, 纯日期
+                    // 形仍走 Date.valueOf, 解析失败回退原串同保守
+                    runCatching { java.sql.Date.valueOf(value) }.getOrDefault(
+                        runCatching { java.sql.Timestamp.valueOf(value) }.getOrDefault(value))
                 else -> value
             }
     }

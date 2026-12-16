@@ -1389,9 +1389,12 @@
       "code": "tdls",
       "ledger": "I140·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "funds",
+        "sub": "tdls"
+      },
       "gseq": 7
     },
     {
@@ -1402,9 +1405,12 @@
       "code": "tdlw",
       "ledger": "I141·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "funds",
+        "sub": "tdlw"
+      },
       "gseq": 7
     },
     {
@@ -1514,9 +1520,12 @@
       "code": "tdlc",
       "ledger": "I149·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "funds",
+        "sub": "tdlc"
+      },
       "gseq": 7
     },
     {
@@ -1527,9 +1536,12 @@
       "code": "tdld",
       "ledger": "I150·未接",
       "remark": "",
-      "state": "disabled",
-      "badge": "未迁移",
-      "target": null,
+      "state": "tab",
+      "badge": "",
+      "target": {
+        "tab": "funds",
+        "sub": "tdld"
+      },
       "gseq": 7
     },
     {

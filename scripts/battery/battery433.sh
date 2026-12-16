@@ -1,13 +1,46 @@
 #!/bin/bash
 # battery433.sh — 单433 回归电池(池=battery437 全套·日志迁 ddcp433)(battery437.sh 同形制: 逐套 timeout+tee+PIPESTATUS·日志实名 375 立制)
-# = 437 全 18 套 + ui433w1(五叶复活族·当波探针入电池=恒行增补律) = 本地 19 套
-# .70 口径: minus ui347(ui347 psql 走本地 PG)·ui391/ui388 走 _70 变体(BASE 硬编码课)=18 套
-# ui413_azaa 入池=本波 REVIVED 修订版(D2 27→22·随五叶复活递减·432 形制)
+# = 437 全 18 套 + ui433w1(子波1 五叶) + ui433w2(子波2 资金四叶·PGMODE 显式裁定③) = 本地 20 套
+# .70 口径: minus ui347(ui347 psql 走本地 PG)·ui391/ui388 走 _70 变体(BASE 硬编码课)=19 套
+# ui413_azaa 入池=本波 REVIVED 修订版(D2 18·随复活九叶递减·432 形制)
+# testbed 互斥锁(2026-12-16 裁定①②): 跑前查 rewrite-bridge/testbed.lock——存在且未过期
+# (持有者 PID 存活或 age<7200s)拒跑报持有者; TESTBED_HOLDER 重入(部署重启整段一把锁·外层
+# 持有者负责删锁); 无锁写入(持有者会话·套件·PID·起时)跑完(含失败)删锁·trap 保底。
 # 用法: battery433.sh <local|70>   (stdout 建议 tee work/ddcp433/battery433_<tag>_summary.log=436 勘微① 两侧落盘恒行)
 ENV="$1"
 if [ "$ENV" = "70" ]; then BASE="http://172.16.0.70:18080"; PG="ssh70"; TAG="70"; RUNPFX="run70"; SERIES=${SERIES:-1}
 else BASE="http://localhost:8080"; PG="local"; TAG="local"; RUNPFX="run"; SERIES=${SERIES:-2}; fi
 cd /home/ubuntu/github/rainbow-rcpq || exit 9
+LOCK=/home/ubuntu/github/rewrite-bridge/testbed.lock
+LOCK_ACQ=0
+lock_stale() {  # 0=stale(可接管) 1=live(拒跑)
+  local pid since age
+  pid=$(grep -o '^pid=[0-9]*' "$LOCK" 2>/dev/null | cut -d= -f2)
+  since=$(grep -o '^since=[0-9]*' "$LOCK" 2>/dev/null | cut -d= -f2)
+  if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then return 1; fi
+  age=$(( $(date +%s) - ${since:-$(date +%s)} ))
+  [ "$age" -gt 7200 ] && return 0
+  # pid 死但 age 未超=残留写半截/远端持有(pid 本机查不到)——按 age 门放行远端: 无本机 pid 视为远端持有, age<7200 拒
+  [ -z "$pid" ] && return 1
+  return 0
+}
+if [ -f "$LOCK" ]; then
+  if [ -n "$TESTBED_HOLDER" ] && grep -q "holder=$TESTBED_HOLDER" "$LOCK" 2>/dev/null; then
+    echo "TESTBED reentrant: holder=$TESTBED_HOLDER (外层持有·跑完不删锁)"
+  elif lock_stale; then
+    echo "TESTBED stale lock 接管: $(cat "$LOCK")"
+    printf 'holder=%s\nsuite=battery433.sh\npid=%s\nsince=%s\nstarted=%s\n' \
+      "${TESTBED_HOLDER:-rainbow-rcpq-55}" "$$" "$(date +%s)" "$(date '+%F %T')" > "$LOCK"
+    LOCK_ACQ=1
+  else
+    echo "TESTBED-REFUSE: testbed.lock 在且未过期·持有者信息:"; cat "$LOCK"; exit 5
+  fi
+else
+  printf 'holder=%s\nsuite=battery433.sh\npid=%s\nsince=%s\nstarted=%s\n' \
+    "${TESTBED_HOLDER:-rainbow-rcpq-55}" "$$" "$(date +%s)" "$(date '+%F %T')" > "$LOCK"
+  LOCK_ACQ=1
+fi
+trap 'if [ "$LOCK_ACQ" = "1" ]; then rm -f "$LOCK"; fi' EXIT INT TERM
 if [ "$ENV" = "70" ]; then
 declare -a SUITES=(
   "scripts/ddcp397/ui397.py|ui397|BASE RUN"
@@ -28,6 +61,7 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w3.py|ui411w3|BASE RUN PG"
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
   "scripts/ddcp433/ui433w1.py|ui433w1|BASE RUN PG"
+  "scripts/ddcp433/ui433w2.py|ui433w2|BASE RUN PG"
 )
 else
 declare -a SUITES=(
@@ -50,6 +84,7 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w3.py|ui411w3|BASE RUN PG"
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
   "scripts/ddcp433/ui433w1.py|ui433w1|BASE RUN PG"
+  "scripts/ddcp433/ui433w2.py|ui433w2|BASE RUN PG"
 )
 fi
 for row in "${SUITES[@]}"; do

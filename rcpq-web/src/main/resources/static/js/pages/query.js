@@ -105,7 +105,7 @@
       advPreset: [{ c: "aac002", o: "rlike" }, { c: "aac003", o: "rlike" }, { c: "atb931", o: "like" },
         { c: "atc931", o: "eq" }, { c: "atc937", o: "eq" }],
       fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
-    { key: "tdhee3", label: "单位一次性费用核销", page: "清欠信息查询 tdhee_cont", sort: "aae036",
+    { key: "tdhee3", label: "单位一次性费用核销记录", page: "清欠信息查询 tdhee_cont", sort: "aae036",
       note: "V_TB9A_YCX 一次性核销视图=旧 tdhee tab3(旧 tab 标题 verbatim jsp:200); store 显式 pin v_tb9a_ycxStore_1(旧 grid_3 binding jsp:250·doQuery2 唯一正确回填 cont.js:75); 排序 aae036 desc=旧 doQuery2 :72 同款; 非 leader 固定过滤 zzz011=本经办人(旧 :66-70 同款); dstatus 无预填=旧 init 复制残留如实照搬(cont.js:24 写 jsid_dstatus 应为 dstatus2·tab3 默认值从未设置=旧侧自身缺陷面); 8 列=旧 grid_3 verbatim(fixed dzzt/atb9a1+header atb971/atb974/dzzy/aae013/aae019/aae036·旧 jsp :252-:261 亲读); 条件=组合 4 行=旧 form_3 verbatim(aae036 ge/le+dstatus eq+dzzt like)",
       q: "REQ-0d2efdc5f4154c659367d60eba3ad22a", store: "v_tb9a_ycxStore_1",
       cols: ["dzzt", "atb9a1", "atb971", "atb974", "dzzy", "aae013", "aae019", "aae036"],

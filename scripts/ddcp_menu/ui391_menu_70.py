@@ -134,17 +134,17 @@ with sync_playwright() as pw:
     dis = pg.evaluate("""() => [...document.querySelectorAll('.el-aside .el-menu-item.is-disabled > span')]
         .filter(s => s.previousElementSibling === null)
         .map(s => s.textContent.trim())""")  # run2 课: 只取首子 span(角标 span 第二子·got=56=28×2 假账)
-    REVIVED433 = {"azbc", "tdha", "tdhbb", "tdhee", "tdir"}  # 单433 子波1 复活五叶(MAP=pristine JSON 只读故探针侧过滤=ui413_azaa D2 同律·随叶复活递减)
+    REVIVED433 = {"azbc", "tdha", "tdhbb", "tdhee", "tdir", "tdls", "tdld", "tdlw", "tdlc"}  # 单433 复活叶(子波1 五叶+子波2 资金四叶)(MAP=pristine JSON 只读故探针侧过滤=ui413_azaa D2 同律·随叶复活递减)
     exp_dis = [lf["title"] for lf in MAP if (lf["state"] in ("disabled", "dead")
                and lf["code"] not in REVIVED433)
                or (lf["state"] == "hidden" and lf["code"] != "azaa")]
-    chk("C2 置灰 22 账(20 未迁移+2 旧侧停用·azaa 移出=单413 2026-12-16·五叶复活递减=单433)",
-        len(dis) == 22 and dis == exp_dis,
+    chk("C2 置灰 18 账(16 未迁移+2 旧侧停用·azaa 移出=单413·复活九叶递减=单433 子波1五+子波2四)",
+        len(dis) == 18 and dis == exp_dis,
         f"got={len(dis)} exp={len(exp_dis)} diff={set(dis) ^ set(exp_dis)}")
     badges = pg.evaluate("""() => [...document.querySelectorAll('.el-aside .el-menu-item')]
         .filter(li => li.classList.contains('is-disabled')).map(li => li.textContent.trim())""")
-    chk("C3 置灰角标齐(未迁移/旧侧停用·「维护页签已隐藏」随复活归零=单413·未迁移 25→20=单433 五叶递减)",
-        sum(1 for b in badges if "未迁移" in b) == 20 and sum(1 for b in badges if "旧侧停用" in b) == 2
+    chk("C3 置灰角标齐(未迁移/旧侧停用·「维护页签已隐藏」随复活归零=单413·未迁移 25→16=单433 九叶递减)",
+        sum(1 for b in badges if "未迁移" in b) == 16 and sum(1 for b in badges if "旧侧停用" in b) == 2
         and sum(1 for b in badges if "维护页签已隐藏" in b) == 0, "; ".join(badges[:6]))
 
     # ══ D. 可点 122 逐项真点击落点 ══
