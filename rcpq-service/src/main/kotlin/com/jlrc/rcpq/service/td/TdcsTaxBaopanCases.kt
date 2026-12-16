@@ -4,6 +4,7 @@ import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.math.BigDecimal
 import java.time.LocalDate
 import java.time.YearMonth
@@ -292,7 +293,13 @@ class TdcsTaxBaopanCases(private val jdbcTemplate: JdbcTemplate) {
             "inserted" to n, "zeroOrNoBonusSkipped" to skipped, "cursor" to rows.size)
     }
 
-    private fun fail(code: Int, msg: String): Map<String, Any?> = mapOf("appCode" to code, "errMsg" to msg)
+    // 单445 M53: 回滚收口(M29 族)——renYuanZengJian 先整批 DELETE tc30_bp01 再游标循环
+    // INSERT, 3 个 fail 点在循环中途("旧删新缺"最重形态); 修后失败整批回滚, 不再依赖
+    // 铁律4 毒化的偶然救场(响应 -1↔库态回滚的对应由驱动巧合转显式意图)。
+    private fun fail(code: Int, msg: String): Map<String, Any?> {
+        if (code < 1) TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
+        return mapOf("appCode" to code, "errMsg" to msg)
+    }
 }
 
 /** ---------- /proc 注册面（PKG_税务接口 报盘 3 过程, 桥单 20261130-050） ---------- */

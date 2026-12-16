@@ -123,7 +123,16 @@ class TdbdStateMachineCases(
     @Transactional
     fun doNew(tc90Row: Map<String, Any?>, tb91Row: Map<String, Any?>): Map<String, Any?> {
         val tc90 = toEntity<TC90>(tc90Row)
-        if (tc90.atc900 == null) em.persist(tc90) else em.merge(tc90)
+        // 单445 M12: 179 课横切收敛——更新分支禁 toEntity+merge 整体覆写(未提供列被 null 冲掉,
+        // fb 实弹三面冲列实锚), em.find+applyRow 只动载荷列; 新签 persist 保持。
+        if (tc90.atc900 == null) {
+            em.persist(tc90)
+        } else {
+            em.find(TC90::class.java, tc90.atc900)?.let { cur ->
+                applyRow(cur, tc90Row)
+                em.merge(cur)
+            } ?: em.merge(tc90) // 行不存在: 保持原 merge 形(经 merge 落新行)
+        }
         applyTb91(tb91Row) // 180 批: 部分载荷 find+applyRow, 防未提供列 null 覆写
         var archived = false
         if (tc90.atb90r == "3") {
@@ -221,8 +230,16 @@ class TdbdStateMachineCases(
         }
         var saved = 0
         for (r in newRows) {
-            val tc90 = toEntity<TC90>(r)
-            if (tc90.atc900 == null) em.persist(tc90) else em.merge(tc90)
+            // 单445 M12: 同 doNew——find+applyRow 只动载荷列, 新签 persist 保持
+            val probe = toEntity<TC90>(r)
+            if (probe.atc900 == null) {
+                em.persist(probe)
+            } else {
+                em.find(TC90::class.java, probe.atc900)?.let { cur ->
+                    applyRow(cur, r)
+                    em.merge(cur)
+                } ?: em.merge(probe)
+            }
             saved++
         }
         applyTb91(tb91Row) // 180 批: tb91 决策盖章 find+applyRow(部分载荷)
@@ -388,7 +405,13 @@ class TdbdStateMachineCases(
             js.aae100 = "1"
             em.persist(js)
         }
-        if (tc90.atc900 != null && tc90.atc900 == atc900) em.merge(tc90)
+        if (tc90.atc900 != null && tc90.atc900 == atc900) {
+            // 单445 M12: 同 doNew——find+applyRow 只动载荷列(无 REQ 挂载死路码面仍修, 防未来挂 REQ 复活)
+            em.find(TC90::class.java, atc900)?.let { cur ->
+                applyRow(cur, tc90Row)
+                em.merge(cur)
+            } ?: em.merge(tc90)
+        }
         applyTb91(tb91Row) // 180 批: tb91 决策盖章 find+applyRow(部分载荷)
         return mapOf("atc900" to atc900, "syncedListRows" to actives.size)
     }
@@ -424,7 +447,12 @@ class TdbdStateMachineCases(
         if (tb91.atb912 == "3") {
             val tc90 = em.find(TC90::class.java, atc900)
                 ?: throw IllegalArgumentException("合同不存在: $atc900")
-            applyRow(tc90, tc92Row.filterKeys { it in CBSH_TC90_FIELDS.toSet() && tc92Row[it] != null })
+            // 单445 M50: 主表腿取值键族对齐旧端——旧 tdbdService :496-594 全量 setter 无一例外取
+            // getXxx_() 申报值列(审核通过=变更生效); 新端原白名单直取非后缀现值列=把变更前旧值抄回
+            // 主表(取值源倒置)。改取后缀申报值键族, 目标列不变。`!= null` 过滤一并去除(决策项):
+            // 旧端 setXxx(getXxx_()) 无条件覆写含 null, applyRow v==null 直通 setter 即同款忠实。
+            applyRow(tc90, tc92Row.filterKeys { it.endsWith("_") && it.removeSuffix("_") in CBSH_TC90_FIELDS.toSet() }
+                .mapKeys { it.key.removeSuffix("_") })
             // 条件组: atc90p/pa/pb/w 非"0"时取申报值, 否则取原值
             val flag = { f: String -> tc92Row[f]?.toString() }
             val cond = { flagCol: String, newProp: String, oldProp: String ->
@@ -447,8 +475,15 @@ class TdbdStateMachineCases(
                 .setParameter("atc900", atc900).singleResult
             if (maxIkey != null) {
                 em.find(TC90_LIST::class.java, maxIkey)?.let { hist ->
-                    applyRow(hist, tc92Row.mapKeys { it.key.removeSuffix("_") }
-                        .filterKeys { it in CBSH_LIST_FIELDS.toSet() })
+                    // 单445 M11: 历史行腿根除同键覆盖/键序依赖——旧 tdbdService :596-655 历史行循环
+                    // 逐 setter 全取 get…_() 申报值(aaa203/aaa503/aaa603 亦无条件取申报值 :624-626,
+                    // 非旗标条件组)。原 removeSuffix 一刀切使 aaa201 与 aaa201_ 同映射, 落库值随 JSON
+                    // 键序漂移(8081 实弹 r1/r2 翻转实证)。改先滤后缀键再改键, 冲突三对显式落申报值。
+                    applyRow(hist, tc92Row.filterKeys { it.endsWith("_") }
+                        .mapKeys { it.key.removeSuffix("_") }
+                        .filterKeys { it in CBSH_LIST_FIELDS.toSet() && it !in setOf("aaa203", "aaa503", "aaa603") }
+                        + mapOf("aaa203" to tc92Row["aaa201_"], "aaa503" to tc92Row["aaa501_"],
+                                "aaa603" to tc92Row["aaa601_"]).filterValues { it != null })
                     em.merge(hist)
                 }
             }

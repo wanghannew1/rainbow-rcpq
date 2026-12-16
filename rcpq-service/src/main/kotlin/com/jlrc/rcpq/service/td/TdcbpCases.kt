@@ -4,6 +4,7 @@ import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 
 /**
  * W3a 省工伤链（旧 PKG_保险人员增减 省工伤六过程规格重写, 2026-11-17）。
@@ -36,7 +37,16 @@ class TdcbpCases(
     /** dec3 非数值字符串解析失败信号(旧 TO_NUMBER ORA-01722) */
     private class DecFail : Exception()
 
-    private fun err(msg: String) = mapOf("code" to err, "msg" to msg)
+    // 单445 M29: 失败路径补事务回滚——旧端过程体内无 COMMIT, 失败 WHEN OTHERS 返回 -1 后 DML
+    // 不留存(事实回滚); 新端 err() 纯正常返回会使 @Transactional 照常提交, 循环中途失败即半程
+    // 落库(8081 实弹: mgCommit 第 5 行失败前 4 人 tc90 已变+批次行 ace10a 串 11113 形实锚)。
+    // 照 TdWageCases :62/TdSettleMisc :43/TdFinanceCases :30 三 fail() 样板收口, 本文件全部
+    // return err 点(mgCheck/mgCommit 族)随之整批回滚; 申报形制对齐 TdSettleLegs :106-109
+    // (PG 单事务内合并铁律4 注释), 两文件申报纪律拉齐。
+    private fun err(msg: String): Map<String, Any?> {
+        if (err < 1) TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
+        return mapOf("code" to err, "msg" to msg)
+    }
 
     private val normId = "replace(replace(replace(replace(replace(aac002, 'x', 'X'), chr(13), ''), chr(10), ''), chr(9), ''), ' ', '')"
     private val normName = "replace(replace(replace(replace(aac003, chr(13), ''), chr(10), ''), chr(9), ''), ' ', '')"

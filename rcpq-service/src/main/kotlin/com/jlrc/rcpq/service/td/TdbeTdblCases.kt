@@ -64,7 +64,13 @@ class TdbeTdblCases(
      */
     @Transactional
     fun archiveForTransfer(atc900s: List<Long>, atb930: String, tb91Row: Map<String, Any?>?): Map<String, Any?> {
-        val tb91 = toEntity<TB91>(tb91Row ?: emptyMap())
+        // 单445 M12: 禁 toEntity+merge 整体覆写(未提供列被 null 冲掉)——atb910 在册行
+        // find+applyRow 只动载荷列; 行不存在/载荷缺 atb910 时新建(仅载荷列+本函数显式
+        // 列集 atb912="2"), 不再整体冲列。
+        val probe = toEntity<TB91>(tb91Row ?: emptyMap())
+        val tb91 = if (probe.atb910 == null) probe
+                   else em.find(TB91::class.java, probe.atb910) ?: probe
+        applyRow(tb91, tb91Row ?: emptyMap())
         tb91.atb912 = "2"
         if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
         em.flush()
@@ -113,4 +119,29 @@ class TdbeTdblCases(
     private inline fun <reified T : Any> toEntity(row: Map<String, Any?>): T =
         objectMapper.convertValue(
             row.filterKeys { it != "__state" }, T::class.java)
+
+    /** 单445 M12: 部分载荷只动载荷列(TdbdStateMachineCases/AzCases 同款反射形) */
+    private fun applyRow(target: Any, row: Map<String, Any?>) {
+        for ((k, v) in row) {
+            if (k.startsWith("__")) continue
+            val setter = target.javaClass.methods.firstOrNull {
+                it.name == "set${k.replaceFirstChar { c -> c.uppercaseChar() }}" && it.parameterCount == 1
+            } ?: continue
+            val pt = setter.parameterTypes[0]
+            val converted: Any? = when {
+                v == null -> null
+                pt == java.lang.Long::class.java -> v.toString().toLongOrNull() ?: continue
+                pt == java.math.BigDecimal::class.java -> v.toString().toBigDecimalOrNull() ?: continue
+                pt == java.time.LocalDate::class.java ->
+                    runCatching { java.time.LocalDate.parse(v.toString().take(10)) }.getOrNull() ?: continue
+                pt == java.time.LocalDateTime::class.java ->
+                    runCatching { java.time.LocalDateTime.parse(v.toString().replace(" ", "T").take(19)) }.getOrNull() ?: continue
+                else -> v.toString()
+            }
+            try {
+                setter.invoke(target, converted)
+            } catch (_: Exception) {
+            }
+        }
+    }
 }

@@ -3,6 +3,7 @@ package com.jlrc.rcpq.service.td
 import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 
 /**
  * PKG_税务税收导入 3 过程（新立 BC-12 税收导入比对链, 桥单 20261130-050 B 部分）。
@@ -229,7 +230,12 @@ class TdcsTaxImportCases(private val jdbcTemplate: org.springframework.jdbc.core
 
     private class RuleE : Exception()
 
-    private fun fail(code: Int, msg: String): Map<String, Any?> = mapOf("appCode" to code, "errMsg" to msg)
+    // 单445 M53 顺手收口: 本文件 fail 点全在写前(排查无恙如实并记), 表达式体仍属坏味道,
+    // 随族统一为带回滚样板(无害)。
+    private fun fail(code: Int, msg: String): Map<String, Any?> {
+        if (code < 1) TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
+        return mapOf("appCode" to code, "errMsg" to msg)
+    }
 }
 
 /** ---------- /proc 注册面（PKG_税务税收导入 3 过程, 桥单 20261130-050 B 部分） ---------- */

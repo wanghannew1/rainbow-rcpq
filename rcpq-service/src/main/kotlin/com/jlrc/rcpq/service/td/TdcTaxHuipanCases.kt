@@ -4,6 +4,7 @@ import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.math.BigDecimal
 import java.time.format.DateTimeFormatter
 
@@ -486,7 +487,13 @@ class TdcTaxHuipanCases(
         return mapOf("appCode" to ok, "errMsg" to null as String?, "committed" to committed)
     }
 
-    private fun fail(code: Int, msg: String): Map<String, Any?> = mapOf("appCode" to code, "errMsg" to msg)
+    // 单445 M53: 回滚收口(M29 族)——税务员工信息提交逐行循环新户 INSERT ac01, fail 点在
+    // 前若干行 INSERT 之后(毒化收窄面); 修后失败显式整批回滚, 半程面不再依赖毒化偶然性
+    // (SAVEPOINT 解毒若日后引入亦不复活)。
+    private fun fail(code: Int, msg: String): Map<String, Any?> {
+        if (code < 1) TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
+        return mapOf("appCode" to code, "errMsg" to msg)
+    }
 }
 
 /** ---------- /proc 注册面（PKG_税务接口 回盘 4 对 8 过程, 桥单 20261130-049） ---------- */

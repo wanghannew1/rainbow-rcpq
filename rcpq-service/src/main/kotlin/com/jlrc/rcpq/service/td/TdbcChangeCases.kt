@@ -79,6 +79,9 @@ class TdbcChangeCases(
 
         // 2) 变更后字段回填 TC90（原文 18 项）
         for (f in FILL_FIELDS) {
+            // 单445 M12: 载荷未提供列(tc92 实体 null)不灌合同行("不清列"口径, 179 课同源)——
+            // 守卫置于载荷腿调用点; copyProp 为 changeJbxx ac01 满列同步共用, 不动本体防波及。
+            if (strProp(tc92, f) == null) continue
             copyProp(tc92, tc90, f, f.removeSuffix("_"))
         }
         em.merge(tc90)
@@ -115,7 +118,10 @@ class TdbcChangeCases(
         if (maxIkey != null) {
             val hist = em.find(TC90_LIST::class.java, maxIkey)
             if (hist != null) {
-                for (f in FILL_FIELDS) copyProp(tc92, hist, f, f.removeSuffix("_"))
+                for (f in FILL_FIELDS) {
+                    if (strProp(tc92, f) == null) continue // 单445 M12: 同主表腿"不清列"口径
+                    copyProp(tc92, hist, f, f.removeSuffix("_"))
+                }
                 em.merge(hist)
             }
         }

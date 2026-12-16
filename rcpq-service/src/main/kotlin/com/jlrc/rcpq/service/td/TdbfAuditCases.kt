@@ -71,7 +71,15 @@ class TdbfAuditCases(
             }
         }
         if (current == null) em.persist(tc90) else { applyRow(current, tc90Row); em.merge(current) }
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        if (tb91.atb910 == null) {
+            em.persist(tb91)
+        } else {
+            // 单445 M12: tb91 腿同课收敛——toEntity+merge 整体覆写会把未提供列 null 冲掉,
+            // find+applyRow 只动载荷列(180 批 applyTb91 同款)。
+            val cur = em.find(TB91::class.java, tb91.atb910) ?: tb91
+            applyRow(cur, tb91Row)
+            em.merge(cur)
+        }
         return mapOf("atc900" to atc900, "bgColumns" to logged)
     }
 
@@ -175,7 +183,14 @@ class TdbfAuditCases(
         val current = em.find(TC90::class.java, atc900) ?: throw IllegalArgumentException("合同不存在: $atc900")
         applyRow(current, tc90Row)
         em.merge(current)
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        if (tb91.atb910 == null) {
+            em.persist(tb91)
+        } else {
+            // 单445 M12: tb91 腿同课收敛——同 doXinqCommit, find+applyRow 只动载荷列。
+            val cur = em.find(TB91::class.java, tb91.atb910) ?: tb91
+            applyRow(cur, tb91Row)
+            em.merge(cur)
+        }
         // 旧 TC9E(atb910 关联)及其 AC10(aac109='2') 先删
         val oldTc9e = em.createQuery("select t from TC9E t where t.atb910 = :i", TC9E::class.java)
             .setParameter("i", atb910).resultList.firstOrNull()

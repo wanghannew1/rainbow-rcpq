@@ -135,9 +135,12 @@ class AzCases(
             applyRow(orig, row.filterKeys { it != "__state" })
             orig.aae006 = orig.aac010
             if (changed) {
+                // 单445 M34: 广播值改取 applyRow 归一后的实体现值(fieldOf 形, 同 mergePerson 正确
+                // 样板)——原直取裸 row, 部分载荷缺键即 null 清穿全库含该列表(8081 实弹 tb97/aa97
+                // sentinel 清穿实锚); applyRow 先行故 orig 已是新值, 缺键列广播值=库值等效不写。
                 broadcastUpdate("aac001", id.toString(),
                     "aac002,aac003,aac004,aac006",
-                    listOf(row["aac002"], row["aac003"], row["aac004"], row["aac006"]),
+                    listOf("aac002", "aac003", "aac004", "aac006").map { fieldOf(orig, it) },
                     exclude = setOf("ac06", "cc0p"))
             }
             logAc06(orig, op = null)
@@ -301,17 +304,56 @@ class AzCases(
         val pairs = cols.split(",").zip(vals)
         val tables = tablesWithColumn(keyCol).filter { it !in exclude }
         for (tb in tables) {
-            // 原 P_UPDATE_VALUE 语义: 每表只更新该表实际存在的列
-            val tableCols = jdbcTemplate.queryForList(
-                "SELECT column_name FROM information_schema.columns WHERE table_schema='public' AND table_name=?",
-                String::class.java, tb).toSet()
-            val present = pairs.filter { (c, _) -> c in tableCols }
+            // 原 P_UPDATE_VALUE 语义: 每表只更新该表实际存在的列(列名+列型一并查)
+            val colTypes = jdbcTemplate.query(
+                "SELECT column_name, data_type FROM information_schema.columns " +
+                    "WHERE table_schema='public' AND table_name=?",
+                { rs, _ -> rs.getString(1) to rs.getString(2) }, tb).toMap()
+            // 单445 M34: 值非空守卫——显式提交 null 不再清穿他表(相对旧端 null→'null' 字面串绑定
+            // 的有意收严, 铁律9 对照表申报项), 兼阻断一切取值源残漏路径(M35 同面同守)。
+            // 单445 M34 回归补(20261217 r1 实锚): 同名异型列类型门——aac006 在 ac01=date 而
+            // tjtk1=numeric, 统一绑定把实体 LocalDate 绑 numeric 列必崩(BadSqlGrammar)。旧端
+            // P_UPDATE_VALUE(PKG_COMMON 包体 :1210-1217)本就按每表 USER_TAB_COLUMNS.DATA_TYPE
+            // 三分支渲染(VARCHAR2 引号串/DATE TO_DATE/NUMBER 裸值)——本门即该分支的绑定形态:
+            // 字符/日期列恒收, 数值列仅收 Number/数值串, 其余类型(旧端三分支外无渲染=悬挂逗号
+            // 必错)与数值列非数值值(旧端裸串算术如 1990-01-01→1988 之形)一律跳过=有意收严
+            // (与 null 守卫同族申报项)。
+            val present = pairs.mapNotNull { (c, v) ->
+                val dt = colTypes[c] ?: return@mapNotNull null
+                if (v == null) return@mapNotNull null
+                val bound = bindableValue(dt, v) ?: return@mapNotNull null
+                c to bound
+            }
             if (present.isEmpty()) continue
             val setSql = present.joinToString(", ") { (c, _) -> "$c = ?" }
             val setVals = present.map { it.second }.toTypedArray()
             jdbcTemplate.update(
                 "UPDATE $tb SET $setSql WHERE $keyCol = ${keyBind(tb, keyCol, id)}", *setVals)
         }
+    }
+
+    /**
+     * 单445 M34: 列型-值绑定形态（旧端 P_UPDATE_VALUE 三分支 VARCHAR2/DATE/NUMBER 的 JDBC 对应）。
+     * 返回 null=该列该表跳过——旧端三分支外无渲染(悬挂逗号即错)、数值列裸串算术(1990-01-01→1988
+     * 之形)此处一律不落=有意收严(与 null 守卫同族, 铁律9 对照表申报项)。日期列串值按旧端
+     * substr(...,0,19)+TO_DATE('YYYY-MM-DD HH24:MI:SS') 语义解析, 解析失败跳列。
+     */
+    private fun bindableValue(dataType: String, v: Any): Any? = when {
+        dataType.startsWith("character") || dataType == "text" -> v.toString()
+        dataType.startsWith("timestamp") || dataType == "date" -> when (v) {
+            is java.time.temporal.Temporal, is java.sql.Date, is java.sql.Timestamp -> v
+            is String -> runCatching {
+                if (v.length <= 10) java.time.LocalDate.parse(v)
+                else java.time.LocalDateTime.parse(v.replace(' ', 'T').take(19))
+            }.getOrNull()
+            else -> null
+        }
+        dataType in NUMERIC_TYPES -> when (v) {
+            is Number -> v
+            is String -> v.trim().toBigDecimalOrNull()
+            else -> null
+        }
+        else -> null
     }
 
     /** 广播删除：所有含键列的表(排除表外)按主键删除(键按列类型内联, 白名单已过滤) */
@@ -502,6 +544,11 @@ class AzCases(
             "aac005", "aac009", "aac024", "aac033", "aac017", "aac007", "aae00d", "aae008", "atc90r",
             "aab299", "bab305", "aac025", "aac011", "aac181", "aac182", "aac180", "aac015", "aac184",
             "aca111", "aca112", "aac185", "aac014", "bac014", "aae00a", "aac013", "aae00p", "aac006",
+        )
+
+        /** 单445 M34 类型门数值族(information_schema.data_type 取值)——旧端 NUMBER 分支对应 */
+        val NUMERIC_TYPES = setOf(
+            "numeric", "integer", "bigint", "smallint", "double precision", "real",
         )
     }
 

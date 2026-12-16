@@ -63,6 +63,21 @@ class TdcImpHzCases(
         }
     }
 
+    /** 单445 M43: 数值归一等比——旧端 NUMBER<>VARCHAR2 隐式数值比较(IMP_FZ :1912-1916)的 PG 侧
+     *  对应; compareTo 消 scale(铁律3); 任一侧非数值(解析失败)按不等=对齐旧端 ORA-01722 失败归宿。 */
+    private fun numEq(a: String?, b: String?): Boolean {
+        val x = a?.trim()?.toBigDecimalOrNull()
+        val y = b?.trim()?.toBigDecimalOrNull()
+        return x != null && y != null && x.compareTo(y) == 0
+    }
+
+    /** 单445 M43: 整型年月归一等比(trim 后数值比, 旧端 :1918-1923 同款隐式数值比较)。 */
+    private fun ymEq(a: String?, b: String?): Boolean {
+        val x = a?.trim()?.toLongOrNull()
+        val y = b?.trim()?.toLongOrNull()
+        return x != null && y != null && x == y
+    }
+
     /** SUCCESS 校验(imp2=false: V1 仅证件+匹配; true: IMP2 加四项一致性核对) */
     @Transactional
     fun checkHzSuccess(ace100: String, flag: String, imp2: Boolean): Map<String, Any?> {
@@ -99,24 +114,32 @@ class TdcImpHzCases(
             }
             if (valid && imp2) {
                 val f = tc90!!
-                if (f[2] != "3") { nOk = "2"; msg = (msg ?: "") + "当前员工当前已失效|" }
+                // 单445 M52: 一致性五判补控制位——旧端逐判 RAISE E_EXCEPTION→拒单 handler
+                // (IMP_FZ :1894-1939/:1947-1950), 直译漏抄 valid 致核对零拒绝力(同函数 :86/:97
+                // 为正确样板); 单445 M43: 基数/参保时间两判归一比较——旧端 Oracle NUMBER<>VARCHAR2
+                // 隐式数值比较(:1912-1916/:1918-1923), 新端 ::text 形态比较 "5000"≠"5000.00" 误拒。
+                if (f[2] != "3") { valid = false; nOk = "2"; msg = (msg ?: "") + "当前员工当前已失效|" }
                 val p = f[3]
-                if (p != "0") { nOk = "2"; msg = (msg ?: "") + "当前员工申报报增未成功|" }
-                if (p == null) { nOk = "2"; msg = (msg ?: "") + "当前员工申报报增未成功|" }
-                if (f[4] != rec[3]) { nOk = "2"; msg = (msg ?: "") + "当前员工缴费基数不一致|" }
-                if (f[5] != rec[4]) { nOk = "2"; msg = (msg ?: "") + "当前员工参保时间不一致|" }
+                if (p != "0") { valid = false; nOk = "2"; msg = (msg ?: "") + "当前员工申报报增未成功|" } // 原双判合一(null 已含, 消双附加)
+                if (!numEq(f[4] as String?, rec[3] as String?)) { valid = false; nOk = "2"; msg = (msg ?: "") + "当前员工缴费基数不一致|" }
+                if (!ymEq(f[5] as String?, rec[4] as String?)) { valid = false; nOk = "2"; msg = (msg ?: "") + "当前员工参保时间不一致|" }
                 val aa10 = jdbcTemplate.query(
                     "SELECT aaa102 FROM aa10 WHERE aaa100='AAC009' AND aaa103=?",
                     { rs, _ -> rs.getString("aaa102") }, (rec[5] as String?)?.trim() ?: "")
                     .firstOrNull()
-                if (aa10 == null) { nOk = "2"; msg = (msg ?: "") + "户口性质格式不正确|" }
-                else if (aa10 != f[6]) { nOk = "2"; msg = (msg ?: "") + "当前员工户口性质不一致|" }
+                if (aa10 == null) { valid = false; nOk = "2"; msg = (msg ?: "") + "户口性质格式不正确|" }
+                else if (aa10 != f[6]) { valid = false; nOk = "2"; msg = (msg ?: "") + "当前员工户口性质不一致|" }
             }
             if (valid) {
-                jdbcTemplate.update(
-                    if (imp2) "UPDATE tc9w_hz SET ace10a=3, aac001=? WHERE id=?"
-                    else "UPDATE tc9w_hz SET ace10a=3, aac001=?, atc900=? WHERE id=?",
-                    (tc90?.get(1) as Long?), tc90?.get(0) as Long?, rec[0])
+                // 单445 M51: SQL 按 imp2 分形态系忠实转译旧端两版赋值差异(IMP_FZ :1942-1944 imp2 版
+                // 只赋 ace10a+aac001; :1753-1756 V1 版多赋 atc900), 实参表随之分支——原共用三实参
+                // 对 imp2 形态 3 参绑 2 占位符必崩(pgjdbc 栏位索引超过许可范围, 整批回滚)。
+                if (imp2) jdbcTemplate.update(
+                    "UPDATE tc9w_hz SET ace10a=3, aac001=? WHERE id=?",
+                    tc90?.get(1) as Long?, rec[0])
+                else jdbcTemplate.update(
+                    "UPDATE tc9w_hz SET ace10a=3, aac001=?, atc900=? WHERE id=?",
+                    tc90?.get(1) as Long?, tc90?.get(0) as Long?, rec[0])
                 pass++
             } else {
                 jdbcTemplate.update(

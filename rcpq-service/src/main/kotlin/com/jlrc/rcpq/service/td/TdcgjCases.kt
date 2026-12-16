@@ -4,6 +4,7 @@ import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.math.BigDecimal
 
 /**
@@ -35,7 +36,14 @@ class TdcgjCases(
     private val ok = 1
     private val err = -1
 
-    private fun err(msg: String) = mapOf("code" to err, "msg" to msg)
+    // 单445 M53: 回滚收口(失败半程提交族第二批·M29 同根因)——gjCommit 循环 4 个 err 点均在
+    // 写链后可达, 8081 实弹半程指纹 ace10a 串 11113 形实锚; 旧端 PRC_公积金异动回盘提交
+    // (保险人员增减.sql :6640-6766)失败 WHEN OTHERS 返回且过程体无 COMMIT=事实回滚。
+    // 照三 fail() 样板收口, 本文件全部 return err 点(校验+提交族)整批回滚。
+    private fun err(msg: String): Map<String, Any?> {
+        if (err < 1) TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
+        return mapOf("code" to err, "msg" to msg)
+    }
 
     /** 文本清洗片段(原 REPLACE 链: 回车/换行/制表符; 身份证 x→X; 去空格) */
     private fun norm(col: String, x2x: Boolean) =

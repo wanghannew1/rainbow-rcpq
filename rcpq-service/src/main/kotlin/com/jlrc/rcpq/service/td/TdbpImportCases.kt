@@ -2,6 +2,7 @@ package com.jlrc.rcpq.service.td
 
 import com.jlrc.rcpq.service.calc.InsuranceCalcEngine
 import com.jlrc.rcpq.service.proc.ProcHandler
+import org.slf4j.LoggerFactory
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
@@ -41,6 +42,14 @@ class TdbpImportCases(
 ) {
     private val NF = DateTimeFormatter.ofPattern("yyyy-MM-dd")
     private val YMD = DateTimeFormatter.BASIC_ISO_DATE
+
+    companion object {
+        private val log = LoggerFactory.getLogger(TdbpImportCases::class.java)
+        /** H02 白名单: 序列名数字成分(aaa030/aae002/aaa110前4)合法形态=全数字或空 */
+        private val NUMERIC_COMPONENT = Regex("^\\d*$")
+        /** H02 白名单: lx 合法枚举(报增A/报减D, 运行时三源考据 2026-12-16) */
+        private val LX_ENUM = setOf("A", "D")
+    }
 
     /** 行级失败: msg/code 随异常携带(code 缺省回落外层 nOk——0=库错, 2=校验败, 4=变更提示不中止) */
     private class RuleException(val msg: String? = null, val code: Int? = null) : Exception(msg)
@@ -117,7 +126,7 @@ class TdbpImportCases(
         if (js == null) null else engine.clampBase(bx, aae002, aaa100, js)
 
     private fun seqNext(name: String): Long =
-        jdbcTemplate.queryForObject("SELECT nextval('$name')", Long::class.java)!!
+        jdbcTemplate.queryForObject("SELECT nextval(CAST(? AS regclass))", Long::class.java, name)!!
 
     /**
      * PRC_序列：动态取号 seq_<aaa030><aaa110前4><lx>_<aae002>；不存在则建。
@@ -130,9 +139,21 @@ class TdbpImportCases(
         val y4 = aaa110?.take(4) ?: ""
         val name = "seq_${aaa030 ?: ""}$y4${lx.lowercase()}_${aae002 ?: ""}"
         if (name.length > 30) return null
+        // 单445 H02 注入封堵: 序列名成分白名单——合法值域=全数字或空(aaa030/aae002/aaa110前4;
+        // 库内实测 ab01.aaa030 numeric·tc90.aaa110 12位/aae002·aae003 6位, 非数字零命中 2026-12-16)
+        // 且 lx∈{A,D}(运行时三源: 旧包体 'A'/'D'、旧 JSP tdbb_dialog_terminate.js "D"、本类 :906/:1129
+        // 字面量; 旧规格注释"A新增;B减少"与运行时矛盾, INVALID 包注释不作依据)。白名单外=注入载荷:
+        // 拒(走既有失败路径置 NULL)+warn 留痕。CREATE SEQUENCE 的标识符无法绑参, 靠白名单封堵;
+        // to_regclass/nextval 两个可绑参点已改绑参(载荷即使成形也不再进 SQL 文本)。
+        if (!((aaa030 == null || NUMERIC_COMPONENT.matches(aaa030)) &&
+              (aae002 == null || NUMERIC_COMPONENT.matches(aae002)) &&
+              NUMERIC_COMPONENT.matches(y4) && lx in LX_ENUM)) {
+            log.warn("PRC_序列 拒绝非法成分(lx={}, aaa030={}, aaa110前4={}, aae002={})", lx, aaa030, y4, aae002)
+            return null
+        }
         val n: Long? = try {
             val exists = jdbcTemplate.queryForObject(
-                "SELECT to_regclass('public.\"$name\"') IS NOT NULL", Boolean::class.java)
+                "SELECT to_regclass(?) IS NOT NULL", Boolean::class.java, "public.\"$name\"")
             if (!exists) jdbcTemplate.execute("CREATE SEQUENCE IF NOT EXISTS \"$name\" START 1")
             seqNext(name)
         } catch (e: Exception) {

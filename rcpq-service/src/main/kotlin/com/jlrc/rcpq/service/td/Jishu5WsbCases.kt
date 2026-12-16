@@ -4,6 +4,7 @@ import com.jlrc.rcpq.service.proc.ProcHandler
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.math.BigDecimal
 
 /**
@@ -61,7 +62,12 @@ class Jishu5WsbCases(private val jdbc: JdbcTemplate) {
     }
     private fun s(v: Any?): String? = v?.toString()
 
-    private fun err(msg: String): Map<String, Any?> = mapOf("appCode" to -1, "errMsg" to msg)
+    // 单445 M53: 回滚收口(M29 族)——weishenbao 双 DELETE aa97_dw/aa97_gr 后 AA12 条件型缺行
+    // err, 8081 实弹(probe_m53c)双删提交成真=审核历史丢失面; 修后失败整批回滚。
+    private fun err(msg: String): Map<String, Any?> {
+        TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
+        return mapOf("appCode" to -1, "errMsg" to msg)
+    }
 
     @Transactional
     fun weishenbao(line: String, aae001: String, aaa030: String, aaa020: String): Map<String, Any?> {

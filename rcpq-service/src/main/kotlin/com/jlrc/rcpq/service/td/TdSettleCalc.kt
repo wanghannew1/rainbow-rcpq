@@ -3,6 +3,7 @@ package com.jlrc.rcpq.service.td
 import com.jlrc.rcpq.service.calc.InsuranceCalcEngine
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -24,12 +25,18 @@ class TdSettleCalc(
 
     @Transactional
     fun feeSettle(atb930: String, atc931: String, atc937: String, atc932: String, aae011: String): Map<String, Any?> {
+        // 单445 M29: 两 catch 吞异常须显式回滚——旧端 PRC_费用结算 过程体无 COMMIT(:9487 唯一
+        // COMMIT 属生成费用清单过程), 失败返回 -1 后 DML 不留存; 新端 catch 后正常返回即提交,
+        // 逐行删旧写新(tc93)第 N 行失败会半程落库。照三 fail() 样板补 setRollbackOnly;
+        // 申报形制对齐 TdSettleLegs :106-109(铁律4 单事务合并注释)。
         return try {
             body(atb930, atc931, atc937, atc932, aae011)
             mapOf("appCode" to 1, "errMsg" to null as String?)
         } catch (e: SettleRet) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
             mapOf("appCode" to e.code, "errMsg" to e.msg)
         } catch (e: Exception) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
             mapOf("appCode" to -1, "errMsg" to "费用结算程序出错，错误信息：${e.message}，请将错误信息发给维护工程师")
         }
     }
