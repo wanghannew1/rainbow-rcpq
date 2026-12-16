@@ -416,3 +416,10 @@ SELECT setval('seq_tc90_list_ikey', GREATEST((SELECT COALESCE(last_value,0) FROM
 -- "零消耗"表不实, 通路一开即耗)。同 349 形不回落式抬段(GREATEST 三支幂等·305 勘A 教义):
 SELECT setval('seq_tc10_atc100', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc10_atc100),
     (SELECT COALESCE(max(atc100),0)::bigint FROM tc10), 10000001), true);
+
+-- 20261216 单411子波2(工伤认定 tdil 写腿·TC02 首开插入通路·恒行①批始检命中): seq_tc02_atc020
+-- 从未消耗(last_value=NULL 直读序列关系·pg_sequences 面空)而 tc02 已有 4 行同步族(max(atc020)=101,
+-- 253/255 课 seq 地板两半齐同族: 静态"零消耗"≠通路安全)→tdil 新增腿 JPA SEQ 发号必撞。同 349 形
+-- 不回落式抬段(GREATEST 三支幂等·305 勘A 教义·is_called=true 收口):
+SELECT setval('seq_tc02_atc020', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc02_atc020),
+    (SELECT COALESCE(max(atc020),0)::bigint FROM tc02), 10000001), true);
