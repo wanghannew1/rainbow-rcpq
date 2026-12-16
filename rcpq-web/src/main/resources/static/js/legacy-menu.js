@@ -88,9 +88,9 @@
       "title": "单位基本信息维护",
       "code": "azaa",
       "ledger": "I065·已接",
-      "remark": "绑 azaaOn 联动·复活即可点",
+      "remark": "已复活可点(单413·2026-12-16 用户直令·azaaOn=true)",
       "state": "hidden",
-      "badge": "维护页签已隐藏",
+      "badge": "已复活可点",
       "target": {
         "tab": "unitfile",
         "sub": "azaa"
@@ -2227,7 +2227,7 @@
   function tip(lf) {
     if (lf.state === "disabled") return "该功能尚未迁移到新系统";
     if (lf.state === "dead") return "旧系统已停用功能";
-    if (lf.state === "hidden") return "维护页签已隐藏(简洁模式复活 azaaOn 后此处同步可点)";
+    if (lf.state === "hidden") return WB.azaaState && WB.azaaState.azaaOn ? "已复活可点(单413·2026-12-16)" : "维护页签已隐藏(简洁模式复活 azaaOn 后此处同步可点)";
     return "";
   }
 

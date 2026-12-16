@@ -2,25 +2,25 @@
 """ui347.py — 347 批(波B azaa 树维护·I065 P3 新增腿)T2 第二层 UI 级实弹·playwright 真点击
 (ui345 形制延续·315/317/321 课形制: #pane-* 选择器/真点击顶层页签/网关计数如实)
 
-腿册([388 修订] 页签元素不存在形=纯读面形制 319 先例·零夹具零 DELETE 循环=零自产域如实申报):
+腿册([单413 修订] 页签复活在册形=纯读面形制 319 先例·零夹具零 DELETE 循环=零自产域如实申报):
   S0  纯读基线先拍: ab01/ab01_child 行数 T0+audit maxid+seq snap(零写面·零消耗)
-  U0  [388 修订] 「单位维护」页签元素不存在(tab count=0+#pane-azaa count=0)
-      ——388 用户直令(2026-12-14)=页签整体隐藏(v-if 上移 el-tab-pane·azaaOn=false 门双
-      保险维持)·有意差异·用户直令=取代单359 面壳可见锚(I065 §⑬·引回执 360 B1/T4 被取代)
-      ·[359 修订] 面壳存在+活件全零断言随本批失实留修订史)
-  U1  [388 修订] unitfile 挂载窗口零 azaa 域 GET 零 POST(页签不存在=零 loadAz 通路
-      ·azaaOn=false 门关维持·旧运行态八 dojo.connect 全未挂=零业务请求同旨)
-  U2  [388 修订] 维护入口不可达: 「新增单位信息」「保存」「联系人」「附件管理」「查询」
-      按钮计数全 0+窗口期零 POST(原 U1-U6 活件断言随门关休眠: 无选中门/检索选行/
-      新增腿 prefill/必录门/保存链/root 分支全不可达=旧侧镜像)
+  U0  [单413 修订] 「单位维护」页签复活在册(tab count=1+#pane-azaa count=1)
+      ——用户 2026-12-15「ok」直令复活(azaaOn=false→true 一处·页签+仿旧菜单叶双层同启)
+      ·388 用户直令(2026-12-14 隐藏)被取代·证据链=388 commit 61a94d8+391 回执联动行
+      +105 归档「复活即可点」(I065 §⑬ 修订史留档)
+  U1  [388 断言留用·413 文案] unitfile 挂载窗口零 azaa 域 GET 零 POST(惰性维持:
+      页签复活但 loadAz 仅 onTab/深链接触发·挂载默认落 azab 同 388 形)
+  U2  [单413 修订] 四维护键(「新增单位信息」「保存」「联系人」「附件管理」)DOM 复活在册
+      计数=4+窗口期零 POST(本探针纯读不点击·写腿实弹归 probe347 API 层)
   U3  [388 零修订] 数据面通道活维持申报: /interaction/registry 在册含
       REQ-azaa_cont-ab01Store-query/REQ-azaa_cont-ab01Store-Update/
       REQ-azaa_dialog_contact-ab07Store-query/save+GET /wb/azaa-next-aab00a 通道
       (=probe347 API 层实弹维持·351 M23 判死同构: UI 入口死≠数据面死)
-  U12 console 零 pageerror(门关后 Vue 面零渲染错误)
+  U12 console 零 pageerror(复活后 Vue 面零渲染错误)
   S9  SWEEP 只读不变式(ab01/ab01_child 行数前后等=零自产域)+seq 账平全零
       +audit 段内=0(纯读面·audit 留痕不清场·319 先例)
-修订史: 20261214-388 单388=U0/U1 随菜单重组+用户直令再修订(azaa 面自 approval.js 拆至
+修订史: 20261216-413 单413=U0/U2 随复活翻转修订(原 388 缺席断言失实·修订史留档);
+      20261214-388 单388=U0/U1 随菜单重组+用户直令再修订(azaa 面自 approval.js 拆至
       unitfile.js+页签 v-if 整体隐藏·有意差异·用户直令取代 360 面壳可见锚·I065 §⑬ 追记);
       20261214-360 单359 T2=全腿随 azaa 树面运行态门关翻案修订(回执 358 候裁 2
       终裁=案 b 门关·用户 2026-12-12 终裁「复刻锚=旧系统运行态行为·没有特殊情况」
@@ -76,39 +76,45 @@ with sync_playwright() as p:
             pass
     pg.on("request", on_req)
 
-    # ══ U0 [388 修订] 「单位维护」页签元素不存在(用户直令整体隐藏·取代 359 面壳可见锚) ══
+    # ══ U0 [单413 修订] 「单位维护」页签复活在册(原 388 缺席断言随复活翻转) ══
     pg.goto(f"{BASE}/?tab=unitfile", wait_until="networkidle", timeout=30000)
     pg.wait_for_timeout(1200)
     posts0, gets0 = list(CAP.get("POST", [])), list(CAP.get("GET", []))   # 页加载期基线(他 pane 自动 load 与本断言无关)
     n_tab = pg.get_by_role("tab", name="单位维护").count()
     pane = pg.locator("#pane-azaa")
-    check("U0-tab-element-absent", n_tab == 0 and pane.count() == 0,
-          f"「单位维护」页签 count={n_tab}(预期 0)·#pane-azaa count={pane.count()}(预期 0)"
-          f"=单388 用户直令(2026-12-14)页签整体隐藏(v-if 上移 el-tab-pane·azaaOn=false 门"
-          f"双保险维持)·有意差异·用户直令=取代单359 面壳可见锚(I065 §⑬·回执 360 B1/T4 被取代"
-          f"·复活=azaaOn 改 true 一处)")
+    check("U0-tab-element-present-revived", n_tab == 1 and pane.count() == 1,
+          f"「单位维护」页签 count={n_tab}(预期 1)·#pane-azaa count={pane.count()}(预期 1)"
+          f"=单413(2026-12-16)用户 2026-12-15「ok」直令复活(azaaOn=false→true 一处·页签+仿旧"
+          f"菜单叶双层同启)·388 用户直令(2026-12-14 隐藏)被取代·证据链 61a94d8+391 回执+105 归档")
 
-    # ══ U1 [388 修订] unitfile 挂载窗口零 azaa 域 GET 零 POST(零 loadAz 通路·旧门关零请求同旨) ══
+    # ══ U1 [388 修订→413 文案] unitfile 挂载窗口零 azaa 域 GET 零 POST(惰性维持:
+    #     页签复活但 loadAz 仅 onTab/深链接触发=挂载窗口仍零 azaa 请求·默认落 azab) ══
     pg.wait_for_timeout(800)
     posts_u1 = [x for x in CAP.get("POST", []) if x not in posts0]
     gets_u1 = [x for x in CAP.get("GET", []) if x not in gets0]
     check("U1-zero-azaa-request", not posts_u1 and not gets_u1,
           f"窗口期 POST={posts_u1}(预期 0=零 proc/interaction)·GET={gets_u1}"
-          f"(预期 0=页签不存在+azaaOn=false 门关零 loadAz·旧运行态八 connect 全未挂"
-          f"零请求同旨)")
+          f"(预期 0=azaa 惰性载入 onTab 才 loadAz·挂载默认落 azab 同 388 形)")
 
-    # ══ U2 维护入口不可达(原活件断言随门关休眠) ══
+    # ══ U2 [单413 修订] 四维护键 DOM 复活在册+未选行置灰门形态+零 POST(原「不可达」随复活翻转;
+    #     计数用 locator has_text=get_by_role 默认 exclude hidden 非活动 pane 全隐=run1 FAIL 定谳) ══
     posts2 = list(CAP.get("POST", []))
     pg.wait_for_timeout(600)
     posts_u2 = [x for x in CAP.get("POST", []) if x not in posts2]
-    n2re = (pane.get_by_role("button", name="新增单位信息").count()
-            + pane.get_by_role("button", name="保存", exact=True).count()
-            + pane.get_by_role("button", name="联系人").count()
-            + pane.get_by_role("button", name="附件管理").count())
-    check("U2-entries-unreachable", n2re == 0 and not posts_u2,
-          f"四维护键 DOM 计数合计={n2re}(预期 0=入口不可达·原 U1-U6 活件断言随门关休眠"
-          f"=旧侧镜像: 旧保存键 DOM 在而 connect 未挂点击零响应·新侧键不在 DOM=v-if 同旨)"
-          f"·窗口期 POST={posts_u2}(预期 0)")
+    n2re = (pane.locator("button", has_text="新增单位信息").count()
+            + pane.locator("button", has_text="保存").count()
+            + pane.locator("button", has_text="联系人").count()
+            + pane.locator("button", has_text="附件管理").count())
+    dis_st = pane.evaluate("""() => [...document.querySelectorAll('#pane-azaa button')]
+        .filter(b => ['新增单位信息','保存','联系人','附件管理'].includes(b.textContent.trim()))
+        .map(b => b.textContent.trim() + ':' + b.disabled)""")
+    check("U2-entries-present-revived",
+          n2re == 4 and not posts_u2
+          and "保存:true" in dis_st and "联系人:true" in dis_st   # 未选行=置灰门(旧活件门族忠实)
+          and "新增单位信息:false" in dis_st and "附件管理:true" in dis_st,  # 新增可点·附件恒灰(未接线如实)
+          f"四维护键 DOM 计数合计={n2re}(预期 4=复活后 pane 渲染键在 DOM·本探针纯读不点击"
+          f"=写腿实弹归 probe347 API 层)·置灰门形态={dis_st}(保存/联系人未选行灰=旧门·"
+          f"新增活·附件恒灰=未接线)·窗口期 POST={posts_u2}(预期 0)")
 
     # ══ U3 数据面通道活维持申报(registry 在册=probe347 API 层实弹维持) ══
     reg = urllib.request.urlopen(f"{BASE}/interaction/registry", timeout=30).read()
@@ -123,7 +129,7 @@ with sync_playwright() as p:
           f" UI 入口死≠数据面死·probe347 API 层实弹维持 21/21 照跑)")
 
     # ══ U12 console 零 pageerror ══
-    check("U12-console", not errs, f"pageerror={errs}(预期空=门关后 Vue 面零渲染错误"
+    check("U12-console", not errs, f"pageerror={errs}(预期空=复活后 Vue 面零渲染错误"
           f"·旧侧 pageerror userTrees.getDataStore is not a function 不再现于新侧)")
 
 # ══ S9 SWEEP 只读不变式+seq 账平全零+audit 段内 0 ══

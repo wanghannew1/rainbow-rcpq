@@ -26,7 +26,10 @@
           // (work/ddcp357/357_legacy_page_probe.log 7/7 ALL PASS·指导方独立复现)——面内活件
           // 默认不渲染; 复活=改 true 一处·数据面通道活维持(REQ-azaa_cont-ab01Store-Query/
           // Update/saveContact+/wb/azaa-next-aab00a registry 在册=probe347 API 层实弹)
-          azaaOn: false,
+          // 单413(2026-12-16): 用户 2026-12-15「ok」直令复活——本行 false→true 一处·页签+
+          // 仿旧菜单叶双层同启(391 WB.azaaState 镜像联动)·388 直令(2026-12-14 隐藏)被取代
+          // (证据链=388 commit 61a94d8+391 回执对照表「复活则本叶同步可点」+105 归档「复活即可点」)
+          azaaOn: true,
           c: { rows: [], sel: null, form: {}, open: false } },
     azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {} },
     azad: { q: { aab004: "" }, rows: [], busy: false,
