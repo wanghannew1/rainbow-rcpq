@@ -4,6 +4,8 @@ spring:
     username: rcpq
     password: rcpq_dev
     driver-class-name: org.postgresql.Driver
+    hikari:
+      connection-init-sql: SET jit = off   # 单443 连接级 jit=off(442 §四-3: .70 v_tb96 JIT 编译 ~6.5s·池连接作用域=仅本应用·零全局变更·其他会话不受累)
   jpa:
     hibernate:
       ddl-auto: none   # DDL 由 db/V1-V3 迁移脚本管理, 禁止 Hibernate 自动建表
