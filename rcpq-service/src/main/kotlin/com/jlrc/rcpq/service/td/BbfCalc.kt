@@ -102,7 +102,8 @@ class BbfCases(
                ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?)""",
             (tc90["aac001"] as? Number)?.toLong(), (tc90["atc900"] as Number).toLong(), tc90["atb930"],
-            month, ym, ym, aac101,
+            month.toLong(), // 单451/M73 族扫第五站: ac10.atc932=numeric(两库实测)·原串绑被 catch{false} 静默吞=lb='2' 每月假 DUP 金额清零(比 :222 炸更毒)
+            ym, ym, aac101,
             c.aaa301, c.aaa304, c.atb90k, c.atb90m, c.atb90p, c.atb90r,
             c.bba001, c.bba003, c.baa001, c.baa003,
             c.aaa302, c.aaa306, c.atb90l, c.atb90o, c.atb90q, c.aaa399,
@@ -219,10 +220,14 @@ class BbfCases(
             val c = calcMonth(atc900, month)
             copyBases(bf, c)
             if (lb == "2") {
+                // 单451/M73: month(String "209811" 形)绑 numeric tc93.atc931 → pgjdbc varchar OID
+                // 必炸 "operator does not exist: numeric = character varying"(debug M73·中·确定·
+                // probe_m58 fb-r2 F4 固化锚)。修=toLong 数值绑定(BC-09 :130 同款手法·旧端
+                // PACKAGE_BODY_PKG_保险补退.sql:655-662 TO_CHAR 内联比较无绑定失配·谓词语义零变)。
                 val paid = jdbc.queryForObject(
                     """SELECT count(1) FROM tc93 WHERE coalesce(baa001,0)+coalesce(baa003,0)
                        +coalesce(bba001,0)+coalesce(bba003,0)>0 AND aae214='1'
-                       AND atc931=? AND atc900=?""", Int::class.java, month, atc900) > 0
+                       AND atc931=? AND atc900=?""", Int::class.java, month.toLong(), atc900) > 0
                 if (paid) {
                     // 忠实: 已缴月只拷基数比例, 金额不累加
                 } else {
@@ -295,9 +300,10 @@ class BbfCases(
             c.atb90sDw?.let { bf["atb90s_dw"] = it }
             c.atb90sGr?.let { bf["atb90s_gr"] = it }
             if (lb == "2") {
+                // 单451/M73 第二站(公积金 WHILE 同构·旧源 :926-933 同 TO_CHAR 内联): toLong 同款修。
                 val paid = jdbc.queryForObject(
                     """SELECT count(1) FROM tc93 WHERE coalesce(caa001,0)+coalesce(caa002,0)>0
-                       AND aae214='1' AND atc931=? AND atc900=?""", Int::class.java, month, atc900) > 0
+                       AND aae214='1' AND atc931=? AND atc900=?""", Int::class.java, month.toLong(), atc900) > 0
                 if (!paid) {
                     val ins = insAc10("3", tc90, ym, month, c)
                     add(bf, "caa001", if (ins) c.caa001 else Z)

@@ -14,6 +14,10 @@
   const isSm = () => rp.kind === "smedical";
   const isGs = () => rp.kind === "sgongshang";
   const isMg = () => rp.kind === "mgongshang";
+  // 单451/H06(debug 库·高·确定): 桶参数守卫从 isHf() 放宽为三桶页签(hf/sm/gs)——省工伤/省医保
+  // 桶选择器与后端三桶分查(HzController sgongshang/smedical `when(bucket)` )早已就位, 唯 loadBp
+  // 恒不发送 bucket=补差/工资表/减免桶查询整体失效。修法=档 §7.1(推荐方案·后端零改动)。
+  const hasBucket = () => isHf() || isSm() || isGs();
   const procName = (base) => isMg()
     ? "PKG_保险人员增减.PRC_市工伤异动回盘" + base
     : isGs()
@@ -176,14 +180,18 @@
     } catch (e) { ElementPlus.ElMessage.error("报增员工失败: " + e.message); }
   }
 
-  async function loadBp() {
+  async function loadBp(bucketArg) {
     if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("先选户头与参保属地"); return; }
+    // 单451/H06 §7.1.5: 固化触发时刻桶(M20 固化配置同型·防异步期切桶串页/日志失真);
+    // typeof 门=裸绑定 @click="loadBp" 场景 Vue 会把 PointerEvent 作首参传入(ui451 r1 网络捕获
+    // 实拍 bucket=[object PointerEvent]), 只认 string 实参, 事件对象一律落回 rp.bucket。
+    const bk = typeof bucketArg === "string" && bucketArg ? bucketArg : rp.bucket;
     try {
-      const bq = isHf() ? `&bucket=${rp.bucket}` : "";
+      const bq = hasBucket() ? `&bucket=${bk}` : "";
       bpRows.value = (await api.wb(`/hz/bp?ym=${rp.ym}${kindQS()}${bq}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}`)) || [];
       const s = bpRows.value.filter(r => r.aaa90w === "1").length;
       const y = bpRows.value.filter(r => r.aaa90w === "2").length;
-      bpLog.value = `回盘批次(${rp.ym} 户头${rp.aaa030}${isHf() ? " 桶" + rp.bucket : ""}): 共 ${bpRows.value.length} 行` +
+      bpLog.value = `回盘批次(${rp.ym} 户头${rp.aaa030}${hasBucket() ? " 桶" + bk : ""}): 共 ${bpRows.value.length} 行` +
         (isHf() ? "" : `(成功 ${s}/异议 ${y})`);
     } catch (e) { ElementPlus.ElMessage.error(e.message); }
   }
@@ -202,7 +210,8 @@
   // 与新提交过程作用域一致(有意差异, 收紧)。
   async function commit() {
     if (isMed() || isSm() || isGs()) {
-      await loadBp(); // 旧门=getCountByHql 点击时实查(异动桶, bucket 仅公积金区分)
+      await loadBp(); // 旧弹窗门=点击时实查(tdcah:32/51·tdcbp:32/51 doCommit 异动桶); 单451/H06 起
+      // 桶随当前所选(点击时刻固化 bk)——门口径变化=有意差异, 详见 451 回执对照表(档 §7.4 唯一裁定点)。
       const rows = bpRows.value || [];
       if (isMed() && rows.some(x => String(x.ace10a) === "2")) {
         ElementPlus.ElMessage.warning("存在导入失败数据，请修改后重新导入!");
@@ -297,7 +306,7 @@
       const r = await api.proc("PKG_保险人员增减.PRC_省医保工资表",
         { aaa030: rp.aaa030, aae002: rp.ym, aaa110: rp.aaa020, aae011: api.store.oper.aae011 });
       bpLog.value = `省医保工资表: 生成 ${r.rows ?? 0} 行(TC9W_BP07, 险金引擎计算)`;
-      rp.bucket = "gz"; loadBp();
+      rp.bucket = "gz"; loadBp("gz"); // 单451/H06 §7.1.5: 显式固化 gz(生成后自动跳工资表桶·修前仍拉回 hx=生成结果界面上看不到)
     } catch (e) { bpLog.value = "工资表生成失败: " + e.message; }
   }
 
@@ -473,7 +482,7 @@
         <wb-dsf-tip :menu="isHf() ? '员工异动/补退费管理(公积金)' : '员工异动/补退费管理(社保)'"
           :page="isHf() ? 'td/c/ae 员工公积金报增申请(15)' : 'td/c/k 社保异动回盘/补退费'"
           area="成果确认(回盘批次)" btn="批次查询" note="新系统按年月/户头/属地(公积金封存桶按 aaa100)查回盘桶">
-          <el-button size="small" @click="loadBp">查询批次</el-button>
+          <el-button size="small" @click="loadBp()">查询批次</el-button>
         </wb-dsf-tip>
         <wb-dsf-tip :menu="isHf() ? '员工异动/补退费管理(公积金)' : '员工异动/补退费管理(社保)'"
           :page="isHf() ? 'td/c/ae 员工公积金报增申请(15)' : 'td/c/k 社保异动回盘/补退费'"
