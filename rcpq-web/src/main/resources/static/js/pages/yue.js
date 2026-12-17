@@ -64,21 +64,27 @@
     // 市医保应缴费(td/c/bj): 过程重建 TJ0C2(户头+属地+年月键), 读面走专用端点, 无月转款确认
     if (cur().tj06) {
       if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("先选户头与参保属地"); return; }
+      const tag = api.seqTag(rp); // 单452 M16 窄化: 序号令牌(wb 直查链同卫)
       try {
         const f = rp.tjf;   // I107 P3: 姓名/身份证条件随查询(空=省略, 端点绑参)
-        detailRows.value = (await api.wb(`/yue/tj0c2?ym=${rp.ym}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}` +
+        const dv = (await api.wb(`/yue/tj0c2?ym=${rp.ym}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}` +
           (f.aac002 ? `&aac002=${encodeURIComponent(f.aac002)}` : "") +
           (f.aac003 ? `&aac003=${encodeURIComponent(f.aac003)}` : ""))) || [];
+        if (api.isStale(rp, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
+        detailRows.value = dv;
         rows.value = [];
-        rp.log = `应缴费明细 ${detailRows.value.length} 行(生成走【重建】)`;
-      } catch (e) { ElementPlus.ElMessage.error(e.message); }
+        rp.log = `应缴费明细 ${dv.length} 行(生成走【重建】)`;
+      } catch (e) { if (api.isStale(rp, tag)) return; ElementPlus.ElMessage.error(e.message); } // 单452: stale 失败不弹错
       return;
     }
     if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("先选户头与参保属地"); return; }
+    const tag = api.seqTag(rp); // 单452 M16 窄化: 序号令牌(wb 直查链同卫)
     try {
-      rows.value = (await api.wb(`/yue/main?ym=${rp.ym}&tab=${cur().tab}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}`)) || [];
-      rp.log = `汇总 ${rows.value.length} 行(已确认 ${rows.value.filter(r => r.aaezzz === "1").length})`;
-    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+      const rv = (await api.wb(`/yue/main?ym=${rp.ym}&tab=${cur().tab}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}`)) || [];
+      if (api.isStale(rp, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
+      rows.value = rv;
+      rp.log = `汇总 ${rv.length} 行(已确认 ${rv.filter(r => r.aaezzz === "1").length})`;
+    } catch (e) { if (api.isStale(rp, tag)) return; ElementPlus.ElMessage.error(e.message); } // 单452: stale 失败不弹错
   }
 
   async function loadDetail(row) {
@@ -159,9 +165,11 @@
       sort: "atc900", order: "asc" };                        // :157 "order by atc900" 同形(pk 垫底=引擎增强)
     if (conds.length) p.__fx = JSON.stringify(conds);
     sb.busy = true;
+    const tag = api.seqTag(sb); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     api.iquery("REQ-c8cef43ed596431c83ede5d7aa96d0b7", p).then(resp => {
+      if (api.isStale(sb, tag)) return; // 单452 硬序: stale 判置 then 体首行·慢响应丢弃不触回填
       sb.rows = resp.rows || []; sb.total = resp.totalCount || 0; sb.busy = false;
-    }).catch(e => { ElementPlus.ElMessage.error(e.message); sb.busy = false; });
+    }).catch(e => { if (api.isStale(sb, tag)) return; ElementPlus.ElMessage.error(e.message); sb.busy = false; }); // 单452: stale 失败不弹错
   }
   function sbReset() { // doResetSb :168-180 语义: 年月→当前月+区划→长春+户头清空(doClearAa03Bz :179), 仅清条件不重查
     const d = new Date();

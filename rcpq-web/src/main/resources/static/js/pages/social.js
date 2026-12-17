@@ -21,14 +21,16 @@
   async function load() {
     if (!rp.ym) { ElementPlus.ElMessage.warning("选年月"); return; }
     rp.busy = true; rp.log = "";
+    const tag = api.seqTag(rp); // 单452 M16 窄化: 序号令牌(wb 直查链同卫)
     try {
       const q = `kind=${rp.kind}&flow=${rp.flow}&ym=${rp.ym}` +
         (rp.aab001 ? `&aab001=${rp.aab001}` : "");
       const j = await api.wb("/roster?" + q);
+      if (api.isStale(rp, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       cols.value = j.columns || []; rows.value = j.rows || [];
       rp.log = `${kindName()}${flowName()} ${rp.ym}: 共 ${rows.value.length} 人` +
         (rows.value.length ? "" : "(该月无此类型变动)");
-    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(rp, tag)) return; ElementPlus.ElMessage.error(e.message); } // 单452: stale 失败不弹错
     rp.busy = false;
   }
 

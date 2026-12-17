@@ -70,10 +70,12 @@
       pageSize: String(tddy.pageSize) }; // 无 sort=旧 DS order 空(:78)
     if (tddy.q.atb931) q.atb931__like = tddy.q.atb931; // 旧 sqlopera:'like'(JSP :44)
     tddy.busy = true;
+    const tag = api.seqTag(tddy); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await api.iquery(REQ, q);
+      if (api.isStale(tddy, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       tddy.rows = r.rows || []; tddy.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(tddy, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     tddy.busy = false;
   }
 

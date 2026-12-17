@@ -120,12 +120,18 @@
     api.csvDownload(bk.rows, cols, cols.map(c => WB.zh(c)));
   }
 
+  const llSeq = {}; // 单452: loadLists 序号容器(链无既有 state 承载·纯计数器非响应式)
   async function loadLists() {
+    const tag = api.seqTag(llSeq); // 单452 M16 窄化: 序号令牌(wb 双拉链同卫)
     try {
       // 桥单136 T4 /arrivals + 桥单138 T1 /invoices: 双双收敛旧端 aae011=会话经办人(缺=不见数)
       const me = encodeURIComponent(api.store.oper.aae011 || "");
-      arrivals.value = (await api.wb("/arrivals?aae011=" + me)) || [];
-      invoices.value = (await api.wb("/invoices?aae011=" + me)) || [];
+      const arr = (await api.wb("/arrivals?aae011=" + me)) || [];
+      if (api.isStale(llSeq, tag)) return; // 单452 硬序: 双拉间亦判·丢弃不触回填
+      const inv = (await api.wb("/invoices?aae011=" + me)) || [];
+      if (api.isStale(llSeq, tag)) return; // 单452 硬序: stale 判置 await 返回体首行
+      arrivals.value = arr;
+      invoices.value = inv;
     } catch (e) { /* 列表失败不阻断导入 */ }
   }
 
@@ -150,14 +156,16 @@
     if (aq.d1) fx.push({ c: "aae036", o: "ge", v: aq.d1 });
     if (aq.d2) { const e = new Date(aq.d2); e.setDate(e.getDate() + 1);
       fx.push({ c: "aae036", o: "lt", v: _dstr(e) }); } // '<+' 同义转译(↑)
+    const tag = api.seqTag(aq); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await api.iquery("REQ-376802645ecf424583ec804a52ef92f6", Object.assign({
         store: "tb97Store_1", sort: "atb970", order: "asc",
         __fx: JSON.stringify(fx), aab004__rlike: aq.aab004,
         page: String(aq.page), pageSize: String(aq.pageSize) }));
+      if (api.isStale(aq, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       aq.rows = r.rows || []; aq.total = r.totalCount || 0;
       arrivals.value = aq.rows; // 认领池/删除键共用行源(与 /wb/arrivals 面同消费)
-    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(aq, tag)) return; ElementPlus.ElMessage.error(e.message); } // 单452: stale 失败不弹错
     aq.busy = false;
   }
   function arrReset() { arrPreset(); aq.aab004 = ""; arrLoad(1); }

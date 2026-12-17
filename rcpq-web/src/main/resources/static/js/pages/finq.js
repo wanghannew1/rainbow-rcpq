@@ -96,7 +96,9 @@
     }
     if (size || !g.pageSize) g.pageSize = size || 10; g.busy = true;
     const q = Object.assign(buildQ(k), { page: String(g.page), pageSize: String(g.pageSize) });
+    const tag = api.seqTag(g); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     api.iquery(t.q, q).then(r => {
+      if (api.isStale(g, tag)) return; // 单452 硬序: stale 判置 then 体首行·慢响应丢弃不触回填
       g.rows = r.rows || [];
       g.total = r.totalCount || 0;
       // 字段可配置(用户口径'员工信息查询缺太多字段'): 行数据本就全字段(SELECT *), 只裁显示面
@@ -108,7 +110,7 @@
       g.show = WB.layoutKit.savedShow(k, g.allCols, lg397, lg397 ? legacyCols(k, g) : defCols(t, g));
       if (!g.show.length && g.allCols.length) g.show = defCols(t, g);
       g.busy = false;
-    }).catch(e => { ElMessage.error(e.message); g.busy = false; });
+    }).catch(e => { if (api.isStale(g, tag)) return; ElMessage.error(e.message); g.busy = false; }); // 单452: stale 失败不弹错
   }
   function clearF(k) {
     const g = st.grids[k]; g.f = { col: "", val: "", mode: "eq" };
@@ -246,9 +248,11 @@
     const ok = conds.filter(r => r.v !== "");
     if (ok.length) q.__fx = JSON.stringify(ok);
     lxv.busy = true;
+    const tag = api.seqTag(lxv); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     api.iquery("REQ-231acdbdf4c34d78b2554aacc2a6e226", q).then(r => {
+      if (api.isStale(lxv, tag)) return; // 单452 硬序: stale 判置 then 体首行
       lxv.rows = r.rows || []; lxv.total = r.totalCount || 0; lxv.busy = false;
-    }).catch(e => { ElMessage.error(e.message); lxv.busy = false; });
+    }).catch(e => { if (api.isStale(lxv, tag)) return; ElMessage.error(e.message); lxv.busy = false; }); // 单452: stale 失败不弹错
   }
   // 重置=旧 resetForm(:36-44): 仅双日期重填当前日(:42-43), dstatus/抬头保留旧值(旧未重置两件,
   // 与 tdhcc resetForm 显式回 '1'(:26) 形成对照)=如实按实文形制

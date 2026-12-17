@@ -167,14 +167,16 @@
       cfg.busy = true;
       if (page != null) cfg.page = page;
       if (size || !cfg.pageSize) cfg.pageSize = size || 10;
+      const tag = api.seqTag(cfg); // 单452 M16 窄化: 循环逐格独立令牌
       try { const r = await iquery(g.q, Object.assign({ store: g.store, page: String(cfg.page), pageSize: String(cfg.pageSize) }, g.fixed || {}, condQ(k, cfg))); // 单411w3: 查询条件域随查(condQ 直参 eq/like/rlike+__f 范围行·空值不参)
+        if (api.isStale(cfg, tag)) continue; // 单452 硬序: stale 判置每格 await 返回体首行·丢弃不触回填(busy 归新请求)
         cfg.rows = r.rows || []; cfg.total = r.totalCount || 0;
         // 单409w3: 导出全列池=店元数据物理列序(响应 cols=白名单权威·后端注释「旧 store 全列口径」),
         // 行键兜底。响应行键可含店元数据外物理列(AA93+aaa935/AA99+aaa998·999 实锚), 白名单拒→标题整落
         const rcols = r.cols;
         cfg.allCols = (rcols && rcols.length ? rcols.slice()
           : (cfg.rows.length ? Object.keys(cfg.rows[0]) : cfg.allCols));
-      } catch (e) { ElMessage.error(e.message); }
+      } catch (e) { if (api.isStale(cfg, tag)) continue; ElMessage.error(e.message); } // 单452: stale 失败不弹错
       cfg.busy = false;
     }
   }

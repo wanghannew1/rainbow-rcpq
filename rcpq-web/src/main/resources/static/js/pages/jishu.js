@@ -46,8 +46,11 @@
       }
       async function load() {
         if (!rp.aaa030) return;
-        rows.value = (await api.wb(`/jishu/aa97?aae001=${rp.aae001}&aaa030=${rp.aaa030}` +
-          `&aaa020=${encodeURIComponent(rp.aaa020)}&line=${rp.line}`)) || [];
+        const tag = api.seqTag(rp); // 单452 M16 窄化: 序号令牌(wb 直查链同卫)
+        const v = await api.wb(`/jishu/aa97?aae001=${rp.aae001}&aaa030=${rp.aaa030}` +
+          `&aaa020=${encodeURIComponent(rp.aaa020)}&line=${rp.line}`);
+        if (api.isStale(rp, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
+        rows.value = v || [];
       }
       // 单409w3(27): 旧 jsid_export「导出基数申报名单」(tdcq_cont.jsp:110·四核对工作台活键同族
       // tdcab:110/tdcac:113/tdch:109 connect): doExport 必录门「请校验必录项!」(tdcq_cont.js:222 半角)

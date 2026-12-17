@@ -193,6 +193,7 @@
   }
   async function vwLoad(page, size) {
     vw.busy = true; vw.page = page || 1; vw.pageSize = size || vw.pageSize || 10;
+    const tag = api.seqTag(vw); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const v3 = vw.kind === "v3";
       const fixed = v3 ? { aae001: stl.atc931, atb930: String(stl.atb930) }
@@ -202,8 +203,9 @@
         Object.assign({ store: v3 ? "v_ac10_tc90Store" : "tc93Store_view4_grid",
           sort: v3 ? "atc900" : "aae002", order: "desc",
           page: String(vw.page), pageSize: String(vw.pageSize) }, fixed, vw.q));
+      if (api.isStale(vw, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       vw.rows = r.rows || []; vw.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(vw, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     vw.busy = false;
   }
   function vwReset() { // 旧 doReset :26-30(form reset; 新形=清条件重查=形制差异申报)
@@ -476,13 +478,15 @@
   }
   async function v2Load(page, size) {  // P17 view2.js doQuery :18-25: aae002=atc931+atb930 固定+form_1 aac003/aac002·atc900 desc
     sw.v2.busy = true; sw.v2.page = page || 1; sw.v2.pageSize = size || sw.v2.pageSize || 10;
+    const tag = api.seqTag(sw.v2); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await iquery("REQ-6fc94fb95d754f31b10ba787db247bfd", Object.assign({
         store: "tc07Store", aae002: stl.atc931, atb930: String(stl.atb930),
         sort: "atc900", order: "desc", page: String(sw.v2.page), pageSize: String(sw.v2.pageSize) },
         sw.v2.q));
+      if (api.isStale(sw.v2, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       sw.v2.rows = r.rows || []; sw.v2.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(sw.v2, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     sw.v2.busy = false;
   }
   function v2Reset() {  // view2.js doReset :27-31: form reset+grid 清空不重查(照抄)
@@ -594,12 +598,14 @@
     if (!tddg.atb930) return;
     tddg.page = page || 1;
     tddg.pageSize = size || tddg.pageSize || 10;
+    const tag = api.seqTag(tddg); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await iquery("REQ-tddd_dialog_compute-tc93Store-Q",
         { store: "tc93Store", atb930: tddg.atb930, atc931: tddg.aae002, atc937: tddg.atc937,
           page: String(tddg.page), pageSize: String(tddg.pageSize) });
+      if (api.isStale(tddg, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       tddg.rows = r.rows || []; tddg.total = r.totalCount || 0;
-    } catch (e) { tddg.rows = []; }
+    } catch (e) { if (!api.isStale(tddg, tag)) tddg.rows = []; } // 单452: stale 失败不触清空
   }
   async function tddgBpLoad() { // 单409w3(52): 批次行面=旧 tddg_cont 失败数据/成功数据双页签 tc93_bp1(jsp:171/:190)承载归口→tc95_bp 引擎批次(过程异名已申报族)/wb/batch 尾位
     if (!tddg.ace) return;

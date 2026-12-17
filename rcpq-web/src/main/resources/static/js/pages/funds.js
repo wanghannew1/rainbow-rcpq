@@ -321,11 +321,15 @@
     if (st.d.qq.d1) fx.push({ c: "aae036", o: "ge", v: st.d.qq.d1 });
     if (st.d.qq.d2) fx.push({ c: "aae036", o: "lt", v: _dplus(st.d.qq.d2) }); // form aae036 ge/<+(:19 实文条件族)
     st.d.qq.busy = true;
+    const tag = api.seqTag(st.d.qq); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     api.iquery("REQ-25d984f52f2843e8846f6a7c600c3844", { store: "v_tb9a_grStore_1",
       __fx: JSON.stringify(fx), sort: "aae036", order: "desc",
       page: String(st.d.qq.page), pageSize: "200" }) // setPageSize(-1)→200/页(形变申报)
-      .then(r => { st.d.qq.rows = r.rows || []; st.d.qq.total = r.totalCount || 0; st.d.qq.busy = false; })
-      .catch(e => { ElMessage.error(e.message); st.d.qq.busy = false; });
+      .then(r => {
+        if (api.isStale(st.d.qq, tag)) return; // 单452 硬序: stale 判置 then 体首行·慢响应丢弃不触回填
+        st.d.qq.rows = r.rows || []; st.d.qq.total = r.totalCount || 0; st.d.qq.busy = false;
+      })
+      .catch(e => { if (api.isStale(st.d.qq, tag)) return; ElMessage.error(e.message); st.d.qq.busy = false; }); // 单452: stale 失败不弹错
   }
   function qqCancel() { // qqjl doQxhx :41-76
     if (!st.d.qq.sel) { ElMessage.warning("请选择一条核销信息"); return; } // :43-45

@@ -51,6 +51,23 @@ WB.ui = WB.ui || {};
     return get("/interaction/" + encodeURIComponent(code) + (q ? "?" + q : ""));
   }
 
+  // ── 查询竞态序号令牌(单452 M16 窄化·v2 申报件裁定案 2026-12-17) ──
+  // 通道无关两原语+iquery 糖纸: seqTag(state) 发请求前取号(state.__seq 自增);
+  // isStale(state, tag) 号≠当前=慢响应后到→丢弃。**接线硬序: stale 判定必须置于
+  // then/await 体首行**(先于一切状态写回——audit.js 空页回跳重入支/approval loadG
+  // 循环逐格 await 双实证)。语义=「stale 丢弃」全仓一致(不混取消·AbortController
+  // 二期候裁); busy 复位归新请求管(stale 响应不触 busy/不弹错——stale 必由新请求
+  // 取号造成, 新请求自会复位)。复刻锚: 旧端同步提交/整页刷新=结构性「后点击者胜」,
+  // 序号令牌=恢复旧运行态语义属复刻对齐非行为新增(桥日志【136】注记)。
+  function seqTag(state) { state.__seq = (state.__seq || 0) + 1; return state.__seq; }
+  function isStale(state, tag) { return state.__seq !== tag; }
+  /** iquery 薄封装: 取号→请求→响应/错误注 __stale(then/catch 头判 r/e.__stale 丢弃) */
+  function iqueryGuard(code, params, state) {
+    const tag = seqTag(state);
+    const stale = x => { x.__stale = isStale(state, tag); return x; };
+    return iquery(code, params).then(stale, e => { throw stale(e); });
+  }
+
   /** 码表缓存: codes('AAE00P') → Promise["1-派遣", ...] */
   const codeCache = {};
   function codes(category) {
@@ -155,7 +172,7 @@ WB.ui = WB.ui || {};
     downloadBlob(await resp.blob(), "export.csv");
   }
 
-  WB.api = { store, post, get, proc, wb, interaction, iquery, codes, loadOpers, operBae, operAae, isLeader,
+  WB.api = { store, post, get, proc, wb, interaction, iquery, iqueryGuard, seqTag, isStale, codes, loadOpers, operBae, operAae, isLeader,
     batchLabel, batchType, contractState, contractStateType, nowLocal, fmtDT, fmtD,
     csvText, csvDownload, downloadBlob, exportCsv,
     YMD: new Date().toISOString().slice(0, 10) };

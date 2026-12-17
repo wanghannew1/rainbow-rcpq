@@ -248,15 +248,17 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
   // tdbd_cont.js:493); 查询域收敛旧域 atb911 in(20,21,23,25,26,27)(同 :493, __in 同语义通道)
   async function load(page, size) {
     st.page = page || 1; if (size || !st.pageSize) st.pageSize = size || 10; st.busy = true; st.sel = [];
+    const tag = api.seqTag(st); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await iquery("REQ-tdbd_cont-tb91Store-Q",
         Object.assign({ store: "v_tc90_tb91Store_L", page: String(st.page), pageSize: String(st.pageSize),
           atb911__in: "20,21,23,25,26,27", sort: "atc900", order: "asc" }, st.f));
+      if (api.isStale(st, tag)) return; // 单452 硬序: stale 判置 await 返回体首行(空页回跳重入支须在其后=旧响应不伪重发)
       st.rows = r.rows || [];
       st.total = r.totalCount || 0;
       qLoadCols(st.rows); // 自定义列: 行本就全字段(SELECT * V_TC90_TB91 62 列), 只裁显示面
       if (st.page > 1 && !st.rows.length) { st.page = 1; load(); }
-    } catch (e) { ElMessage.error("查询失败: " + e.message); }
+    } catch (e) { if (api.isStale(st, tag)) return; ElMessage.error("查询失败: " + e.message); } // 单452: stale 失败不弹错
     st.busy = false;
   }
   function clearF() { Object.keys(st.f).forEach(k => { st.f[k] = ""; }); st.page = 1; }

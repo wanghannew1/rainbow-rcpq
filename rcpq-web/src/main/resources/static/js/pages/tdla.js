@@ -96,10 +96,12 @@
     if (tdla.q.atc931) q.atc931 = tdla.q.atc931;
     if (tdla.q.atc937) q.atc937 = tdla.q.atc937;
     tdla.busy = true;
+    const tag = api.seqTag(tdla); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await api.iquery(REQ, q);
+      if (api.isStale(tdla, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       tdla.rows = r.rows || []; tdla.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(tdla, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     tdla.busy = false;
   }
 

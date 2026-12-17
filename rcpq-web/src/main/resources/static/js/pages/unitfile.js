@@ -100,11 +100,13 @@
   async function loadAz(page, size) {
     st.az.busy = true; st.az.page = page || 1;
     st.az.pageSize = size || st.az.pageSize || 10;
+    const tag = api.seqTag(st.az); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await iquery("REQ-azaa_cont-ab01Store-query",
         Object.assign({ store: "ab01Store", page: String(st.az.page), pageSize: String(st.az.pageSize) }, st.az.q));
+      if (api.isStale(st.az, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.az.rows = r.rows || []; st.az.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(st.az, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     st.az.busy = false;
   }
   function pickAz(row) {
@@ -208,11 +210,13 @@
   async function loadAzab(page, size) {
     st.azab.busy = true; st.azab.page = page || 1;
     st.azab.pageSize = size || st.azab.pageSize || 10;
+    const tag = api.seqTag(st.azab); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await iquery("REQ-azab_cont-ab01Store-query",
         Object.assign({ store: "ab01Store", page: String(st.azab.page), pageSize: String(st.azab.pageSize) }, st.azab.q));
+      if (api.isStale(st.azab, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.azab.rows = r.rows || []; st.azab.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(st.azab, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     st.azab.busy = false;
   }
   function pickAzab(row) {
@@ -233,14 +237,16 @@
   async function loadAzad(page, size) {
     st.azad.busy = true; st.azad.page = page || 1;
     st.azad.pageSize = size || st.azad.pageSize || 10;
+    const tag = api.seqTag(st.azad); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       // 299 池② I067 P4: 旧 doQuery 硬拼 parentid<>'$$$$$$$'(azad_cont.js doQuery 实文:
       // createCondition("root_1_1","parentid<>'$$$$$$$')")→__fx 绑参组(根单位行不显示=旧同款)
       const r = await iquery("REQ-azad_cont-ab01Store-Query",
         Object.assign({ store: "ab01Store_QueryList", page: String(st.azad.page), pageSize: String(st.azad.pageSize),
           __fx: JSON.stringify([{ c: "parentid", o: "ne", v: "$$$$$$$" }]) }, st.azad.q));
+      if (api.isStale(st.azad, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.azad.rows = r.rows || []; st.azad.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(st.azad, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     st.azad.busy = false;
   }
   // ═══ 单345 波A T3 I067 P3 azad 三副腿＋detail 弹窗整域(旧 azad_cont.js 亲读实录

@@ -72,11 +72,13 @@
   async function loadTc90(page, size) {
     st.busy = true; st.tc90page = page || 1;
     st.tc90size = size || st.tc90size || 10;
+    const tag = api.seqTag(st); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管(独立 st.__seq=本链独享)
     try {
       const r = await iquery("REQ-tdca_cont-tc90Store-Q",
         { store: "tc90Store", page: String(st.tc90page), pageSize: String(st.tc90size) });
+      if (api.isStale(st, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.tc90 = r.rows || []; st.tc90total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(st, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     st.busy = false;
   }
   async function gen(k) {
@@ -97,12 +99,14 @@
   async function loadGrid(k, page, size) {
     st.grids[k].busy = true; st.grids[k].page = page || 1;
     st.grids[k].pageSize = size || st.grids[k].pageSize || 10;
+    const tag = api.seqTag(st.grids[k]); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管(per-grid 独立号)
     try {
       const r = await iquery("REQ-tdca_cont-tc9wStore-Q",
         { store: "tc9wStore_grid", aaa030: st.aaa030 || "", page: String(st.grids[k].page),
           pageSize: String(st.grids[k].pageSize) });
+      if (api.isStale(st.grids[k], tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.grids[k].rows = r.rows || []; st.grids[k].total = r.totalCount || 0;
-    } catch (e) { st.grids[k].rows = []; }
+    } catch (e) { if (!api.isStale(st.grids[k], tag)) st.grids[k].rows = []; } // 单452: stale 失败不触清空
     st.grids[k].busy = false;
   }
   async function emp(k) {

@@ -14,6 +14,7 @@
                             heads: [], districts: [], onlyMine: false });
 
       async function load() {
+        const tag = api.seqTag(rp); // 单452 M16 窄化: 序号令牌(proc 前置系既有竞态行为·令牌只卫回填不取消在途 proc=丢弃制如实申报)
         // 旧系统 tdcf/tdcg doQuery 首步隐式跑异议离职同步——本页保持该行为
         try { await api.proc(PKG + "PRC_异议离职同步", {}); } catch (e) { /* 忠实: 同步失败不拦查询 */ }
         const q = new URLSearchParams();
@@ -24,7 +25,9 @@
         // 旧系统按经办隔离(bae011=当前用户), 但参保异议赋值写入的是户头经办(AB01.BAE011)
         // → 新系统默认全员可见; 需隔离时切全局经办人+勾"仅本经办"
         if (rp.onlyMine) q.set("bae011", api.store.oper.aae011);
-        rp.rows = (await api.wb("/yy/list?" + q.toString())) || [];
+        const v = (await api.wb("/yy/list?" + q.toString())) || [];
+        if (api.isStale(rp, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
+        rp.rows = v;
       }
 
       async function deal(id, flag, label) {

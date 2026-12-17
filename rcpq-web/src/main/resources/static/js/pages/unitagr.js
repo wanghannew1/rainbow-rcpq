@@ -130,14 +130,16 @@
   async function loadTdaa(page, size) {
     st.tdaa.busy = true; st.tdaa.page = page || 1;
     st.tdaa.pageSize = size || st.tdaa.pageSize || 10;
+    const tag = api.seqTag(st.tdaa); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       // 299 池② I081 P3: 旧 page_init :35-36 qs_1 硬拼「atb90r = '1' and atb90t='1' and
       // atb90p <> '0'」(暂存协议域=picker 可选集)→工作台网格面 __fx 绑参(形态改铸如实注记:
       // 旧面无主网格, picker 语义落网格=旧面只见暂存行的语义保持)
       const r = await iquery("REQ-tdaa_cont-tb90Store-Q", { store: "tb90Store", bae_void: "0", page: String(st.tdaa.page), pageSize: String(st.tdaa.pageSize),
         __fx: JSON.stringify([{ c: "atb90r", o: "eq", v: "1" }, { c: "atb90t", o: "eq", v: "1" }, { c: "atb90p", o: "ne", v: "0" }]) }); // bae_void=339 ghost 隐藏面(状态域 r=1+t=1 虽天然不含 void 行·双重保险)
+      if (api.isStale(st.tdaa, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.tdaa.rows = r.rows || []; st.tdaa.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(st.tdaa, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     st.tdaa.busy = false;
   }
   // 299 池② I081 P4: qsSelect 四分支状态守卫(旧 tdaa_cont.js :56-96 实文逐字)——
@@ -256,14 +258,16 @@
   async function loadTdab(page, size) {
     st.tdab.busy = true; st.tdab.page = page || 1;
     st.tdab.pageSize = size || st.tdab.pageSize || 10;
+    const tag = api.seqTag(st.tdab); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       // 桥单 155/T5（旧 tdab_cont.js doQuery :25 硬过滤 verbatim）：
       // atb90p='1' and atb90r='3' 行集预置（152 号 dstatus 先例, 可清件复跑 925 面）
       const r = await iquery("REQ-tdab_cont-tb90Store-Q", Object.assign({
         store: "v_ab01_tb90Store_1", page: String(st.tdab.page), pageSize: String(st.tdab.pageSize),
         atb90p: "1", atb90r: "3" }, st.tdab.q || {}));
+      if (api.isStale(st.tdab, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.tdab.rows = r.rows || []; st.tdab.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(st.tdab, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     st.tdab.busy = false;
   }
   // 253 W2 实弹真发现第10根修: 旧 tdab_dialog_xq.js doQuery :321-339 new 行构造= addRow
@@ -396,6 +400,7 @@
   async function loadTdac(page, size) {
     st.tdac.busy = true; st.tdac.page = page || 1;
     st.tdac.pageSize = size || st.tdac.pageSize || 10;
+    const tag = api.seqTag(st.tdac); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       // 339 ghost 隐藏面: 协议管理列表补 bae_void=0(338 裁①挂账清偿·旧物理删=行不可见·probe337 D1 实锚面)
       // 单407 件5: 候选预置过滤补齐(旧 tdac_cont.js :16-17 qs_1.setBindingVars
@@ -403,8 +408,9 @@
       // 缺则 作废(r=5)/暂停(p=0)/无效(aae100≠1) 协议混入可选变更)
       const r = await iquery("REQ-tdac_cont-tb90Store-Q", { store: "tb90Store", bae_void: "0", page: String(st.tdac.page), pageSize: String(st.tdac.pageSize),
         __fx: JSON.stringify([{ c: "atb90r", o: "ne", v: "5" }, { c: "atb90p", o: "ne", v: "0" }, { c: "aae100", o: "eq", v: "1" }]) });
+      if (api.isStale(st.tdac, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.tdac.rows = r.rows || []; st.tdac.total = r.totalCount || 0;
-    } catch (e) { ElMessage.error(e.message); }
+    } catch (e) { if (api.isStale(st.tdac, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     st.tdac.busy = false;
   }
   // TB92 变更行 13 原值列（旧 tdac_cont.js qsSelect :101 copyByArray verbatim）
