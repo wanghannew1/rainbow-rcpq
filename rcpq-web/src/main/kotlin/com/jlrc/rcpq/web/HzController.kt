@@ -762,7 +762,11 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
                 """SELECT id, ace100, aaa005, aac003, aae002, aae003, abp002, abp003, abp004,
                    abp005, abp006, abp007, abp008, ace10a, ace10b
                    FROM tc9w_bp06 WHERE aaa030=? AND aaa020=? ORDER BY ace100 DESC, id LIMIT 200""",
-                ym.toLong(), aaa030, aaa020)
+                // 单451/471增补(H21): 原三实参(ym.toLong() 冗余=hx/gz 三参形 copy 残留)对两占位符
+                // (WHERE aaa030=? AND aaa020=? 无月滤·作者意图)→pgjdbc "栏位索引超过许可范围:3,栏位数:2"
+                // →400 -30003(七态惟 bj 独炸·fb probe_h06 E3 固化)。修=删冗余实参对齐 sgongshang bj
+                // :745-749 两占两参形(471 裁定主案·备选补 aae002 按月口径已否决=发明语义无旧端证据)。
+                aaa030, aaa020)
             "gz" -> jdbc.queryForList(
                 """SELECT id, aac003, abp001, abp002, abp003, abp004, abp005, abp006, abp007, abp008
                    FROM tc9w_bp07 WHERE aae002=? AND aaa030=? AND aaa020=? ORDER BY id""",

@@ -17,11 +17,13 @@ M73: BbfCalc 已缴检查 month(String "209811" 形)绑 numeric 列（站1 社�
       :130 DELETE/insAc10 皆 lb='2' 专属——档 §7.3 对照腿）
   站2 公积金 :298 无运行时腿: ks3 仅 lb='1' 臂派生(BbfCalc.kt:164)·paid 门仅 lb='2'
       进入(:298)——两路皆不可达=死臂定谳，修=绑定正确性备险（回执族扫处置表申报）。
-S9: ac10/tc90 人员域全清验零（自造夹具自清·seq_ac10_id 消耗=序列正常损耗）。"""
-import json, subprocess, sys, urllib.parse, urllib.request
+S9: ac10/tc90 人员域全清验零（自造夹具自清·seq_ac10_id 消耗=序列正常损耗）。
+跑法: python3 -I scripts/ddcp451/probe_m73_f4.py <run-tag>  (REG_BASE=…REG_SSH=1 切 .70·
+  441 REG_BASE/REG_SSH 双切恒行同款)。"""
+import json, os, shlex, subprocess, sys, urllib.parse, urllib.request
 
-BASE = "http://localhost:8080"
-PGURI = "postgresql://rcpq:rcpq_dev@localhost:5432/rainbow_rcpq"
+BASE = os.environ.get("REG_BASE", "http://localhost:8080")
+SSH70 = os.environ.get("REG_SSH") == "1"
 UNIT, SRC90, X = 38044, 27897, 209876261
 P, AAC002, NAME = 99003311, "220100199001010311", "M73探针"
 YM = "209901"
@@ -35,7 +37,12 @@ def rec(name, ok, detail=""):
 
 
 def sql(q):
-    r = subprocess.run(["psql", PGURI, "-tAc", q], capture_output=True, text=True, timeout=60)
+    if SSH70:
+        argv = ["ssh", "-o", "BatchMode=yes", "vodserver@172.16.0.70",
+                "PGPASSWORD=rcpq_dev psql -h 127.0.0.1 -U rcpq -d rainbow_rcpq -tAc " + shlex.quote(q)]
+    else:
+        argv = ["psql", "postgresql://rcpq:rcpq_dev@localhost:5432/rainbow_rcpq", "-tAc", q]
+    r = subprocess.run(argv, capture_output=True, text=True, timeout=60)
     if r.returncode != 0:
         print("SQL-ERR:", q[:160], (r.stderr or "").splitlines()[:1])
     return (r.stdout or "").strip()
