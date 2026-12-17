@@ -64,18 +64,23 @@ class TdcImpHzCases(
     }
 
     /** 单445 M43: 数值归一等比——旧端 NUMBER<>VARCHAR2 隐式数值比较(IMP_FZ :1912-1916)的 PG 侧
-     *  对应; compareTo 消 scale(铁律3); 任一侧非数值(解析失败)按不等=对齐旧端 ORA-01722 失败归宿。 */
+     *  对应; compareTo 消 scale(铁律3); 任一侧非数值(解析失败)按不等=对齐旧端 ORA-01722 失败归宿。
+     *  单448 M71-A16: 任一侧 NULL→true 放行——旧端 :1912 NULL<>x=UNKNOWN 不触发拒行(单/双 NULL
+     *  同形归宿); null 系 UNKNOWN 非 ORA-01722, 不与解析失败合流(三值辨析同 M57 §7.1)。 */
     private fun numEq(a: String?, b: String?): Boolean {
-        val x = a?.trim()?.toBigDecimalOrNull()
-        val y = b?.trim()?.toBigDecimalOrNull()
-        return x != null && y != null && x.compareTo(y) == 0
+        if (a == null || b == null) return true
+        val x = a.trim().toBigDecimalOrNull() ?: return false
+        val y = b.trim().toBigDecimalOrNull() ?: return false
+        return x.compareTo(y) == 0
     }
 
-    /** 单445 M43: 整型年月归一等比(trim 后数值比, 旧端 :1918-1923 同款隐式数值比较)。 */
+    /** 单445 M43: 整型年月归一等比(trim 后数值比, 旧端 :1918-1923 同款隐式数值比较)。
+     *  单448 M71-A16: NULL 臂同 numEq(旧端 :1918 UNKNOWN 放行)。 */
     private fun ymEq(a: String?, b: String?): Boolean {
-        val x = a?.trim()?.toLongOrNull()
-        val y = b?.trim()?.toLongOrNull()
-        return x != null && y != null && x == y
+        if (a == null || b == null) return true
+        val x = a.trim().toLongOrNull() ?: return false
+        val y = b.trim().toLongOrNull() ?: return false
+        return x == y
     }
 
     /** SUCCESS 校验(imp2=false: V1 仅证件+匹配; true: IMP2 加四项一致性核对) */

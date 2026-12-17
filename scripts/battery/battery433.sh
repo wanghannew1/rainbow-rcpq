@@ -3,6 +3,10 @@
 # = 437 全 18 套 + ui433w1(子波1 五叶) + ui433w2(子波2 资金四叶·PGMODE 显式裁定③)
 #   + ui433w3(子波3 垫付两叶·I065 护栏 PRC 到 confirm 层即停) = 本地 21 套
 # .70 口径: minus ui347(ui347 psql 走本地 PG)·ui391/ui388 走 _70 变体(BASE 硬编码课)=20 套
+# 441 三探针并入(2026-12-17·回执 461 裁③): 垫付族 PRC/dianfu+工资提交批量/gongzi_tijiao
+#   +单笔生成工资/danbi_scgz——RUN441 spec=位置传 run-tag·.70 侧 env REG_BASE+REG_SSH 双切
+#   (⭐REG_SSH 只切 PG 侧 ssh·HTTP BASE 须 REG_BASE 另切——441int 废跑课: 只设 REG_SSH 时
+#   POST 打 local 应用而 sql 查 .70 库=查无欠费假挂 17/20)。本地 24 套·.70 23 套。
 # ui413_azaa 入池=本波 REVIVED 修订版(D2 16·随复活十一叶递减·432 形制)
 # testbed 互斥锁(2026-12-16 裁定①②): 跑前查 rewrite-bridge/testbed.lock——存在且未过期
 # (持有者 PID 存活或 age<7200s)拒跑报持有者; TESTBED_HOLDER 重入(部署重启整段一把锁·外层
@@ -64,6 +68,9 @@ declare -a SUITES=(
   "scripts/ddcp433/ui433w1.py|ui433w1|BASE RUN PG"
   "scripts/ddcp433/ui433w2.py|ui433w2|BASE RUN PG"
   "scripts/ddcp433/ui433w3.py|ui433w3|BASE RUN PG"
+  "scripts/ddcp441/probe_dianfu.py|dianfu|RUN441"
+  "scripts/ddcp441/probe_gongzi_tijiao.py|gongzi_tijiao|RUN441"
+  "scripts/ddcp441/probe_danbi_scgz.py|danbi_scgz|RUN441"
 )
 else
 declare -a SUITES=(
@@ -88,19 +95,24 @@ declare -a SUITES=(
   "scripts/ddcp433/ui433w1.py|ui433w1|BASE RUN PG"
   "scripts/ddcp433/ui433w2.py|ui433w2|BASE RUN PG"
   "scripts/ddcp433/ui433w3.py|ui433w3|BASE RUN PG"
+  "scripts/ddcp441/probe_dianfu.py|dianfu|RUN441"
+  "scripts/ddcp441/probe_gongzi_tijiao.py|gongzi_tijiao|RUN441"
+  "scripts/ddcp441/probe_danbi_scgz.py|danbi_scgz|RUN441"
 )
 fi
 for row in "${SUITES[@]}"; do
   script="${row%%|*}"; rest="${row#*|}"; name="${rest%%|*}"; args_spec="${rest#*|}"
   run="$RUNPFX-$((SERIES++))"
   log="work/ddcp433/${name}_433_${TAG}_${run}.log"
+  ENV441=""
   case "$args_spec" in
     "BASE RUN")    args="$BASE $run" ;;
     "BASE RUN PG") args="$BASE $run $PG" ;;
     "BASE")        args="$BASE" ;;
+    "RUN441")      args="$run"; [ "$TAG" = "70" ] && ENV441="REG_BASE=$BASE REG_SSH=1" ;;
     *)             args="" ;;
   esac
-  timeout 900 python3 -u "$script" $args 2>&1 | tee "$log" | tail -1 > /tmp/bat_last_$$
+  env $ENV441 timeout 900 python3 -u "$script" $args 2>&1 | tee "$log" | tail -1 > /tmp/bat_last_$$
   rc=${PIPESTATUS[0]}
   last=$(cat /tmp/bat_last_$$)
   echo "BATTERY ${name} ${run} rc=${rc} :: ${last}"

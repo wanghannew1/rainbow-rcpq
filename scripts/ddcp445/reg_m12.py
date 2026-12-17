@@ -6,11 +6,13 @@
   saveUpdate(TdbcChangeCases) FILL_FIELDS 循环+历史行腿加 `strProp==null continue` 守卫(179 课"不清列"口径);
   doNew/doRenewAll/doBg(TdbdStateMachineCases) merge 腿改 em.find+applyRow 只动载荷列;
   archiveForTransfer(TdbeTdblCases) 同收敛; TdbfAuditCases doXinqCommit/reCommit tb91 腿横切同修。
+单448 M12-A' 档外余留收口: tc92 自身更新腿(TdbcChangeCases saveUpdate)同课 find+applyRow 只动
+  载荷列——四文件形制拉齐。
 翻向(§7.3):
   R1 面A: tc90.atc908/atc905 **保持原值** X2/33.00(修前 Z9/N/N)·面B: tc90_list 历史行 H2/99.00 保留;
   R3 面2: doNew merge 分支 atc908 **保持 D2**(修前 D9/N);
-  面A' tc92 自身行未在档 §7.2 五站点范围(位置清单只列 copyProp 灌 tc90 腿)——**档外余留如实锚定**
-  (仍冲 NULL·前端整行契约面·探针专用形), 断言现状防意外漂移, 档外裁定候指导方。
+  R1 面A'(单448 翻向): tc92 自身行未提供列**保持 Y2/66.00**(修前 Z9/N/N 档外余留·单448 find+applyRow
+  收口)。
 R2 控制组不变。S9: 五 fixture 键域清场全零。"""
 import json, os, shlex, subprocess, sys, urllib.request
 
@@ -86,8 +88,8 @@ rec("R1 面A 翻向: tc90.atc908/atc905 **保持原值 X2/33.00** (179 课不清
     t90 == "Z9/X2/33.00", f"tc90={t90}")
 t92 = sql(f"SELECT COALESCE(atc909_,'N')||'/'||COALESCE(atc908_,'N')||'/'||COALESCE(atc905_::text,'N') "
           f"FROM tc92 WHERE atc920={K2}")
-rec("R1 面A' 档外余留锚定: tc92 自身行仍冲 NULL (档 §7.2 五站点不含 tc92 自身载荷腿——"
-    "前端整行契约面·如实断言现状防漂移·裁定候指导方)", t92 == "Z9/N/N", f"tc92={t92}")
+rec("R1 面A' 翻向(单448 收口): tc92 自身行未提供列**保持 Y2/66.00** (tc92 更新腿 find+applyRow"
+    " 只动载荷列·修前 Z9/N/N=档外余留已收口)", t92 == "Z9/Y2/66.00", f"tc92={t92}")
 hist = sql(f"SELECT COALESCE(atc909,'N')||'/'||COALESCE(atc908,'N')||'/'||COALESCE(atc905::text,'N') "
            f"FROM tc90_list WHERE ikey={K3}")
 rec("R1 面B 翻向: tc90_list 历史行未提供列**保持 H2/99.00** (历史行腿同守卫·修前 Z9/N/N)",
@@ -120,9 +122,10 @@ rec("R3 面2 翻向: doNew merge 分支改 find+applyRow——atc908 **保持 D2
     t90c == "D9/D2", f"tc90={t90c}")
 
 # ── 定谳(翻向) ─────────────────────────────────────────────────────────
-rec("M12 定谳翻向: 部分载荷→未提供列保值(copyProp 面+toEntity+merge 面·双形状根除·整行契约不变)",
-    t90 == "Z9/X2/33.00" and t90c == "D9/D2" and t90b == "F01/F06/123.45" and hist == "Z9/H2/99.00",
-    f"R1={t90} R2={t90b} R3={t90c} 面B={hist}")
+rec("M12 定谳翻向: 部分载荷→未提供列保值(copyProp 面+toEntity+merge 面+tc92 自身腿·三形状根除·整行契约不变)",
+    t90 == "Z9/X2/33.00" and t90c == "D9/D2" and t90b == "F01/F06/123.45" and hist == "Z9/H2/99.00"
+    and t92 == "Z9/Y2/66.00",
+    f"R1={t90} R2={t90b} R3={t90c} 面B={hist} 面A'={t92}")
 
 # ── S9 清场 ────────────────────────────────────────────────────────────
 for q in (f"DELETE FROM tc92_list WHERE atc920={K2}",

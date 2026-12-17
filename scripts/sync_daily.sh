@@ -67,4 +67,19 @@ for i in $(seq 1 12); do
   sleep 300
 done
 
-exec "$JAVA21" -Dfile.encoding=UTF-8 -jar "$JAR" "$@"
+"$JAVA21" -Dfile.encoding=UTF-8 -jar "$JAR" "$@"
+SYNC_RC=$?
+
+# ---- 尾接 seq_sweep(单460 裁②·2026-12-17)----
+# 同步灌行可能把表 max 抬过 PG 序列 last_value(454 课: sweep 勘误前全量空转从未生效,
+# probe405 报增 pk_tc9w 撞号实锚), 故每次同步毕跑一遍兜底(只抬不降·幂等)。
+# 序列撞号本身仍以人工处置为主, 本步只保证地板不落后; sweep 失败以独立退出码 4 告警,
+# 不掩盖同步本体退出码。
+echo "$(date '+%F %T') 同步退出码=$SYNC_RC, 尾接 seq_sweep"
+SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+PGPASSWORD="$SYNC_PG_PASS" psql -h localhost -U "$SYNC_PG_USER" -d rainbow_rcpq \
+  -v ON_ERROR_STOP=1 -f "$SCRIPT_DIR/db/seq_sweep.sql"
+SWEEP_RC=$?
+[ "$SWEEP_RC" -ne 0 ] && echo "$(date '+%F %T') seq_sweep 失败(退出码 $SWEEP_RC)"
+[ "$SYNC_RC" -ne 0 ] && exit "$SYNC_RC"
+exit "$SWEEP_RC"

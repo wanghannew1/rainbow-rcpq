@@ -105,6 +105,11 @@ PGPASSWORD=rcpq_dev psql -h localhost -U rcpq -d rainbow_rcpq -tAc \
   PGPASSWORD=rcpq_dev psql -h localhost -U rcpq -d rainbow_rcpq -f scripts/db/seq_cc3_375.sql
 ```
 
+> **重建库欠账注记（单460 裁③·2026-12-17）**：`nvl(anycompatible,anycompatible)`（V6b__views_fix.sql:2）——
+> 单441 实弹定谳 local 在役库曾缺此函数（建库期早于 V6b 现形），当日已手工幂等补录；全仓 Kotlin
+> 运行时 NVL SQL 面均依赖。重建库按 §3.2 全序 V1→V21 自然在册，无需单独步骤；**从旧快照翻建的库**
+> 须补验：`SELECT oid::regprocedure FROM pg_proc WHERE proname='nvl'` 应含 anycompatible 形。
+
 ## §4 编译（= 工具阶段2）
 
 ```bash
@@ -159,8 +164,8 @@ bash scripts/sync_daily.sh            # 首次全量(前台跑, 观察输出)
 30 3 * * * /path/to/repo/scripts/sync_daily.sh >> /path/to/repo/work/sync.log 2>&1
 ```
 
-- 退出码：`0`=全 OK / `1`=有表失败 / `2`=源库未就绪（dmp 重建中，就绪门每 5 分钟重试×12）/ `3`=已有同步在跑（flock 单实例）。crontab 可接告警。
-- 同步完成**后**重跑补丁册 5/6/7（seq_offset/seq_sweep/column_comments，幂等）。
+- 退出码：`0`=全 OK / `1`=有表失败 / `2`=源库未就绪（dmp 重建中，就绪门每 5 分钟重试×12）/ `3`=已有同步在跑（flock 单实例）/ `4`=同步 OK 但尾接 seq_sweep 失败。crontab 可接告警。
+- **seq_sweep 已尾接进 sync_daily.sh**（单460 裁②·2026-12-17）：同步毕自动跑一遍序列地板兜底（只抬不降·幂等；454 课勘误前 sweep 全量空转从未生效、probe405 报增撞号实锚，故不再依赖人工重跑）。补丁册 5/6 之 seq_offset/column_comments 仍按 §3.3 时机人工跑（首次同步后一遍即稳，非每晚必需）。
 - 库内手动补跑（人工，仅应急）：`POST /sync/run`、`GET /sync/status|tables`。
 
 ### 6.3 退役（旧系统下线时）

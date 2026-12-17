@@ -74,7 +74,14 @@ class TdbcChangeCases(
         val origSnapshot: Map<String, Any?> = if (tc92.atc920 != null) {
             em.find(TC92::class.java, tc92.atc920)?.let { entityToMap(it) } ?: emptyMap()
         } else emptyMap()
-        if (tc92.atc920 == null) em.persist(tc92) else em.merge(tc92)
+        // 单448 M12-A' 档外余留收口: tc92 自身更新腿禁 toEntity+merge 整体覆写(部分载荷未提供
+        // 列 null 冲列——M12 fb 三面同病的 tc92 腿·reg_m12 R1 tc92=Z9/N/N 双侧在案), em.find+
+        // applyRow 只动载荷列(M12 批1 四文件同课形制拉齐); 新签(atc920 null)保持 persist·
+        // 查无行保持原 merge 形(经 merge 落新行)。
+        if (tc92.atc920 == null) em.persist(tc92) else em.find(TC92::class.java, tc92.atc920)?.let { cur ->
+            applyRow(cur, tc92Row)
+            em.merge(cur)
+        } ?: em.merge(tc92)
         em.flush()
 
         // 2) 变更后字段回填 TC90（原文 18 项）
@@ -208,6 +215,31 @@ class TdbcChangeCases(
         try {
             setter.invoke(dst, v)
         } catch (_: Exception) {
+        }
+    }
+
+    /** 单448 M12-A': 通用行值应用(反射按属性名赋值·类型自动转换)——TdbdStateMachineCases
+     *  同款形(M12 批1 四文件同课), tc92 自身更新腿 find+applyRow 只动载荷列用。 */
+    private fun applyRow(target: Any, row: Map<String, Any?>) {
+        for ((k, v) in row) {
+            if (k.startsWith("__")) continue
+            val setter = target.javaClass.methods.firstOrNull {
+                it.name == "set${k.replaceFirstChar { c -> c.uppercaseChar() }}" && it.parameterCount == 1
+            } ?: continue
+            val pt = setter.parameterTypes[0]
+            val converted: Any? = when {
+                v == null -> null
+                pt == java.lang.Long::class.java -> v.toString().toLongOrNull() ?: continue
+                pt == java.math.BigDecimal::class.java -> v.toString().toBigDecimalOrNull() ?: continue
+                pt == java.time.LocalDate::class.java -> runCatching { java.time.LocalDate.parse(v.toString().take(10)) }.getOrNull() ?: continue
+                pt == java.time.LocalDateTime::class.java ->
+                    runCatching { java.time.LocalDateTime.parse(v.toString().replace(" ", "T").take(19)) }.getOrNull() ?: continue
+                else -> v.toString()
+            }
+            try {
+                setter.invoke(target, converted)
+            } catch (_: Exception) {
+            }
         }
     }
 
