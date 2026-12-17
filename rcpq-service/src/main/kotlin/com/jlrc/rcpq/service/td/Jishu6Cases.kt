@@ -95,9 +95,12 @@ class Jishu6Cases(
         val atc900 = nm(yy["atc900"])
         val aae002 = nm(yy["aae002"])
         val citySide = substr34(s(yy["aaa020"])) != "99"
+        // 单445 批2 M64/A1: backsign/cbsign 四门同病根休眠面(旧端 pkg_all/PACKAGE_BODY_PKG_保险人员增减.sql
+        // :7350/:7372/:7399/:7435 裸 <>对 NULL 归 UNKNOWN→照常办理)——三值形 NULL→放行(=旧 UNKNOWN 归宿)。
+        val bs = s(yy["backsign"]); val cbs = s(yy["cbsign"]); val ins = s(yy["insign"])
         when (flag) {
             "1" -> {
-                if (yy["backsign"] != "0") throw JishuErr("被选中人员已经反馈了信息，不需要重复反馈")
+                if (bs != null && bs != "0") throw JishuErr("被选中人员已经反馈了信息，不需要重复反馈")
                 if (citySide && yy["safesign"] == "2")
                     jdbc.update("UPDATE tc9w1 SET abp017='1' WHERE aae002=? AND atc900=?", aae002, atc900)
                 jdbc.update(
@@ -106,8 +109,8 @@ class Jishu6Cases(
                     user[0], user[2], user[1], user[3], user[4], idN)
             }
             "2" -> {
-                if (yy["backsign"] != "1") throw JishuErr("被选中人员已经取消反馈信息，不需要重复取消")
-                if (yy["insign"] == "1") throw JishuErr("被选中人员已经办理转入，不允许取消反馈")
+                if (bs != null && bs != "1") throw JishuErr("被选中人员已经取消反馈信息，不需要重复取消")
+                if (ins == "1") throw JishuErr("被选中人员已经办理转入，不允许取消反馈")
                 if (citySide && yy["safesign"] == "2")
                     jdbc.update("UPDATE tc9w1 SET abp017='0' WHERE aae002=? AND atc900=?", aae002, atc900)
                 jdbc.update(
@@ -116,8 +119,8 @@ class Jishu6Cases(
                     user[0], user[2], user[1], user[3], user[4], idN)
             }
             "3" -> {
-                if (yy["backsign"] != "1") throw JishuErr("被选中人员尚未反馈，不允许转入")
-                if (yy["insign"] == "1") throw JishuErr("被选中人员已经办理转入，不需要重复操作")
+                if (bs != null && bs != "1") throw JishuErr("被选中人员尚未反馈，不允许转入")
+                if (ins == "1") throw JishuErr("被选中人员已经办理转入，不需要重复操作")
                 jdbc.update(
                     """UPDATE tc90_yy SET insign='1', aae111=?, aae119=?, aae136=now(),
                        aae117=?, aae120=?, aae122=? WHERE tc90yyid=?""",
@@ -133,8 +136,8 @@ class Jishu6Cases(
                 }
             }
             "4" -> {
-                if (yy["cbsign"] != "2") throw JishuErr("被选中人员已参保，不允许取消转入")
-                if (yy["insign"] == "0") throw JishuErr("被选中人员未办理转入，不需要取消操作")
+                if (cbs != null && cbs != "2") throw JishuErr("被选中人员已参保，不允许取消转入")
+                if (ins == "0") throw JishuErr("被选中人员未办理转入，不需要取消操作")
                 jdbc.update(
                     """UPDATE tc90_yy SET insign='0', aae111=?, aae119=?, aae136=now(),
                        aae117=?, aae120=?, aae122=? WHERE tc90yyid=?""",
@@ -267,7 +270,11 @@ class Jishu6Cases(
         if (bgq[col40] != "1")
             return mapOf("appCode" to -1,
                 "errMsg" to "无法变更参保地，原因是该员工选择不参加" + when (xz) { "1" -> "社保"; "2" -> "医保"; else -> "公积金" })
-        if (bgq[pCol] != "0")
+        // 单445 批2 M64/A2: 裸 <> 直译三值坍缩——旧端 ATC90P/PA/W<>'0' 对 NULL 归 UNKNOWN 放行
+        // (pkg_all/PACKAGE_BODY_PKG_保险人员增减.sql :7084/:7102/:7120·fb 现役 854 行组合), null!="0"→true 一律拒
+        // "未参保成功"——NULL→放行(三值形)=旧 UNKNOWN 归宿; col40 上行显式 IS NULL 支忠实面不动。
+        val pv = s(bgq[pCol])
+        if (pv != null && pv != "0")
             return mapOf("appCode" to -1,
                 "errMsg" to "无法变更参保地，原因是该员工" + when (xz) { "1" -> "社保"; "2" -> "医保"; else -> "公积金" } + "未参保成功")
         // TC93 当月结算守卫

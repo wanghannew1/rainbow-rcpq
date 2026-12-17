@@ -141,8 +141,9 @@ class TdbpImportCases(
         if (name.length > 30) return null
         // 单445 H02 注入封堵: 序列名成分白名单——合法值域=全数字或空(aaa030/aae002/aaa110前4;
         // 库内实测 ab01.aaa030 numeric·tc90.aaa110 12位/aae002·aae003 6位, 非数字零命中 2026-12-16)
-        // 且 lx∈{A,D}(运行时三源: 旧包体 'A'/'D'、旧 JSP tdbb_dialog_terminate.js "D"、本类 :906/:1129
-        // 字面量; 旧规格注释"A新增;B减少"与运行时矛盾, INVALID 包注释不作依据)。白名单外=注入载荷:
+        // 且 lx∈{A,D}(运行时三源: 旧包体 'A'/'D'、旧 JSP tdbb_dialog_terminate.js "D"、本类 :928/:1151
+        // 字面量(H02 修复推移前 244b839 基线 :906/:1129·2026-12-17 签收勘微② 行号回锚); 旧规格注释"A新增;B减少"与运行时矛盾,
+        // INVALID 包注释不作依据)。白名单外=注入载荷:
         // 拒(走既有失败路径置 NULL)+warn 留痕。CREATE SEQUENCE 的标识符无法绑参, 靠白名单封堵;
         // to_regclass/nextval 两个可绑参点已改绑参(载荷即使成形也不再进 SQL 文本)。
         if (!((aaa030 == null || NUMERIC_COMPONENT.matches(aaa030)) &&

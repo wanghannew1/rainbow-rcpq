@@ -321,10 +321,20 @@ class TdFzJsCases(
                 }
                 keys1 = keys1?.trim(',')
                 // 大 UPDATE(ATB90A 三叉 CASE)
-                val atb90aNew = if (rec["atc937"]?.toString() != "1" && n(t93["atc93aa"]) == BigDecimal.ZERO)
+                // 单445 批2 M31: 判零 equals 族收敛——BigDecimal.equals 含 scale(0.00≠0·列 scale=2 时
+                // aa 判零恒 false), 改 compareTo 数值判=与 SQL 腿 :342 CASE ?::numeric=0 双腿一致(旧端
+                // 新结算包体 :714-723/:750-762 两腿同款守卫·Oracle NUMBER 数值判天然一致)。atc937 判定
+                // 同步收二次分叉: 字符串 != "1" → 数值判(与 SQL ?::numeric<>'1' 同语义·'01'/'1.0' 形态
+                // 一致; 现网 tc93.atc937 '1'-'5' 纯数字 0 非数字形态 2026-12-17 实拍)。
+                val atb90aNew = if (n(rec["atc937"]).compareTo(BigDecimal.ONE) != 0 &&
+                    n(t93["atc93aa"]).compareTo(BigDecimal.ZERO) == 0)
                     BigDecimal.ZERO
-                else if (atb90aSum == BigDecimal.ZERO && n(t93["atc93aa"]) > BigDecimal.ZERO) mfee
+                else if (atb90aSum.compareTo(BigDecimal.ZERO) == 0 && n(t93["atc93aa"]) > BigDecimal.ZERO) mfee
                 else atb90aSum
+                // 单445 批2 M49: 旧端行内 CASE(REC.AAE013 程序内求值·新结算包体 :735-740)直译成 SQL
+                // 绑定 CASE 后 pgjdbc 对 NULL 绑定发 unspecified OID→Parse "could not determine data
+                // type of parameter $25" 语句级必炸(NULL 行恰是 '正常核算' 要服务的形态)——应用侧并值
+                // (绑定处 ?: '正常核算')=旧端程序内求值载体等价·NULL 行恢复旧语义写 '正常核算'。
                 jdbc.update(
                     """UPDATE tc93 SET atc93aa=?, atc93ab=?, atc93d=?, atc93c=?, atc93s=?, atc93ac=?,
                        atc93ad=?, atc93ae=?, atc93e=?,
@@ -332,23 +342,23 @@ class TdFzJsCases(
                          ELSE (CASE WHEN ?::numeric=0 AND ?::numeric>0 THEN ? ELSE ? END) END),
                        bba200=?, baa200=?, bba300=?, baa300=?, atc9p2=?, atc9p3=?, keys_1=?, keys_2=?,
                        atb90z=?, atc93w=COALESCE(atc93w,'0'),
-                       aae013=(CASE WHEN ? IS NULL THEN '正常核算' ELSE ? END),
+                       aae013=?,
                        atc93p='0', atc93g='1', aae114='1', aae214='1', atc93ag=?
                        WHERE atc930=?::numeric""",
                     t93["atc93aa"], t93["atc93ab"], t93["atc93d"], t93["atc93c"], t93["atc93s"],
                     t93["atc93ac"], t93["atc93ad"], t93["atc93ae"], t93["atc93e"],
                     rec["atc937"], n(t93["atc93aa"]), atb90aSum, n(t93["atc93aa"]), mfee, atb90aSum,
                     bba200, baa200, bba300, baa300, atc9p2, atc9p3, keys1, t93["keys_2"],
-                    atb90zSum, rec["aae013"], rec["aae013"], atc93ag, rec["atc930"])
+                    atb90zSum, rec["aae013"] ?: "正常核算", atc93ag, rec["atc930"])
                 // N_MONEY → MOD_TC91
                 val nMoney = n(t93["atc93aa"]).add(bba200).add(bba300).add(n(t93["atc93s"]))
                     .add(atb90aNew).add(atc9p2).add(atc9p3).add(atb90zSum)
                 tdd.modTc91((rec["atc900"] as Number).toLong(), nMoney, (rec["atc930"] as Number).toLong())
                 jdbc.update(
                     """UPDATE tc93 SET atc93w=COALESCE(atc93w,'0'),
-                       aae013=(CASE WHEN ? IS NULL THEN '正常核算' ELSE ? END),
+                       aae013=?,
                        atc93p='0', atc93g='1', aae114='1', aae214='1' WHERE atc930=?::numeric""",
-                    rec["aae013"], rec["aae013"], rec["atc930"])
+                    rec["aae013"] ?: "正常核算", rec["atc930"])
                 // 偿还行
                 if (rec["keys_2"] != null) {
                     for (tok in rec["keys_2"].toString().split(",").map { it.trim() }.filter { it.isNotEmpty() }) {

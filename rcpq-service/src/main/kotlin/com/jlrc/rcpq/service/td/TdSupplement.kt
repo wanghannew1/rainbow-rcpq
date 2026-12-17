@@ -45,7 +45,13 @@ class TdSupplementCases(
             s.jdbc.queryForList("SELECT atc900 FROM tc90 WHERE atc900=? FOR UPDATE", atc900)
             var tc90 = s.single("v_tc90_qpkg", "atc900=?", atc900)
                 ?: throw SettleRet(-1, "无法计算补退，原因为查询合同信息出错")
-            if (s.str(tc90["atb90r"]) != "3" && s.str(tc90["aae003"])!! < aae002) {
+            // 单445 批2 M70: 裸 <> 直译+!! 强解包两向偏差(旧端 pkg_all/PACKAGE_BODY_PKG_保险补退.sql :2940 门·INVALID 在册+
+            // RCPQ_TEST VALID 双轨背书)——①ATB90R NULL: 旧 UNKNOWN 不换合同/null!="3"→true 多换;
+            // ②AAE003 NULL: 旧 UNKNOWN 静默不换照算/'!!' NPE 整链"生成补退信息出错"——显式三值形,
+            // 双 NULL 均→不换(旧 UNKNOWN 归宿·fb 现役 1,022 行组合)。
+            val r3 = s.str(tc90["atb90r"])
+            val e3 = s.str(tc90["aae003"])
+            if (r3 != null && r3 != "3" && e3 != null && e3 < aae002) {
                 tc90 = s.single(
                     "v_tc90_qpkg",
                     "atc900=(SELECT MAX(atc900) FROM tc90 WHERE aae00p IN ('1','5','7') " +

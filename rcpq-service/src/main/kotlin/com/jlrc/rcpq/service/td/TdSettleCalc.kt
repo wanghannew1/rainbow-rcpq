@@ -230,7 +230,10 @@ class TdSettleCalc(
                 }
                 if (listOf("10", "11", "12", "13", "14", "15", "16")
                         .contains(s.str(tc90["atc9wc"])) &&
-                    s.str(tc90["aae002"])?.takeLast(2) != "12" && atc931.takeLast(2) != "12") {
+                    // 单445 批2 M67/A5: 裸 != 直译三值坍缩——旧端 SUBSTR(AAE002,5,2)<>'12' 对 NULL
+                    // 归 UNKNOWN 不清零(费用结算包体 :1285-1290·非 INVALID 在册), null!="12"→true
+                    // 误清零大病险 BC/BD——NULL→不清零(?.let{…}==true 三值形)=旧 UNKNOWN 归宿。
+                    s.str(tc90["aae002"])?.let { it.takeLast(2) != "12" } == true && atc931.takeLast(2) != "12") {
                     rTc93["atc93bc"] = BigDecimal.ZERO; rTc93["atc93bd"] = BigDecimal.ZERO
                 }
                 // 生成当月补缴(源 L1306)
@@ -257,7 +260,11 @@ class TdSettleCalc(
                     "SELECT * FROM tc07 WHERE atc07z IN ('0','1') AND aae002=?::numeric AND atc900=?",
                     atc931.toBigDecimal(), atc900)
                 for (t in tc07s) {
-                    if (s.str(t["atc072"]) != "80") {
+                    // 单445 批2 M67/A6: 旧端 ATC072<>'80' 对 NULL 归 UNKNOWN 跳行不计(费用结算包体
+                    // :1346-1362), null!="80"→true 把 NULL 补退行误累计进退缴差额 BE/BA(金额面)——
+                    // NULL→跳过不累计=旧 UNKNOWN 归宿。
+                    val c072 = s.str(t["atc072"])
+                    if (c072 != null && c072 != "80") {
                         rTc93["atc93be"] = nz(rTc93["atc93be"]) + nz(t["baa200"])
                         rTc93["atc93ba"] = nz(rTc93["atc93ba"]) + nz(t["bba200"])
                     }
@@ -279,6 +286,9 @@ class TdSettleCalc(
 
     /** 尾程大 UPDATE(源 L2265-2397 逐列, NVL→COALESCE, aae013 CASE) */
     private fun finalUpdate(r: MutableMap<String, Any?>, tc90: Map<String, Any?>, rec0: Map<String, Any?>) {
+        // 单445 批2 M49 站点3: 旧端绑定 CASE(Parse 死·pgjdbc NULL 绑定发 unspecified OID)改应用侧
+        // 并值 aae013=?——旧端 费用结算包体 :2341-2349 行内 CASE 程序内求值·NULL 行写 '正常核算',
+        // 绑定处 rec0["aae013"] ?: "正常核算" =旧端载体等价。
         s.jdbc.update(
             """UPDATE tc93 SET aae00b=?, atc93aa=COALESCE(?::numeric,0), atc936=COALESCE(?::numeric,0),
                atc93ab=COALESCE(?::numeric,0), atc9p3=COALESCE(?::numeric,0), atc93d=COALESCE(?::numeric,0),
@@ -308,7 +318,7 @@ class TdSettleCalc(
                atc93x1=COALESCE(?::numeric,0), atc93x3=COALESCE(?::numeric,0),
                atc93x5=COALESCE(?::numeric,0), atc93bh=COALESCE(?::numeric,0),
                atc93ag=COALESCE(?::numeric,0),
-               aae013=(CASE WHEN ? IS NULL THEN '正常核算' ELSE ? END),
+               aae013=?,
                atc93p='0', atc93g='1', aae114='1', aae214='0',
                aab004_1=?, atc908=?,
                atc93w1=COALESCE(?::numeric,0), atc93w2=COALESCE(?::numeric,0),
@@ -342,7 +352,7 @@ class TdSettleCalc(
             r["atc303"], r["atc304"], r["atc305"], r["atc306"], r["atc30h"], r["atc30i"],
             r["atc93y1"], r["atc93y2"], r["atc93y3"], r["atc93yz"], r["atc93z1"],
             r["atc93z2"], r["atc93z3"], r["atc93x1"], r["atc93x3"], r["atc93x5"],
-            r["atc93bh"], r["atc93ag"], rec0["aae013"], rec0["aae013"],
+            r["atc93bh"], r["atc93ag"], rec0["aae013"] ?: "正常核算",
             tc90["aab004_1"], tc90["atc908"],
             r["atc93w1"], r["atc93w2"], r["atc93w3"], r["atc93w4"], r["atc93w5"], r["atc93w6"],
             r["atc93w7"], r["atc93w8"], r["atc93w9"], r["atc93w10"], r["atc93w11"], r["atc93w12"],
