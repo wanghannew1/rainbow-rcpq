@@ -228,7 +228,6 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
     f3: { atb911: "", atb912: "4", aae019: "", aab004: "", aab00e: "",
       bd1: "", bd2: "", ed1: "", ed2: "" }, // 单299 池② I085 P7: +组别+审核/提交经办日期区间
     rows3: [], sel3: [], busy3: false, page3: 1, total3: 0, size3: 10, allCols3: [], // allCols3=导出全列池(批C 甲腿 05 tdae)
-    rows3: [], sel3: [], busy3: false,
     dlg: null, dlgRows: {}, dlgRowsAll: {}, dlgForm: { atb913: "", aae013: "" }, dlgBusy: false,
     mxjs: { open: false, atc900: null, rows: [], busy: false }, // '27'→mxjs 补退明细子窗(M24/M25, 180 批余项)
   });
