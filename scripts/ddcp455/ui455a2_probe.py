@@ -14,6 +14,10 @@
   S4 黑名单弹窗「黑名单查询」开(append-to-body·12 列)
   S5 历史合同门文案 verbatim「请先选择个人基本信息!」半角叹号(doHistory :620 实文·未登记人)
   S6 历史合同弹窗「合同历史查询」开+行>=1(登记人)
+  S8 doSave 银行账号确认门(批A3 附腿一·479 五.5 改令复刻·纯读形=取消支零写):
+     settle-units atb90y='1' 行选单元→必填五件 UI 填充(bbb001 保持空)→③钮→
+     S8.1 确认框可见+文案 verbatim(旧 tdba_cont.js :884 message 半角逗号问号)→
+     S8.2 取消支中止(零 /wb/ POST+框闭+钮非 loading)
   S7 全程零 POST 零 pageerror 零 API>=400
 跑法: python3 scripts/ddcp455/ui455a2_probe.py [BASE]
 护栏: 无 -I 有 site-packages·无 ulimit(Chromium 族禁用·memory 护栏边界)·PIPESTATUS 取真 rc。
@@ -23,6 +27,7 @@ from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
 fails, errs, badresp, posts_all = [], [], [], []
+posts_wb = []  # S8: /wb/ POST 追踪(hire-batch 在 /wb/ 不入 posts_all 口径)
 NTOT = 0
 
 def chk(name, cond, detail=""):
@@ -102,6 +107,8 @@ with sync_playwright() as pw:
             u = urllib.parse.unquote(r.url)
             if r.method == "POST" and ("/proc/" in u or "/interaction/" in u or "/import/" in u):
                 posts_all.append(u[-90:])
+            if r.method == "POST" and "/wb/" in u:
+                posts_wb.append(u[-90:])
         except Exception:
             pass
     pg.on("request", on_req)
@@ -200,6 +207,48 @@ with sync_playwright() as pw:
         chk("S6.2 弹窗 31 列 label verbatim(tc90_listStore.ds.js)",
             dlg.locator(".el-table__header th").count() >= 31)
         pg.keyboard.press("Escape"); pg.wait_for_timeout(400)
+
+    # ══ S8 doSave 银行账号确认门(批A3 附腿一·五.5 改令: 旧 recuir if(value){save}else{return}
+    #    =取消即中止, 软门申报已改令复刻 confirm 形·纯读形=取消支零写) ══
+    su_y1 = next((r for r in su if str(r.get("atb90y") or "").startswith("1")), None)
+    chk("S8.0 门夹具在网(settle-units atb90y='1' 行)", su_y1 is not None,
+        f"n_y1={sum(1 for r in su if str(r.get('atb90y') or '').startswith('1'))}/{len(su)}")
+    if su_y1:
+        usel = pg.locator(".page .el-form-item", has_text="单位").first.locator(".el-select")
+        usel.click(); pg.wait_for_timeout(500)
+        pg.locator(".el-select-dropdown:visible .el-select-dropdown__item",
+                   has_text=str(su_y1["aab001"])).first.click()
+        pg.wait_for_timeout(700)
+        ssel = pg.locator(".page .el-form-item", has_text="结算单元 ATB930").first.locator(".el-select")
+        ssel.click(); pg.wait_for_timeout(600)
+        pg.locator(".el-select-dropdown:visible .el-select-dropdown__item",
+                   has_text=str(su_y1["atb930"])).first.click()
+        pg.wait_for_timeout(700)
+        yv = pg.locator(".page .el-form-item", has_text="是否代发工资 ATB90Y").first.locator("input").input_value()
+        pg.locator(".page .el-form-item", has_text="身份证 AAC002").first.locator("input").fill("220105196801012340")
+        pg.locator(".page .el-form-item", has_text="姓名 AAC003").first.locator("input").fill("门测姓名")
+        pg.locator(".page .el-form-item", has_text="联系电话").first.locator("input").fill("13000000000")
+        dax = pg.locator(".page .el-form-item", has_text="身份证有效期").first.locator("input")
+        dax.fill("2030-12-31"); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)
+        fee = pg.locator(".page .el-form-item", has_text="单位服务费/月").first.locator("input")
+        fee.fill("100"); fee.press("Enter"); pg.wait_for_timeout(400)
+        # hire.bbb001 保持空=门触发条件(atb90y='1' 且 bbb001 空·旧 tdba_cont.js :880-887)
+        wb_mark = len(posts_wb)
+        pg.get_by_role("button", name="③ 生成批次 → 校验 → 提交").click()
+        pg.wait_for_timeout(1500)
+        mbox = pg.locator(".el-message-box:visible", has_text="代发工资尚未录入银行账号")
+        chk("S8.1 确认框可见+文案 verbatim(旧 tdba_cont.js :884 半角逗号问号)",
+            mbox.count() == 1, f"n_box={pg.locator('.el-message-box:visible').count()} atb90y={yv!r}")
+        if mbox.count() == 1:
+            mbox.locator("button", has_text="取消").click()
+            pg.wait_for_timeout(1200)
+            chk("S8.2 取消支中止不落 save(零 /wb/ POST+框闭+钮非 loading·旧 recuir(false) return)",
+                len(posts_wb) == wb_mark and pg.locator(".el-message-box:visible").count() == 0
+                and pg.locator(".el-button.is-loading").count() == 0,
+                f"wb_posts={posts_wb[wb_mark:][:3]}")
+            pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
+        else:
+            chk("S8.1 确认框可见", False, "门未触发(查 atb90y 带出/必填警告消息)")
 
     # ══ S7 纯读形收尾 ══
     chk("S7.1 全程零 POST(纯读形)", not posts_all, "; ".join(posts_all[:3]))

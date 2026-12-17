@@ -34,7 +34,11 @@
             ab: { q: "", rows: [], busy: false, sel: null, open: false },
             atb904Opts: [], // atb904 表单下拉候选(AA10 ATB904·01-05·旧 FilteringSelect 同义)
             tb93: { open: false, rows: [], sel: null, form: {}, busy: false } },
-    tdab: { rows: [], busy: false, sel: null, q: { aab004__like: "" },
+    tdab: { rows: [], busy: false, sel: null,
+            // 批A3: 查询条件 10 域补齐(旧 tdab_cont.jsp form_1 :45-:108·aab004 like 已在我,
+            // 余 9 域批A3 补)——like 4 域挂 __like·码值 3 域等值·日期区间 d1/d2→__fx(loadTdab 剥离)
+            q: { aab004__like: "", aab998__like: "", aab00a__like: "", aab020: "",
+                 aab013__like: "", aab014__like: "", atb904: "", aab00e: "", d1: "", d2: "" },
             xq: { open: false, row: null, form: {}, newForm: {}, busy: false },
             zz: { open: false, row: null, form: {}, busy: false },
             det: { open: false, row: null } },
@@ -78,6 +82,20 @@
     const xs = await api.codes("ATB904");
     st.tdaa.atb904Opts = (xs || []).map(s => { const i = s.indexOf("-"); return { v: s.slice(0, i), t: s.slice(i + 1) }; });
   }
+  // 批A3: tdab 查询条件三码表下拉候选(AAB020 经济类型/ATB904 协议类别/AAB00E 组别)——旧
+  // tdab_cont.jsp :66/:86/:106 codelist lemis_codelist_* 同名; 白名单既册(WorkbenchController
+  // /codes AAB020/ATB904/AAB00E·单299 池②段)=零后端; 取数通道=api.codes 同 loadAtb904Opts 形
+  const tdabCodeOpts = reactive({ AAB020: [], ATB904: [], AAB00E: [] });
+  async function loadTdabCodeOpts() {
+    for (const c of ["AAB020", "ATB904", "AAB00E"]) {
+      if (tdabCodeOpts[c].length) continue;
+      try {
+        const xs = await api.codes(c); // 码表通道失败=空表(api.js catch·下拉裸显码值不白屏)
+        tdabCodeOpts[c] = (xs || []).map(s => { const i = s.indexOf("-"); return { v: s.slice(0, i), t: s.slice(i + 1) }; });
+      } catch (e) { tdabCodeOpts[c] = []; }
+    }
+  }
+  loadTdabCodeOpts(); // 进页预载(tdab 页签查询条件即用)
   // 件1 查单位: 旧 qs_aab004 QuickSearch configId=azaa_ab01→「FROM V_AB01 WHERE ... and lv=1」
   // (QuickSearchConfig.xml:2962 实文+tdaa_cont.js :20-21 value_1="lv=1")——v_ab01 定义=递归
   // 树(pg_views 实文·lv=根起深度)→lv=1 ⇔ parentid=根 id, ab01Store 同义集复达(库面零改动)
@@ -259,12 +277,21 @@
     st.tdab.busy = true; st.tdab.page = page || 1;
     st.tdab.pageSize = size || st.tdab.pageSize || 10;
     const tag = api.seqTag(st.tdab); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
+    // 批A3: 经办日期区间(旧 tdab_cont.jsp :92 sqlopera'>='/:98 '<+')——'<+'→客户端 +1day 再
+    // 'lt'(DataStore.js :203-205 同义转译·money.js :156-158 同形)→__fx 组合通道(QueryExecutor
+    // 无 col__ge 命名形参); d1/d2=UI 态键非列名, 进网前剥离(洁净线·未知键静默忽略虽无害)
+    const fx = [];
+    if (st.tdab.q.d1) fx.push({ c: "aae036", o: "ge", v: st.tdab.q.d1 });
+    if (st.tdab.q.d2) { const e = new Date(st.tdab.q.d2); e.setDate(e.getDate() + 1);
+      fx.push({ c: "aae036", o: "lt", v: e.getFullYear() + "-" + String(e.getMonth() + 1).padStart(2, "0")
+        + "-" + String(e.getDate()).padStart(2, "0") }); }
+    const q = Object.assign({}, st.tdab.q || {}); delete q.d1; delete q.d2;
     try {
       // 桥单 155/T5（旧 tdab_cont.js doQuery :25 硬过滤 verbatim）：
       // atb90p='1' and atb90r='3' 行集预置（152 号 dstatus 先例, 可清件复跑 925 面）
       const r = await iquery("REQ-tdab_cont-tb90Store-Q", Object.assign({
         store: "v_ab01_tb90Store_1", page: String(st.tdab.page), pageSize: String(st.tdab.pageSize),
-        atb90p: "1", atb90r: "3" }, st.tdab.q || {}));
+        atb90p: "1", atb90r: "3" }, q, fx.length ? { __fx: JSON.stringify(fx) } : {}));
       if (api.isStale(st.tdab, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.tdab.rows = r.rows || []; st.tdab.total = r.totalCount || 0;
     } catch (e) { if (api.isStale(st.tdab, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
@@ -558,8 +585,25 @@
         <el-tab-pane name="tdab" label="协议续签/中止">
           <el-form inline size="small" @submit.prevent>
             <el-form-item label="单位名称"><el-input v-model="st.tdab.q.aab004__like" style="width:140px" @keyup.enter="loadTdab()"/></el-form-item>
+            <!-- 批A3 查询条件 9 域补齐(label verbatim 旧 tdab_cont.jsp :52-:106·like 4 域+
+                 codelist 3 域+经办日期区间 2 域; '<+'→lt+1day 同义转译) -->
+            <el-form-item label="统一社会信用代码"><el-input v-model="st.tdab.q.aab998__like" style="width:170px" @keyup.enter="loadTdab()"/></el-form-item>
+            <el-form-item label="单位编号"><el-input v-model="st.tdab.q.aab00a__like" style="width:110px" @keyup.enter="loadTdab()"/></el-form-item>
+            <el-form-item label="经济类型"><el-select v-model="st.tdab.q.aab020" clearable filterable style="width:120px">
+              <el-option v-for="o in tdabCodeOpts.AAB020" :key="o.v" :value="o.v" :label="o.v+' '+o.t"/>
+            </el-select></el-form-item>
+            <el-form-item label="法定代表人"><el-input v-model="st.tdab.q.aab013__like" style="width:100px" @keyup.enter="loadTdab()"/></el-form-item>
+            <el-form-item label="法定代表人身份证号"><el-input v-model="st.tdab.q.aab014__like" style="width:160px" @keyup.enter="loadTdab()"/></el-form-item>
+            <el-form-item label="协议类别"><el-select v-model="st.tdab.q.atb904" clearable filterable style="width:120px">
+              <el-option v-for="o in tdabCodeOpts.ATB904" :key="o.v" :value="o.v" :label="o.v+' '+o.t"/>
+            </el-select></el-form-item>
+            <el-form-item label="经办日期"><el-date-picker v-model="st.tdab.q.d1" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
+            <el-form-item label="至"><el-date-picker v-model="st.tdab.q.d2" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
+            <el-form-item label="组别"><el-select v-model="st.tdab.q.aab00e" clearable filterable style="width:90px">
+              <el-option v-for="o in tdabCodeOpts.AAB00E" :key="o.v" :value="o.v" :label="o.v+' '+o.t"/>
+            </el-select></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_cont" area="单位派遣协议信息" btn="查询"
-              note="GET REQ-tdab_cont-tb90Store-Q (atb90p='1' and atb90r='3' 预置 verbatim, 271 补条件行)">
+              note="GET REQ-tdab_cont-tb90Store-Q (atb90p='1' and atb90r='3' 预置 verbatim, 271 补条件行); 批A3 查询条件 9 域补齐(旧 form_1 :45-:108·like 4 域 __like 包含/codelist 3 域 等值/经办日期区间 __fx ge·lt '<+'→+1day 同义转译)">
               <el-button type="primary" :loading="st.tdab.busy" @click="loadTdab()">查询</el-button>
             </wb-dsf-tip>
           </el-form>
@@ -650,7 +694,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, saveTb93, searchAb, syncTb93, tdaaSave, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
+      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, tdabCodeOpts, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, saveTb93, searchAb, syncTb93, tdaaSave, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
     },
   };
 })();

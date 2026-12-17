@@ -103,10 +103,16 @@
       ElementPlus.ElMessage.warning("联系电话 / 身份证有效期 / 单位服务费月标准必填(校验硬性要求)"); return;
     }
     hire.busy = true; hire.log = ""; batchRows.value = []; batchTable.value = "";
-    // 旧 doSave 确认门(tdba_cont.js :871-880「代发工资尚未录入银行账号,是否继续保存?」)
-    // =atb90y='1' 且 bbb001 空可继续; 新面不阻断仅提示=差异申报
-    if (String(settleInfo.atb90y || "").indexOf("1") === 0 && !hire.bbb001)
-      ElementPlus.ElMessage.warning("代发工资尚未录入银行账号,是否继续保存?(旧 doSave 确认门·提示不阻断)");
+    // 旧 doSave 确认门(tdba_cont.js :880-887 atb90y='1' 且 bbb001 空→MessageBox.confirm
+    // message:'代发工资尚未录入银行账号,是否继续保存?' verbatim 半角逗号问号; recuir=:861-862
+    // if(value){save}else{return}=取消即中止不落 save)——批A2 曾申报软门提示不阻断, 指导方
+    // 479 五.5 改令复刻 confirm 形(文案 verbatim·确认续存/取消中止)
+    if (String(settleInfo.atb90y || "").indexOf("1") === 0 && !hire.bbb001) {
+      try {
+        await ElementPlus.ElMessageBox.confirm("代发工资尚未录入银行账号,是否继续保存?", "提示信息",
+          { type: "warning" });
+      } catch (e) { hire.busy = false; return; } // 取消=中止(旧 recuir(false) return·不落 save)
+    }
     try {
       const unit = units.value.find(u => u.aab001 === hire.aab001);
       const { ace100: ace } = await api.wb("/hire-batch", {

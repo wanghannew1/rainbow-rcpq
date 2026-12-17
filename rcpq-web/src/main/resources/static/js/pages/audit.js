@@ -80,6 +80,7 @@
   const TAB019 = reactive({}), T904 = reactive({}), T90AC = reactive({}), T90Y = reactive({}),
     T90AA = reactive({}), T90C = reactive({}), T90AD = reactive({}), T90R = reactive({}),
     T90T = reactive({});
+  const TAB00E = reactive({}); // 批A3: tdad 查询条件组别下拉(AAB00E·旧 tdad_cont.jsp :54 codelist lemis_codelist_aab00e 同名; 白名单既册 WorkbenchController=零后端)
   const refillD = () => {
     for (const k of ["20", "21", "23", "25", "26", "27"]) T911D6[k] = T911[k];
     for (const k of ["11", "12", "13", "14"]) T911D4[k] = T911[k];
@@ -91,7 +92,8 @@
   async function loadCodes() {
     for (const [cat, map] of [["ATB911", T911], ["ATB912", T912],
       ["AAB019", TAB019], ["ATB904", T904], ["ATB90AC", T90AC], ["ATB90Y", T90Y],
-      ["ATB90AA", T90AA], ["ATB90C", T90C], ["ATB90AD", T90AD], ["ATB90R", T90R], ["ATB90T", T90T]]) {
+      ["ATB90AA", T90AA], ["ATB90C", T90C], ["ATB90AD", T90AD], ["ATB90R", T90R], ["ATB90T", T90T],
+      ["AAB00E", TAB00E]]) {
       try {
         const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
         if (!rows || !rows.length) continue;
@@ -212,11 +214,14 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
     tab: "tdbd",
     // f.atb912 默认空=无 912 过滤(旧 tdbd 初始无 912 条件, doQuery 硬条件仅 atb911 六值+order by,
     // tdbd_cont.jsp 无默认值; 桥单 125 T3 登记面 03 册裁决收敛旧端)
-    f: { atb911: "", atb912: "", aab00e: "", atb931: "", aac002: "", aac003: "", aae00a: "", aaa031: "" },
+    f: { atb911: "", atb912: "", aab00e: "", atb931: "", aac002: "", aac003: "", aae00a: "", aaa031: "",
+      d1: "", d2: "" }, // 批A3: 提交经办日期区间(旧 tdbd_cont.jsp :70 sqlopera'>='/:76 '<+'·load 剥离→__fx)
     npReason: "", // 审核不通过原因(旧 form_2 jsid_aac003_1, tdbd_cont.jsp:183 desc="审核不通过原因")
     rows: [], sel: [], busy: false, page: 1, total: 0, pageSize: 10,
     qc: { allCols: [], show: [] }, // tdbd 自定义列(query.js wb.qcols 同款; 键 wb.qcols.tdbd)
-    f2: { atb911: "", atb912: "2", aae019: "", aab004: "" },
+    // 批A3 f2 +3: aab00e 组别(旧 tdad_cont.jsp :54 codelist)+提交经办日期区间 ed1/ed2(:68 '>='/
+    // :74 '<+'·load2 剥离→__fx; 旧 renderType aae036_1/_2 后缀=表单唯一号, 两臂同指 aae036 列)
+    f2: { atb911: "", atb912: "2", aae019: "", aab004: "", aab00e: "", ed1: "", ed2: "" },
     rows2: [], sel2: [], busy2: false, page2: 1, total2: 0, size2: 10,
     // f3.atb912 默认 '4'=不通过待处理行(旧 tdae_cont.js:13 页初始化/:58 doReset 双锚 setValue('4');
     // 123 验收 §四.4 裁决改'4'并入桥单 121 范围——默认'3'开屏见已审行=工作流颠倒)
@@ -249,10 +254,19 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
   async function load(page, size) {
     st.page = page || 1; if (size || !st.pageSize) st.pageSize = size || 10; st.busy = true; st.sel = [];
     const tag = api.seqTag(st); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
+    // 批A3: 提交经办日期区间(旧 tdbd_cont.jsp :70 '>='/:76 '<+'→+1day 同义转译)→__fx 组合通道
+    // (旧 kv「日期区间参数等值通道暂不生效」挂账本批补通·kv/tip 注同步改); aae036=DATE(91
+    // v_tc90_tb91Store_L 元数据实拍); _dPlus1=tdae 段定义·运行时可达(setup 后才首调)
+    const adv = [];
+    if (st.f.d1) adv.push(["aae036", "ge", st.f.d1]);
+    if (st.f.d2) adv.push(["aae036", "lt", _dPlus1(st.f.d2)]);
+    const advp = {};
+    adv.forEach((a, i) => { advp["__f" + i + "c"] = a[0]; advp["__f" + i + "o"] = a[1]; advp["__f" + i + "v"] = a[2]; });
+    const fq = Object.assign({}, st.f); delete fq.d1; delete fq.d2; // UI 态键剥离(洁净线)
     try {
       const r = await iquery("REQ-tdbd_cont-tb91Store-Q",
         Object.assign({ store: "v_tc90_tb91Store_L", page: String(st.page), pageSize: String(st.pageSize),
-          atb911__in: "20,21,23,25,26,27", sort: "atc900", order: "asc" }, st.f));
+          atb911__in: "20,21,23,25,26,27", sort: "atc900", order: "asc" }, fq, advp));
       if (api.isStale(st, tag)) return; // 单452 硬序: stale 判置 await 返回体首行(空页回跳重入支须在其后=旧响应不伪重发)
       st.rows = r.rows || [];
       st.total = r.totalCount || 0;
@@ -623,10 +637,19 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
   // ── tdad 协议信息审核 ──
   async function load2(page, size) {
     st.page2 = page || 1; if (size || !st.size2) st.size2 = size || 10; st.busy2 = true; st.sel2 = [];
+    // 批A3: 提交经办日期区间(旧 tdad_cont.jsp :68 '>='/:74 '<+'→+1day 同义转译)→__fx 组合通道
+    // (旧 renderType aae036_1/_2 后缀=表单唯一号, 两臂同指 aae036 列·tdae ed1/ed2 同构先例);
+    // aae036=DATE(91 tb91Store_grid 元数据实拍); ed1/ed2 剥离(洁净线)
+    const adv2 = [];
+    if (st.f2.ed1) adv2.push(["aae036", "ge", st.f2.ed1]);
+    if (st.f2.ed2) adv2.push(["aae036", "lt", _dPlus1(st.f2.ed2)]);
+    const advp2 = {};
+    adv2.forEach((a, i) => { advp2["__f" + i + "c"] = a[0]; advp2["__f" + i + "o"] = a[1]; advp2["__f" + i + "v"] = a[2]; });
+    const fq2 = Object.assign({}, st.f2); delete fq2.ed1; delete fq2.ed2; // UI 态键剥离(洁净线)
     try {
       const r = await iquery("REQ-tdad_cont-tb91Store-Q",
         Object.assign({ store: "tb91Store_grid", page: String(st.page2), pageSize: String(st.size2),
-          atb911__in: "11,12,13,14", bae_void: "0" }, st.f2)); // 旧域收敛(tdad_cont.js:67, 硬条件无 order by); bae_void=339 ghost 隐藏面(tb91 审批列表族·旧物理删=行不存在; 列已在 metadata 337 增)
+          atb911__in: "11,12,13,14", bae_void: "0" }, fq2, advp2)); // 旧域收敛(tdad_cont.js:67, 硬条件无 order by); bae_void=339 ghost 隐藏面(tb91 审批列表族·旧物理删=行不存在; 列已在 metadata 337 增)
       st.rows2 = r.rows || [];
       st.total2 = r.totalCount || 0;
       if (st.page2 > 1 && !st.rows2.length) { st.page2 = 1; load2(); }
@@ -1011,10 +1034,14 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
           <el-form-item label="姓名"><el-input v-model="st.f.aac003" style="width:100px"/></el-form-item>
           <el-form-item label="职工号"><el-input v-model="st.f.aae00a" style="width:90px"/></el-form-item>
           <el-form-item label="险金户头"><el-input v-model="st.f.aaa031" style="width:120px"/></el-form-item>
+          <!-- 批A3 提交经办日期区间 2 域(label verbatim 旧 tdbd_cont.jsp :67「提交经办日期开始」/:73「至」;
+               '<+'→lt+1day 同义转译·旧「等值通道暂不生效」挂账补通=__fx 组合通道) -->
+          <el-form-item label="提交经办日期开始"><el-date-picker v-model="st.f.d1" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
+          <el-form-item label="至"><el-date-picker v-model="st.f.d2" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
         </el-form>
         <el-form inline size="small">
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询条件" btn="查询"
-            note="GET REQ-tdbd_cont-tb91Store-Q→QueryExecutor 等值+模糊(单301: like=包含/rlike=前缀)(V_TC90_TB91); 查询域收敛旧域 atb911 in(20,21,23,25,26,27) order by atc900(旧 tdbd_cont.js:493); 提交经办日期起止为区间参数, 等值通道暂不生效">
+            note="GET REQ-tdbd_cont-tb91Store-Q→QueryExecutor 等值+模糊(单301: like=包含/rlike=前缀)(V_TC90_TB91); 查询域收敛旧域 atb911 in(20,21,23,25,26,27) order by atc900(旧 tdbd_cont.js:493); 批A3 提交经办日期区间 2 域补通(旧 tdbd_cont.jsp :70/:76 '<+'→lt+1day __fx 组合通道·前注『等值通道暂不生效』挂账闭环)">
             <el-button type="primary" :loading="st.busy" @click="load()">查询</el-button>
           </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›员工管理›员工信息审核" page="td/b/d tdbd_cont" area="审核信息查询条件" btn="清空条件" note="新系统辅助键">
@@ -1083,7 +1110,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
             <el-input v-model="st.npReason" style="width:420px" placeholder="批量审核不通过时随 prm_msg 落 TB91.AAE013(旧 form_2 jsid_aac003_1, tdbd_cont.jsp:183)"/>
           </el-form-item>
         </el-form>
-        <div class="kv">行双击=单笔审核('23'/'27' 带当月门); 批量通过 23/27 分桶(终止行走终止审核批量过程); 批量不通过/错误数据删除/报盘导出×2 已接线(桥单 120); 查询域收敛旧域 in(20,21,23,25,26,27) order by atc900; 日期区间参数等值通道暂不生效</div>
+        <div class="kv">行双击=单笔审核('23'/'27' 带当月门); 批量通过 23/27 分桶(终止行走终止审核批量过程); 批量不通过/错误数据删除/报盘导出×2 已接线(桥单 120); 查询域收敛旧域 in(20,21,23,25,26,27) order by atc900; 提交经办日期区间已补通(批A3·__fx ge/lt '+1day')</div>
       </el-tab-pane>
 
       <!-- ============ tdad 协议信息审核 ============ -->
@@ -1101,8 +1128,15 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
           </el-form-item>
           <el-form-item label="提交经办人"><el-input v-model="st.f2.aae019" style="width:100px"/></el-form-item>
           <el-form-item label="单位名称"><el-input v-model="st.f2.aab004" style="width:150px"/></el-form-item>
+          <!-- 批A3 组别+提交经办日期区间 3 域(label verbatim 旧 tdad_cont.jsp :51/:65/:71·
+               aab00e codelist→下拉(AA10 正本拉取)·'<+'→lt+1day 同义转译) -->
+          <el-form-item label="组别"><el-select v-model="st.f2.aab00e" clearable filterable style="width:90px">
+            <el-option v-for="(v,k) in TAB00E" :key="k" :value="k" :label="k+' '+v"/>
+          </el-select></el-form-item>
+          <el-form-item label="提交经办日期开始"><el-date-picker v-model="st.f2.ed1" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
+          <el-form-item label="提交经办日期截止"><el-date-picker v-model="st.f2.ed2" type="date" value-format="YYYY-MM-DD" style="width:130px"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询条件" btn="查询"
-            note="GET REQ-tdad_cont-tb91Store-Q→tb91Store_grid(TB91 24 列); 查询域收敛旧域 atb911 in(11,12,13,14)(旧 tdad_cont.js:67)">
+            note="GET REQ-tdad_cont-tb91Store-Q→tb91Store_grid(TB91 24 列); 查询域收敛旧域 atb911 in(11,12,13,14)(旧 tdad_cont.js:67); 批A3 组别+提交经办日期区间 3 域补齐(旧 tdad_cont.jsp :51-:74·日期 '<+'→lt+1day __fx 组合通道·旧 renderType aae036_1/_2 后缀=表单唯一号两臂同指 aae036)">
             <el-button type="primary" :loading="st.busy2" @click="load2()" style="margin-left:8px">查询</el-button>
           </wb-dsf-tip>
           <el-button @click="clearF2">清空条件</el-button>
@@ -1498,7 +1532,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算
       return { st, T911, T912, T911D6, T911D4, T912D2,
-        TAB019, T904, T90AC, T90Y, T90AA, T90C, T90AD, T90R, T90T,
+        TAB019, T904, T90AC, T90Y, T90AA, T90C, T90AD, T90R, T90T, TAB00E,
         load, clearF, batchPass, batchNoPass, delError, expbz, terminateCancle, openDlg, saveDlg,
         load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api, passJs,
         d3CheckAtb904, d3Echo913, d3Chick906, d3Chick907, d3ChangeAtb90y, bgDiff, DLG3_CANCEL,
