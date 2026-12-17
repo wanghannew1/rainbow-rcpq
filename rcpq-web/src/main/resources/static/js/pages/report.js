@@ -7,6 +7,9 @@
    (tc90Store/tc9wStore_grid 显式 store 兜底)。
    需后端清单(随回执单列, 键渲染+tip): 三险种增减确认/过月/过月撤销 9 proc
    (社保/医保/公积金 × 3)——确认可报盘的 COM_TC9W 在册但与确认键配套, 一并 tip 待核发。
+   批C 乙二波(2026-12-18·回执 486): af 撤销过月已落忠实报错腿(过程库中不存在, spec/body/
+   user_arguments 三无+DbProcCall 实弹 PLS-00302——TdInsGycxProc 返 appCode -1 errMsg 实文);
+   ax 生成工资表接线=TdcahGzbProc 在册(49fb702 W2 省医保链已移植·TC9W_BP07 重建)。
    甄别归档(075 先例三分类): 回盘三页(ah 省医保/aj 公积金/bp 省工伤)=hz.js 六险种回盘已接;
    月垫付(tdce)=yue.js 已接; 参保地变更(tdcbg)=insure.js W6 已接; 平均工资(tdcao)=
    salary.js tdix 已接(075); 合同报备(tdcaa)=hz.js M5 报备面; 意外险维护(tdcbh)=
@@ -37,12 +40,19 @@
     // gridexp=「网格导出」键(旧 toolbar export="1"·af jsp:107/ax jsp:188·be 旧无此键)。
     { key: "af", label: "市医保报减", page: "派遣市医保 tdcaf_cont", flag: "3", param: "aaa110",
       gen: "PRC_市医保人员增减", emp: null, clr: true,
-      q: "REQ-tdcaf_cont-tc9w1Store-Q", store: "tc9w1Store_grid", mgexp: true, gridexp: true },
+      // 批C 乙二波: revoke=撤销过月键(旧 btn_gycx→tdcaf_cont.jsp:112 doRevoke :86-113)——
+      // 过程 .60 库不存在(spec/body/user_arguments 三无+DbProcCall 实弹 PLS-00302,
+      // work/ddcp455/dbproccall_gycx_evidence.log)→忠实报错腿(TdInsGycxProc)。
+      q: "REQ-tdcaf_cont-tc9w1Store-Q", store: "tc9w1Store_grid", mgexp: true, gridexp: true,
+      revoke: "PRC_医保过月撤销" },
     { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "3", param: "aaa020",
       gen: "PRC_公积金人员增减", emp: null, clr: true },
     { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1", param: "aaa110",
       gen: "PRC_省医保人员增减", emp: "PRC_省医保报增员工", clr: true,
-      q: "REQ-tdcax_cont-tc9w2Store-Q", store: "tc9w2Store_grid", gridexp: true },
+      // 批C 乙二波: gzb=生成工资表键(旧 jsid_create1→tdcax_cont.jsp:89 doCreate1 :402-428)
+      // ——PRC_省医保工资表=TdcahGzbProc 在册(TdcahCases.kt:477·49fb702 W2 已移植, spec :96
+      // 四参 PRM_AAA030/AAE002/AAE011/AAA110 与 Kotlin 契约合)。
+      q: "REQ-tdcax_cont-tc9w2Store-Q", store: "tc9w2Store_grid", gridexp: true, gzb: true },
     // 单409w4 批1①: ay=旧 tdcad 员工市医保报增申请叶承载(md 22 ⑤#5【缺键·本账新立】候选 A
     // 「KINDS 加市医保报增页签」)——gen=PRC_市医保人员增减 flag='1'(旧 doCreate tdcad_cont.js
     // :373-418 第三参 "1" verbatim·成功 count 弹窗「报增名册生成成功,共生成N条…」→新=gen 族
@@ -65,7 +75,7 @@
     aaa020: "220100000000", districts: [],
     tc90: [], tc90sel: null, busy: false, tc90page: 1, tc90total: 0, tc90size: 10,
     grids: {}, c90sel: [], log: "" });
-  KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false, page: 1, total: 0, pageSize: 10 }; });
+  KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false, page: 1, total: 0, pageSize: 10, sel: null }; }); // 乙二波: sel=撤销过月行选(af)
   // 属地默认随页签翻(旧页面各自硬编码: tdca=长春 220100000000 / tdcax=省直 229900000000),
   // 用户手动选过则不覆盖(仍等于上一页签规范默认值才算未自定义)
   let prevDef = "220100000000";
@@ -221,6 +231,43 @@
     if (k === "af") cond.aaa100 = st.aaa020 || ""; // 旧 hql 属地条件唯 af 有(be hql 无 aaa100 verbatim)
     return api.exportCsv(K.q, cond, md.cols, md.titles);
   }
+  // 批C 乙二波 af 撤销过月(旧 btn_gycx→tdcaf_cont.jsp:112→tdcaf_cont.js:86-113 doRevoke):
+  // 门=名单行未选→「请选择一条数据!」(:89 半角叹号 verbatim)→PROC PKG_保险人员增减.PRC_医保过月撤销
+  // ({atc9w0}=选中行主键·旧 getRow().getItemValue("atc9w0"))→appCode=-1→alert errMsg else
+  // 「撤销成功！」(全角叹号 verbatim)→doQuery()。过程 .60 库四证不存在(spec 304 行无声明/
+  // body 9424 行无定义/user_arguments 全包空/DbProcCall 实弹 PLS-00302=
+  // work/ddcp455/dbproccall_gycx_evidence.log)→忠实报错腿 TdInsGycxProc(恒 appCode -1+实文)
+  // ——旧栈同调=replay2.py 七律#8 JSONException→500 系统错误弹窗·新=200 appCode toast 文案
+  // 升级为服务端实文(承载形变申报)·「撤销成功！」支=不可达守卫照搬(handler 恒 -1)。
+  async function gycx(k) {
+    const K = KINDS.find(x => x.key === k);
+    const row = st.grids[k].sel;
+    if (!row) { ElMessage.warning("请选择一条数据!"); return; }
+    try {
+      const r = await api.proc(ZR + K.revoke, { atc9w0: String(row.atc9w0) });
+      st.log = `${K.label} 撤销过月 atc9w0=${row.atc9w0}: ` + JSON.stringify(r).slice(0, 100);
+      ElMessage.success("撤销成功！");
+      loadGrid(k, st.grids[k].page);
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  // 批C 乙二波 ax 生成工资表(旧 jsid_create1→tdcax_cont.jsp:89→tdcax_cont.js:402-428 doCreate1):
+  // 门=form_1.validate(户头+年月必录)→「请校验必录项!」(:404 半角叹号 verbatim)→PROC
+  // PKG_保险人员增减.PRC_省医保工资表 四参(aaa030+aae002+aae011+aaa100=参保地代码——旧
+  // jsid_aaa100 区划树(ax 默认省直 229900000000)→新=参保属地下拉 st.aaa020 同源 12 位等义)
+  // →「生成成功」(无叹号 verbatim)→doQuery()。后端=TdcahGzbProc 在册(TdcahCases.kt:477·
+  // 49fb702 W2 省医保链已移植·TC9W_BP07 重建·spec :96 四参契约合)·旧体无 COMMIT=新
+  // @Transactional 等义申报(diff 补腿正本件 prc_gzt_diff.md)。
+  async function gzbGzt(k) {
+    const K = KINDS.find(x => x.key === k);
+    if (!st.aaa030 || !/^\d{6}$/.test(st.aae002)) { ElMessage.warning("请校验必录项!"); return; }
+    try {
+      const r = await api.proc(ZR + "PRC_省医保工资表",
+        { aaa030: String(st.aaa030), aae002: st.aae002, aae011: api.store.oper.aae011, aaa110: st.aaa020 });
+      st.log = `${K.label} 生成工资表 aae002=${st.aae002}: ` + JSON.stringify(r).slice(0, 120);
+      ElMessage.success("生成成功");
+      loadGrid(k, st.grids[k].page);
+    } catch (e) { ElMessage.error(e.message); }
+  }
   // 重置(旧 tdcag_cont.js:105-109/tdcbo_cont.js:113-117 resetForm1):
   // form_2 报增员工名册查询 store reset+addRow+form_2 rebind(grid_2 不动)——form_2 名册
   // 查询域未随迁(403 账缺域)=新承载=合同(TC90)选择清空(报增员工键的条件态)·网格不动同旧。
@@ -270,6 +317,10 @@
               note="GET REQ-tdca_cont-tc90Store-Q (tc90Store 共表, 每页 10 行)">
               <el-button :loading="st.busy" @click="loadTc90()">查询合同</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.gzb" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="生成工资表"
+              :note="'东软 jsid_create1→tdcax_cont.jsp:89→tdcax_cont.js:402-428 doCreate1: 门「请校验必录项!」(半角叹号·form_1.validate 户头+年月)+PROC PKG_保险人员增减.PRC_省医保工资表(aaa030+aae002+aae011+aaa100=参保地代码·旧 jsid_aaa100 区划树→新=参保属地下拉同源 12 位)+「生成成功」→doQuery; 新承载=TdcahGzbProc(49fb702 W2 移植·TC9W_BP07 重建)·旧体无 COMMIT=新 @Transactional 等义申报(正本件 prc_gzt_diff.md)'">
+              <el-button type="primary" @click="gzbGzt(K.key)">生成工资表</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="生成名单"
               :note="'PROC '+ZR+K.gen+'(aaa030+aae002+flag='+K.flag+'+aae011+'+K.param+'=参保属地12位, 107 单返工后真数据可命中)'">
               <el-button type="primary" :loading="st.grids[K.key].busy" @click="gen(K.key)">生成名单</el-button>
@@ -297,9 +348,16 @@
               note="需后端: PKG_人才派遣.PRC_COM_TC9W 在册但配套增减确认 proc 缺(9 件清单随回执)——整键待核发后接线">
               <el-button disabled>确认可报盘</el-button>
             </wb-dsf-tip>
-            <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="过月撤销/批量修改/导入"
-              note="需后端: 增减确认/过月/过月撤销 3 proc 本险种缺(清单随回执); 批量修改/导入=旧端映射 Q 无独立后端">
-              <el-button disabled>过月撤销/批量修改/导入</el-button>
+            <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单"
+              :btn="K.key === 'af' ? '过月/导入' : '过月撤销/批量修改/导入'"
+              :note="K.key === 'af'
+                ? '需后端: 过月/导入=旧自隐两键(tdcaf jsp :180/:110·cont.js :41/:20 display none 运行态不可达·官方册 23 册观察非缺陷照录)——置灰占位=两头不可达形状改铸申报; 撤销过月已落真键(批C 乙二波)'
+                : '需后端: 增减确认/过月/过月撤销 3 proc 本险种缺(清单随回执); 批量修改/导入=旧端映射 Q 无独立后端'">
+              <el-button disabled>{{ K.key === 'af' ? '过月/导入' : '过月撤销/批量修改/导入' }}</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.revoke" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="撤销过月"
+              :note="'东软 btn_gycx→tdcaf_cont.jsp:112→tdcaf_cont.js:86-113 doRevoke: 门「请选择一条数据!」(半角叹号·选中名单行)+PROC PKG_保险人员增减.PRC_医保过月撤销(atc9w0=选中行主键)+「撤销成功！」→doQuery; 过程 .60 库四证不存在(spec/body/user_arguments 三无+DbProcCall 实弹 PLS-00302·work/ddcp455/dbproccall_gycx_evidence.log)→忠实报错腿 TdInsGycxProc(恒 appCode -1+实文)=旧栈同调必 500 系统错误(replay2 七律#8)·承载形变申报; 「撤销成功！」支=不可达守卫照搬'">
+              <el-button @click="gycx(K.key)">撤销过月</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.clr" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="查询" btn="清空条件"
               :note="'东软 btn_reset→' + (K.key === 'bo' ? 'tdcbo_cont.jsp:92 doReset: form_1.reset(年月)+名单网格清空+doClearAa03Bz 户头清空+解禁置灰键族(不搬); 新承载=年月恢复当前月+户头清空+名单网格清空回页 1'
@@ -338,7 +396,8 @@
           <wb-pager :page="st.tc90page" :page-size="st.tc90size" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
                               <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8']"></wb-cols-panel>
-<el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)">
+<el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)"
+                    :highlight-current-row="!!K.revoke" @current-change="r=>st.grids[K.key].sel=r">
             <el-table-column v-for="c in colShow('report|' + K.key + '#0', ['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8'])" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -382,7 +441,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, loadAaa030, api, zh: WB.zh };
+      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gycx, gzbGzt, loadAaa030, api, zh: WB.zh };
     },
   };
 })();

@@ -1883,3 +1883,23 @@ class TdInsComTc9wProc(private val c: TdInsuranceStaffCases) : ProcHandler {
             params["aae019"]?.toString(), params["aae020"]?.toString(), params["aae022"]?.toString())
     }
 }
+
+/**
+ * 批C 乙二波 tdcaf「撤销过月」忠实报错腿(铁律 1 四证·2026-12-18):
+ * PRC_医保过月撤销 在 .60 备份库不存在——①spec 304 行无声明 ②body 9424 行无定义
+ * ③user_arguments 全包空(spec 从未编过·PACKAGE+BODY 双 INVALID) ④DbProcCall 直调实弹
+ * PLS-00302(work/ddcp455/dbproccall_gycx_evidence.log)。
+ * 旧栈同型请求=replay2.py 七律 #8(过程报错→写出器崩 500+系统错误弹窗, SYS_ERR_LOG+回滚),
+ * 用户可见=系统错误弹窗, Oracle 实文只在服务端——本 handler 忠实「调用必败」语义, errMsg=
+ * SYS_ERR_LOG 等价实文直出(文案比旧通用弹窗更具体=承载形变申报); 旧「撤销成功！」成功支
+ * 在前端保留为不可达守卫(文案 verbatim)。接口文档 02-存储过程接口清单.md :21 虽列
+ * 「IN atc9w0 OUT code/msg」但库中无体=文档与库背离, 按铁律 1 以库为准。
+ */
+@Component
+class TdInsGycxProc : ProcHandler {
+    override fun procName() = "PKG_保险人员增减.PRC_医保过月撤销"
+    override fun handle(params: Map<String, Any?>): Map<String, Any?> = mapOf(
+        "appCode" to -1,
+        "errMsg" to ("ORA-06550: 第 1 行, 第 24 列: \nPLS-00302: 必须声明 'PRC_医保过月撤销' 组件\n" +
+            "ORA-06550: 第 1 行, 第 7 列: \nPL/SQL: Statement ignored\n")) // 尾 \n=Oracle 实文组成部分(evidence log 逐字合)
+}
