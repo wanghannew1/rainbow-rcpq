@@ -141,7 +141,10 @@
   // 地区选项(tree→el-select 承载·/wb/region-options V_AA12 kw/prefix LIMIT 30 同构=
   // approval.js regionOpts :253-261 gbd/gcd 先例; slot=unit(azaa/azab aab301 无 prefix)/
   // azad(aab301)/ba299(azba aab299 无 prefix·label→bab305)/ba301(azba aab301 prefix=22
-  // 省根·label 列 aac010 不挂接=与现行居住地址承载冲突·有意差异申报))
+  // 省根·label→aac010=批A2 裁④复刻耦合: 旧 azba_cont.jsp :222 树 meta label:'aac010'+
+  // ComboBoxTree _updateRow(unieap/ria3.3/unieap/form/ComboBoxTree.js :481 row.setItemValue(
+  // dataProvider.label,str))=树选写绑定行 aac010=区划名称文本(TreeConfig region 树 store
+  // label 列文本, V_AA12.label 同源); input readonly 化=自由输入新独有写面收敛))
   const regionSt = reactive({ unit: [], azad: [], ba299: [], ba301: [] });
   function loadRegion(slot, kw, prefix) {
     const u = new URLSearchParams({ kw: kw || "" });
@@ -1062,12 +1065,13 @@
                  label 旧文案 verbatim)。现有域绑定原样并入: aac003/aac002 disabled(键域锁定照旧)·
                  cab299/aac013/aae00p/aae00r plain(降级伴生不修=护栏)·aac009 plain(候裁: store
                  nullable=false 而 271 五枚门不含=widget 级口径·不入本批勿扩修)·aac010 独立域插
-                 aab301 后(旧页 aab301 label 列自动写 aac010·新侧 region 域不挂接+独立域并存=有意
-                 差异申报)。tree×2 职业(aca111 zjworktype/aac014 zwtype 字典件缺位)=plain 承载申报。
-                 ro×7: age/aac004/aac006/aae00b/aae019/aae020/aae036。必录门+3(aac005/aac011/aae006
+                 aab301 后(批A2 裁④复刻耦合: region pick 写 aac010=区划名称文本+input readonly 化
+                 ——旧 azba_cont.jsp :222 树 meta label:'aac010'+ComboBoxTree _updateRow :481 链,
+                 考据件 aab301_aac010_onselect_考据.md)。tree×2 职业(aca111 zjworktype/aac014 zwtype 字典件缺位)=plain 承载申报。
+                 ro×8: age/aac004/aac006/aac010(裁④)/aae00b/aae019/aae020/aae036。必录门+3(aac005/aac011/aae006
                  store nullable=false·271 ⑧' 同形=[label]校验未通过 前置不发请求)。region×2:
                  aab299 region_000 无 prefix label bab305 同写/aab301 region_22 prefix=22 label
-                 aac010 不挂接(冲突申报)。QS 基本信息查询=root_1_2 检索区既有 aac002/aac003 承载照旧 -->
+                 aac010 同写(裁④复刻耦合·azaa/azab aaa021 不动)。QS 基本信息查询=root_1_2 检索区既有 aac002/aac003 承载照旧 -->
             <el-divider content-position="left">基本信息</el-divider>
             <el-row>
               <el-col :span="8"><el-form-item label="公民身份号码"><el-input v-model="azba.row.aac002" :disabled="azba.row.aac001 != null"/></el-form-item></el-col>
@@ -1100,10 +1104,10 @@
               <el-col :span="8"><el-form-item label="籍贯"><el-input v-model="azba.row.aac025" placeholder="aac025"/></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="现户籍所在地"><el-input v-model="azba.row.cab299" placeholder="cab299·必录"/></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="居住所在地区划">
-                <el-select v-model="azba.row.aab301" clearable filterable remote :remote-method="kw => loadRegion('ba301', kw, '22')" @focus="loadRegionOnce('ba301', '', '22')" @change="id => regionPick(azba.row, 'aab301', null, 'ba301', id)" style="width:100%" placeholder="码/名检索">
+                <el-select v-model="azba.row.aab301" clearable filterable remote :remote-method="kw => loadRegion('ba301', kw, '22')" @focus="loadRegionOnce('ba301', '', '22')" @change="id => regionPick(azba.row, 'aab301', 'aac010', 'ba301', id)" style="width:100%" placeholder="码/名检索">
                   <el-option v-for="r in regionSt.ba301" :key="r.id" :label="r.id + '-' + r.label" :value="r.id"/>
                 </el-select></el-form-item></el-col>
-              <el-col :span="8"><el-form-item label="居住地址"><el-input v-model="azba.row.aac010" placeholder="aac010(旧 aab301 label 列·独立域并存=申报)"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="居住地址"><el-input v-model="azba.row.aac010" readonly placeholder="aac010(aab301 选区划自动带出=批A2 裁④复刻耦合)"/></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="现居住地详细地址"><el-input v-model="azba.row.aae006" placeholder="aae006·必录"/></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="家庭详细地址"><el-input v-model="azba.row.aae007" placeholder="aae007"/></el-form-item></el-col>
             </el-row>

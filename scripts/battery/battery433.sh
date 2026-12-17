@@ -6,7 +6,7 @@
 # 441 三探针并入(2026-12-17·回执 461 裁③): 垫付族 PRC/dianfu+工资提交批量/gongzi_tijiao
 #   +单笔生成工资/danbi_scgz——RUN441 spec=位置传 run-tag·.70 侧 env REG_BASE+REG_SSH 双切
 #   (⭐REG_SSH 只切 PG 侧 ssh·HTTP BASE 须 REG_BASE 另切——441int 废跑课: 只设 REG_SSH 时
-#   POST 打 local 应用而 sql 查 .70 库=查无欠费假挂 17/20)。本地 24 套·.70 23 套。
+#   POST 打 local 应用而 sql 查 .70 库=查无欠费假挂 17/20)。本地 25 套·.70 24 套(批A2 ui455a2 入册 2026-12-17)。
 # ui413_azaa 入池=本波 REVIVED 修订版(D2 16·随复活十一叶递减·432 形制)
 # testbed 互斥锁(2026-12-16 裁定①②): 跑前查 rewrite-bridge/testbed.lock——存在且未过期
 # (持有者 PID 存活或 age<7200s)拒跑报持有者; TESTBED_HOLDER 重入(部署重启整段一把锁·外层
@@ -54,6 +54,7 @@ declare -a SUITES=(
   "scripts/ddcp_menu/ui388_menu_70.py|ui388|"
   "scripts/ddcp413/ui413_azaa.py|ui413_azaa|BASE"
   "scripts/ddcp455/ui455a1_probe.py|ui455a1|BASE"
+  "scripts/ddcp455/ui455a2_probe.py|ui455a2|BASE"
   "scripts/ddcp405/probe405.py|probe405|BASE RUN PG"
   "scripts/ddcp405/ui405.py|ui405|BASE RUN PG"
   "scripts/ddcp407/probe407.py|probe407|BASE RUN PG"
@@ -82,6 +83,7 @@ declare -a SUITES=(
   "scripts/ddcp347/ui347.py|ui347|"
   "scripts/ddcp413/ui413_azaa.py|ui413_azaa|BASE"
   "scripts/ddcp455/ui455a1_probe.py|ui455a1|BASE"
+  "scripts/ddcp455/ui455a2_probe.py|ui455a2|BASE"
   "scripts/ddcp405/probe405.py|probe405|BASE RUN PG"
   "scripts/ddcp405/ui405.py|ui405|BASE RUN PG"
   "scripts/ddcp407/probe407.py|probe407|BASE RUN PG"

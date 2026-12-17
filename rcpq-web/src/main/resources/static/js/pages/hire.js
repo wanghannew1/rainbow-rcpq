@@ -11,9 +11,19 @@
     atc90a: "1-固定期限", atc90c: api.YMD, atc90d: "", atc905: 6800,
     aae002: "202611", aaa301: null, aaa100: "", aaa203: "202611",
     aae005: "", atc90ax: "", atc90b: "", atb90a: null, atb90b: 0,
+    // 单455 批A2 +31 域(旧 tdba_cont.jsp 九组可录族·label=代理件 jsp_fields_tdba.md verbatim)
+    aac005: "", aac011: "", aac012: "", aac009: "", aac013: "",
+    atc902: "", aae013: "", aae00b: "", aae00a: "",
+    atc907: "", atc908: "", atc909: "", aab004_1: "",
+    atb90c: "", atc90ah: "", atc90aj: "", atc90ak: "", atc90al: "", atc90am: "", atc90an: "",
+    atc90zb: "", atc90za: "",
+    aaa401: "1-是", aaa402: "", aaa407: "", aaa110: "", aaa120: "",
+    aaa302: null, aaa303: null, atb90s: "", bbb001: "",
     log: "", busy: false,
   });
   const ygCodes = ref([]); const htCodes = ref([]);
+  // 批A2 码表 12 类(codes 白名单批A2 段·hireLoadCodes 批量载·azbaLoadFormCodes 同形)
+  const hireCodes = reactive({});
   const units = ref([]); const agreementsAll = ref([]); const settleUnits = ref([]);
   const regions = ref([]);
   const agreements = computed(() => hire.aab001
@@ -23,11 +33,13 @@
     ? settleUnits.value.filter(s => s.aab001 === hire.aab001)
     : settleUnits.value);
 
-  // 三向联动: 单位变化 → 两下拉过滤+失配清空+唯一自动选中
+  // 三向联动: 单位变化 → 两下拉过滤+失配清空+唯一自动选中(批A2: 自动选中支同走
+  // onSettleChange=带出回显同权——旧 doSelectTb93 选中即回填, 不分手选/自动)
   watch(() => hire.aab001, () => {
     const ss = settleOptions.value;
     if (!hire.atb930 || !ss.some(s => s.atb930 === hire.atb930)) {
       hire.atb930 = ss.length === 1 ? ss[0].atb930 : null;
+      onSettleChange(hire.atb930);
     }
     const ags = agreements.value;
     if (!hire.atb900 || !ags.some(a => a.atb900 === hire.atb900)) {
@@ -39,12 +51,21 @@
     const a = agreementsAll.value.find(x => x.atb900 === v);
     if (a && hire.aab001 !== a.aab001) hire.aab001 = a.aab001;
   }
-  // 选结算单元 → 协议+单位反填(tb93 两字段全量填充)
+  // 选结算单元 → 协议+单位反填+带出域回显(批A2: 旧 doSelectTb93 tdba_cont.js :1803-1936
+  // v_ab01_tb90_tb93Store 带出 13 域→新 /settle-units 15 列·12 readonly 回显(结算单元信息组)·
+  // aae008 邮编数据源缺口不回显=申报)
+  const settleInfo = reactive({});
   function onSettleChange(v) {
     const s = settleUnits.value.find(x => x.atb930 === v);
     if (s) {
       if (s.atb900 && hire.atb900 !== s.atb900) hire.atb900 = s.atb900;
       if (hire.aab001 !== s.aab001) hire.aab001 = s.aab001;
+      ["atb931", "atb904", "atb905", "atb906", "atb907", "atb934", "atb935",
+        "atb90ad", "atb90y", "atb90aa", "atb90ae", "aab00a"].forEach(k => {
+        settleInfo[k] = s[k] == null ? "" : String(s[k]);
+      });
+    } else {
+      Object.keys(settleInfo).forEach(k => { settleInfo[k] = ""; });
     }
   }
   const baseErr = ref(""); const batchRows = ref([]); const batchTable = ref("");
@@ -62,6 +83,11 @@
     await loadBase();
     ygCodes.value = await api.codes("AAE00P");
     htCodes.value = await api.codes("ATC90A");
+    // 批A2: 12 类批量载(白名单批A2 段·AAA401/402/407 开关是/否+域类码表)
+    const CATS = ["AAC005", "AAC011", "AAC012", "AAC009", "AAC013", "ATC907", "ATC909",
+      "ATB90C", "ATC90AH", "ATC90AJ", "ATC90AM", "ATC90ZB", "ATC90ZA",
+      "AAA401", "AAA402", "AAA407", "AAE00A", "ATB90S"];
+    await Promise.all(CATS.map(async c => { try { hireCodes[c] = await api.codes(c); } catch (e) { hireCodes[c] = []; } }));
     agreementsAll.value = (await api.wb("/agreements").catch(() => [])) || [];
     regions.value = (await api.wb("/regions").catch(() => [])) || [];
     if (regions.value.length && !hire.aaa100) hire.aaa100 = regions.value[0].code;
@@ -77,19 +103,40 @@
       ElementPlus.ElMessage.warning("联系电话 / 身份证有效期 / 单位服务费月标准必填(校验硬性要求)"); return;
     }
     hire.busy = true; hire.log = ""; batchRows.value = []; batchTable.value = "";
+    // 旧 doSave 确认门(tdba_cont.js :871-880「代发工资尚未录入银行账号,是否继续保存?」)
+    // =atb90y='1' 且 bbb001 空可继续; 新面不阻断仅提示=差异申报
+    if (String(settleInfo.atb90y || "").indexOf("1") === 0 && !hire.bbb001)
+      ElementPlus.ElMessage.warning("代发工资尚未录入银行账号,是否继续保存?(旧 doSave 确认门·提示不阻断)");
     try {
       const unit = units.value.find(u => u.aab001 === hire.aab001);
       const { ace100: ace } = await api.wb("/hire-batch", {
         aac002: hire.aac002, aac003: hire.aac003, aae00p: hire.aae00p,
         atb930: hire.atb930, atb900: hire.atb900, aab001: hire.aab001,
         atc90a: hire.atc90a, atc90c: hire.atc90c, atc90d: hire.atc90d || null,
-        atc905: String(hire.atc905 ?? ""), aae002: hire.aae002, aaa401: "1-是", aaa100: hire.aaa100,
+        atc905: String(hire.atc905 ?? ""), aae002: hire.aae002, aaa401: hire.aaa401 || "1-是", aaa100: hire.aaa100,
         aaa203: hire.aaa203,
         aaa301: hire.aaa301 == null ? null : String(hire.aaa301),
         aae005: hire.aae005, atc90ax: hire.atc90ax,
         atc90b: hire.atc90b || hire.atc90c,
         atb90a: String(hire.atb90a ?? ""), atb90b: String(hire.atb90b ?? "0"),
-        aab004: unit ? unit.aab004 : "单位名" });
+        aab004: unit ? unit.aab004 : "单位名",
+        // 批A2 +30 域(null=后端旧默认兜底/服务端校验兜底)
+        aac005: hire.aac005 || null, aac011: hire.aac011 || null,
+        aac012: hire.aac012 || null, aac009: hire.aac009 || null, aac013: hire.aac013 || null,
+        atc902: hire.atc902 || null, aae013: hire.aae013 || null,
+        aae00b: hire.aae00b || null, aae00a: hire.aae00a || null,
+        atc907: hire.atc907 || null, atc908: hire.atc908 || null, atc909: hire.atc909 || null,
+        aab004_1: hire.aab004_1 || null,
+        atb90c: hire.atb90c || null, atc90ah: hire.atc90ah || null,
+        atc90aj: hire.atc90aj || null, atc90ak: hire.atc90ak || null,
+        atc90al: hire.atc90al || null, atc90am: hire.atc90am || null, atc90an: hire.atc90an || null,
+        atc90zb: hire.atc90zb || null, atc90za: hire.atc90za || null,
+        aaa402: hire.aaa402 || null, aaa407: hire.aaa407 || null,
+        aaa110: hire.aaa110 || null, aaa120: hire.aaa120 || null,
+        aaa302: hire.aaa302 == null ? null : String(hire.aaa302),
+        aaa303: hire.aaa303 == null ? null : String(hire.aaa303),
+        atb90s: hire.atb90s || null, bbb001: hire.bbb001 || null,
+        aae011: api.store.oper.aae011 });
       hire.log = "批次 " + ace + "\n";
       let rejected = false;
       try {
@@ -113,6 +160,32 @@
       }
     } catch (e) { hire.log += "错误: " + e.message + "\n"; }
     hire.busy = false;
+  }
+
+  // 批A2 缺键 2 随批(裁③认·旧提交区按键 label verbatim tdba_cont.jsp :1124/:1126):
+  // 黑名单=jsid_cancle→doCancle(tdba_cont.js :582-601) 弹 tdba_dialog_aa91List.jsp
+  //   标题「黑名单查询」800×500·12 列(label=aa91Store.ds.js verbatim)·门 aac002
+  // 历史合同信息=jsid_history→doHistory(tdba_cont.js :603-622) 弹 tdba_dialog_tc90List.jsp
+  //   标题「合同历史查询」800×500·31 列(label=tc90_listStore.ds.js verbatim)·门 aac001
+  //   (新面人工键=aac002→/contracts-history 服务端经 ac01 解析; 未登记→同门文案·差异申报)
+  // 两门文案 verbatim「请先选择个人基本信息!」半角叹号(doCancle :598/doHistory :620 showMsg 实文)
+  const PERSON_GATE = "请先选择个人基本信息!";
+  const blRows = ref([]); const blVisible = ref(false);
+  const hisRows = ref([]); const hisVisible = ref(false);
+  async function showBlacklist() {
+    if (!hire.aac002) { ElementPlus.ElMessage.warning(PERSON_GATE); return; }
+    try { blRows.value = (await api.wb("/blacklist?aac002=" + encodeURIComponent(hire.aac002))) || []; }
+    catch (e) { blRows.value = []; ElementPlus.ElMessage.error("查询失败: " + e.message); }
+    blVisible.value = true;
+  }
+  async function showHistory() {
+    if (!hire.aac002) { ElementPlus.ElMessage.warning(PERSON_GATE); return; }
+    try {
+      const r = await api.wb("/contracts-history?aac002=" + encodeURIComponent(hire.aac002));
+      if (!r || r.aac001 == null) { ElementPlus.ElMessage.warning(PERSON_GATE); return; }
+      hisRows.value = r.rows || [];
+    } catch (e) { hisRows.value = []; ElementPlus.ElMessage.error("查询失败: " + e.message); }
+    hisVisible.value = true;
   }
 
   WB.pages.hire = {
@@ -184,6 +257,20 @@
           <el-col :span="8"><el-form-item label="养老基数">
             <el-input-number v-model="hire.aaa301" :min="0" :precision="2" :controls="false"
                              placeholder="6800" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="工时制度 ATC907">
+            <el-select v-model="hire.atc907" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC907||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="岗位 ATC908"><el-input v-model="hire.atc908" maxlength="100"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="部门 AAB004_1"><el-input v-model="hire.aab004_1" maxlength="100" placeholder="旧面 qs 挂接已注释=裸输入(tdba_cont.jsp :440/443)"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="用工方式 ATC909">
+            <el-select v-model="hire.atc909" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC909||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="是否个人社保单位承担 ATB90C">
+            <el-select v-model="hire.atb90c" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATB90C||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="参保属地">
             <el-select v-model="hire.aaa100" filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code"
@@ -193,6 +280,120 @@
             <el-date-picker v-model="hire.aaa203" type="month" value-format="YYYYMM"
                             placeholder="202611" style="width:100%"/></el-form-item></el-col>
         </el-row>
+        <h4>②b 员工基本信息(批A2 补域·旧 tdba 员工基本组可录族)</h4>
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item label="民族 AAC005">
+            <el-select v-model="hire.aac005" clearable filterable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAC005||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="户口性质 AAC009">
+            <el-select v-model="hire.aac009" clearable filterable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAC009||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="文化程度 AAC011">
+            <el-select v-model="hire.aac011" clearable filterable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAC011||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="个人身份 AAC012">
+            <el-select v-model="hire.aac012" clearable filterable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAC012||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="招工性质 AAC013">
+            <el-select v-model="hire.aac013" clearable filterable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAC013||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="员工号 AAE00B"><el-input v-model="hire.aae00b" maxlength="20" placeholder="旧面必录(store nullable=false)"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="职工号 AAE00A"><el-input v-model="hire.aae00a" maxlength="20"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="联系地址 ATC902"><el-input v-model="hire.atc902" maxlength="200"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="备注 AAE013"><el-input v-model="hire.aae013" maxlength="300"/></el-form-item></el-col>
+        </el-row>
+        <h4>②c 险金参保(批A2 补域·旧 tdba 险金组可录族·40+ onChange 计算族=服务端改铸维持不搬)</h4>
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item label="是否参加养老保险 AAA401">
+            <el-select v-model="hire.aaa401" style="width:100%">
+              <el-option v-for="c in (hireCodes.AAA401||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="是否参加医疗保险 AAA402">
+            <el-select v-model="hire.aaa402" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAA402||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="是否缴纳公积金 AAA407">
+            <el-select v-model="hire.aaa407" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAA407||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="医保参保属地 AAA110">
+            <el-select v-model="hire.aaa110" clearable filterable style="width:100%">
+              <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="公积金参保属地 AAA120">
+            <el-select v-model="hire.aaa120" clearable filterable style="width:100%">
+              <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="医保缴费基数 AAA302">
+            <el-input-number v-model="hire.aaa302" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="公积金缴费基数 AAA303">
+            <el-input-number v-model="hire.aaa303" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="默认公积金比例(%) ATB90S">
+            <el-select v-model="hire.atb90s" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATB90S||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="是否参加工会 ATC90ZB">
+            <el-select v-model="hire.atc90zb" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90ZB||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="工会会费扣除 ATC90ZA">
+            <el-select v-model="hire.atc90za" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90ZA||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+        </el-row>
+        <h4>②d 退休三方协议(批A2 补域·旧 tdba 退休三方组·atc90ak 旧面按 AA99 退休年龄 JS 自动算=新面人工录入·差异申报)</h4>
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item label="是否签订退休三方协议 ATC90AH">
+            <el-select v-model="hire.atc90ah" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90AH||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="退休三方协议类别 ATC90AJ">
+            <el-select v-model="hire.atc90aj" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90AJ||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="退休时间 ATC90AK">
+            <el-date-picker v-model="hire.atc90ak" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="签订退休三方协议日期 ATC90AL">
+            <el-date-picker v-model="hire.atc90al" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="是否收管理费 ATC90AM">
+            <el-select v-model="hire.atc90am" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90AM||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="代办退休服务费 ATC90AN">
+            <el-input-number v-model="hire.atc90an" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
+        </el-row>
+        <h4>②e 工资帐号(批A2 补域·bbb002 银行账号不在 118 清单不建域=INSERT 列保留)</h4>
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item label="工资帐号 BBB001"><el-input v-model="hire.bbb001" maxlength="100"/></el-form-item></el-col>
+        </el-row>
+        <h4>②f 结算单元带出回显(readonly·旧 doSelectTb93 tdba_cont.js :1803-1936 带出 13 域·aae008 邮编数据源缺口不回显=申报)</h4>
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item label="结算单元名称 ATB931"><el-input v-model="settleInfo.atb931" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="单位编号 AAB00A"><el-input v-model="settleInfo.aab00a" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="协议类别 ATB904"><el-input v-model="settleInfo.atb904" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="协议签订日期 ATB905"><el-input v-model="settleInfo.atb905" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="协议开始日期 ATB906"><el-input v-model="settleInfo.atb906" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="协议终止日期 ATB907"><el-input v-model="settleInfo.atb907" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="是否提前开票 ATB934"><el-input v-model="settleInfo.atb934" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="开票类别 ATB935"><el-input v-model="settleInfo.atb935" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="结算方式 ATB90AD"><el-input v-model="settleInfo.atb90ad" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="是否代发工资 ATB90Y"><el-input v-model="settleInfo.atb90y" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="代发情况 ATB90AA"><el-input v-model="settleInfo.atb90aa" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="险金发放情况 ATB90AE"><el-input v-model="settleInfo.atb90ae" readonly/></el-form-item></el-col>
+        </el-row>
+        <wb-dsf-tip menu="员工合同(新员工签约)" page="tdb/a 派遣员工登记(单人)" area="提交审核" btn="黑名单"
+          note="jsid_cancle(tdba_cont.jsp :1124)→doCancle→黑名单查询弹窗 aa91List(aac002 门)">
+          <el-button @click="showBlacklist">黑名单</el-button>
+        </wb-dsf-tip>
+        <wb-dsf-tip menu="员工合同(新员工签约)" page="tdb/a 派遣员工登记(单人)" area="提交审核" btn="历史合同信息"
+          note="jsid_history(tdba_cont.jsp :1126)→doHistory→合同历史查询弹窗 tc90List(aac001 门)">
+          <el-button @click="showHistory">历史合同信息</el-button>
+        </wb-dsf-tip>
         <wb-dsf-tip menu="员工合同(新员工签约)" page="tdb/p 合同新增导入(批量)/tdb/a 派遣员工登记(单人)"
           area="导入弹窗" btn="校验/提交" note="PRC_员工导入校验/PRC_员工导入提交; 新系统合并为一键(新签批次 TC90_BP→TB91 待审)">
           <el-button type="primary" :loading="hire.busy" @click="run">③ 生成批次 → 校验 → 提交</el-button>
@@ -209,6 +410,18 @@
           <el-table-column prop="atc90c" label="开始" width="100"/>
           <el-table-column prop="atc90d" label="终止" width="100"/>
           <el-table-column prop="atc905" label="合同工资" width="90"/>
+          <el-table-column prop="aac005" label="民族" width="110"/>
+          <el-table-column prop="aac011" label="文化程度" width="130"/>
+          <el-table-column prop="atc907" label="工时制度" width="110"/>
+          <el-table-column prop="aaa401" label="养老保险" width="100"/>
+          <el-table-column prop="aaa402" label="医疗保险" width="100"/>
+          <el-table-column prop="aaa407" label="公积金" width="100"/>
+          <el-table-column prop="aaa302" label="医保基数" width="90"/>
+          <el-table-column prop="aaa303" label="公积金基数" width="100"/>
+          <el-table-column prop="aaa304" label="失业基数" width="90"/>
+          <el-table-column prop="aaa305" label="工伤基数" width="90"/>
+          <el-table-column prop="aaa306" label="生育基数" width="90"/>
+          <el-table-column prop="bbb001" label="工资帐号" width="120"/>
           <el-table-column label="校验" width="80">
             <template #default="{ row }">
               <el-tag :type="api.batchType(row.ace10a)" size="small">{{ api.batchLabel(row.ace10a) }}</el-tag>
@@ -217,11 +430,65 @@
           <el-table-column prop="ace10b" label="原因" min-width="200" show-overflow-tooltip/>
         </el-table>
       </template>
+      <!-- 批A2 缺键 2: 黑名单查询(12 列 label=aa91Store.ds.js verbatim) -->
+      <el-dialog v-model="blVisible" title="黑名单查询" width="1080px" append-to-body>
+        <el-table :data="blRows" size="small" border max-height="420">
+          <el-table-column prop="aaa911" label="记录日期" width="100"/>
+          <el-table-column prop="aae100" label="有效标志" width="90"/>
+          <el-table-column prop="aaa912" label="进入黑名单原因" min-width="160" show-overflow-tooltip/>
+          <el-table-column prop="aaa914" label="转出日期" width="100"/>
+          <el-table-column prop="aaa913" label="转出黑名单原因" min-width="160" show-overflow-tooltip/>
+          <el-table-column prop="bae019" label="转出经办人" width="110"/>
+          <el-table-column prop="bae020" label="转出经办机构" min-width="140" show-overflow-tooltip/>
+          <el-table-column prop="bae036" label="转出经办日期" width="110"/>
+          <el-table-column prop="aae013" label="备注" min-width="120" show-overflow-tooltip/>
+          <el-table-column prop="aae019" label="经办人" width="100"/>
+          <el-table-column prop="aae020" label="经办机构" min-width="130" show-overflow-tooltip/>
+          <el-table-column prop="aae036" label="经办日期" width="100"/>
+        </el-table>
+      </el-dialog>
+      <!-- 批A2 缺键 2: 合同历史查询(31 列 label=tc90_listStore.ds.js verbatim) -->
+      <el-dialog v-model="hisVisible" title="合同历史查询" width="1280px" append-to-body>
+        <el-table :data="hisRows" size="small" border max-height="420">
+          <el-table-column prop="aab004" label="单位名称" min-width="150" show-overflow-tooltip/>
+          <el-table-column prop="aab004_1" label="部门" width="110" show-overflow-tooltip/>
+          <el-table-column prop="atc90x" label="结算单元名称" width="130" show-overflow-tooltip/>
+          <el-table-column prop="aae013" label="备注" min-width="110" show-overflow-tooltip/>
+          <el-table-column prop="aae00a" label="职工号" width="90"/>
+          <el-table-column prop="aac013" label="招工性质" width="110"/>
+          <el-table-column prop="aae00p" label="用工性质" width="100"/>
+          <el-table-column prop="atc90a" label="合同类别" width="100"/>
+          <el-table-column prop="atc909" label="用工方式" width="100"/>
+          <el-table-column prop="atc90c" label="合同开始日期" width="105"/>
+          <el-table-column prop="atc90d" label="合同终止日期" width="105"/>
+          <el-table-column prop="atc904" label="参保时间" width="90"/>
+          <el-table-column prop="atc905" label="转正劳动报酬" width="105"/>
+          <el-table-column prop="atc907" label="工时制度" width="100"/>
+          <el-table-column prop="atc908" label="岗位" width="100" show-overflow-tooltip/>
+          <el-table-column prop="atc90e" label="员工登记日期" width="105"/>
+          <el-table-column prop="atb904" label="协议类别" width="90"/>
+          <el-table-column prop="atc90f" label="合同签订类型" width="110"/>
+          <el-table-column prop="atc90g" label="是否参保" width="90"/>
+          <el-table-column prop="atc90h" label="在职人员参保类型" width="130"/>
+          <el-table-column prop="aaa001" label="社保个人编号" width="110"/>
+          <el-table-column prop="aaa002" label="养老编号" width="100"/>
+          <el-table-column prop="aaa003" label="医保卡编号" width="100"/>
+          <el-table-column prop="aaa004" label="公积金帐号" width="100"/>
+          <el-table-column prop="aaa101" label="参保属地" width="110"/>
+          <el-table-column prop="aaa301" label="养老缴费基数" width="105"/>
+          <el-table-column prop="aaa302" label="医保缴费基数" width="105"/>
+          <el-table-column prop="aaa303" label="公积金缴费基数" width="115"/>
+          <el-table-column prop="aaa304" label="失业缴费基数" width="105"/>
+          <el-table-column prop="aaa305" label="工伤缴费基数" width="105"/>
+          <el-table-column prop="aaa306" label="生育缴费基数" width="105"/>
+        </el-table>
+      </el-dialog>
     </div>`,
     setup() {
       onMounted(hireOnMount);
       return { hire, units, agreements, settleOptions, baseErr, loadBase,
-        ygCodes, htCodes, regions, onAgreementChange, onSettleChange,
+        ygCodes, htCodes, regions, onAgreementChange, onSettleChange, settleInfo, hireCodes,
+        blRows, blVisible, hisRows, hisVisible, showBlacklist, showHistory,
         batchRows, batchTable, run, api };
     },
   };

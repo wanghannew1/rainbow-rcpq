@@ -33,32 +33,114 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
     @PostMapping("/next-batch")
     fun nextBatch(): Map<String, Any?> = mapOf("ace100" to nextval("seq_ce10_ace100"))
 
-    /** 新签导入批次行(tc90_bp), 字段白名单逐一绑定(含校验必填: 身份证有效期/联系电话/协议首签日期/服务费标准) */
+    /** 新签导入批次行(tc90_bp), 字段白名单逐一绑定(含校验必填: 身份证有效期/联系电话/协议首签日期/服务费标准)。
+     *  单455 批A2: +31 可录域扩列(旧 tdba_cont.jsp 九组可录族·bp 列集∩校验/提交消费集·
+     *  jsp_fields_tdba.md 逐域行号锚·aab004_1 部门=PRC 直引 :673/旧 qs 挂接已注释等效裸输入)——
+     *  员工基本 ac01 带出族(aac004/aac006/aac017/aac024/aac033/
+     *  aab299/aae006/aac180-185/aca111/aac014/aac007/aac015/atc901)不在 tc90_bp 列集=批次通路
+     *  服务端提交段 ac01 带出承载(TdbpImportCases :652-655)·前端不录不传。三默认值(aac005/aac012/
+     *  aac009)改真录·null 旧默认兜底(裁②)。经办戳 aae019/020/036 服务端填(旧面工资账号组自动带)。 */
     data class HireRow(
         val aac002: String, val aac003: String, val aae00p: String,
         val atb930: Long, val atb900: Long, val aab001: Long,
         val atc90a: String, val atc90c: String, val atc90d: String?,
         val atc905: String, val aae002: String, val aaa401: String?,
         val aaa100: String?, val aaa203: String?, val aaa301: String?,
-        val aab004: String?,
+        val aab004: String?, val aab004_1: String?,
         val aae005: String, val atc90ax: String, val atc90b: String,
         val atb90a: String, val atb90b: String?,
+        // 批A2 +30: 员工基本(aac005 民族/aac011 文化/aac012 人员身份/aac009 户口/aac013 招工/
+        // atc902 联系地址/aae013 备注/aae00b 员工号/aae00a 职工号)+合同(atc907 工时/atc908 岗位/
+        // atc909 用工方式)+退休三方(atb90c 个人社保单位承担/atc90ah 是否签订/atc90aj 类别/atc90ak/
+        // atc90al 签订日期/atc90am/atc90an)+工会(atc90zb/za)+险金开关(aaa402 医保/aaa407 公积金/
+        // aaa110 医保属地/aaa120 公积金属地/aaa302 医保基数/aaa303 公积金基数/atb90s 默认公积金比例)+
+        // 工资账号(bbb001/bbb002)
+        val aac005: String?, val aac011: String?, val aac012: String?, val aac009: String?,
+        val aac013: String?, val atc902: String?, val aae013: String?, val aae00b: String?,
+        val aae00a: String?, val atc907: String?, val atc908: String?, val atc909: String?,
+        val atb90c: String?, val atc90ah: String?, val atc90aj: String?, val atc90ak: String?,
+        val atc90al: String?, val atc90am: String?, val atc90an: String?,
+        val atc90zb: String?, val atc90za: String?,
+        val aaa402: String?, val aaa407: String?, val aaa110: String?, val aaa120: String?,
+        val aaa302: String?, val aaa303: String?, val atb90s: String?,
+        val bbb001: String?, val bbb002: String?,
+        val aae011: String?,
     )
 
     @PostMapping("/hire-batch")
     fun hireBatch(@RequestBody r: HireRow): Map<String, Any?> {
         audit.log(null, "wb:hire-batch", null, r)
         val ace = nextval("seq_ce10_ace100")
+        // 经办戳: 旧面工资账号组 getUserInfo() 自动带(azaa_cont.js :255-257 先例)→新链 aae011 查
+        // sys_org_user_unit(opers() :363 同源·aae019/aae020 列实文)
+        val oper = r.aae011?.let { op ->
+            try {
+                jdbcTemplate.queryForMap(
+                    "SELECT aae019, aae020 FROM sys_org_user_unit WHERE aae011=?",
+                    op.toLongOrNull() ?: -1L)
+            } catch (e: Exception) {
+                mapOf<String, Any?>("aae019" to null, "aae020" to null)
+            }
+        } ?: mapOf<String, Any?>("aae019" to null, "aae020" to null)
         jdbcTemplate.update(
             """INSERT INTO tc90_bp (id, ace100, aac002, aac003, aac005, aac012, aae00p, aac009, atc90a,
                atc90c, atc90d, atc905, aae002, aaa401, aaa100, aaa203, aaa301,
-               aae005, atc90ax, atc90b, atb90a, atb90b, atb930, atb900, aab001, aab004)
-               VALUES (nextval('seq_tc90_id'), ?, ?, ?, '01-汉族', '91-其他人员', ?, '10-城镇失业',
-               ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?, ?)""",
-            ace, r.aac002, r.aac003, r.aae00p, r.atc90a, r.atc90c, r.atc90d, r.atc905, r.aae002,
+               aae005, atc90ax, atc90b, atb90a, atb90b, atb930, atb900, aab001, aab004, aab004_1,
+               aac011, aac013, atc902, aae013, aae00b, aae00a, atc907, atc908, atc909,
+               atb90c, atc90ah, atc90aj, atc90ak, atc90al, atc90am, atc90an, atc90zb, atc90za,
+               aaa402, aaa407, aaa110, aaa120, aaa302, aaa303, atb90s, bbb001, bbb002,
+               aae019, aae020, aae036)
+               VALUES (nextval('seq_tc90_id'), ?, ?, ?, ?, ?, ?, ?, ?,
+               ?, ?, ?, ?, ?, ?, ?, ?,
+               ?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?, ?, ?,
+               ?, ?, ?, ?, ?, ?, ?, ?, ?,
+               ?, ?, ?, ?, ?, ?, ?, ?, ?,
+               ?, ?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?,
+               ?, ?, now())""",
+            ace, r.aac002, r.aac003,
+            // 三默认值 null 兜底(裁②: 旧硬编码 '01-汉族'/'91-其他人员'/'10-城镇失业' 改真录)
+            r.aac005 ?: "01-汉族", r.aac012 ?: "91-其他人员", r.aae00p, r.aac009 ?: "10-城镇失业",
+            r.atc90a, r.atc90c, r.atc90d, r.atc905, r.aae002,
             r.aaa401, r.aaa100, r.aaa203, r.aaa301, r.aae005, r.atc90ax, r.atc90b,
-            r.atb90a, r.atb90b ?: "0", r.atb930, r.atb900, r.aab001, r.aab004 ?: "单位名")
+            r.atb90a, r.atb90b ?: "0", r.atb930, r.atb900, r.aab001, r.aab004 ?: "单位名", r.aab004_1,
+            r.aac011, r.aac013, r.atc902, r.aae013, r.aae00b, r.aae00a, r.atc907, r.atc908, r.atc909,
+            r.atb90c, r.atc90ah, r.atc90aj, r.atc90ak, r.atc90al, r.atc90am, r.atc90an, r.atc90zb, r.atc90za,
+            r.aaa402, r.aaa407, r.aaa110, r.aaa120, r.aaa302, r.aaa303, r.atb90s, r.bbb001, r.bbb002,
+            oper["aae019"], oper["aae020"], null)
         return mapOf("ace100" to ace)
+    }
+
+    /** 黑名单查询(缺键随批·裁③认): 旧 jsid_cancle→doCancle(tdba_cont.js :582-601)→
+     *  tdba_dialog_aa91List.jsp 网格 12 列(aaa911/aae100/aaa912/aaa914/aaa913/bae019/bae020/
+     *  bae036/aae013/aae019/aae020/aae036)·条件 aac002='...'+有效标记 aae100='1'(弹窗 js :15)。
+     *  服务端校验链兜底已有(TdbpImportCases :398 同查询)·本端点=旧人工查询通路复显。
+     *  旧 qsSelectAac002 atc90aw 标志位(tdba_cont.js :2529-2534)不落批次(atc90aw 非 tc90_bp
+     *  列·提交段零消费)=差异申报。 */
+    @GetMapping("/blacklist")
+    fun blacklist(@RequestParam aac002: String): List<Map<String, Any?>> =
+        jdbcTemplate.queryForList(
+            """SELECT aaa911, aae100, aaa912, aaa914, aaa913, bae019, bae020, bae036,
+                   aae013, aae019, aae020, aae036
+               FROM aa91 WHERE aac002=? AND aae100='1' ORDER BY aae036 DESC""", aac002)
+
+    /** 合同历史查询(缺键随批·裁③认): 旧 jsid_history→doHistory(tdba_cont.js :603-622)→
+     *  tdba_dialog_tc90List.jsp 网格 31 列(fixed aab004/aab004_1+header atc90x…aaa306)·
+     *  条件 aac001(弹窗 js :16 REQ-tdba_dialog_tc90List-tc90Store-query)。
+     *  通路差异: 旧面 aac001 由行选带出, 新面人工键=身份证→服务端经 ac01 解析 aac001
+     *  (tc90 查询条件仍=aac001 忠实); ac01 无此 aac002 → aac001=null(前端=旧门文案
+     *  「请先选择个人基本信息!」doHistory :619-621 同义: 个人基本信息未登记)。 */
+    @GetMapping("/contracts-history")
+    fun contractsHistory(@RequestParam aac002: String): Map<String, Any?> {
+        val aac001 = jdbcTemplate.queryForList(
+            "SELECT aac001 FROM ac01 WHERE aac002=?", aac002)
+            .firstOrNull()?.get("aac001") as? Number
+        val rows = if (aac001 == null) emptyList() else jdbcTemplate.queryForList(
+            """SELECT aab004, aab004_1, atc90x, aae013, aae00a, aac013, aae00p, atc90a,
+                   atc909, atc90c, atc90d, atc904, atc905, atc907, atc908, atc90e, atb904,
+                   atc90f, atc90g, atc90h, aaa001, aaa002, aaa003, aaa004, aaa101,
+                   aaa301, aaa302, aaa303, aaa304, aaa305, aaa306
+               FROM tc90 WHERE aac001=? ORDER BY atc900 DESC""", aac001.toLong())
+        return mapOf("aac001" to aac001?.toLong(), "rows" to rows)
     }
 
     /** 审核台: 合同行 + 待审 TB91 行(20) */
@@ -180,7 +262,11 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
     @GetMapping("/batch/{ace100}")
     fun batch(@PathVariable ace100: Long): Map<String, Any?> {
         val specs = listOf(
-            "tc90_bp" to listOf("aac002", "aac003", "atc90a", "atc90c", "atc90d", "atc905", "ace10a", "ace10b"),
+            // 批A2: 扩回显列(新录域 aac005/aac011/atc907/aaa401/402/407/302/303/bbb001
+            // +校验回写派生 aaa304/305/306 — 服务端算给你看)
+            "tc90_bp" to listOf("aac002", "aac003", "atc90a", "atc90c", "atc90d", "atc905",
+                "aac005", "aac011", "atc907", "aaa401", "aaa402", "aaa407", "aaa302", "aaa303",
+                "aaa304", "aaa305", "aaa306", "bbb001", "ace10a", "ace10b"),
             "tc90_bp1" to listOf("aac002", "aac003", "atc90i", "aae003", "atc90k", "ace10a", "ace10b"),
             "tc90_bp2" to listOf("aac002", "aac003", "aae005", "atc908", "ace10a", "ace10b"),
             "tc90_bp3" to listOf("aac002", "aac003", "atc90a", "atc90c", "atc90d", "ace10a", "ace10b"),
@@ -272,6 +358,10 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
      *  (QuickSearchConfig.xml: FROM V_AB01_TB90_TB93 WHERE (aab004/ atb931 LIKE) and
      *  atb90r='3' and @value order by atb900,atb930 desc; @value=非 leader zzz011='经办')
      *  ——按面传参勿全局(既有无参面行为不变) */
+    /** 结算单元清单。单455 批A2: aab001 支/全量支 4→15 列扩(裁②认)——旧 tdba 结算单元信息组
+     *  带出 13 域(doSelectTb93 tdba_cont.js :1803-1936 v_ab01_tb90_tb93Store)回显承载, 走视图
+     *  v_ab01_tb90_tb93(atb904-907/aab00a 从 ab01/tb90 join·tb93 基表无)。aae008(邮编)视图/
+     *  ab01/tb93 三处均无列=数据源缺口不实补(对照表如实标注)。 */
     @GetMapping("/settle-units")
     fun settleUnits(@RequestParam(required = false) aab001: Long?,
                     @RequestParam(required = false) zzz011: String?): List<Map<String, Any?>> =
@@ -280,9 +370,13 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                 """SELECT atb930, atb931, aab004 FROM v_ab01_tb90_tb93
                    WHERE atb90r = '3' AND zzz011 = ? ORDER BY atb900, atb930 DESC LIMIT 2000""", zzz011)
             aab001 == null -> jdbcTemplate.queryForList(
-                "SELECT atb930, atb931, aab001, atb900 FROM tb93 ORDER BY atb930 LIMIT 2000")
+                """SELECT atb930, atb931, aab001, atb900, atb904, atb905, atb906, atb907,
+                       atb934, atb935, atb90ad, atb90y, atb90aa, atb90ae, aab00a
+                   FROM v_ab01_tb90_tb93 ORDER BY atb930 LIMIT 2000""")
             else -> jdbcTemplate.queryForList(
-                "SELECT atb930, atb931, aab001, atb900 FROM tb93 WHERE aab001=? ORDER BY atb930", aab001)
+                """SELECT atb930, atb931, aab001, atb900, atb904, atb905, atb906, atb907,
+                       atb934, atb935, atb90ad, atb90y, atb90aa, atb90ae, aab00a
+                   FROM v_ab01_tb90_tb93 WHERE aab001=? ORDER BY atb930""", aab001)
         }
 
     /** 险金户头主档案(AB01.AAA030 全量 distinct) — 各工作台户头下拉的主数据源
@@ -348,6 +442,12 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 绑定; PG aa10 在册实拍 AAB021 8/AAB022 16/AAB048 14/AAB054 4/AAE00R 2/ACC029 5
             // 行 2026-12-17·unitfile.js 单位/人员表单码表下拉)
             "AAB021", "AAB022", "AAB048", "AAB054", "AAE00R", "ACC029",
+            // 单455 批A2: hire 新签工作台码表 12 类(裁认 8+候认 4·旧 tdba_cont.jsp 逐域 meta 实锚
+            // 见 work/ddcp455/codes12_legacy_anchors.md·PG aa10 实拍 2026-12-17: ATC907 3/
+            // ATB90C 2/AAA401 2/AAA402 2/AAA407 2/AAE00A 4/ATB90S 3/ATC90AH 2/ATC90AJ 5/
+            // ATC90AM 2/ATC90ZB 3/ATC90ZA 3 行·hire.js hireLoadCodes 下拉)
+            "ATC907", "ATB90C", "AAA401", "AAA402", "AAA407", "AAE00A", "ATB90S", "ATC90AH",
+            "ATC90AJ", "ATC90AM", "ATC90ZB", "ATC90ZA",
             // 309 批 I147-tdla: 条件域 3 下拉+网格 4 码表列(旧 tdla_cont.jsp renderType
             // codelist lemis_codelist_* 绑定·PG aa10 在册实拍 ATC8M3 3/ATC8M4 2/ATC937 5/
             // BBB002 714/AAE119 4 行·tdla.js tdlaLoadCodes)
