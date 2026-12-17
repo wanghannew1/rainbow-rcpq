@@ -129,11 +129,13 @@
   async function yyLoad(page, size) {
     yy.busy = true; yy.page = page || 1;
     yy.pageSize = size || yy.pageSize || 10;
+    const tag = api.seqTag(yy); // 单452 M16 窄化补接·回执476 §五.1: 序号令牌·busy 复位归新请求管
     try {
       const r = await iquery("REQ-tdcan_cont-tc9wStore-Q",
         { store: "tc9wStore_grid", page: String(yy.page), pageSize: String(yy.pageSize) });
+      if (api.isStale(yy, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       yy.rows = r.rows || []; yy.total = r.totalCount || 0;
-    } catch (e) { yy.rows = []; }
+    } catch (e) { if (api.isStale(yy, tag)) return; yy.rows = []; } // 单452 补接: stale 失败不触清空(busy 归新请求管·同 tddg 语义)
     yy.busy = false;
   }
 
