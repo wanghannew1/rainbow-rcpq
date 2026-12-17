@@ -310,6 +310,27 @@
     } catch (e) { bpLog.value = "工资表生成失败: " + e.message; }
   }
 
+  /* 批C 甲腿 tdck 清空条件/重置两键(官方册 20-tdck ⑤ :42/:52 锚=tdcae_cont.jsp:89/:166
+     公积金 tab——池 2a 承接时 verbatim 亲读勘定, 非 tdck_cont 侧):
+     清空条件=tdcae_cont.js:555-577 resetForm: tc9uStore_query reset+addRow+form_1 rebind
+     +解禁置灰键族(jsid_export/import/commit setDisabled(false)·新侧无置灰族=ag/bo 同族不搬)
+     +tc9uStore_grid reset+grid_1 清空+id_aae002.setValue(aae002_ :11=当前DB时间 yyyyMM→
+     恢复当前月)+doClearAa03Bz(:585 户头清空+grid_1 再清)。
+     新承载=年月恢复当前月+单位/户头/属地清空+名册网格清空(条件区等效全清=承载形变申报)。
+     重置=tdcae_cont.js:525-529 resetForm1: v_tc90_xzgjjStore_1 reset+addRow+form_2 rebind
+     (grid_2 查询结果网格不动)——hz 面无 form_2 报增员工名册查询域与 grid_2 合同网格
+     (403 账缺域同族)=新承载=名册勾选清空(report rstCond 同族「条件态清空」·网格不动)。
+     网格导出(官方册 :70 锚=tdcae_dialog_knbj.jsp:76 toolbar export=&quot;1&quot;)承载位=跨年
+     补缴名单弹窗 grid_1(tc08Store)——弹窗本体缺键在册(官方册 :59 属流程域)→移账 2c 与
+     弹窗同批落刀(裁④归口勘定: 池 2a tdck 3→2·2c+1·面级 114 恒·回执申报候裁)。 */
+  function ckClear() {
+    const d = new Date();
+    rp.ym = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0");
+    rp.aab001 = null; rp.aaa030 = null; rp.aaa020 = "";
+    rows.value = [];
+  }
+  function ckReset() { selRows.value = []; }
+
   const stTag = (s) => ({ "1": "待校验", "4": "已校验" }[s] || (s || "-"));
   // ⭐首例前端防呆(权威记忆明示一阶段允许): 该月+户头+区划存在 ATC9W8='4' 已回盘行
   // → 生成名册按键置灰+提示; 后端 PRC_社保人员增减 :903-912 锁检查保留兜底
@@ -363,6 +384,16 @@
           <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/c/k 社保异动回盘/补退费(社保异动结果)"
             area="报增查询条件" btn="查询(doQueryBz)">
             <el-button @click="loadRoster">报增查询</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+            area="报增查询条件" btn="清空条件"
+            note="东软 btn_reset→tdcae_cont.jsp:89 →tdcae_cont.js:555 resetForm: tc9uStore_query reset+addRow+form_1 rebind+解禁置灰键族(不搬)+grid_1 清空+年月恢复当前月(aae002_ :11)+doClearAa03Bz(:585) 户头清空; 新承载=年月恢复当前月+单位/户头/属地清空+名册网格清空(条件区等效全清=承载形变申报)">
+            <el-button @click="ckClear">清空条件</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+            area="报增员工名册查询(form_2 区)" btn="重置"
+            note="东软 btn_reset1→tdcae_cont.jsp:166 →tdcae_cont.js:525 resetForm1: v_tc90_xzgjjStore_1 reset+addRow+form_2 rebind(grid_2 网格不动); hz 面无 form_2 名册查询域与 grid_2 合同网格(403 账缺域同族)→新承载=名册勾选清空·网格不动">
+            <el-button @click="ckReset">重置</el-button>
           </wb-dsf-tip>
         </el-form-item>
         <el-form-item label="户头">
@@ -653,7 +684,7 @@
       return { rp, rows, heads, units, bpRows, bpLog, dlg, selRows, bjRows, bjLog,
         isMed, isHf, fileInput, pickFile, uploadBp, push, pushLocked,
         loadHeads, loadRoster, openOk, saveOk, confirmNo, nextMonth, pass, loadBp, check,
-        commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit, gyHf };
+        commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit, gyHf, ckClear, ckReset };
     },
   };
 })();

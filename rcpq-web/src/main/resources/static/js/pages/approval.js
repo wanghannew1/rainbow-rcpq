@@ -232,6 +232,39 @@
       setTimeout(() => { cfg._quiet = false; }, 400);
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
+  // ═══ 批C 甲腿: 参数族重置/删除键位(64 tdgb 重置/删除·65 tdgc 删除·66 tdgg 重置/删除) ═══
+  // 重置(旧 tdgb_cont.js:36-38 doReset=id_form.reset()·tdgg_cont.js:166-170 doReset=
+  // jsid_form.reset()+getRS("aa98Store_list").reset()+网格 setDataStore(null) 三步清):
+  // 新=条件域清空承载(单411w3 CONDQ 域)+tdgg 额外行清空(网格清空同语义·承载形变如实注)。
+  // 删除(旧 tdgb_cont.js:127-149 勾选门 showMsg「请选择一条社保参数信息！」+MessageBox.confirm
+  // 「请确认是否删除此条数据。」+deleteSelectedRows+REQ-tdgb_cont-aa94Store-Save→alert「删除成功」·
+  // tdgc_cont.js:158-181 同形「请选择一条社保报减异动期信息！」·tdgg_cont.js:140-164 confirm
+  // 「是否确定删除该配置信息？」+REQ-tdgg_cont-update→showMsg「删除成功!」+doQuery·「无可操作数据!」):
+  // 新=sel 单选承载形变(旧端勾选多行·本面网格无 selection 列=单选同制 tdhq 删除先例形)+行
+  // __state:deleted 随 save/update 交互提交(/interaction __state:deleted 按主键·fees.js I023 先例形)
+  // →成功重查归位。旧删=unieap deleted 行 save·后端物理 DELETE=铁律8 改造清单挂账(doXinqCancle 先例)。
+  const DEL_FACES = { tdgb: 1, tdgc: 1, tdgg: 1 };
+  const DEL_NOSEL = { tdgb: "请选择一条社保参数信息！", tdgc: "请选择一条社保报减异动期信息！", tdgg: "无可操作数据!" };
+  const RESET_FACES = { tdgb: 1, tdgg: 1, tdgf: 1 };
+  function resetG(k) { // 旧 doReset 承载: 条件域清空·tdgg 额外清行·tdgf aae100 默认 '1' 回填
+    const cfg = gAt(k);
+    cfg.q = CONDQ[k] ? Object.fromEntries(CONDQ[k].map(c => [c, ""])) : null;
+    if (k === "tdgg") { cfg.rows = []; cfg.sel = null; cfg.form = {}; }
+    if (k === "tdgf" && cfg.q) cfg.q.aae100 = "1"; // 旧 tdgf_cont.js:65-66 form_aae100.setValue("1") 承载
+  }
+  async function delG(k) {
+    const cfg = gAt(k), g = GRIDS[k].dual ? GRIDS[k].dual[0] : GRIDS[k].g;
+    if (!cfg.sel) return ElMessage.warning(DEL_NOSEL[k]);
+    const msg = k === "tdgg" ? "是否确定删除该配置信息？" : "请确认是否删除此条数据。";
+    try { await ElMessageBox.confirm(msg, "提示信息", { type: "warning" }); } catch (e) { return; }
+    const row = Object.assign({}, cfg.sel, { __state: "deleted" });
+    try {
+      await api.interaction(g.save, { rows: [row], aae011: api.store.oper.aae011 });
+      ElMessage.success(k === "tdgg" ? "删除成功!" : "删除成功");
+      cfg.sel = null; cfg.form = {};
+      await loadG(k, null, null, null);
+    } catch (e) { ElMessage.error("删除失败: " + e.message); }
+  }
   // ═══ 单313 池④波4 弹窗域族四页签弹窗腿(旧源亲读 work/ddcp313/313_kanA_dialog_family.md) ═══
   // 旧 DialogUtil 弹窗→el-dialog 承载形变; 行内通道(既有 newG/saveG·305 交付态)维持并行=旧端
   // 行内支无门+弹窗支有门双通道同构(旧端门挂点=弹窗通道·tdgc/tdgh 行内支直存同款)。
@@ -522,6 +555,10 @@
                 note="GET REQ-Q→QueryExecutor 等值+模糊(单301: like=包含/rlike=前缀)(10 行/页)">
                 <el-button type="primary" :loading="st.grids[k][p.idx].busy" @click="loadG(k, null, null, p.idx)">查询</el-button>
               </wb-dsf-tip>
+              <wb-dsf-tip v-if="RESET_FACES[k]" :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="重置"
+                :note="k==='tdgg' ? '批C 甲腿接线(旧 tdgg_cont.js:166-170 doReset=jsid_form.reset()+getRS(&quot;aa98Store_list&quot;).reset()+网格 setDataStore(null) 三步清): 新=条件域清空+行清空承载' : '批C 甲腿接线(旧 tdgb_cont.js:36-38 doReset=id_form.reset()): 新=条件域清空承载(单411w3 CONDQ 域)'">
+                <el-button @click="resetG(k)">重置</el-button>
+              </wb-dsf-tip>
               <wb-dsf-tip v-if="!cfg.noAdd" :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="新增"
                 note="旧端新增键映射 Q(开夹具表单); 249 件1 修后主键留空保存=序列发号 insert(原空串提交 detached persist 必 500)">
                 <el-button @click="newG(k, p.idx)">新增</el-button>
@@ -530,7 +567,11 @@
                 :note="'REQ update 通道 rows 整行 ('+ (p.g.save||'') +')'">
                 <el-button type="success" @click="saveG(k, p.idx)">保存</el-button>
               </wb-dsf-tip>
-              <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="删除"
+              <wb-dsf-tip v-if="DEL_FACES[k]" :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="删除"
+                :note="k==='tdgg' ? '批C 甲腿接线(旧 tdgg_cont.js:140-164 doDel=confirm「是否确定删除该配置信息？」+REQ-tdgg_cont-update→「删除成功!」+doQuery): 新=sel 单选承载形变+行 __state:deleted 随 update 交互提交; 旧物理删=铁律8 改造清单挂账' : k==='tdgc' ? '批C 甲腿接线(旧 tdgc_cont.js:158-181 doDel=勾选门「请选择一条社保报减异动期信息！」+confirm「请确认是否删除此条数据。」+REQ-tdgc_cont-aa95Store-Save→「删除成功」): 新=sel 单选承载形变+__state:deleted 随 save 交互; 旧物理删=铁律8 改造清单挂账' : '批C 甲腿接线(旧 tdgb_cont.js:127-149 doDel=勾选门「请选择一条社保参数信息！」+confirm「请确认是否删除此条数据。」+deleteSelectedRows+REQ-tdgb_cont-aa94Store-Save→「删除成功」): 新=sel 单选承载形变+__state:deleted 随 save 交互; 旧物理删=铁律8 改造清单挂账'">
+                <el-button type="danger" @click="delG(k)">删除</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip v-else :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="删除"
                 note="未接线: 审批.md 删除键无独立接口信号; 铁律=逻辑删除(作废标记), 二阶段按改造清单处理">
                 <el-button disabled>删除</el-button>
               </wb-dsf-tip>
@@ -584,6 +625,10 @@
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="导出列表"
                 note="东软: tdgf_cont.js:25-35 doExport(hql select atc900,aac003,aac002,aaa001,aaa004,aaa003 from TC90→specialExport2 文件名=个人信息更新名册·题=流水号(勿动),姓名,公民身份证号,社保个人编号,公积金账号,医保卡号·尾件 tdgf_export=模块标记非列)→新: /interaction/export-csv 6 列同题全量 CSV(GBK→UTF-8 BOM 有意差异·xls→CSV 收敛)">
                 <el-button @click="tdgfExp()">导出列表</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip :menu="'人才派遣管理›参数管理›个人信息更新'" page="td/g/f tdgf_cont" area="员工个人编号信息列表" btn="重置"
+                note="批C 甲腿接线(旧 tdgf_cont.js:64-66 doReset=form_1.reset()+form_aae100.setValue(&quot;1&quot;) 重置后默认在职状态回填): 新=七条件域清空+aae100 默认 '1' 回填承载">
+                <el-button @click="resetG('tdgf')">重置</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'人才派遣管理›参数管理›'+cfg.label" :page="cfg.page" :area="cfg.area" btn="个人编号导入更新"
                 note="未接线: 旧端 tdgf_dialog_import 无注册码, 导入通道属 /import 域二阶段">
@@ -716,7 +761,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, CONDQ, condZh, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api };
+      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, CONDQ, condZh, DEL_FACES, DEL_NOSEL, RESET_FACES, delG, resetG, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api };
     },
   };
 })();

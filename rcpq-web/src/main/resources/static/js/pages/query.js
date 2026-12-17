@@ -6,7 +6,7 @@
 (() => {
   const { reactive, onMounted, onUnmounted } = Vue;
   const { api } = WB;
-  const { ElMessage } = ElementPlus;
+  const { ElMessage, ElMessageBox } = ElementPlus;
 
   const curYm = () => { const d = new Date();
     return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, "0"); };
@@ -462,6 +462,19 @@
     const g = st.grids[k];
     api.csvDownload(rows, g.show.slice(), g.show.map(c => WB.layoutKit.showZh(k, c)), "员工基本信息导出.csv");
   }
+  async function hqDel() { // 71 tdhq 删除(批C 甲腿·旧 tdhq_cont.js:46-75 doDel 承载·铁律10 旧锚=实文亲读)
+    const g = st.grids.hq;
+    if (!g.sel) { ElMessage.warning("请先选择一条信息!"); return; } // 旧 :57 verbatim(单选门)
+    try { await ElMessageBox.confirm("是否确定删除该项目？", "提示信息", { type: "warning" }); } catch (e) { return; } // 旧 :52 verbatim
+    try {
+      // 旧 :54-70 getProcedure PKG_人才派遣.PRC_删除结算单元[atb930](旧包体 :1920-1933: TC90 count 门
+      // 「不允许删除，原因是该结算单元下存在人员信息」+DELETE TB93 物理删=铁律8 改造清单挂账
+      // ·备份库运行时实测 code=1 活=铁律1 双证·INVALID body 内存版本)
+      await api.proc("PKG_人才派遣.PRC_删除结算单元", { atb930: String(g.sel.atb930) });
+      await ElMessageBox.alert("删除成功！", "提示信息"); // 旧 :65 alert verbatim·onComplete doQuery 同末态
+      load("hq");
+    } catch (e) { await ElMessageBox.alert(e.message, "提示信息"); } // 旧 err 支=alert errMsg 同形
+  }
   function onSave(k, row) {
     const t = TABS.find(x => x.key === k);
     if (!t.save) return;
@@ -512,6 +525,10 @@
               <el-button type="primary" size="small" :loading="st.grids[t.key].busy" @click="load(t.key)">查询</el-button>
             </wb-dsf-tip>
             <el-button size="small" @click="clearF(t.key)">清条件</el-button>
+            <wb-dsf-tip v-if="t.key === 'hq'" menu="统计查询(td/h)" :page="t.page" area="工具栏" btn="删除"
+              note="批C 甲腿接线(旧 tdhq_cont.js:46-75 doDel=单选门「请先选择一条信息!」→confirm「是否确定删除该项目？」→PKG_人才派遣.PRC_删除结算单元[atb930]→err errMsg/「删除成功！」alert→doQuery): 新=/proc 网关过程移植同语义; 旧 doQuery 非 leader aaz011 死条件=299 勘正不随迁(上方 note)">
+              <el-button size="small" type="danger" @click="hqDel()">删除</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip v-if="t.key === 'lv'" menu="人才派遣管理(资金管理)" :page="t.page" area="工具栏" btn="开具发票"
               note="旧 btn_add→doAdd(tdlv_cont.js:65-105): 选中门「请选择一条发票信息！」(:105 全角叹号)→confirm「请确认是否开具此发票?」(:70 verbatim)→行写 dstatus='1'+经办六件(aae111←aae011/117←aae017/136←getCurrentDBTime/119←aae019/120←aae020/122←aae022 :74-80)→REQ-e192f58b update(:90)→「保存成功」(:92 无标点 verbatim)→doQuery 刷新; '-2' 再开具=旧侧缺陷面(不限原状态·二期03卷:157·册⑥③不搬注记)→新端前置守卫拦「已作废发票不能开具」(补强差异申报候裁); 单选单行=形状差异(旧多选循环·315 lxFp 先例族)">
               <el-button size="small" type="primary" @click="lvAdd()">开具发票</el-button>
@@ -1319,7 +1336,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
     },
   };
 })();

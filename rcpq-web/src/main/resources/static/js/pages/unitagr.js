@@ -240,6 +240,38 @@
       loadTdaa();
     } catch (e) { ElMessage.error("失败: " + e.message); }
   }
+  /* 批C 甲腿 02·03 tdaa 删除键(官方锚 tdaa_cont.jsp:404 btn_del→tdaa_cont.js:172-212
+     doDel verbatim): 门=atb900 空「无可操作数据！」(:211-213)+confirm「该操作不能回退，
+     确定删除该派遣协议信息？」(:177)→旧三 store 链=tb90Store.deleteRow(0)+tb91Store.
+     deleteRow(0)(:183-184 atb910 日志行)+tb93 条件查(getDS tb93Store setCondition
+     atb900+REQ-tdaa_cont-tb91Store-Q :189-192)→有行 deleteAllRows 捎带 saveWithOther
+     ([tb91,tb93])/无行 saveWithOther([tb91])→主导交互 REQ-tdaa_cont-tb90Store-Save
+     →「删除成功!」+resetFormTb90。
+     新承载=interaction 三连发(行 __state:deleted·按主键物理删=updateExecutor 同旧
+     Hibernate delete·铁律 8 挂账): ①tb93 条件查回行集先删 ②tb91 按 sel.atb910 删
+     ③tb90 主行殿后——新网关无跨 store 事务原语(旧 saveWithOther 单 HTTP 单事务),
+     主行殿后=中断可重入(承载形变申报)。成功归位=newTdaa()(resetFormTb90 等效·:189
+     锚在码)。 */
+  async function tdaaDel() {
+    const row = st.tdaa.sel;
+    if (!row || !row.atb900) { ElMessage.warning("无可操作数据！"); return; }
+    try { await ElMessageBox.confirm("该操作不能回退，确定删除该派遣协议信息？", "删除", { type: "warning" }); }
+    catch (e) { return; }
+    const aae011 = api.store.oper.aae011;
+    const sv = "REQ-tdaa_cont-tb90Store-Save";
+    try {
+      const q = await iquery("REQ-tdaa_cont-tb91Store-Q", { store: "tb93Store", atb900: String(row.atb900) });
+      const r93 = (q.rows || []).map(x => Object.assign({}, x, { __state: "deleted" }));
+      if (r93.length) await api.interaction(sv, { store: "tb93Store", rows: r93, aae011 });
+      if (row.atb910) await api.interaction(sv, { store: "tb91Store",
+        rows: [{ atb910: row.atb910, __state: "deleted" }], aae011 });
+      await api.interaction(sv, { store: "tb90Store",
+        rows: [Object.assign({}, row, { __state: "deleted" })], aae011 });
+      ElMessage.success("删除成功!");
+      newTdaa();
+    } catch (e) { ElMessage.error("失败: " + e.message); }
+  }
+
   async function loadTb93() {
     st.tdaa.tb93.open = true; st.tdaa.tb93.busy = true;
     try {
@@ -567,6 +599,10 @@
               note="弹窗 tb93 查询/保存 + 同步结算单元名称=PROC PRC_变更结算单元名称(069 移植真门)">
               <el-button @click="loadTb93">结算单元</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›单位协议管理›新签单位协议申请" page="td/a/a tdaa_cont" area="当前缴费比例" btn="删除"
+              note="东软 btn_del→tdaa_cont.jsp:404 →tdaa_cont.js:172-212 doDel: confirm「该操作不能回退，确定删除该派遣协议信息？」→tb90/tb91 deleteRow+tb93 条件查 saveWithOther 三 store 链→「删除成功!」+resetFormTb90; 新承载=REQ-tdaa_cont-tb90Store-Save 行 __state:deleted 三连发(tb93→tb91→tb90 主行殿后=可重入·承载形变申报)+newTdaa 归位">
+              <el-button type="danger" @click="tdaaDel">删除</el-button>
+            </wb-dsf-tip>
             <el-button @click="newTdaa">清屏</el-button>
           </el-form>
           <el-dialog title="结算单元 (tb93)" v-model="st.tdaa.tb93.open" width="700px">
@@ -707,7 +743,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, tdabCodeOpts, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
+      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, tdabCodeOpts, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdaaDel, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
     },
   };
 })();

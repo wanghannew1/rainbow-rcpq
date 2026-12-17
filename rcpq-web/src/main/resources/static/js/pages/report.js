@@ -25,7 +25,7 @@
 
   const KINDS = [
     { key: "a", label: "社保报增", page: "五险一金 tdca_cont", flag: "1", param: "aaa020",
-      gen: "PRC_社保人员增减", emp: "PRC_社保报增员工" },
+      gen: "PRC_社保人员增减", emp: "PRC_社保报增员工", clr: true }, // clr=批C 甲腿 18 tdca 清空条件/重置两键(旧锚 tdca_cont.jsp:103/:184)
     { key: "b", label: "社保报减", page: "五险一金 tdcb_cont", flag: "3", param: "aaa020",
       gen: "PRC_社保人员增减", emp: null },
     { key: "af", label: "市医保报减", page: "派遣市医保 tdcaf_cont", flag: "3", param: "aaa110",
@@ -106,6 +106,7 @@
           pageSize: String(st.grids[k].pageSize) });
       if (api.isStale(st.grids[k], tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.grids[k].rows = r.rows || []; st.grids[k].total = r.totalCount || 0;
+      if (st.grids[k].rows.length) st.grids[k].allCols = Object.keys(st.grids[k].rows[0]); // 批C 网格导出列源(tdaeExp3 同法)
     } catch (e) { if (!api.isStale(st.grids[k], tag)) st.grids[k].rows = []; } // 单452: stale 失败不触清空
     st.grids[k].busy = false;
   }
@@ -151,7 +152,22 @@
     const d = new Date();
     st.aae002 = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0");
     if (k === "bo") st.aaa030 = null;
-    clrGrid(k);
+    // 批C 18 tdca: 旧 resetForm(tdca_cont.js:18)=tc9wStore_query reset+addRow+form_1 rebind
+    // (查询区清空·名单网格不动)——a 叶忠实不清名单网格; ag/bo 旧行为=名单网格清空维持。
+    if (k !== "a") clrGrid(k);
+  }
+  // 批C 网格导出(18 tdca=旧 tdca_cont.jsp:205 toolbar export=&quot;1&quot; 名单网格; 22 tdcad=
+  // ay 叶实挂 tdcf 面网格·旧锚 tdcf_cont.jsp:123 toolbar export=&quot;1&quot;——tdcad_cont.jsp:129
+  // toolbar 无 export·池 2a 申报注)。新承载=api.exportCsv 同 REQ-tdca_cont-tc9wStore-Q
+  // (两叶同 loadGrid 链)·列=本叶捕获 allCols 回退通用 6 列·titles=WB.zh(先例 approval.js:149)。
+  const GRID_COLS = ["atc9w0","aac003","atc9w1","aae002","atc9w2","atc9w8"];
+  function expGrid(k) {
+    const g = st.grids[k];
+    if (!g.total) return ElMessage.warning("无可导出数据，请重新设置查询条件后再导出");
+    const cols = (g.allCols && g.allCols.length) ? g.allCols : GRID_COLS;
+    return api.exportCsv("REQ-tdca_cont-tc9wStore-Q",
+      { store: "tc9wStore_grid", aaa030: st.aaa030 || "" },
+      cols, cols.map(c => WB.zh(c)));
   }
   // 重置(旧 tdcag_cont.js:105-109/tdcbo_cont.js:113-117 resetForm1):
   // form_2 报增员工名册查询 store reset+addRow+form_2 rebind(grid_2 不动)——form_2 名册
@@ -210,6 +226,12 @@
               :note="'PROC '+ZR+K.emp+'(id=atc900+aae002+aaa030+aaa020=参保属地12位+aae011; 旧页面传名册行 aaa100, 同属12位)'">
               <el-button type="success" :disabled="!st.tc90sel" @click="emp(K.key)">报增员工</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.key === 'a' || K.key === 'ay'" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="网格导出"
+              :note="'东软 toolbar export=&quot;1&quot;→' + (K.key === 'a' ? 'tdca_cont.jsp:205 名单网格'
+                : 'tdcf_cont.jsp:123 (ay 叶实挂 tdcf 面网格·tdcad_cont.jsp:129 toolbar 无 export·池 2a 申报注)')
+                + '; 新承载=api.exportCsv 同 REQ-tdca_cont-tc9wStore-Q·列=捕获 allCols 回退通用 6 列'">
+              <el-button @click="expGrid(K.key)">网格导出</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="确认可报盘"
               note="需后端: PKG_人才派遣.PRC_COM_TC9W 在册但配套增减确认 proc 缺(9 件清单随回执)——整键待核发后接线">
               <el-button disabled>确认可报盘</el-button>
@@ -219,15 +241,15 @@
               <el-button disabled>过月撤销/批量修改/导入</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.clr" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="查询" btn="清空条件"
-              :note="'东软 btn_reset→' + (K.key === 'bo' ? 'tdcbo_cont.jsp:92' : 'tdcag_cont.jsp:88')
-                + ' doReset: form_1.reset(年月)+名单网格清空' + (K.key === 'bo' ? '+doClearAa03Bz 户头清空' : '')
-                + '+解禁置灰键族(不搬); 新承载=年月恢复当前月' + (K.key === 'bo' ? '+户头清空' : '')
-                + '+名单网格清空回页 1'">
+              :note="'东软 btn_reset→' + (K.key === 'bo' ? 'tdcbo_cont.jsp:92 doReset: form_1.reset(年月)+名单网格清空+doClearAa03Bz 户头清空+解禁置灰键族(不搬); 新承载=年月恢复当前月+户头清空+名单网格清空回页 1'
+                : K.key === 'a' ? 'tdca_cont.jsp:103 btn_reset→tdca_cont.js:18 resetForm: tc9wStore_query reset+addRow+form_1 rebind(查询区清空·名单网格不动=与 ag/bo 差异如实注); 新承载=年月恢复当前月·网格不动'
+                : 'tdcag_cont.jsp:88 doReset: form_1.reset(年月)+名单网格清空+解禁置灰键族(不搬); 新承载=年月恢复当前月+名单网格清空回页 1')">
               <el-button @click="clrCond(K.key)">清空条件</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.clr" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="重置"
-              :note="'东软 btn_reset1→' + (K.key === 'bo' ? 'tdcbo_cont.jsp:160' : 'tdcag_cont.jsp:156')
-                + ' resetForm1: form_2 报增员工名册查询 store reset+rebind(网格不动); 名册查询域未随迁(403 账缺域)→新承载=合同(TC90)选择清空·网格不动'">
+              :note="'东软 btn_reset1→' + (K.key === 'a' ? 'tdca_cont.jsp:184 btn_reset1→tdca_cont.js:44 resetForm1: v_tc90_xzsbStore_1 reset+addRow+form_2 rebind(报增员工名册查询域·网格不动); 域未随迁(403 账缺域)→新承载=合同(TC90)选择清空·网格不动'
+                : (K.key === 'bo' ? 'tdcbo_cont.jsp:160' : 'tdcag_cont.jsp:156')
+                + ' resetForm1: form_2 报增员工名册查询 store reset+rebind(网格不动); 名册查询域未随迁(403 账缺域)→新承载=合同(TC90)选择清空·网格不动')">
               <el-button @click="rstCond()">重置</el-button>
             </wb-dsf-tip>
           </el-form>
@@ -293,7 +315,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, loadAaa030, api, zh: WB.zh };
+      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, loadAaa030, api, zh: WB.zh };
     },
   };
 })();

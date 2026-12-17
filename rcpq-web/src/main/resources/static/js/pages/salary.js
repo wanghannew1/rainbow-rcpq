@@ -617,6 +617,40 @@
     return api.csvDownload(tddg.bpRows, ["aac003", "aac002", "ace10a", "ace10b"],
       ["姓名", "公民身份证号", "校验状态", "原因"], "工资导入批次行.csv");
   }
+  /* 批C 甲腿 51 tddc 三删族(官方册 51 :52 通路替换归 tddg 审核台·旧宿主 tddc_dialog_import
+     弹窗 tc93Store_import 网格=tddg.rows 同源 tc93 条件族; atc932≡atc931=tddc_cont.js:85
+     form_atc932.setValue(atc931) 月冗余列→新端点同值双传等义):
+     flag=1 删除已导入工资=doDel(tddc_dialog_import.js:442 confirm「是否确定删除已导入的
+     工资信息？」)→/wb/tddc/del UPDATE tc93 18 列清+atc93p='0'+tc94.atc941 清(tddcAjax.java
+     :34-35 verbatim·清列置未导入非物理删);
+     flag=2 删除工资总额为0=doDelTc93(:130 confirm「是否确定删除工资总额为0的工资信息？」)
+     →DELETE tc94/tc93(atc93aa=0 or null 门 tddcAjax.java:37-38·铁律8 物理删挂账);
+     flag=3 删除(工资&险金)=doDelTc93Selected(:58-100 行单选门「请选择一条工资数据!」:126
+     +计费区间门 TC90.aae003 空或>=当前月「仍在计费区间内,不能删除!」:91/:94 半角逗号
+     verbatim·门移后端同判式=承载形变申报)→DELETE tc94/tc93 按 atc930+atc937='1' 时
+     DELETE ac10 当月(tddcAjax.java:40-43·物理删挂账);
+     三支成功均「删除成功!」+重查(tc93Store_import 重查 :79-85/:152-158/:461-467→新=
+     tddgLoad 同义)。 */
+  async function tddgDel(flag) {
+    if (!tddg.atb930) { ElMessage.warning("先选结算单元"); return; }
+    if (flag === "3") {
+      if (tddg.sel.length !== 1) { ElMessage.warning("请选择一条工资数据!"); return; }
+    } else {
+      const msg = flag === "1" ? "是否确定删除已导入的工资信息？" : "是否确定删除工资总额为0的工资信息？";
+      try { await ElMessageBox.confirm(msg, "提示信息", { type: "warning" }); }
+      catch (e) { return; }
+    }
+    try {
+      const r = await api.wb("/tddc/del", { flag, atb930: String(tddg.atb930),
+        atc931: tddg.aae002, atc937: String(tddg.atc937),
+        atc930: flag === "3" ? String(tddg.sel[0].atc930) : "",
+        atc900: flag === "3" ? String(tddg.sel[0].atc900 || "") : "",
+        aae011: api.store.oper.aae011 });
+      if (r.appCode !== 1) { ElMessage.error(r.errMsg || "删除失败"); return; }
+      ElMessage.success("删除成功!");
+      tddgLoad(tddg.page);
+    } catch (e) { ElMessage.error("删除失败: " + e.message); }
+  }
   // 单409 子波2 随修(407 先例族·定因=考据不足申报回执): 旧 note 声称「AA99 80% 基线门」
   // 而实现无门=文档与实现不符。补齐旧 doPass(tddg_dialog_tc93List.js :248-266 逐字语义):
   // ①AA99 80% 硬门(基线 round(aaa992*0.8,2) 文件头 :4·:263-266 「工资总额不能小于最低工资
@@ -1901,6 +1935,18 @@
         <wb-legacy-table v-if="legSwap('salary|tddg', 0)" :face="'salary|tddg'" :ti="0" :rows="tddg.rows" :height="tH(400)"></wb-legacy-table>
         <wb-pager :page="tddg.page" :page-size="tddg.pageSize" :total="tddg.total" @change="(p, s) => tddgLoad(p, s)"/>
         <el-form inline size="small" style="margin-top:6px">
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息维护" page="td/d/c tddc_dialog_import" area="已导入工资(grid_1 工具栏)" btn="删除已导入工资"
+            note="东软 jsid_del→tddc_dialog_import.jsp:167 →doDel(tddc_dialog_import.js:442 confirm「是否确定删除已导入的工资信息？」)→tddc_tddcAjax flag=1(tddcAjax.java:34-35 UPDATE tc93 18 列清+atc93p='0'+tc94.atc941 清·清列置未导入非物理删); 新承载=官方册 51 :52 通路替换归 tddg 审核台→/wb/tddc/del 同 SQL(atc932≡atc931 月冗余列 tddc_cont.js:85 等义)">
+            <el-button size="small" type="warning" plain @click="tddgDel('1')">删除已导入工资</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息维护" page="td/d/c tddc_dialog_import" area="已导入工资(grid_1 工具栏)" btn="删除工资总额为0信息"
+            note="东软 jsid_del_tc93→tddc_dialog_import.jsp:169 →doDelTc93(:130-160 confirm「是否确定删除工资总额为0的工资信息？」)→flag=2(tddcAjax.java:37-38 DELETE tc94/tc93 atc93aa=0 or null 门·物理删=铁律8 挂账)">
+            <el-button size="small" type="danger" plain @click="tddgDel('2')">删除工资总额为0信息</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息维护" page="td/d/c tddc_dialog_import" area="已导入工资(grid_1 工具栏)" btn="删除(工资&amp;险金)"
+            note="东软 jsid_del_1→tddc_dialog_import.jsp:166 →doDelTc93Selected(:58-100 行单选门「请选择一条工资数据!」:126+计费区间门 TC90.aae003 空或&gt;=当前月「仍在计费区间内,不能删除!」:91/:94 半角逗号 verbatim·门移后端同判式=承载形变申报)→flag=3(tddcAjax.java:40-43 DELETE tc94/tc93 按 atc930+atc937='1' 时 DELETE ac10 当月·物理删挂账)">
+            <el-button size="small" type="danger" plain @click="tddgDel('3')">删除(工资&amp;险金)</el-button>
+          </wb-dsf-tip>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_dialog_tc93List" area="工资信息" btn="审核通过"
             note="jsid_pass: doPass(:248-266) — AA99 80% 硬门(基线 round(aaa992*0.8,2) 文件头 :4; :263-266「工资总额不能小于最低工资的80%！」verbatim)+年终奖查重(:36-40)+PRC_TC93_PASS 全 7 参 operAae(409 子波2 随修补齐·原 3 参面=考据不足)">
             <el-button type="success" @click="tddgPass">审核通过</el-button>
@@ -2322,7 +2368,7 @@
         swOpen, swLoad, swSave, swGet, swFee, swView, v5Save,
         bzLoad, bzAdd, bzSave, bzDel, v2Load, v2Reset, v2Flag, v2Set,
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
-        tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgBpLoad, tddgBpExp, tddgPass, tddgPass1,
+        tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgBpLoad, tddgBpExp, tddgPass, tddgPass1, tddgDel,
         tddgAllPass, xm, xmOpen, xmSave, xmClose, XM_TABS, xmd, xmdOpen, xmdSave, xmdClose, XMD_TABS, jexp,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
         tddbCheckSel, tddbC90View, tddbCodes, tddbReset, TDDB13_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)+409w4 M族重置
