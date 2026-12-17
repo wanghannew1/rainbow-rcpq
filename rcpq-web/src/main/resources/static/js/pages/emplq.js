@@ -3,7 +3,7 @@
    htbg·单313)+bt/bb 网格页签; 处理器 verbatim(work/ddcp_menu/split388.py)。
    深链接 ?tab=emplq&sub=bl 型。bt/bc/bb/bl/bo 旧页码与 8091 面一致(tdb 网格页族)。 */
 (() => {
-  const { reactive, onMounted, onUnmounted } = Vue;
+  const { reactive, computed, onMounted, onUnmounted } = Vue;
   const { api } = WB;
   const { ElMessage } = ElementPlus;
 
@@ -453,12 +453,15 @@
     ["aae00i","项目负责人手机号",0],["aac013","招工性质",0],["aae00p","用工性质",0],["aae00r","是否海外人员",0],
     ["aae00m","档案号",0],["aae009","档案所在地",0]];
 
-  function jbxAge() { // 旧 age=解析回填显示列(AC01 无 age 实体列·aac006 推算只读显示)
+  // 单466(M09): 普通函数→computed 形(debug 档 §7.1 推荐案)——模板 :1316 `:model-value="jbxAge"`
+  // 传引用自动 unwrap 出字符串值(原写法传函数引用→el-input String(fn) 源码串上屏)；computed
+  // 依赖 st.jbx.form.aac006(reactive)=换员工重开弹窗年龄重算，空/非法日期既有 "—" 分支保持。
+  const jbxAge = computed(() => { // 旧 age=解析回填显示列(AC01 无 age 实体列·aac006 推算只读显示)
     const b = st.jbx.form.aac006;
     if (!b) return "—";
     const d = new Date(String(b).slice(0, 10).replace(/-/g, "/"));
     return isNaN(d.getTime()) ? "—" : String(Math.floor((Date.now() - d.getTime()) / 31557600000));
-  }
+  });
   function boV(row, c) { const v = row[c]; return v === undefined || v === null || v === "" ? "—" : String(v); }
   // 单409w4 批1③: bc 蓝链详情弹窗补挂(md 12-tdbc:61【行为缺失·本账新立】唯一真缺口·候补
   // 「仿 bo onDbl 加 bc 分支复用 bod 弹窗」照准)。旧 tdbc 蓝链=网格 aac003 列
