@@ -58,8 +58,10 @@
 </head>
 <body>
 <div id="app">
-  <el-container style="min-height:100vh">
-    <el-aside width="215px" style="background:#2c3e50">
+  <!-- 单462: 壳定高(height 而非 min-height)使 el-main 默认 overflow:auto 生效=右内容独立滚;
+       aside overflow-y:auto=左菜单独立滚——恢复旧 frameset 分帧各自滚动工效(mainFrame.jsp :14/:15)。 -->
+  <el-container style="height:100vh">
+    <el-aside width="215px" style="background:#2c3e50;overflow-y:auto">
       <div class="brand"><b>彩虹人才管理系统</b><span>业务员工作台 · 菜单沿旧系统左侧树序</span></div>
       <!-- 单391 双模式切换: 简洁=现行 9 组 26 项原样(388 交付态零变化)·仿旧=旧系统左侧树 150 叶逐项深链(legacy-menu.js)。 -->
       <div style="padding:6px 12px 2px">

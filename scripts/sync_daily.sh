@@ -82,4 +82,7 @@ PGPASSWORD="$SYNC_PG_PASS" psql -h localhost -U "$SYNC_PG_USER" -d rainbow_rcpq 
 SWEEP_RC=$?
 [ "$SWEEP_RC" -ne 0 ] && echo "$(date '+%F %T') seq_sweep 失败(退出码 $SWEEP_RC)"
 [ "$SYNC_RC" -ne 0 ] && exit "$SYNC_RC"
-exit "$SWEEP_RC"
+# 勘误令①(回执 463 裁⑤·2026-12-17): 退出码 4 语义=「同步 OK 但 sweep 失败」——初版
+# exit "$SWEEP_RC" 退的是 psql ON_ERROR_STOP 实码(3)·4 永不出且与文档撞义, 故归一为 4/0 两值。
+[ "$SWEEP_RC" -ne 0 ] && exit 4
+exit 0
