@@ -222,7 +222,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
     // 批A3 f2 +3: aab00e 组别(旧 tdad_cont.jsp :54 codelist)+提交经办日期区间 ed1/ed2(:68 '>='/
     // :74 '<+'·load2 剥离→__fx; 旧 renderType aae036_1/_2 后缀=表单唯一号, 两臂同指 aae036 列)
     f2: { atb911: "", atb912: "2", aae019: "", aab004: "", aab00e: "", ed1: "", ed2: "" },
-    rows2: [], sel2: [], busy2: false, page2: 1, total2: 0, size2: 10,
+    rows2: [], sel2: [], busy2: false, page2: 1, total2: 0, size2: 10, allCols2: [], // allCols2=导出全列池(单455 批B)
     // f3.atb912 默认 '4'=不通过待处理行(旧 tdae_cont.js:13 页初始化/:58 doReset 双锚 setValue('4');
     // 123 验收 §四.4 裁决改'4'并入桥单 121 范围——默认'3'开屏见已审行=工作流颠倒)
     f3: { atb911: "", atb912: "4", aae019: "", aab004: "", aab00e: "",
@@ -639,24 +639,42 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
     st.page2 = page || 1; if (size || !st.size2) st.size2 = size || 10; st.busy2 = true; st.sel2 = [];
     // 批A3: 提交经办日期区间(旧 tdad_cont.jsp :68 '>='/:74 '<+'→+1day 同义转译)→__fx 组合通道
     // (旧 renderType aae036_1/_2 后缀=表单唯一号, 两臂同指 aae036 列·tdae ed1/ed2 同构先例);
-    // aae036=DATE(91 tb91Store_grid 元数据实拍); ed1/ed2 剥离(洁净线)
-    const adv2 = [];
-    if (st.f2.ed1) adv2.push(["aae036", "ge", st.f2.ed1]);
-    if (st.f2.ed2) adv2.push(["aae036", "lt", _dPlus1(st.f2.ed2)]);
-    const advp2 = {};
-    adv2.forEach((a, i) => { advp2["__f" + i + "c"] = a[0]; advp2["__f" + i + "o"] = a[1]; advp2["__f" + i + "v"] = a[2]; });
-    const fq2 = Object.assign({}, st.f2); delete fq2.ed1; delete fq2.ed2; // UI 态键剥离(洁净线)
+    // aae036=DATE(91 tb91Store_grid 元数据实拍); ed1/ed2 剥离(洁净线)——单455 批B 起条件族
+    // 收敛 tdadQ() 单源(查询/导出同条件防漂移)
     try {
       const r = await iquery("REQ-tdad_cont-tb91Store-Q",
         Object.assign({ store: "tb91Store_grid", page: String(st.page2), pageSize: String(st.size2),
-          atb911__in: "11,12,13,14", bae_void: "0" }, fq2, advp2)); // 旧域收敛(tdad_cont.js:67, 硬条件无 order by); bae_void=339 ghost 隐藏面(tb91 审批列表族·旧物理删=行不存在; 列已在 metadata 337 增)
+          atb911__in: "11,12,13,14", bae_void: "0" }, tdadQ())); // 旧域收敛(tdad_cont.js:67, 硬条件无 order by); bae_void=339 ghost 隐藏面(tb91 审批列表族·旧物理删=行不存在; 列已在 metadata 337 增)
       st.rows2 = r.rows || [];
       st.total2 = r.totalCount || 0;
+      if (st.rows2.length) st.allCols2 = Object.keys(st.rows2[0]); // 单455 批B: 导出全列池捕获(expG 同形)
       if (st.page2 > 1 && !st.rows2.length) { st.page2 = 1; load2(); }
     } catch (e) { ElMessage.error("查询失败: " + e.message); }
     st.busy2 = false;
   }
   function clearF2() { Object.keys(st.f2).forEach(k => { st.f2[k] = ""; }); st.f2.atb912 = "2"; st.page2 = 1; }
+  // 单455 批B: 网格导出键补(04 册候选 B·旧 tdad_cont.jsp :115 toolbar export="1"→unieap
+  // ExportManager→lemis /ria_pojo.do?method=export→LemisGridExportMgr CSV; 新=409w3 expG
+  // 全站统一方案同法 /interaction/export-csv 全列 CSV·空数据门 lemis/rpc.js:767-773 文案逐字)
+  const EXPORT_EMPTY2 = "无可导出数据，请重新设置查询条件后再导出";
+  function tdadQ() { // load2 同条件族(fq2 洁净线+__fx 组合通道)——导出与查询同条件全量
+    const adv2 = [];
+    if (st.f2.ed1) adv2.push(["aae036", "ge", st.f2.ed1]);
+    if (st.f2.ed2) adv2.push(["aae036", "lt", _dPlus1(st.f2.ed2)]);
+    const fq2 = Object.assign({}, st.f2); delete fq2.ed1; delete fq2.ed2;
+    const advp2 = {};
+    adv2.forEach((a, i) => { advp2["__f" + i + "c"] = a[0]; advp2["__f" + i + "o"] = a[1]; advp2["__f" + i + "v"] = a[2]; });
+    return Object.assign(fq2, advp2);
+  }
+  function tdadExp() {
+    if (!st.total2) return ElMessage.warning(EXPORT_EMPTY2);
+    // 全列池=响应行键(load2 捕获·expG 同形=旧 toolbar 全列+中文标题忠实; 显示列列为子集)
+    const cols = (st.allCols2 && st.allCols2.length ? st.allCols2.slice()
+      : ["atb910", "atb91z", "atb911", "atb912", "aab004", "atb931", "aae019", "bae019", "atb900", "atb913"]);
+    return api.exportCsv("REQ-tdad_cont-tb91Store-Q",
+      Object.assign({ store: "tb91Store_grid", atb911__in: "11,12,13,14", bae_void: "0" }, tdadQ()),
+      cols, cols.map(c => WB.zh(c)));
+  }
   async function batchPass2() {
     const keys = st.sel2.map(r => r.atb910);
     if (!keys.length) return ElMessage.warning("先勾选待审行");
@@ -1029,7 +1047,11 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
             </el-select>
           </el-form-item>
           <el-form-item label="结算单元"><el-input v-model="st.f.atb931" style="width:130px"/></el-form-item>
-          <el-form-item label="组别"><el-input v-model="st.f.aab00e" style="width:70px"/></el-form-item>
+          <!-- 单455 批B C4(480 既认): 组别 aab00e el-input→升 codelist 下拉(TAB00E loadCodes AA10
+               正本·旧 tdbd_cont.jsp :54 区 codelist lemis_codelist_aab00e 同名·tdad f2 批A3 同形) -->
+          <el-form-item label="组别"><el-select v-model="st.f.aab00e" clearable filterable style="width:90px">
+            <el-option v-for="(v,k) in TAB00E" :key="k" :value="k" :label="k+' '+v"/>
+          </el-select></el-form-item>
           <el-form-item label="身份证"><el-input v-model="st.f.aac002" style="width:160px"/></el-form-item>
           <el-form-item label="姓名"><el-input v-model="st.f.aac003" style="width:100px"/></el-form-item>
           <el-form-item label="职工号"><el-input v-model="st.f.aae00a" style="width:90px"/></el-form-item>
@@ -1143,6 +1165,10 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
           <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询" btn="批量通过"
             note="审批.md 原文: 批量通过→proc PKG_RCPQ.PRC_COMFIRM_SH(真门)">
             <el-button type="success" @click="batchPass2">批量通过</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询" btn="网格导出"
+            note="旧 jsp :115 grid toolbar export=&quot;1&quot;→unieap ExportManager→LemisGridExportMgr CSV; 新=/interaction/export-csv 全列 CSV 同条件全量(409w3 expG 全站统一方案·空数据门 rpc.js:767-773 文案逐字)——04 册候选 B 单455 批B 补">
+            <el-button type="warning" plain @click="tdadExp">网格导出</el-button>
           </wb-dsf-tip>
         </el-form>
                           <wb-cols-panel v-if="!legacyOn()" :k="'audit|tdad' + '#0'" :all="['atb910','atb91z','aab004','atb931','aae019','bae019','atb900','atb913']"></wb-cols-panel>
@@ -1534,7 +1560,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
       return { st, T911, T912, T911D6, T911D4, T912D2,
         TAB019, T904, T90AC, T90Y, T90AA, T90C, T90AD, T90R, T90T, TAB00E,
         load, clearF, batchPass, batchNoPass, delError, expbz, terminateCancle, openDlg, saveDlg,
-        load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api, passJs,
+        load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api, passJs, tdadExp,
         d3CheckAtb904, d3Echo913, d3Chick906, d3Chick907, d3ChangeAtb90y, bgDiff, DLG3_CANCEL,
         DLG3_T3, d3Row, d3Bind3, cancelDlg3,
         // 单384 后续波: 弹窗回显清单面+tdbd 自定义列

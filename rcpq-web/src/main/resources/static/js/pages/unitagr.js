@@ -297,6 +297,15 @@
     } catch (e) { if (api.isStale(st.tdab, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
     st.tdab.busy = false;
   }
+  // 单455 批B: 清空条件键补(旧 tdab_cont.jsp :119 btn_reset label="清空条件"·cont.js :26-28
+  // doReset=form_1.reset() verbatim)——新侧等义=q 全 10 域清空(批A3 9 域+aab004 like 在我),
+  // 不触发查询(旧 doReset 亦仅复位表单不重查)
+  function resetTdaq() {
+    const q = st.tdab.q;
+    q.aab004__like = ""; q.aab998__like = ""; q.aab00a__like = ""; q.aab020 = "";
+    q.aab013__like = ""; q.aab014__like = ""; q.atb904 = ""; q.aab00e = "";
+    q.d1 = ""; q.d2 = "";
+  }
   // 253 W2 实弹真发现第10根修: 旧 tdab_dialog_xq.js doQuery :321-339 new 行构造= addRow
   // 空行(9 预置字段)+copyByArray 34 字段白名单(:334-339 verbatim, 不含 atb900/atb903/atb910/
   // atb90p)——主键留空由后端 continueAgreement persist 发号(TdaProtocolCases.kt :151 null 分支)。
@@ -606,6 +615,10 @@
               note="GET REQ-tdab_cont-tb90Store-Q (atb90p='1' and atb90r='3' 预置 verbatim, 271 补条件行); 批A3 查询条件 9 域补齐(旧 form_1 :45-:108·like 4 域 __like 包含/codelist 3 域 等值/经办日期区间 __fx ge·lt '<+'→+1day 同义转译)">
               <el-button type="primary" :loading="st.tdab.busy" @click="loadTdab()">查询</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_cont" area="查询条件" btn="清空条件"
+              note="旧 jsp :119 btn_reset label=清空条件(查询键右邻位)·cont.js :26-28 doReset=form_1.reset() 仅复位不重查——新侧 resetTdaq q 10 域清空同义(单455 批B 补)">
+              <el-button @click="resetTdaq">清空条件</el-button>
+            </wb-dsf-tip>
           </el-form>
                               <wb-cols-panel v-if="!legacyOn()" :k="'unitagr|tdab' + '#0'" :all="['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100']"></wb-cols-panel>
 <el-table v-if="!legSwap('unitagr|tdab', 0)" :data="st.tdab.rows" size="small" border :height="tH(340)" highlight-current-row>
@@ -694,7 +707,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, tdabCodeOpts, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, saveTb93, searchAb, syncTb93, tdaaSave, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
+      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, tdabCodeOpts, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
     },
   };
 })();
