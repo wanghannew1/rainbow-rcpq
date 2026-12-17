@@ -343,6 +343,11 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 单299 池② I025 P11: tddb 主面条件码表 6 类(旧 tddb_cont.jsp form_1 renderType
             // 字典绑定; PG aa10 在册实拍 34/5/2/2/2/6 行·salary.js tddbLoadCodes)
             "AAB020", "ATB904", "ATB90Y", "ATB90AA", "ATB90T", "AAB00E",
+            // 单455 批A1: az 单位/人员四面表单码表 6 类(旧 azab_cont.jsp :102-:126 codelist
+            // lemis_codelist_aab048/aab054/aab022/aab021+azba_cont.jsp :401/:173 aae00r/acc029
+            // 绑定; PG aa10 在册实拍 AAB021 8/AAB022 16/AAB048 14/AAB054 4/AAE00R 2/ACC029 5
+            // 行 2026-12-17·unitfile.js 单位/人员表单码表下拉)
+            "AAB021", "AAB022", "AAB048", "AAB054", "AAE00R", "ACC029",
             // 309 批 I147-tdla: 条件域 3 下拉+网格 4 码表列(旧 tdla_cont.jsp renderType
             // codelist lemis_codelist_* 绑定·PG aa10 在册实拍 ATC8M3 3/ATC8M4 2/ATC937 5/
             // BBB002 714/AAE119 4 行·tdla.js tdlaLoadCodes)

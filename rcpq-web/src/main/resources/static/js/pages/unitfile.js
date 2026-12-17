@@ -30,9 +30,17 @@
           // 仿旧菜单叶双层同启(391 WB.azaaState 镜像联动)·388 直令(2026-12-14 隐藏)被取代
           // (证据链=388 commit 61a94d8+391 回执对照表「复活则本叶同步可点」+105 归档「复活即可点」)
           azaaOn: true,
-          c: { rows: [], sel: null, form: {}, open: false } },
+          // c.src(单455 批A1): 联系人弹窗来源分流域 azaa|azab——旧 azab doContact(azab_cont.js
+          // :43-70)复用 azaa_dialog_contact 同弹窗=新侧同构共用 st.az.c 状态
+          c: { rows: [], sel: null, form: {}, open: false, src: "" } },
     azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {} },
-    azad: { q: { aab004: "" }, rows: [], busy: false,
+    // 单455 批A1: azad 查询条件 16 键全量(旧 azad_cont.jsp :42-:145 域序; aab004__like 在页
+    // 保持·like 三键走 __like 后缀·码表 7 键 eq·地区 eq·日期区间 _b/_e 走 __f{i} 区间组
+    // ·aaa030/bae011 QS 承载 plain eq)
+    azad: { q: { aab004__like: "", aab00a__like: "", aab998__like: "", aab301: "", aab003__like: "",
+                 aab020: "", aab048: "", aab054: "", aab022: "", aab021: "", aab00e: "",
+                 aae036_b: "", aae036_e: "", aaa030: "", aab019: "", bae011: "" },
+            rows: [], busy: false,
             tab: "1", sel: null, ab06: [], ab07: [], det: { open: false, row: {} } },
     // 单433 子波1 复活叶 azbc(个人基本信息查询·旧 az/b/c): 13 条件(基础 9+高级区间 4
     // aac006/aae036 各 ge/le=旧 sqlopera '>='+ '<+' 含当日→le 直等承载=411 atc90e 先例族)
@@ -67,7 +75,8 @@
   // ── 单位族 ──
   // 271 修复批#2 ⑪: aab020(经济类型)补入编辑面——旧 ab01Store.ds.js nullable=false 四列
   // (aab301/aab019/aab020/aae006)之一, 旧面行集含此列(POJODS -30050 拦截域), 新面原缺件。
-  const AZCOLS = ["aab004", "aab00a", "aab019", "aab020", "aab013", "aab014", "aae005", "aae006", "aab998", "aab301"];
+  // 单455 批A1: AZCOLS 十域孤例被 AZAA_FORM(27)/AZAB_FORM(27) spec 驱动取代(定义随删·
+  // 域集并入两 FORM·历史见 271/413 回执)。
   // #16 ⑨⑪: azaa/azab 保存前置必录五列(旧 ab01Store.ds.js nullable=false+POJODS validate
   // wire 实文: -30050「[单位编号]数据不可为空」run10/「四列 NULL 即 -30050」run17)。UI 层
   // 前置弹同文案+不发请求; 服务级不加严=API 裸调仍放行(266 定谳口径)。
@@ -97,6 +106,58 @@
     }
     return true;
   }
+  // ═══ 单455 批A1: azaa/azab 表单域族重排+azad 条件族+azba 五组域(缺域补齐 93 域) ═══
+  // 域序权威=旧 azaa_cont.jsp :59-:312(26 域)/azab_cont.jsp :49-:216(25 域)/azad_cont.jsp
+  // :42-:145(16 条件)/azba_cont.jsp :34-:472(五 FieldSet 54 域)——提取件 work/ddcp455/
+  // jsp_fields_*.md 逐行号锚。spec 行形=[列, 形, label, 参]: 形=text/date/code/region/qs/num/ro;
+  // code 参=码表类别(/wb/codes 白名单批内扩 6 类); region 参=label 伴随列(树选中名落此列·
+  // 旧 jsp label 列实文; null=不挂接); qs=QuickSearch→plain input 承载申报(azbc 先例族);
+  // ro=旧 meta readonly。aae005=新侧保留域(271 批随 AZCOLS 入页·旧表单无此列)append aae006 后。
+  const AZAB_FORM = [
+    ["aab004", "text", "单位名称"], ["aab00a", "text", "单位编号"], ["aab998", "text", "统一社会信用代码"],
+    ["aab00b", "date", "统一社会信用代码起始时间"], ["aab00c", "date", "统一社会信用代码终止时间"],
+    ["aab301", "region", "所在地区划", "aaa021"], ["aab003", "text", "组织机构代码"],
+    ["aab020", "code", "经济类型", "AAB020"], ["aab048", "code", "经营方式", "AAB048"],
+    ["aab054", "code", "产业类别", "AAB054"], ["aab022", "code", "行业代码", "AAB022"],
+    ["aab021", "code", "隶属关系", "AAB021"], ["aab019", "code", "单位性质", "AAB019"],
+    ["aab052", "text", "主营范围"], ["aab053", "text", "兼营范围"], ["aab049", "num", "注册资金(万元)"],
+    ["aab013", "text", "法定代表人"], ["aab014", "text", "法定代表人身份证号"],
+    ["aae005", "text", "联系电话"], // 保留域(位置申报)
+    ["aae006", "text", "地址"],
+    ["aaa031", "qs", "险金户头名称"], ["aae013", "text", "备注"], ["bae011", "qs", "关联经办人"],
+    ["aae019", "ro", "经办人"], ["aae020", "ro", "经办机构"], ["aae036", "ro", "经办日期"],
+  ];
+  const azabRows = AZAB_FORM.map(f => f.slice()); // 逐行浅拷贝防 label 改写串面(slice 共享内层数组)
+  const at006 = azabRows.findIndex(f => f[0] === "aae006") + 1;
+  const AZAA_FORM = azabRows.slice(0, at006).concat([["aae007", "text", "邮政编码"]], azabRows.slice(at006));
+  // azaa 版差异: aab014 label=法人身份证号(旧 azaa :237-240 verbatim·非 azab 版文案)
+  AZAA_FORM.find(f => f[0] === "aab014")[2] = "法人身份证号";
+  // 单位码表缓存(azaa/azab 共用·tab 进入时惰性载)
+  const unitCd = reactive({});
+  function unitLoadCodes() {
+    AZAB_FORM.forEach(f => { if (f[1] === "code" && !unitCd[f[3]])
+      api.codes(f[3]).then(v => { unitCd[f[3]] = lxOpts(v); }).catch(() => {}); });
+  }
+  // 地区选项(tree→el-select 承载·/wb/region-options V_AA12 kw/prefix LIMIT 30 同构=
+  // approval.js regionOpts :253-261 gbd/gcd 先例; slot=unit(azaa/azab aab301 无 prefix)/
+  // azad(aab301)/ba299(azba aab299 无 prefix·label→bab305)/ba301(azba aab301 prefix=22
+  // 省根·label 列 aac010 不挂接=与现行居住地址承载冲突·有意差异申报))
+  const regionSt = reactive({ unit: [], azad: [], ba299: [], ba301: [] });
+  function loadRegion(slot, kw, prefix) {
+    const u = new URLSearchParams({ kw: kw || "" });
+    if (prefix) u.set("prefix", prefix);
+    api.wb("/region-options?" + u.toString())
+      .then(r => { regionSt[slot] = r || []; }).catch(() => { regionSt[slot] = []; });
+  }
+  function loadRegionOnce(slot, kw, prefix) {
+    if (!regionSt[slot] || !regionSt[slot].length) loadRegion(slot, kw, prefix);
+  }
+  function regionPick(form, codeCol, labelCol, slot, id) {
+    const hit = (regionSt[slot] || []).find(r => r.id === id);
+    form[codeCol] = id || "";
+    if (labelCol) form[labelCol] = hit ? hit.label : "";
+  }
+  const AZAD_RANGE_KEYS = ["aae036_b", "aae036_e"]; // 区间键不入直传(走 __f{i} 组)
   async function loadAz(page, size) {
     st.az.busy = true; st.az.page = page || 1;
     st.az.pageSize = size || st.az.pageSize || 10;
@@ -114,7 +175,10 @@
     // null 行=清高亮(保留用户所填 form 同 251 pickG 形)+退出新增模式
     if (!row) { st.az.sel = null; st.az.isNew = false; st.az.newRoot = false; return; }
     st.az.sel = row; st.az.isNew = false; st.az.newRoot = false; st.az.form = {};
-    AZCOLS.forEach(c => { st.az.form[c] = row[c] != null ? String(row[c]) : ""; });
+    // 单455 批A1: AZCOLS→AZAA_FORM 26 域(旧 azaa_cont.jsp :59-:312 域序·ro 三件 String 直取
+    // 不改写——aae036 ISO 串回显承载申报: 格式化改写会造 auditUnitUpdate 伪审计差)。
+    // date 形列回显 slice(0,10)=value-format YYYY-MM-DD 对齐(T 时刻尾不进 picker)
+    AZAA_FORM.forEach(f => { let v = row[f[0]] != null ? String(row[f[0]]) : ""; if (f[1] === "date") v = v.slice(0, 10); st.az.form[f[0]] = v; });
   }
   // 347 批 I065 P3 新增腿(旧 azaa_cont.js doNew :220-294 树右键→平铺面选行作父=宿主形变申报
   // kanA D1): 门 :223-225/:227-229 verbatim; aab00a autogen=:253 getValueByHql → GET
@@ -129,7 +193,7 @@
     try {
       const gen = await api.wb("/azaa-next-aab00a");
       st.az.isNew = true; st.az.form = {};
-      AZCOLS.forEach(c => { st.az.form[c] = ""; });
+      AZAA_FORM.map(f => f[0]).forEach(c => { st.az.form[c] = ""; }); // 单455 批A1: 同 pickAz 26 域
       st.az.form.aab00a = gen.aab00a; // :253
       st.az.form.aab004 = "新增未保存单位信息"; // :267-271
       ["aab301", "aab019", "aab020"].forEach(c => { // :254-264 父三项(表单可改; aaa021/aae007 隐藏)
@@ -189,24 +253,33 @@
       loadAz();
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
-  async function loadContacts() {
-    if (!st.az.sel) return;
+  // 单455 批A1: src 分流(azaa|azab)——旧 azab doContact(azab_cont.js:43-70)复用 azaa 弹窗
+  // 同构共用; 同码 REQ-azaa_dialog_contact-ab07Store-query/save(旧同弹窗=同交互码忠实)
+  function contactSel() { return st.az.c.src === "azab" ? st.azab.sel : st.az.sel; }
+  async function loadContacts(src) {
+    st.az.c.src = src || "azaa";
+    const sel = contactSel();
+    if (!sel) return;
     st.az.c.open = true;
     try {
       const r = await iquery("REQ-azaa_dialog_contact-ab07Store-query",
-        { store: "ab07Store", aab001: st.az.sel.aab001 });
+        { store: "ab07Store", aab001: sel.aab001 });
       st.az.c.rows = r.rows || [];
     } catch (e) { st.az.c.rows = []; }
   }
   async function saveContact() {
+    const sel = contactSel();
     try {
       await api.interaction("REQ-azaa_dialog_contact-ab07Store-save",
-        { rows: [Object.assign({}, st.az.c.sel, st.az.c.form, { aab001: st.az.sel.aab001 })],
+        { rows: [Object.assign({}, st.az.c.sel, st.az.c.form, { aab001: sel.aab001 })],
           aae011: api.store.oper.aae011 });
       ElMessage.success("联系人已保存 (doSave→saveContact)");
-      loadContacts();
+      loadContacts(st.az.c.src);
     } catch (e) { ElMessage.error("保存失败: " + e.message); }
   }
+  // azab 清屏(旧 resetForm azab_cont.js:93-101 rowset reset+addRow 重绑→承载=清表单;
+  // 网格不动·aaa031 disable/required 逻辑不复刻=qs 承载申报)
+  function azabClear() { st.azab.form = {}; }
   async function loadAzab(page, size) {
     st.azab.busy = true; st.azab.page = page || 1;
     st.azab.pageSize = size || st.azab.pageSize || 10;
@@ -221,7 +294,9 @@
   }
   function pickAzab(row) {
     st.azab.sel = row; st.azab.form = {};
-    AZCOLS.forEach(c => { st.azab.form[c] = row[c] != null ? String(row[c]) : ""; });
+    // 单455 批A1: AZCOLS→AZAB_FORM 27 行(旧 azab_cont.jsp :49-:216 25 域+aae005 保留·ro 三件
+    // String 直取不改写防伪审计差·date slice(0,10) 同 pickAz)
+    AZAB_FORM.forEach(f => { let v = row[f[0]] != null ? String(row[f[0]]) : ""; if (f[1] === "date") v = v.slice(0, 10); st.azab.form[f[0]] = v; });
   }
   async function saveAzab() {
     if (!abRequiredCheck(st.azab.form)) return; // 271 #16 ⑨⑪
@@ -241,9 +316,19 @@
     try {
       // 299 池② I067 P4: 旧 doQuery 硬拼 parentid<>'$$$$$$$'(azad_cont.js doQuery 实文:
       // createCondition("root_1_1","parentid<>'$$$$$$$')")→__fx 绑参组(根单位行不显示=旧同款)
-      const r = await iquery("REQ-azad_cont-ab01Store-Query",
-        Object.assign({ store: "ab01Store_QueryList", page: String(st.azad.page), pageSize: String(st.azad.pageSize),
-          __fx: JSON.stringify([{ c: "parentid", o: "ne", v: "$$$$$$$" }]) }, st.azad.q));
+      const params = { store: "ab01Store_QueryList", page: String(st.azad.page), pageSize: String(st.azad.pageSize),
+        __fx: JSON.stringify([{ c: "parentid", o: "ne", v: "$$$$$$$" }]) };
+      // 单455 批A1: 条件 16 键直传(like 三键带 __like 后缀·码表 7/地区/QS plain eq)·区间两键
+      // 走 __f{i} 组(旧 sqlopera >=/<+ 含当日→le 直等·411 atc90e 先例族·azbc 同法)
+      Object.entries(st.azad.q).forEach(([k, v]) => {
+        if (!AZAD_RANGE_KEYS.includes(k) && String(v ?? "").trim() !== "") params[k] = v;
+      });
+      const adv = [];
+      if (String(st.azad.q.aae036_b || "").trim() !== "") adv.push({ c: "aae036", o: "ge", v: st.azad.q.aae036_b });
+      if (String(st.azad.q.aae036_e || "").trim() !== "") adv.push({ c: "aae036", o: "le", v: st.azad.q.aae036_e });
+      adv.forEach((r, i) => { params["__f" + i + "c"] = r.c; params["__f" + i + "o"] = r.o; params["__f" + i + "v"] = r.v; });
+      if (adv.length) params.__join = "and";
+      const r = await iquery("REQ-azad_cont-ab01Store-Query", params);
       if (api.isStale(st.azad, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       st.azad.rows = r.rows || []; st.azad.total = r.totalCount || 0;
     } catch (e) { if (api.isStale(st.azad, tag)) return; ElMessage.error(e.message); } // 单452: stale 失败不弹错
@@ -286,6 +371,19 @@
     st.azad.ab07 = [];
     iquery("REQ-azad_cont-ab01Store-Query", { store: "ab07Store", aab001: st.azad.sel.aab001, pageSize: 200 })
       .then(r => { st.azad.ab07 = r.rows || []; }).catch(e => ElMessage.error(e.message));
+  }
+  // 单455 批A1: azad 查询条件码表 7 类(旧 azad_cont.jsp :76-:139 codelist 绑定)·tab 进入惰性载
+  const azadCd = reactive({});
+  function azadLoadCodes() {
+    ["aab020", "aab048", "aab054", "aab022", "aab021", "aab00e", "aab019"].forEach(c => {
+      if (!azadCd[c]) api.codes(c.toUpperCase()).then(v => { azadCd[c] = lxOpts(v); }).catch(() => {});
+    });
+  }
+  // 重置(旧 doReset azad_cont.js:116-126 verbatim): 清条件+selectChild(tab1) 强回·网格不清
+  // (:119-121 注释行实锚=网格重置为死支)·v_ab01_ab07Store reset/清屏bae011 两支=弹窗域死支不搬
+  function resetAzad() {
+    Object.keys(st.azad.q).forEach(k => { st.azad.q[k] = ""; });
+    st.azad.tab = "1";
   }
   // detail 弹窗(旧 azad_dialog_detail.jsp 275 行 form binding ab01Store_detail 自动渲染 66 字段
   // +azad_dialog_detail.js【8】: setCondition aab001=X→REQ-azad_dialog_detail-ab01Store_detail-
@@ -426,6 +524,9 @@
   // 「工作简历」三页签)＋删除腿+导入弹窗壳+jybj/gzjl 弹窗(承载形变·旧弹窗 500×800)
   const azba = reactive({ field: "aac003", q: "", rows: [], row: null, busy: false, saving: false,
     tab: "1", d0: [], b0: [], sel0: [], selB: [], codes: {}, imp: false,
+    // 单455 批A1: 表单码表独立缓存(不入 codes/AZBA_CODE_CATS 防 tab2/3 网格 formatter 伴生
+    // 变化=降级伴生不修护栏; 7 类=旧 azba_cont.jsp 五 FieldSet codelist 新增域)
+    fcodes: {},
     // 单357 门关休眠 flag(346 裁③翻案=复刻锚旧运行态): tab2/tab3 默认不渲染; 复活=改 true 一处
     tabsOn: false,
     dlg: { open: false, kind: null, row: {}, busy: false } });
@@ -446,11 +547,17 @@
   // 271 修复批#2 ⑧'(azba 五件): 旧 azba_cont.jsp widget 级必录(aae00c :127/cab299 :213/
   // aac013 :389/aae00p :395/aae00r :401)——运行时 detailValidate 拒空「[手机号]校验未通过」
   // mbox 实证(267 族谱 required_field_census 在册)。UI 层前置同文案+不发请求; 服务级不加严。
-  const AZBA_REQUIRED = ["aae00c", "cab299", "aac013", "aae00p", "aae00r"];
+  // 单455 批A1 必录门 +3(aac005 民族/aac011 文化程度/aae006 现居住地详细地址=旧 ac01Store.ds.js
+  // nullable=false 实文·提取件 jsp_fields_azba.md :25/:53/:48——271 ⑧' 同形 UI 前置弹错不发
+  // 请求·服务级不加严; aac009 store nullable=false 而现行五枚门不含=271 widget 级口径·候裁
+  // 申报勿自行扩)
+  const AZBA_REQUIRED = ["aae00c", "cab299", "aac013", "aae00p", "aae00r",
+    "aac005", "aac011", "aae006"];
   // 文案权威=旧 az/b/a/ac01Store.ds.js label 实文(cab299=「现户籍所在地」:176, 非.field-zh
   // 典值「现户籍所在地编码」——az/b/c 版才是带编码 label, azba 页 include az/b/a 版, 铁律 10)。
   const AZBA_ZH = { aae00c: "手机号", cab299: "现户籍所在地", aac013: "招工性质",
-    aae00p: "用工性质", aae00r: "是否海外人员" };
+    aae00p: "用工性质", aae00r: "是否海外人员",
+    aac005: "民族", aac011: "文化程度", aae006: "现居住地详细地址" };
   function azbaSave() {
     if (!azba.row) { ElMessage.warning("先查询并载入员工"); return; }
     const miss = AZBA_REQUIRED.filter(c => azba.row[c] == null || String(azba.row[c]).trim() === "");
@@ -502,6 +609,16 @@
     ["aac0b6", "见习标志"], ["aac0b7", "在职培训情况"], ["aac0b8", "离职原因"], ["aac0ba", "离职日期"],
     ["aae013", "备注"], ["aae019", "经办人"], ["aae036", "经办日期"], ["aae020", "经办机构"]];
   const AZBA_DLG_DATES = ["aac046", "aae030", "aae031", "aac0ba"]; // DateBox 族(315 课 value-format 防串型)
+  // 单455 批A1: tab1 表单码表 7 类(旧 azba_cont.jsp codelist 新增域·fcodes 独立缓存防
+  // tab2/3 网格 formatter 伴生变化=降级伴生不修护栏)·tab 进入惰性载
+  const AZBA_FORM_CATS = { aac004: "AAC004", // aac004 性别 ro codelist 中文回显使能(AAC004 白名单现册零改动·批A1 azaa 申报)
+    aac005: "AAC005", aac011: "AAC011", aac024: "AAC024", aac033: "AAC033", aac017: "AAC017",
+    atc90r: "ATC90R", acc029: "ACC029", aac015: "AAC015" };
+  function azbaLoadFormCodes() {
+    Object.keys(AZBA_FORM_CATS).forEach(k => {
+      if (!azba.fcodes[k]) api.codes(AZBA_FORM_CATS[k]).then(v => { azba.fcodes[k] = lxOpts(v); }).catch(() => {});
+    });
+  }
   function azbaLoadCodes() {
     Object.keys(AZBA_CODE_CATS).forEach(k => {
       if (!azba.codes[k]) api.codes(AZBA_CODE_CATS[k]).then(v => { azba.codes[k] = lxOpts(v); }).catch(() => {});
@@ -625,9 +742,11 @@
   // atb99y=aac003(带出)/aae019/aae020=user/aae036=now
 
   const onTab = (name) => { // 单388: 原 approval onTab 的 az 分支随拆页落本页(azaa 门关维持); azba 走按钮搜索载入=旧同态
-    if (name === "azaa" && st.az.azaaOn && !st.az.rows.length) loadAz();
-    else if (name === "azab" && !st.azab.rows.length) loadAzab();
-    else if (name === "azad" && !st.azad.rows.length) loadAzad();
+    // 单455 批A1: 四面码表惰性预载(单位 6 类/azad 7 类/azba 表单 7 类·/wb/codes 白名单批内扩 6 类)
+    if (name === "azaa") { unitLoadCodes(); if (st.az.azaaOn && !st.az.rows.length) loadAz(); }
+    else if (name === "azab") { unitLoadCodes(); if (!st.azab.rows.length) loadAzab(); }
+    else if (name === "azad") { azadLoadCodes(); if (!st.azad.rows.length) loadAzad(); }
+    else if (name === "azba") azbaLoadFormCodes();
   };
 
   function onMountedAll() { // 388 形变: 默认页签 azab; azaa 深链接走门关(azaaOn=false 拦=旧同态)
@@ -667,10 +786,24 @@
           </el-table>
             <wb-pager :page="st.az.page" :page-size="st.az.pageSize" :total="st.az.total" @change="(p, s) => loadAz(p, s)"/>
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
-            <el-form-item v-for="c in AZCOLS" :key="c" :label="zh(c)"><el-input v-model="st.az.form[c]" style="width:110px"/></el-form-item>
-            <el-form-item v-if="st.az.newRoot" label="险金户头名称">
-              <el-input :model-value="st.az.form.aaa031" readonly style="width:200px"/>
-            </el-form-item>
+            <!-- 单455 批A1: AZCOLS 十域→AZAA_FORM 27 行域序(旧 azaa_cont.jsp :59-:312 verbatim;
+                 newRoot aaa031 条件只读块删除=aaa031 升全表单 qs 域承载——kanA D5 条件展示被域补齐
+                 取代=申报; code=单位码表下拉/region=region-options 承载(label→aaa021 伴随列)/
+                 qs=plain 承载申报/ro=readonly 回显) -->
+            <template v-for="f in AZAA_FORM" :key="f[0]">
+              <el-form-item :label="f[2]">
+                <el-select v-if="f[1] === 'code'" v-model="st.az.form[f[0]]" clearable filterable style="width:120px">
+                  <el-option v-for="o in (unitCd[f[3]] || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                </el-select>
+                <el-select v-else-if="f[1] === 'region'" v-model="st.az.form[f[0]]" clearable filterable remote
+                  :remote-method="kw => loadRegion('unit', kw)" @focus="loadRegionOnce('unit', '')"
+                  @change="id => regionPick(st.az.form, f[0], f[3], 'unit', id)" style="width:140px" placeholder="码/名检索">
+                  <el-option v-for="r in regionSt.unit" :key="r.id" :label="r.id + '-' + r.label" :value="r.id"/>
+                </el-select>
+                <el-date-picker v-else-if="f[1] === 'date'" v-model="st.az.form[f[0]]" type="date" value-format="YYYY-MM-DD" style="width:130px"/>
+                <el-input v-else v-model="st.az.form[f[0]]" :readonly="f[1] === 'ro'" style="width:120px"/>
+              </el-form-item>
+            </template>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="新增单位信息"
               note="旧树右键菜单新增(doNew)→平铺面选行作父; aab00a=单位编号自动生成(照旧形 max+1); 保存调 PRC_单位树维护生成45位树id">
               <el-button type="primary" @click="newAz">新增单位信息</el-button>
@@ -685,14 +818,16 @@
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="联系人"
               note="弹窗: ab07Store 查询+doSave(saveContact)">
-              <el-button :disabled="!st.az.sel" @click="loadContacts">联系人</el-button>
+              <el-button :disabled="!st.az.sel" @click="loadContacts('azaa')">联系人</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息维护" page="az/a/a azaa_cont" area="单位信息" btn="附件管理"
               note="未接线: 附件上传域无后端通道">
               <el-button disabled>附件管理</el-button>
             </wb-dsf-tip>
           </el-form>
-          <el-dialog title="单位联系人" v-model="st.az.c.open" width="640px">
+          <el-dialog title="单位联系人" v-model="st.az.c.open" width="640px" append-to-body>
+            <!-- 单455 批A1: append-to-body=azab 面联系人维护复用本弹窗(st.az.c.src 分流)跨 pane
+                 可见(azad det dialog 同款先例·EP dialog 原位渲染随父 pane 显隐之坑) -->
             <el-table :data="st.az.c.rows" size="small" border max-height="200" highlight-current-row
                       @current-change="r=>{st.az.c.sel=r; st.az.c.form={}; ['aab071','aac003','aab072','aab078'].forEach(c=>st.az.c.form[c]=r&&r[c]!=null?String(r[c]):'')}">
               <el-table-column v-for="c in ['id','aab004','aab071','aac003','aab072','aab078']" :key="c" :prop="c" :label="zh(c)" min-width="80"/>
@@ -718,19 +853,76 @@
           </el-table>
             <wb-pager :page="st.azab.page" :page-size="st.azab.pageSize" :total="st.azab.total" @change="(p, s) => loadAzab(p, s)"/>
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
-            <el-form-item v-for="c in AZCOLS" :key="c" :label="zh(c)"><el-input v-model="st.azab.form[c]" style="width:110px"/></el-form-item>
+            <!-- 单455 批A1: AZCOLS 十域→AZAB_FORM 27 行域序(旧 azab_cont.jsp :49-:216 verbatim;
+                 aab014 label=法定代表人身份证号 azab 版·qs=plain 承载申报/ro=readonly 回显) -->
+            <template v-for="f in AZAB_FORM" :key="f[0]">
+              <el-form-item :label="f[2]">
+                <el-select v-if="f[1] === 'code'" v-model="st.azab.form[f[0]]" clearable filterable style="width:120px">
+                  <el-option v-for="o in (unitCd[f[3]] || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                </el-select>
+                <el-select v-else-if="f[1] === 'region'" v-model="st.azab.form[f[0]]" clearable filterable remote
+                  :remote-method="kw => loadRegion('unit', kw)" @focus="loadRegionOnce('unit', '')"
+                  @change="id => regionPick(st.azab.form, f[0], f[3], 'unit', id)" style="width:140px" placeholder="码/名检索">
+                  <el-option v-for="r in regionSt.unit" :key="r.id" :label="r.id + '-' + r.label" :value="r.id"/>
+                </el-select>
+                <el-date-picker v-else-if="f[1] === 'date'" v-model="st.azab.form[f[0]]" type="date" value-format="YYYY-MM-DD" style="width:130px"/>
+                <el-input v-else v-model="st.azab.form[f[0]]" :readonly="f[1] === 'ro'" style="width:120px"/>
+              </el-form-item>
+            </template>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息变更" page="az/a/b azab_cont" area="单位基本信息变更" btn="保存"
               note="REQ-azab_cont-ab01Store-save→azabService.update→PRC_单位基本信息变更(auditUnitUpdate)">
               <el-button type="success" :disabled="!st.azab.sel" @click="saveAzab">保存</el-button>
+            </wb-dsf-tip>
+            <!-- 单455 批A1 交叉缺键: 联系人维护(doContact azab_cont.js:43-70 门「请先获取单位基本信息!」
+                 半角叹号+复用 azaa_dialog_contact 同弹窗→新侧 st.az.c.src 分流同构弹窗) -->
+            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息变更" page="az/a/b azab_cont" area="单位基本信息变更" btn="联系人维护(jsid_concat)"
+              note="旧 doContact: 未先获取单位信息则 alert 门; 弹窗复用 azaa_dialog_contact(ab07Store)→新侧同弹窗分流域">
+              <el-button :disabled="!st.azab.sel" @click="loadContacts('azab')">联系人维护</el-button>
+            </wb-dsf-tip>
+            <!-- 单455 批A1 交叉缺键: 清屏(jsid_reset·resetForm azab_cont.js:93-101 rowset reset+addRow
+                 重绑→承载=清 form; 网格行不动·aaa031 disable 逻辑不复刻=qs 承载申报) -->
+            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位基本信息变更" page="az/a/b azab_cont" area="单位基本信息变更" btn="清屏(jsid_reset)"
+              note="旧 resetForm: rowset reset+addRow 重绑空行→承载=清表单域(网格不动)">
+              <el-button @click="azabClear">清屏</el-button>
             </wb-dsf-tip>
           </el-form>
         </el-tab-pane>
         <el-tab-pane name="azad" label="单位查询">
           <el-form inline size="small" @submit.prevent>
+            <!-- 单455 批A1: 查询条件 16 域(旧 azad_cont.jsp :42-:145 域序 verbatim·票面缺域 15 补齐
+                 +aab004 在页保留): like×4(aab004/aab00a/aab998/aab003 sqlopera:like→__like 后缀)·
+                 code×7(azadCd)·region(aab301 tree region1→region-options 承载·eq 直传)·
+                 date 区间 aae036 >=起/<+止(含当日→__f{i}c/o/v ge/le+__join=and 与 __fx 并存)·
+                 qs×2(aaa030/bae011 plain 承载申报·eq 直传) -->
             <el-form-item label="单位名称"><el-input v-model="st.azad.q.aab004__like" style="width:140px"/></el-form-item>
+            <el-form-item label="单位编号"><el-input v-model="st.azad.q.aab00a__like" style="width:110px"/></el-form-item>
+            <el-form-item label="统一社会信用代码"><el-input v-model="st.azad.q.aab998__like" style="width:150px"/></el-form-item>
+            <el-form-item label="所在地区划">
+              <el-select v-model="st.azad.q.aab301" clearable filterable remote
+                :remote-method="kw => loadRegion('azad', kw)" @focus="loadRegionOnce('azad', '')"
+                @change="id => regionPick(st.azad.q, 'aab301', null, 'azad', id)" style="width:140px" placeholder="码/名检索">
+                <el-option v-for="r in regionSt.azad" :key="r.id" :label="r.id + '-' + r.label" :value="r.id"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="组织机构代码"><el-input v-model="st.azad.q.aab003__like" style="width:120px"/></el-form-item>
+            <el-form-item v-for="c in [['aab020','经济类型'],['aab048','经营方式'],['aab054','产业类别'],['aab022','行业代码'],['aab021','隶属关系'],['aab00e','组别'],['aab019','单位性质']]" :key="c[0]" :label="c[1]">
+              <el-select v-model="st.azad.q[c[0]]" clearable filterable style="width:110px">
+                <el-option v-for="o in (azadCd[c[0]] || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item label="经办日期"><el-date-picker v-model="st.azad.q.aae036_b" type="date" value-format="YYYY-MM-DD" placeholder="起" style="width:130px"/></el-form-item>
+            <el-form-item label="至"><el-date-picker v-model="st.azad.q.aae036_e" type="date" value-format="YYYY-MM-DD" placeholder="止(含当日)" style="width:130px"/></el-form-item>
+            <el-form-item label="险金户主键"><el-input v-model="st.azad.q.aaa030" style="width:110px"/></el-form-item>
+            <el-form-item label="关联经办人"><el-input v-model="st.azad.q.bae011" style="width:110px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="查询"
               note="只读: GET REQ-azad_cont-ab01Store-Query (ab01Store_QueryList)">
               <el-button type="primary" :loading="st.azad.busy" @click="loadAzad()">查询</el-button>
+            </wb-dsf-tip>
+            <!-- 单455 批A1 交叉缺键: 重置(旧 azad_cont.jsp :156 root_1_2_1_2 重置 accessKey r·
+                 doReset azad_cont.js:116-126 清条件+selectChild(tab1) 强回·网格不清=注释行死支实锚) -->
+            <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="重置(root_1_2_1_2)"
+              note="旧 doReset: 清查询条件+强回结果列表页签(网格数据不清=旧源 :119-121 注释行死支)">
+              <el-button @click="resetAzad">重置</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位基本信息管理›单位信息查询" page="az/a/d azad_cont" area="查询条件" btn="信封打印(jsid_print)"
               note="腿内拆挂(335 P5 先例形): 旧 doPrint :138-173 v_ab01_ab07Store 多选+PrintCenter LODOP azad_print 模板 PREVIEW——打印域 LODOP 基建缺位=子腿拆挂挂账候后续波次">
@@ -865,17 +1057,93 @@
           </el-form>
           <el-tabs v-model="azba.tab" :before-leave="azbaGate" @tab-change="azbaTab">
             <el-tab-pane label="个人基本信息" name="1">
-          <el-form v-if="azba.row" label-width="110px" style="max-width:640px" @submit.prevent>
-            <el-form-item label="姓名"><el-input v-model="azba.row.aac003" :disabled="azba.row.aac001 != null"/></el-form-item>
-            <el-form-item label="身份证"><el-input v-model="azba.row.aac002" :disabled="azba.row.aac001 != null"/></el-form-item>
-            <el-form-item label="联系电话"><el-input v-model="azba.row.aae005" placeholder="aae005"/></el-form-item>
-            <el-form-item label="手机号(aae00c)"><el-input v-model="azba.row.aae00c" placeholder="aae00c 手机号·必录"/></el-form-item>
-            <el-form-item label="现户籍所在地(cab299)"><el-input v-model="azba.row.cab299" placeholder="cab299 现户籍所在地·必录"/></el-form-item>
-            <el-form-item label="招工性质(aac013)"><el-input v-model="azba.row.aac013" placeholder="aac013 招工性质·必录"/></el-form-item>
-            <el-form-item label="用工性质(aae00p)"><el-input v-model="azba.row.aae00p" placeholder="aae00p 用工性质·必录"/></el-form-item>
-            <el-form-item label="是否海外人员(aae00r)"><el-input v-model="azba.row.aae00r" placeholder="aae00r 是否海外人员·必录"/></el-form-item>
-            <el-form-item label="居住地址"><el-input v-model="azba.row.aac010" placeholder="aac010"/></el-form-item>
-            <el-form-item label="户口性质"><el-input v-model="azba.row.aac009" placeholder="aac009"/></el-form-item>
+          <el-form v-if="azba.row" label-width="150px" @submit.prevent>
+            <!-- 单455 批A1: 9 域孤例→54 域五组(旧 azba_cont.jsp :34-:472 五 FieldSet 域序 verbatim·
+                 label 旧文案 verbatim)。现有域绑定原样并入: aac003/aac002 disabled(键域锁定照旧)·
+                 cab299/aac013/aae00p/aae00r plain(降级伴生不修=护栏)·aac009 plain(候裁: store
+                 nullable=false 而 271 五枚门不含=widget 级口径·不入本批勿扩修)·aac010 独立域插
+                 aab301 后(旧页 aab301 label 列自动写 aac010·新侧 region 域不挂接+独立域并存=有意
+                 差异申报)。tree×2 职业(aca111 zjworktype/aac014 zwtype 字典件缺位)=plain 承载申报。
+                 ro×7: age/aac004/aac006/aae00b/aae019/aae020/aae036。必录门+3(aac005/aac011/aae006
+                 store nullable=false·271 ⑧' 同形=[label]校验未通过 前置不发请求)。region×2:
+                 aab299 region_000 无 prefix label bab305 同写/aab301 region_22 prefix=22 label
+                 aac010 不挂接(冲突申报)。QS 基本信息查询=root_1_2 检索区既有 aac002/aac003 承载照旧 -->
+            <el-divider content-position="left">基本信息</el-divider>
+            <el-row>
+              <el-col :span="8"><el-form-item label="公民身份号码"><el-input v-model="azba.row.aac002" :disabled="azba.row.aac001 != null"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="姓名"><el-input v-model="azba.row.aac003" :disabled="azba.row.aac001 != null"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="年龄"><el-input v-model="azba.row.age" readonly/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="性别"><el-select v-model="azba.row.aac004" disabled style="width:100%"><el-option v-for="o in (azba.fcodes.aac004 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="民族"><el-select v-model="azba.row.aac005" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac005 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="出生日期"><el-date-picker v-model="azba.row.aac006" type="date" value-format="YYYY-MM-DD" readonly style="width:100%"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="户口性质"><el-input v-model="azba.row.aac009" placeholder="aac009"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="政治面貌"><el-select v-model="azba.row.aac024" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac024 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="健康状况"><el-select v-model="azba.row.aac033" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac033 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="婚姻状况"><el-select v-model="azba.row.aac017" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac017 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="联系电话"><el-input v-model="azba.row.aae005" placeholder="aae005"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="参加工作时间"><el-date-picker v-model="azba.row.aac007" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="手机号"><el-input v-model="azba.row.aae00c" placeholder="aae00c·必录"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="邮箱"><el-input v-model="azba.row.aae00d" placeholder="aae00d"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="传真"><el-input v-model="azba.row.aae00e" placeholder="aae00e"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="qq号码"><el-input v-model="azba.row.aae00f" placeholder="aae00f"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="微信号"><el-input v-model="azba.row.aae00g" placeholder="aae00g"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="邮编"><el-input v-model="azba.row.aae008" placeholder="aae008"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="是否困难户"><el-select v-model="azba.row.atc90r" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.atc90r || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="是否有残疾证"><el-select v-model="azba.row.acc029" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.acc029 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="残疾证号码"><el-input v-model="azba.row.acc030" placeholder="acc030"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="就业创业证号"><el-input v-model="azba.row.acc0m1" placeholder="acc0m1"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="原就业援助证号"><el-input v-model="azba.row.aae00n" placeholder="aae00n"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="原户籍所在地">
+                <el-select v-model="azba.row.aab299" clearable filterable remote :remote-method="kw => loadRegion('ba299', kw)" @focus="loadRegionOnce('ba299', '')" @change="id => regionPick(azba.row, 'aab299', 'bab305', 'ba299', id)" style="width:100%" placeholder="码/名检索">
+                  <el-option v-for="r in regionSt.ba299" :key="r.id" :label="r.id + '-' + r.label" :value="r.id"/>
+                </el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="籍贯"><el-input v-model="azba.row.aac025" placeholder="aac025"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="现户籍所在地"><el-input v-model="azba.row.cab299" placeholder="cab299·必录"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="居住所在地区划">
+                <el-select v-model="azba.row.aab301" clearable filterable remote :remote-method="kw => loadRegion('ba301', kw, '22')" @focus="loadRegionOnce('ba301', '', '22')" @change="id => regionPick(azba.row, 'aab301', null, 'ba301', id)" style="width:100%" placeholder="码/名检索">
+                  <el-option v-for="r in regionSt.ba301" :key="r.id" :label="r.id + '-' + r.label" :value="r.id"/>
+                </el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="居住地址"><el-input v-model="azba.row.aac010" placeholder="aac010(旧 aab301 label 列·独立域并存=申报)"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="现居住地详细地址"><el-input v-model="azba.row.aae006" placeholder="aae006·必录"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="家庭详细地址"><el-input v-model="azba.row.aae007" placeholder="aae007"/></el-form-item></el-col>
+            </el-row>
+            <el-divider content-position="left">学历信息</el-divider>
+            <el-row>
+              <el-col :span="8"><el-form-item label="文化程度"><el-select v-model="azba.row.aac011" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac011 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="毕业时间"><el-date-picker v-model="azba.row.aac181" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="所学专业"><el-input v-model="azba.row.aac182" placeholder="aac182"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="毕业学校"><el-input v-model="azba.row.aac180" placeholder="aac180"/></el-form-item></el-col>
+            </el-row>
+            <el-divider content-position="left">职业资格信息</el-divider>
+            <el-row>
+              <el-col :span="8"><el-form-item label="国家职业资格等级"><el-select v-model="azba.row.aac015" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac015 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="取得职业资格日期"><el-date-picker v-model="azba.row.aac184" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="职业（工种）资格"><el-input v-model="azba.row.aca111" placeholder="aca111(旧 tree zjworktype 字典件缺位=plain 承载申报)"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="取得专技资格日期"><el-date-picker v-model="azba.row.aac185" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="专业技术职务"><el-input v-model="azba.row.aac014" placeholder="aac014(旧 tree zwtype 字典件缺位=plain 承载申报)"/></el-form-item></el-col>
+            </el-row>
+            <el-divider content-position="left">用工信息</el-divider>
+            <el-row>
+              <el-col :span="8"><el-form-item label="职工号"><el-input v-model="azba.row.aae00a" placeholder="aae00a"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="员工号"><el-input v-model="azba.row.aae00b" readonly placeholder="aae00b"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="项目负责人"><el-input v-model="azba.row.aae00h" placeholder="aae00h"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="项目负责人手机号"><el-input v-model="azba.row.aae00i" placeholder="aae00i"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="紧急联系人"><el-input v-model="azba.row.aae00j" placeholder="aae00j"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="紧急联系人手机号"><el-input v-model="azba.row.aae00k" placeholder="aae00k"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="招工性质"><el-input v-model="azba.row.aac013" placeholder="aac013·必录"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="用工性质"><el-input v-model="azba.row.aae00p" placeholder="aae00p·必录"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="是否海外人员"><el-input v-model="azba.row.aae00r" placeholder="aae00r·必录"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="档案号"><el-input v-model="azba.row.aae00m" placeholder="aae00m"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="档案所在地"><el-input v-model="azba.row.aae009" placeholder="aae009"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="银行账户"><el-input v-model="azba.row.bbb001" placeholder="bbb001"/></el-form-item></el-col>
+            </el-row>
+            <el-divider content-position="left">经办信息</el-divider>
+            <el-row>
+              <el-col :span="8"><el-form-item label="备注"><el-input v-model="azba.row.aae013" placeholder="aae013"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="经办人"><el-input v-model="azba.row.aae019" readonly placeholder="aae019"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="经办机构"><el-input v-model="azba.row.aae020" readonly placeholder="aae020"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="经办日期"><el-date-picker v-model="azba.row.aae036" type="date" value-format="YYYY-MM-DD" readonly style="width:100%"/></el-form-item></el-col>
+            </el-row>
             <el-form-item>
               <wb-dsf-tip menu="人才派遣管理›员工管理›个人基本信息变更" page="az/b/a azba_cont" area="基本信息变更" btn="保存"
                 note="REQ-azba_cont-ac01Store-Save→AzbaService.changeJbxx(整行 update 通道)">
@@ -968,7 +1236,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, AB_REQUIRED, AB_ZH, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS, AZBC_AC06_COLS, AZBC_COLS, AZBC_DET, AZBA_B0_COLS, AZBA_CODE_CATS, AZBA_D0_COLS, AZBA_DLG_DATES, AZBA_DLG_GZJL, AZBA_DLG_JYBJ, AZBA_REQUIRED, AZBA_ZH, AZCOLS, abRequiredCheck, azaaAab00aGates, azadDetOpen, azadGate, azadLoadAb06, azadLoadAb07, azadSel, azadTab, azba, azbcAdv, azbcDetOpen, azbcGate, azbcSel, azbcTab, azbaDel, azbaDlgAdd, azbaDlgOpen, azbaDlgSave, azbaFmt, azbaGate, azbaImport, azbaLoad0, azbaLoadB, azbaLoadCodes, azbaNow, azbaSave, azbaSearch, azbaTab, azbaTabDel, azbaTemplate, loadAz, loadAzab, loadAzad, loadAzbc, loadAzbcAc06, loadContacts, lxOpts, newAz, onMountedAll, onTab, pickAz, pickAzab, resetAzbc, saveAz, saveAzab, saveContact, api };
+      return { st, zh: WB.zh, AB_REQUIRED, AB_ZH, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS, AZBC_AC06_COLS, AZBC_COLS, AZBC_DET, AZAA_FORM, AZAB_FORM, AZBA_B0_COLS, AZBA_CODE_CATS, AZBA_D0_COLS, AZBA_DLG_DATES, AZBA_DLG_GZJL, AZBA_DLG_JYBJ, AZBA_REQUIRED, AZBA_ZH, abRequiredCheck, azaaAab00aGates, azadCd, azadDetOpen, azadGate, azadLoadAb06, azadLoadAb07, azadLoadCodes, azadSel, azadTab, azba, azbaLoadFormCodes, azbcAdv, azbcDetOpen, azbcGate, azbcSel, azbcTab, azabClear, azbaDel, azbaDlgAdd, azbaDlgOpen, azbaDlgSave, azbaFmt, azbaGate, azbaImport, azbaLoad0, azbaLoadB, azbaLoadCodes, azbaNow, azbaSave, azbaSearch, azbaTab, azbaTabDel, azbaTemplate, loadAz, loadAzab, loadAzad, loadAzbc, loadAzbcAc06, loadContacts, loadRegion, loadRegionOnce, lxOpts, newAz, onMountedAll, onTab, pickAz, pickAzab, regionPick, regionSt, resetAzad, resetAzbc, saveAz, saveAzab, saveContact, unitCd, unitLoadCodes, api };
     },
   };
 })();
