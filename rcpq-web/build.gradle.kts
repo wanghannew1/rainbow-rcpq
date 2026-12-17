@@ -8,6 +8,12 @@ plugins {
 springBoot {
     mainClass.set("com.jlrc.rcpq.RcpqApplicationKt")
 }
+// 单467 bootJar 种子排除: V5__az_seed_data(440MB)+V7__full_seed(1.2GB)系 .gitignore 本地种子
+// (gitignore:9/:11·dev bootstrap 用·文件本体留树不动), 双库无 flyway_schema_history=运行时
+// 零消费——排除后 jar 162MB→~88MB 回落纯检出形, 干净检出与主仓树构建逐字节趋同(终态判据)。
+tasks.bootJar {
+    exclude("db/V5__az_seed_data.sql", "db/V7__full_seed.sql")
+}
 // 外挂同步的独立可执行 jar(不依赖 boot loader, 与业务 bootJar 分离):
 //   java -jar rcpq-web-sync.jar [表名...] — 入口 SyncMainKt, 见 scripts/sync_daily.sh
 val syncJar = tasks.register<Jar>("syncJar") {

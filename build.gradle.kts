@@ -26,4 +26,10 @@ subprojects {
         maven("https://maven.aliyun.com/repository/public")
         mavenCentral()
     }
+    // 单467 构建可复现归一: 归档条目按路径排序+时间戳归零——嵌套模块 jar(rcpq-entity/service
+    // 等)内部 entry 的排序/时间戳非确定性消除, 同 commit 同环境双次构建 md5 逐字节全等。
+    tasks.withType<AbstractArchiveTask>().configureEach {
+        isPreserveFileTimestamps = false
+        isReproducibleFileOrder = true
+    }
 }
