@@ -94,16 +94,16 @@ def query_bp(pg, tag, want_kind, want_bucket, count_key=None):
     url_ok = (f"kind={want_kind}" in fresh_url
               and (f"bucket={want_bucket}" in fresh_url if want_bucket else "bucket=" not in fresh_url))
     rows = None
-    for _ in range(3):  # DOM 重渲染瞬态防(单451 r4 课: B6 单发 inner_text 瞬失→stale 值必含 共X行 故 None=瞬失)
+    for _ in range(5):  # DOM 重渲染瞬态防(r4 课 3×瞬失→.70 r2 再现: WAN+大行集渲染慢, 加固 5×700ms·r4/r2 双课)
         try:
-            kv = pg.locator(".kv", has_text="回盘批次").first.inner_text(timeout=2000)
+            kv = pg.locator(".kv", has_text="回盘批次").first.inner_text(timeout=3000)
             m = re.search(r"共 (\d+) 行", kv)
             if m:
                 rows = int(m.group(1))
                 break
         except Exception:
             pass
-        pg.wait_for_timeout(400)
+        pg.wait_for_timeout(700)
     if count_key:
         COUNTS[count_key] = rows
     chk(tag, url_ok and st == 200 and rows is not None,
