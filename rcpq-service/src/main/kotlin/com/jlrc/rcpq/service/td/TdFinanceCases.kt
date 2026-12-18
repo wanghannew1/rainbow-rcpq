@@ -116,7 +116,7 @@ class TdFinanceCases(
                             "aab001" to tb96["aab001"], "aab004" to tb96["aab004"],
                             "bbb002" to r["bbb002"], "atc8m1" to r["atc8m1"], "atc8m2" to r["atc8m2"],
                             "isempty" to r["isempty"], "atc931" to (tb96["aae002"] as? BigDecimal),
-                            "atc937" to (tb96["atc937"] as? Number)?.toLong(),
+                            "atc937" to tb96["atc937"],
                             "atc8g7" to atc8g7?.toBigDecimal(),
                             "atc8m3" to "0", "atc8m4" to "0", "atc8m5" to 0,
                             "aae011" to user["aae011"], "aae019" to user["aae019"], "aae017" to user["aae017"],

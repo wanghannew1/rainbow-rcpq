@@ -10,8 +10,9 @@
   →银行同步 :76-81(tc93.bbb002/bbb001←tc90 join aae214='1')→未确认门 :82-89(mid-loop
   fail→setRollbackOnly 全回滚)→聚合 :90-96(SUBSTR(bbb002,1,2)||'000' GROUP BY·isempty=
   bbb001 空或'000'计数)→dup 预探测 :98-101→UPDATE 五列 :103-107/INSERT 24 键 :109-122
-  (baz002=seq_sys_baz002+atc8m0=seq_tc8m_atc8m0·atc8m3='0'·经办六件·atc937=as?Number→
-  varchar 列转 null=现文已测形 bc62 同)→tb96y='1' :127→汇总 :130 verbatim「选中N条费用
+  (baz002=seq_sys_baz002+atc8m0=seq_tc8m_atc8m0·atc8m3='0'·经办六件·atc937=tb96 原值
+  直绑[单501 修 20261218·as?Number 对 varchar 列静默转 null=469 对照表差异实锚已裁真缺陷])
+  →tb96y='1' :127→汇总 :130 verbatim「选中N条费用
   记录，共生成N工资记录，其中N条银行卡号有问题」(nSum=走完聚合 token 数·NDF/已提交门不计
   ·nSumCg=组数 dup 臂也+1·nSumSb=isempty>0 组数)→catch :131-32「生成可发工资出错，错误
   信息：…请将错误信息发给维护工程师」。
@@ -184,7 +185,7 @@ try:
     st, r = proc(f"/proc/{PROC}", {"atb960": f"{A_NDF},{A4}", "atc8g7": YM, "aae011": "jiaq"})
     w = sql(f"SELECT (SELECT count(1) FROM tc8m WHERE atb930={B4} AND bbb002='CC000' AND atc8m1=1"
             f" AND atc8m2=120 AND isempty=0 AND atc8g7={YM} AND atc8m3='0' AND atc8m4='0'"
-            f" AND atc8m5=0 AND atc931=249941 AND atc937 IS NULL"
+            f" AND atc8m5=0 AND atc931=249941 AND atc937='{K4}'"
             f" AND aae011='jiaq' AND aae017='{JQ[0]}' AND aae019='{JQ[1]}' AND aae020='{JQ[2]}'"
             f" AND aae022='{JQ[3]}' AND aae036 IS NOT NULL)"
             f"||'/'||(SELECT bbb002 FROM tc93 WHERE atc930={C4})"
@@ -230,7 +231,7 @@ try:
             f" AND m.atb930=t.atb930 AND m.atb931=t.atb931 AND m.aaa030=t.aaa030"
             f" AND m.aaa031=t.aaa031 AND m.aab001=t.aab001 AND m.aab004=t.aab004"
             f" AND m.atc8g7={YM} AND m.atc8m3='0' AND m.atc8m4='0' AND m.atc8m5=0"
-            f" AND m.atc931=249961 AND m.atc937 IS NULL AND m.aae011='jiaq'"
+            f" AND m.atc931=249961 AND m.atc937='{K6}' AND m.aae011='jiaq'"
             f" AND m.aae017='{JQ[0]}' AND m.aae019='{JQ[1]}' AND m.aae020='{JQ[2]}'"
             f" AND m.aae022='{JQ[3]}' AND m.aae036 IS NOT NULL)"
             f"||'/'||(SELECT string_agg(bbb002||'|'||atc8m1||'|'||atc8m2||'|'||isempty, ',')"
