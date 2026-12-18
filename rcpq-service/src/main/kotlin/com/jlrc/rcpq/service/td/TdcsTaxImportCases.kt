@@ -184,9 +184,11 @@ class TdcsTaxImportCases(private val jdbcTemplate: org.springframework.jdbc.core
             jdbcTemplate.update(
                 "DELETE FROM tc93_db WHERE aac003=? AND aac002=? AND aae002=?::numeric",
                 aac003, aac002, year)
+            // 475/L47③: SUM 无行→NULL(旧税务税收导入包体 :276-282 `select sum(SSJE) into v_ssje`
+            // 聚合恒返行·无匹配→NULL), 去 ?: ZERO 强转恢复 NULL 传播
             val vSsje = jdbcTemplate.query(
                 "SELECT SUM(ssje) FROM tc93_ss WHERE year=? AND aac003=? AND aac002=?",
-                { rs, _ -> rs.getBigDecimal(1) }, year, aac003, aac002).firstOrNull() ?: java.math.BigDecimal.ZERO
+                { rs, _ -> rs.getBigDecimal(1) }, year, aac003, aac002).firstOrNull()
             // TC93 查无 = 源无局部处理器 → 整批 OTHERS -1(忠实)
             val tc93 = latestTc93(aac003, aac002, year)
                 ?: throw IllegalStateException("比对失败，原因为：ORA-01403 (tc93 $aac003/$aac002)")
@@ -202,14 +204,17 @@ class TdcsTaxImportCases(private val jdbcTemplate: org.springframework.jdbc.core
                 msgs = (msgs ?: "") + (aac003 ?: "") + "发放银行未填写|"
                 continue
             }
+            // 475/L47③: 同上(旧 :310-314 `select sum(ATC93D) into v_ATC93D` 无匹配→NULL), 去 ?: ZERO
             val vAtc93d = jdbcTemplate.query(
                 "SELECT SUM(atc93d) FROM tc93 WHERE aac003=? AND aac002=? AND aae002::text LIKE ?||'%'",
                 { rs, _ -> rs.getBigDecimal(1) }, aac003, aac002, year).firstOrNull()
-                ?: java.math.BigDecimal.ZERO
             val ab01 = jdbcTemplate.queryForList(
                 "SELECT * FROM ab01 WHERE aab001=?", tc93["aab001"]).firstOrNull()
                 ?: throw IllegalStateException("比对失败，原因为：ORA-01403 (ab01 aab001=${tc93["aab001"]})")
-            val bdce = (vSsje ?: java.math.BigDecimal.ZERO).subtract(vAtc93d ?: java.math.BigDecimal.ZERO)
+            // 475/L47③: 直减 NULL 传播(旧 :331 `BDCE := v_ssje - v_ATC93D`·任一 NULL→BDCE NULL),
+            // 原双侧 ?: ZERO 强转使 bdce 恒非 NULL=比对结论可翻转(档案 §六③·fb-r2 F1-F3 坐实)
+            val bdce = if (vSsje == null || vAtc93d == null) null
+                else vSsje.subtract(vAtc93d)
             val id = jdbcTemplate.queryForObject("SELECT nextval('seq_tc93_db_id')", Long::class.java)!!
             jdbcTemplate.update(
                 """INSERT INTO tc93_db (id, aac003, aac002, aae002, atb900, atb930, atb931, aac001,
@@ -219,7 +224,7 @@ class TdcsTaxImportCases(private val jdbcTemplate: org.springframework.jdbc.core
                 id, tc93["aac003"], tc93["aac002"], year.toLongOrNull(), tc93["atb900"], tc93["atb930"],
                 tc93["atb931"], tc93["aac001"], tc90["bbb001"], tc90["bbb002"],
                 ab01["aaa030"], ab01["aaa031"], vAtc93d, vSsje, bdce,
-                if (bdce.compareTo(java.math.BigDecimal.ZERO) == 0) "0" else null,
+                if (bdce != null && bdce.compareTo(java.math.BigDecimal.ZERO) == 0) "0" else null, // 旧 :332-334 BDCE=0 置 ISBT·对 NULL 不置位(勿兜 0)
                 0, aae011, rUser["aae017"], rUser["aae019"], rUser["aae020"], rUser["aae022"])
             // 源 L343 逐行 COMMIT: PG 单事务合并(铁律4, 回执036 口径)
             compared++

@@ -8,6 +8,7 @@ import jakarta.persistence.PersistenceContext
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 
 /**
  * td/c 7d: 批删克隆家族参数化合并(tdca/tdcae/tdcaj) + tdcl AA97 修改保存。
@@ -34,17 +35,29 @@ class TdcBatchCases(
             String::class.java, table, col.lowercase()) ?: "character varying"
     }
 
-    private fun bindCol(table: String, k: String, v: String): Any = when (typeOf(table, k)) {
-        "numeric", "bigint", "integer", "smallint" -> v.toBigDecimalOrNull() ?: v.toLongOrNull() ?: 0L
+    // 475/L47② 值面守卫(档案 §7.1② 修=校验面非 0 兜底·纯新代码面无旧锚判性注记):
+    // numeric 列 null→NULL 绑定(旧 JSP 类型化通道空输入→null·推断锚), 垃圾串→显式报错
+    // (ConvException 由 delete/saveAa97 捕获转 error/code=-30001 信封=472 L47⑤ 网关错误通道
+    // 先例形); 原 `?: 0L` 链尾兜底=垃圾静默落 0(L47 §六② 铁律3 族·probe_l43 B 腿实证)。
+    // 列名白名单注入面属 L43 档另批(本批只动值面·不互踩)。
+    private class ConvException(val msg: String) : Exception(msg)
+
+    private fun bindCol(table: String, k: String, v: String?): Any? = when (typeOf(table, k)) {
+        "numeric", "bigint", "integer", "smallint" ->
+            if (v == null) null
+            else v.toBigDecimalOrNull() ?: throw ConvException("${k}格式不正确(ORA-01722)")
         else -> v
     }
 
-    fun delete(table: String, keys: Map<String, String>): Map<String, Any?> {
-        val ks = keys.entries.joinToString(" AND ") { "${it.key}=?" }
-        val args = keys.entries.map { bindCol(table, it.key, it.value) }.toTypedArray()
-        val n = jdbcTemplate.update("DELETE FROM $table WHERE $ks", *args)
-        return mapOf("table" to table, "deleted" to n)
-    }
+    fun delete(table: String, keys: Map<String, String>): Map<String, Any?> =
+        try {
+            val ks = keys.entries.joinToString(" AND ") { "${it.key}=?" }
+            val args = keys.entries.map { bindCol(table, it.key, it.value) }.toTypedArray()
+            val n = jdbcTemplate.update("DELETE FROM $table WHERE $ks", *args)
+            mapOf("table" to table, "deleted" to n)
+        } catch (e: ConvException) {
+            mapOf("error" to e.msg, "code" to -30001)
+        }
 
     /** tdcaj doSave: TC9U 公积金户头编号联动 */
     @Transactional
@@ -62,31 +75,37 @@ class TdcBatchCases(
         return mapOf("atc9u0" to atc9u0, "tc90Synced" to synced)
     }
 
-    /** tdcl update: AA97 整行修改保存 */
+    /** tdcl update: AA97 整行修改保存(475/L47②: 空值→NULL 绑定·垃圾→ConvException 整批回滚转信封) */
     @Transactional
     fun saveAa97(aa97Row: Map<String, Any?>): Map<String, Any?> {
-        val fields = aa97Row.filterKeys { it != "__state" }
-        val keys = listOf("aae001", "aac001")
-        for (k in keys) if (fields[k] == null) throw IllegalArgumentException("缺少 $k")
-        val aae001 = fields["aae001"].toString().toLong()
-        val aac001 = fields["aac001"].toString().toLong()
-        val current = jdbcTemplate.query(
-            "SELECT 1 FROM aa97 WHERE aae001=? AND aac001=?", { rs, _ -> rs.getInt(1) },
-            aae001, aac001).firstOrNull()
-        if (current == null) {
-            // 无既有行: 按元数据列全量插入
-            val cols = fields.keys.toList()
-            val placeholders = cols.joinToString(",") { "?" }
-            jdbcTemplate.update(
-                "INSERT INTO aa97 (${cols.joinToString(",")}) VALUES ($placeholders)",
-                *cols.map { bindCol("aa97", it, fields[it].toString()) }.toTypedArray())
-            return mapOf("saved" to "inserted")
+        try {
+            val fields = aa97Row.filterKeys { it != "__state" }
+            val keys = listOf("aae001", "aac001")
+            for (k in keys) if (fields[k] == null) throw IllegalArgumentException("缺少 $k")
+            val aae001 = fields["aae001"].toString().toLong()
+            val aac001 = fields["aac001"].toString().toLong()
+            val current = jdbcTemplate.query(
+                "SELECT 1 FROM aa97 WHERE aae001=? AND aac001=?", { rs, _ -> rs.getInt(1) },
+                aae001, aac001).firstOrNull()
+            if (current == null) {
+                // 无既有行: 按元数据列全量插入
+                val cols = fields.keys.toList()
+                val placeholders = cols.joinToString(",") { "?" }
+                jdbcTemplate.update(
+                    "INSERT INTO aa97 (${cols.joinToString(",")}) VALUES ($placeholders)",
+                    *cols.map { bindCol("aa97", it, fields[it]?.toString()?.takeIf { s -> s.isNotBlank() }) }
+                        .toTypedArray())
+                return mapOf("saved" to "inserted")
+            }
+            for ((k, v) in fields) {
+                if (k in keys) continue
+                jdbcTemplate.update("UPDATE aa97 SET $k=? WHERE aae001=? AND aac001=?",
+                    bindCol("aa97", k, v?.toString()?.takeIf { s -> s.isNotBlank() }), aae001, aac001)
+            }
+            return mapOf("saved" to "updated")
+        } catch (e: ConvException) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly() // UPDATE 逐列中炸→半程回滚
+            return mapOf("error" to e.msg, "code" to -30001)
         }
-        for ((k, v) in fields) {
-            if (k in keys) continue
-            jdbcTemplate.update("UPDATE aa97 SET $k=? WHERE aae001=? AND aac001=?",
-                bindCol("aa97", k, v.toString()), aae001, aac001)
-        }
-        return mapOf("saved" to "updated")
     }
 }

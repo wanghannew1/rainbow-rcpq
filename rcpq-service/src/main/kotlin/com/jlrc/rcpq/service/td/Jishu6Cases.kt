@@ -401,7 +401,8 @@ class Jishu6Cases(
         // 472/L37 守卫归位: 旧包体 :1399-1405 对 PRM_AAE002 逐行 TO_DATE(x||'01','yyyymmdd')
         // 语义门+EXCEPTION 文案分支——"26" 短串/"2026" 4位(ORA-01840)/"202613" 月越界(ORA-01843,
         // 备份库 2026-12-18 实拍 work/ddcp472/todate_probe_20261218.log) 旧端均在守卫层被文案
-        // 拦下; 原纯数字门放行后下方 substring(0,4) 对短串越界 500。语义门前移拦截, 文案逐字=旧 :1405。
+        // 拦下; 原纯数字门放行后下方 substring(0,4) 对短串越界 500。语义门前移拦截, 文案逐字=旧 :1405
+        // (行号随 dump 时点: 本仓 pkg_all 2026-12 版 :1399-1405=指导方基准 dump 同段 :1488, verbatim 同——447 恒行 dump 时点注·472 勘微④)。
         if (parseYm(aae002) == null)
             return mapOf("appCode" to -1, "errMsg" to "补发结束年月格式不正确，无法生成补缴基数")
         val atc900N = atc900.toLongOrNull()

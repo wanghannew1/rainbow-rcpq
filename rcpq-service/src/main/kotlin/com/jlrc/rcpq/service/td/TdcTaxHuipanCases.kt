@@ -56,9 +56,14 @@ class TdcTaxHuipanCases(
         return s.toBigDecimalOrNull() ?: throw RuleException("${label}格式不正确|")
     }
 
-    /** NVL(varchar, 0) 数值面: null/'' → 0 */
-    private fun num0(v: String?): BigDecimal =
-        v?.trim()?.takeIf { it.isNotEmpty() }?.toBigDecimalOrNull() ?: BigDecimal.ZERO
+    /** NVL(varchar, 0) 数值面拆口径(475/L47④): null/'' → 0(旧 :1537/:1539 NVL 只兜 NULL);
+     *  垃圾串→TO_NUMBER ORA-01722 同态(旧 :1537 NVL 不兜垃圾→:1574-1576 OTHERS 整批 -1),
+     *  原吞 0 与同文件 toNum :53-57 忠实先例双口径已修(提交循环由 catch 统一归 OTHERS 文案) */
+    private fun num0(v: String?): BigDecimal {
+        val s = v?.trim()
+        if (s.isNullOrEmpty()) return BigDecimal.ZERO
+        return s.toBigDecimalOrNull() ?: throw RuleException("ORA-01722: 无效的数字值")
+    }
 
     private fun ym(d: java.time.LocalDate): Long = d.year * 100L + d.monthValue
 
@@ -333,44 +338,55 @@ class TdcTaxHuipanCases(
         val rows = jdbcTemplate.queryForList(
             "SELECT * FROM tc31_bp WHERE ace10a='3' AND ace100=?", ace)
         var committed = 0
-        for (rec in rows) { // 循环体无行级 EXCEPTION — 任一行错即整批 -1
-            val ac01 = jdbcTemplate.queryForList(
-                "SELECT * FROM ac01 WHERE aac003=? AND aac002=?", rec["aac003"], rec["aac002"]).firstOrNull()
-                ?: throw IllegalStateException("ORA-01403: no data found (AC01 ${rec["aac002"]})")
-            val atc310 = jdbcTemplate.queryForObject("SELECT nextval('seq_tc31_atc310')::text", String::class.java)!!
-            val z1 = num0(rec["abp00y"] as String?) // NVL(ABP00Y,0)
-            var z2 = BigDecimal.ZERO
-            var bg = BigDecimal.ZERO
-            if (num0(rec["abp006"] as String?) > BigDecimal.ZERO) { // NVL(ABP006,0)>0
-                z2 = jdbcTemplate.queryForObject(
-                    "SELECT COALESCE(SUM(atc93ad),0) FROM tc93 WHERE aae214='1' AND aae002=? AND aac001=?",
-                    BigDecimal::class.java, rec["aae002"], ac01["aac001"])!!
-                bg = z1.subtract(z2)
-            }
-            // 门: ATC93BG<>0 OR ATC311=60000 才落库; 门不过=静默不落库(数据包双分支实证)
-            val atc311 = toNum(rec["abp00j"] as String?, "累计专项扣除") ?: BigDecimal.ZERO
-            if (bg.compareTo(BigDecimal.ZERO) != 0 || atc311.compareTo(BigDecimal(60000)) == 0) {
-                val vals = listOf(atc310, rec["aae002"], rec["aaa030"], rec["aaa031"],
-                    ac01["aac001"], ac01["aac003"], ac01["aac002"], atc311,
-                    toNum(rec["abp00r"] as String?, "累计应纳税所得额") ?: BigDecimal.ZERO, z1, "1", z2, bg)
-                // 原 DUP→UPDATE 六列: 预探测同判(铁律4)
-                val dup = jdbcTemplate.queryForObject(
-                    "SELECT COUNT(*) FROM tc31 WHERE aae002=? AND aac001=?",
-                    Int::class.java, rec["aae002"], ac01["aac001"])!! > 0
-                if (dup) {
-                    jdbcTemplate.update(
-                        """UPDATE tc31 SET atc311=?, atc312=?, atc31z_1=?, atc31z_2=?, atc93bg=?, aae036=now()
-                           WHERE aae002=? AND aac001=?""",
-                        vals[7], vals[8], vals[9], vals[11], vals[12], rec["aae002"], ac01["aac001"])
-                } else {
-                    jdbcTemplate.update(
-                        """INSERT INTO tc31 (atc310, aae002, aaa030, aaa031, aac001, aac003, aac002,
-                           atc311, atc312, atc31z_1, aae100, atc31z_2, atc93bg)
-                           VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""", *vals.toTypedArray())
+        for (rec in rows) { // 循环体无行级 EXCEPTION — 任一行错即整批 OTHERS -1(旧过程循环内无 COMMIT·净效果等义)
+            try {
+                val ac01 = jdbcTemplate.queryForList(
+                    "SELECT * FROM ac01 WHERE aac003=? AND aac002=?", rec["aac003"], rec["aac002"]).firstOrNull()
+                    ?: throw IllegalStateException("ORA-01403: no data found (AC01 ${rec["aac002"]})")
+                val atc310 = jdbcTemplate.queryForObject("SELECT nextval('seq_tc31_atc310')::text", String::class.java)!!
+                val z1 = num0(rec["abp00y"] as String?) // NVL(ABP00Y,0)
+                var z2 = BigDecimal.ZERO
+                var bg = BigDecimal.ZERO
+                if (num0(rec["abp006"] as String?) > BigDecimal.ZERO) { // NVL(ABP006,0)>0
+                    z2 = jdbcTemplate.queryForObject(
+                        "SELECT COALESCE(SUM(atc93ad),0) FROM tc93 WHERE aae214='1' AND aae002=? AND aac001=?",
+                        BigDecimal::class.java, rec["aae002"], ac01["aac001"])!!
+                    bg = z1.subtract(z2)
                 }
+                // 门: ATC93BG<>0 OR ATC311=60000 才落库; 门不过=静默不落库(数据包双分支实证)
+                // 475/L47④: ATC311/ATC312 裸 TO_NUMBER NULL 传播(旧 :1534/:1536 直赋无 NVL), 去 ?: ZERO;
+                // 旧 IF `ATC93BG<>0 OR ATC311=60000` 对 NULL 三值=不进(NEW 侧 null 短路同态)
+                val atc311 = toNum(rec["abp00j"] as String?, "累计专项扣除")
+                if (bg.compareTo(BigDecimal.ZERO) != 0 ||
+                    (atc311 != null && atc311.compareTo(BigDecimal(60000)) == 0)) {
+                    val vals = listOf(atc310, rec["aae002"], rec["aaa030"], rec["aaa031"],
+                        ac01["aac001"], ac01["aac003"], ac01["aac002"], atc311,
+                        toNum(rec["abp00r"] as String?, "累计应纳税所得额"), z1, "1", z2, bg)
+                    // 原 DUP→UPDATE 六列: 预探测同判(铁律4)
+                    val dup = jdbcTemplate.queryForObject(
+                        "SELECT COUNT(*) FROM tc31 WHERE aae002=? AND aac001=?",
+                        Int::class.java, rec["aae002"], ac01["aac001"])!! > 0
+                    if (dup) {
+                        jdbcTemplate.update(
+                            """UPDATE tc31 SET atc311=?, atc312=?, atc31z_1=?, atc31z_2=?, atc93bg=?, aae036=now()
+                               WHERE aae002=? AND aac001=?""",
+                            vals[7], vals[8], vals[9], vals[11], vals[12], rec["aae002"], ac01["aac001"])
+                    } else {
+                        jdbcTemplate.update(
+                            """INSERT INTO tc31 (atc310, aae002, aaa030, aaa031, aac001, aac003, aac002,
+                               atc311, atc312, atc31z_1, aae100, atc31z_2, atc93bg)
+                               VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)""", *vals.toTypedArray())
+                    }
+                }
+                jdbcTemplate.update("UPDATE tc31_bp SET ace10a='1' WHERE id=?", (rec["id"] as Number).toLong())
+                committed++
+            } catch (e: RuleException) {
+                // 475/L47④: 循环内数值转换(num0/toNum)垃圾串旧端同归 TO_NUMBER ORA-01722→过程级
+                // OTHERS 整批 -1 中止(:1574-1576 文案模板 verbatim·SQLERRM 槽=ORA-01722 规范文;
+                // 循环内 RuleException 全源皆数值转换族·固定文案=忠实; fail 回滚全事务=旧无行内 COMMIT 同态,
+                // 顺修同文件 toNum 在提交循环无行级 catch 原 500 裸栈面)
+                return fail(err, "实际纳税回盘提交失败，错误信息：ORA-01722: 无效的数字值，请将错误信息发给维护工程师")
             }
-            jdbcTemplate.update("UPDATE tc31_bp SET ace10a='1' WHERE id=?", (rec["id"] as Number).toLong())
-            committed++
         }
         return mapOf("appCode" to ok, "errMsg" to null as String?, "committed" to committed)
     }
