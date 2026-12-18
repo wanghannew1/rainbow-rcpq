@@ -35,6 +35,25 @@ class TdcBatchCases(
             String::class.java, table, col.lowercase()) ?: "character varying"
     }
 
+    /** 列名白名单缓存(单505 L43·information_schema 与 typeOf 同源·全小写集)。
+     *  MetadataRegistry 仅 xa 9 store 不含 aa97/tc9w_bp 族=不可用源(考据如实注·认领件 §二.1)。 */
+    private val colCache = ConcurrentHashMap<String, Set<String>>()
+    private fun colsOf(table: String): Set<String> = colCache.computeIfAbsent(table) {
+        jdbcTemplate.query(
+            "SELECT column_name FROM information_schema.columns WHERE table_name=?",
+            { rs, _ -> rs.getString(1) }, table).toSet()
+    }
+
+    /** L43 列名白名单门(单505): 客户端键原样内插 SQL 列名=列名注入面; 旧防线=bindCol→
+     *  typeOf queryForObject 0 行先抛 EmptyResultDataAccessException(实参先求值=写从未执行·
+     *  零残留=偶然防线非显式设计·probe_l43 fb-r4 10/0 定谳)→500 裸栈非网关三类接收面。
+     *  越界键→ConvException 既有 catch→-30001 信封(L47② 同法·472b/497 先例形)。
+     *  大写键折叠放行(未加引号标识符 PG 折小写=既有行为不变·probe WX 腿锚)。 */
+    private fun guardCols(table: String, keys: Collection<String>) {
+        val bad = keys.filter { it.lowercase() !in colsOf(table) }
+        if (bad.isNotEmpty()) throw ConvException("未登记列键: ${bad.joinToString(",")}")
+    }
+
     // 475/L47② 值面守卫(档案 §7.1② 修=校验面非 0 兜底·纯新代码面无旧锚判性注记):
     // numeric 列 null→NULL 绑定(旧 JSP 类型化通道空输入→null·推断锚), 垃圾串→显式报错
     // (ConvException 由 delete/saveAa97 捕获转 error/code=-30001 信封=472 L47⑤ 网关错误通道
@@ -51,6 +70,9 @@ class TdcBatchCases(
 
     fun delete(table: String, keys: Map<String, String>): Map<String, Any?> =
         try {
+            // 单505 同族同刀(申报节: 四调用点 tdca/tdcae×2/tdcaj 网关硬编键名全内部常量
+            // =外部仅达值面零实害·本门=加固非修缺; 防未来调用点引入外部键面)。
+            guardCols(table, keys.keys)
             val ks = keys.entries.joinToString(" AND ") { "${it.key}=?" }
             val args = keys.entries.map { bindCol(table, it.key, it.value) }.toTypedArray()
             val n = jdbcTemplate.update("DELETE FROM $table WHERE $ks", *args)
@@ -80,6 +102,9 @@ class TdcBatchCases(
     fun saveAa97(aa97Row: Map<String, Any?>): Map<String, Any?> {
         try {
             val fields = aa97Row.filterKeys { it != "__state" }
+            // 单505 L43 列名白名单门: 覆盖 INSERT(:下 cols 内插)/UPDATE(:下 SET $k 内插)
+            // 双路·前置拒(修后 A3 混合键腿=合法列零触碰·pre 形靠整批回滚同保证)。
+            guardCols("aa97", fields.keys)
             val keys = listOf("aae001", "aac001")
             for (k in keys) if (fields[k] == null) throw IllegalArgumentException("缺少 $k")
             // 472b/497(475 §五候裁点·495 签收函批准): 裸 toLong() NFE 500 裸栈→ConvException
