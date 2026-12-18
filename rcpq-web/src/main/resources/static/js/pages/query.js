@@ -114,6 +114,52 @@
       fixed: [{ c: "zzz011", o: "eq", oper: true, leaderOnly: true }] },
   ];
 
+  /* 单468 batch4(申报件 work/ddcp468/申报件_单468批4_query站范围.md·f9 五裁全准
+     2026-12-19+数据域全量复核勘误): 渲染层码表翻译 43 行(9 子面·主网格 gridTabs
+     v-for 共用列一刀收割, 批1/批2/批3 special/emplq/report 同法)。**落刀前数据域
+     复核三翻案**(申报 46→43·ledger 同名锚但列数据恒 miss=旧渲染 raw 接线=虚翻,
+     506 裁② ABP001 同律): hm|aaa901=年月串(202507…)对工资项目 12 码/hm|aaa009=
+     8 位编号串(00161661…)对参数状态 2 码/hb|aae119=人名(魏海霞…)对单位状态
+     4 码——三列不注册=原值直显。候裁不改码 12 行=上三+错配恒 miss 7(hb|aae002
+     年月对 atb992/hb|atb931+tdhaa|atb931+tdhaa2|atb931 单位名 varchar/tdhaa2|
+     aac002 零行锚/tdhaa2|atc931 年月对 atb96z·AAE002 双侧零行判族 333/批2 tddy/
+     批3 b 面)+tdhaa2|atc93w=条件行 296 族既判(有意不注册防死注册虚升)。
+     atc0a1=错配按锚接线(f9 批4 裁①: 旧 tdhb_cont.jsp:113 codelist=
+     lemis_codelist_dstatus·tc0a.atc0a1={1:832,0:10} 命中 DSTATUS 键域→旧运行态
+     显示 正常/等待=按锚复刻与旧一致·ATC0A1 本义=修复向不入本波)。 */
+  const QUERY_CODEFMT = {
+    // hb 公积金基数上下限(aae119 列数据=人名恒 miss 不注册)
+    aae114: "AAE114", atc0a1: "DSTATUS",
+    // hcc 费用垫付 / hdd 发票信息(atb993 多值逗号串 miss=raw 同态·单值行命中与旧逐值同态)
+    atb96z: "ATB96Z", atb982: "ATB982", atc937: "ATC937", dstatus: "DSTATUS",
+    atb991: "ATB991", atb992: "ATB992", atb993: "ATB993", atb99z: "ATB99Z",
+    // hff 提交审核
+    aac009: "AAC009", aac012: "AAC012", atb911: "ATB911", atb912: "ATB912", atc90l: "ATC90L",
+    // hm 人员档案(bbb002=银行网点码表 78% 命中·aac005 94%/aac011 92% 部分命中=
+    // miss 行旧 raw 新同态; aaa009/aaa901 数据域恒 miss 不注册 f9 批4 裁③同律)
+    aac004: "AAC004", aac005: "AAC005", aac008: "AAC008", aac011: "AAC011",
+    aae00p: "AAE00P", atb90r: "ATB90R", atc90f: "ATC90F", atc90p: "ATC90P",
+    atc90pa: "ATC90PA", atc90pb: "ATC90PB", atc90w: "ATC90W", bbb002: "BBB002",
+    // hq 协议 / tdhz 退休
+    atb90ac: "ATB90AC", atb90y: "ATB90Y", atb93t: "ATB93T",
+    atc101: "ATC101", atc104: "ATC104", atc105: "ATC105",
+  };
+  const QCMAPS = {};
+  for (const f in QUERY_CODEFMT) QCMAPS[f] = reactive({});
+  async function loadQueryCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏)
+    const cats = [...new Set(Object.values(QUERY_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in QUERY_CODEFMT)
+            if (QUERY_CODEFMT[f] === cat) QCMAPS[f][String(r.aaa102)] = r.aaa103;
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+    for (const f in QCMAPS) WB.codeFmt[f] = QCMAPS[f]; // 登记全局注册表(WB.fmtCol 消费·批3 同形; audit.js :109-112 同键 atb911/atb912 后写覆盖=两站 MAPS 同一 AA10 正本值等义零实害·如实注)
+  }
+
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
     // mod1=基本信息变更审核申请·htb=合同信息变更审核申请(106 字段 7 FieldSet 双轨)
@@ -484,6 +530,7 @@
   }
 
   function onMountedAll() { // 388 形变: naTj/nb.ym 支随拆页迁 matters
+    loadQueryCodes(); // 单468 batch4: 异步行先渲染原值·注册表填后 reactive 自动翻(批1-3 同法)
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     if (sub && st.grids[sub]) st.tab = sub; // ?tab=query&sub=hm 深链接
@@ -662,7 +709,13 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl' || t.key === 'hm'" type="selection" width="42"/>
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
+            <!-- 单468 batch4: fmtCol=WB.fmtCol 统一收割(WB.codeFmt 注册表翻译·未登记原值直显)。
+                 原三元「:formatter 绑 iwFmt」为死形删除(iwFmt 全文无定义无 setup return=
+                 恒 undefined·iw 非 TABS 键=split388 残留·批2 emplq 同族先例)。formatter
+                 前置 prop=scan401 扫描器 group(0) 形(493 恒行)。批1 注释课: 注勿入
+                 el-table-column 内(有 slot 即走自定义渲染=全列空白险)·置列外 el-table 内
+                 (列遍历按组件名过滤)。 -->
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -1336,7 +1389,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol: WB.fmtCol, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
     },
   };
 })();

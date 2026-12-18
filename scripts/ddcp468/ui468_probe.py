@@ -22,6 +22,14 @@
              同形忠实腿)+翻译发生正证两支: 首页样本含标签, 或首页全表外列(yy REQ 序头块
              1400 行全'2'·REQ 排序≠atc900·aaa001 3.0e9 起)→API 同端点粗(200/页)细
              (10/页)两段寻页+UI jumper 跳页 DOM 重读断标签(端到端·零硬编码页码)
+  PQ 表格列  query 统计查询站(hb 公积金基数上下限 TC0A+hm 员工信息查询 V_TC90_DZH2)
+             33 字段 QUERY_CODEFMT 批4 翻译: loadQueryCodes 33 域注册→hb aae114(审核
+             标记⊆{未审核,审核通过,审核不通过})+atc0a1(是否补缴列头·值⊆DSTATUS 名
+             {正常,等待…}+零 ATC0A1 本义标签{补缴,不补缴}=错配按锚正证腿 f9 裁①
+             tdhb:113)+hm bbb002(发放银行⊆/codes BBB002 运行时拉取标签∪raw 码形·
+             78% 命中=miss raw 同态裁③)+aac005(民族⊆56 标签∪raw 码形)+aaa901(撤
+             注册正证: 非空值∩AAA901 工资项目标签=∅=年月串 raw 保持·数据域复核
+             翻案 2026-12-19); 字段全选形=字段 popover 全选钮(默认列族不含目标列面)
   PL 仿旧    rcpq_layout_mode=legacy 下 wb-legacy-table cell() 注册表兜底: audit|tdae aab00e
              列(审核标志选'3'支开默认'4'门→atb911=11/13·aab00e='A' 三行真数据在域·零夹具
              写入)+special|tc06 atc061 列翻译(WB.layoutState.mode='legacy' 形核验)
@@ -405,7 +413,162 @@ def main():
                 note = f"寻页腿异常 {e!r}"[:90]
             ok(f"PR.6「{hname}」列含≥1 码表标签(翻译发生)", ok6, note)
 
-        # ══ PX 零噪声 ══
+        # ══ PQ 表格列: query 站 hb+hm 两面(单468 批4·QUERY_CODEFMT 33 字段) ══
+        # hb=公积金基数上下限(TC0A·REQ-1c36fc32… 纯读)+hm=员工信息查询(V_TC90_DZH2·
+        # REQ-tdhm_cont-Q 纯读)。字段全选形: 默认列族(前 12)不含目标列→字段 popover
+        # 全选钮(纯客户端·零服务端写)。数据域 2026-12-19 实拍: tc0a.aae114={0:834,1:8}
+        # ⊆AAE114 全在册·tc0a.atc0a1={1:832,0:10}∈DSTATUS 键域(错配按锚 f9 批4 裁①·
+        # 旧 tdhb_cont.jsp:113 codelist=lemis_codelist_dstatus 亲读)·v_tc90_dzh2.bbb002
+        # 78% 命中(miss=raw 同态裁③)/aac005 94.6%·aaa901=年月串恒 miss 撤注册(翻译=
+        # 虚翻 506 裁② 同律·本腿=撤注册 raw 保持正证)。
+        FLD33 = ["aae114", "atc0a1", "atb96z", "atb982", "atc937", "dstatus", "atb991",
+                 "atb992", "atb993", "atb99z", "aac009", "aac012", "atb911", "atb912",
+                 "atc90l", "aac004", "aac005", "aac008", "aac011", "aae00p", "atb90r",
+                 "atc90f", "atc90p", "atc90pa", "atc90pb", "atc90w", "bbb002",
+                 "atb90ac", "atb90y", "atb93t", "atc101", "atc104", "atc105"]
+        pg.goto(BASE + "/?tab=query", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1200)
+        try:  # 挂载竞态守窗(批2 PE.1/批3 PR.1 同形): 32 族 /codes 顺序拉取完才注册
+            pg.wait_for_function(
+                "() => " + json.dumps(FLD33) + ".every(k => WB.codeFmt[k] && Object.keys(WB.codeFmt[k]).length > 0)",
+                timeout=15000)
+            reg33 = True
+        except Exception:
+            reg33 = False
+        ok("PQ.1 loadQueryCodes 33 域 WB.codeFmt 全注册非空", reg33)
+
+        def open_all_cols(pg, panex):
+            """字段 popover→全选(纯客户端改列显·零服务端写)
+            b4-loc-r1 课: 全选钮必 :visible 作用域——各隐藏 pane 的 popover 残留 DOM,
+            裸 .first 打中 DOM 序首位隐藏钮(Timeout not visible 30s crash)"""
+            fbtn = panex.locator("button", has_text=re.compile("^字段"))
+            if not fbtn.count():
+                return False
+            fbtn.first.click()
+            pg.wait_for_timeout(700)
+            allb = pg.locator(".el-popover:visible button", has_text=re.compile("^全选$"))
+            if not allb.count():
+                return False
+            allb.first.click()
+            pg.wait_for_timeout(900)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(500)
+            return True
+
+        def col_vals(pg, panex, hname):
+            """表头双行形首行归一定位列→取该列全部 cell 文本(批2 表头课恒形)"""
+            ths = panex.locator(".el-table__header th .cell")
+            hdrs = [(ths.nth(i).inner_text() or "").strip().split("\n")[0].strip()
+                    for i in range(ths.count())]
+            if hdrs.count(hname) != 1:
+                return None, hdrs
+            idx = hdrs.index(hname)
+            col = panex.locator(f".el-table__body tr td:nth-child({idx + 1}) .cell")
+            vals = [(col.nth(i).inner_text() or "").strip() for i in range(col.count())]
+            return vals, hdrs
+
+        # ── hb 公积金基数上下限 ──
+        ok("PQ.2 hb 页签挂载+查询键在(REQ 纯读)", click_tab(pg, r"公积金基数上下限"))
+        pg.wait_for_timeout(600)
+        phb = pane(pg, "hb")
+        qhb = phb.locator("button", has_text=re.compile("^查询$"))
+        ok("PQ.2b hb 查询键在", qhb.count() >= 1, f"n={qhb.count()}")
+        if qhb.count():
+            qhb.first.click()
+            pg.wait_for_timeout(2500)
+        ok("PQ.3 hb 网格有行", phb.locator(".el-table__body tr").count() > 0,
+           f"rows={phb.locator('.el-table__body tr').count()}")
+        ok("PQ.3b hb 字段全选展开", open_all_cols(pg, phb))
+        # aae114=审核标记: 数据域 {0:834,1:8} 全在册→全标签零 raw
+        v114, hbh = col_vals(pg, phb, "审核标记")
+        if v114 is None:
+            ok("PQ.4「审核标记」列头唯一同位+有数据行", False, f"hdrs={hbh[:16]}")
+        else:
+            nz = [v for v in v114 if v]
+            ok("PQ.4「审核标记」列头唯一同位+有数据行", len(nz) > 0, f"vals={nz[:5]}")
+            ok("PQ.5「审核标记」值域⊆AAE114 标签+含≥1 标签(零 raw)",
+               all(v in {"未审核", "审核通过", "审核不通过"} for v in nz) and len(nz) > 0,
+               f"越界={[v for v in nz if v not in {'未审核', '审核通过', '审核不通过'}][:4]} vals={nz[:6]}")
+        # atc0a1=「是否补缴」列头(本义 zh·字段元数据不动=与旧同位)·值=DSTATUS 名
+        va1, _ = col_vals(pg, phb, "是否补缴")
+        if va1 is None:
+            ok("PQ.6「是否补缴」列头唯一同位+值⊆DSTATUS 名", False, f"hdrs={hbh[:16]}")
+        else:
+            nz1 = [v for v in va1 if v]
+            DS = {"等待", "删除", "正常", "作废"}
+            ok("PQ.6「是否补缴」列头唯一同位+值域⊆DSTATUS 标签∪表外",
+               all(v in DS for v in nz1) and len(nz1) > 0,
+               f"越界={[v for v in nz1 if v not in DS][:4]} vals={nz1[:6]}")
+            # 错配按锚正证腿(f9 批4 裁①必配): 显示 DSTATUS 名(正常/等待)≠ATC0A1 本义名(补缴/不补缴)
+            hit1 = [v for v in nz1 if v in {"正常", "等待"}]
+            bad1 = [v for v in nz1 if v in {"补缴", "不补缴"}]
+            ok("PQ.7 atc0a1 错配按锚正证(显示 正常/等待 ∪非补缴族)", len(hit1) >= 1 and not bad1,
+               f"DSTATUS 名命中={hit1[:3]} 补缴族污染={bad1[:3]}")
+        # ── hm 员工信息查询 ──
+        ok("PQ.8 hm 页签挂载+查询键在(REQ 纯读)", click_tab(pg, r"员工信息查询"))
+        pg.wait_for_timeout(600)
+        phm = pane(pg, "hm")
+        qhm = phm.locator("button", has_text=re.compile("^查询$"))
+        ok("PQ.8b hm 查询键在", qhm.count() >= 1, f"n={qhm.count()}")
+        if qhm.count():
+            qhm.first.click()
+            pg.wait_for_timeout(3500)
+        ok("PQ.9 hm 网格有行", phm.locator(".el-table__body tr").count() > 0,
+           f"rows={phm.locator('.el-table__body tr').count()}")
+        ok("PQ.9b hm 字段全选展开", open_all_cols(pg, phm))
+        # bbb002=发放银行: 714 标签运行时拉取(同端点 /wb/codes·701 行中 78% 命中)
+        bset = set()
+        try:
+            with urllib.request.urlopen(BASE + "/wb/codes?category=BBB002", timeout=20) as resp:
+                for r in json.loads(resp.read().decode("utf-8")):
+                    bset.add(str(r.get("aaa103") or ""))
+        except Exception:
+            pass
+        vb2, hmh = col_vals(pg, phm, "发放银行")
+        codeform = re.compile(r"^[A-Za-z0-9\-]+$")
+        if vb2 is None:
+            ok("PQ.10「发放银行」列头唯一同位+有数据行", False, f"hdrs={hmh[:16]}")
+        else:
+            nz2 = [v for v in vb2 if v]
+            ok("PQ.10「发放银行」列头唯一同位+有数据行", len(nz2) > 0, f"vals={nz2[:5]}")
+            lab2 = [v for v in nz2 if v in bset]
+            raw2 = [v for v in nz2 if v not in bset and not codeform.match(v)]
+            ok("PQ.11「发放银行」值域⊆BBB002 标签∪raw 码形(78% 命中 miss raw 同态)",
+               not raw2 and len(lab2) >= 1,
+               f"标签命中={lab2[:2]} 非码形越界={raw2[:3]} vals={nz2[:6]}")
+        # aac005=民族: 56 标签·94.6% 命中(miss=raw 码形)
+        vas = None
+        try:
+            with urllib.request.urlopen(BASE + "/wb/codes?category=AAC005", timeout=20) as resp:
+                sset = {str(r.get("aaa103") or "") for r in json.loads(resp.read().decode("utf-8"))}
+            vas, _ = col_vals(pg, phm, "民族")
+        except Exception:
+            sset = set()
+        if vas is None or not sset:
+            ok("PQ.12「民族」值域⊆AAC005 标签∪raw 码形", False, "列头/标签拉取失")
+        else:
+            nzs = [v for v in vas if v]
+            labs = [v for v in nzs if v in sset]
+            raws = [v for v in nzs if v not in sset and not codeform.match(v)]
+            ok("PQ.12「民族」值域⊆AAC005 标签∪raw 码形(94.6% 命中)",
+               not raws and len(labs) >= 1,
+               f"标签命中={labs[:2]} 非码形越界={raws[:3]} vals={nzs[:6]}")
+        # aaa901=撤注册正证腿(数据域复核翻案): 非空值∩AAA901 工资项目标签=∅=年月串 raw 保持
+        a901, _ = col_vals(pg, phm, "工伤参保年月（前台）")
+        try:
+            with urllib.request.urlopen(BASE + "/wb/codes?category=AAA901", timeout=20) as resp:
+                pset = {str(r.get("aaa103") or "") for r in json.loads(resp.read().decode("utf-8"))}
+        except Exception:
+            pset = set()
+        if a901 is None:
+            ok("PQ.13 aaa901 撤注册正证(非空值∩工资项目标签=∅)", False, "「工伤参保年月（前台）」列头失")
+        else:
+            nzp = [v for v in a901 if v]
+            cont = [v for v in nzp if v in pset]
+            ok("PQ.13 aaa901 撤注册正证(非空值∩AAA901 标签=∅·年月串 raw 保持)",
+               len(nzp) >= 1 and not cont,
+               f"非空={nzp[:3]} 项目名污染={cont[:3]}(AAA901 白名单撤下=不虚翻 506 裁② 同律)")
+
         ok("PX.1 零 pageerror", len(errors) == 0, str(errors[:3]))
         soft = [x for x in bad4xx if "favicon" not in x]
         ok("PX.2 零 4xx/5xx", len(soft) == 0, str(soft[:3]))

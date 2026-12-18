@@ -546,7 +546,23 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 前台)·report.js REPORT_CODEFMT 3 族消费。ABP001 有意不进(f9 批3 裁②: 旧
             // tdcax_cont.jsp:98 renderType="aac002" 挂 lemis_codelist_abp001=旧侧元数据
             // 错配·身份证列挂合同形态 4 码恒 miss→旧运行态=raw 直显·接线=虚翻)
-            "ATC9W1", "ATC9W2", "ATC9W8")
+            "ATC9W1", "ATC9W2", "ATC9W8",
+            // 单468 批4 query 5 类(渲染层码表翻译·统计查询九子面 43 行·申报件
+            // work/ddcp468/申报件_单468批4_query站范围.md·f9 五裁全准 2026-12-19+
+            // 落刀前数据域全量复核勘误): 人员身份 aac008(tdhm:295)+承担方式
+            // atb93t(tdhq:90)+承担方 atb99z(tdhdd:127)+退休审批 atc105(tdhz:110)+
+            // 通用状态 dstatus(tdhcc:95/tdhdd:144 同名+hb atc0a1 错配按锚接线
+            // tdhb:113@dstatus——tc0a.atc0a1={1:832,0:10} 命中 DSTATUS 键域 f9 批4
+            // 裁①=按锚复刻与旧一致)——PG+Oracle 备份库 aa10 双侧逐类实拍全同
+            // (5/5/2/2/4 行 2026-12-19)·query.js QUERY_CODEFMT 33 字段消费(其余
+            // 28 类已在册直用)。AAA009/AAA901 申报 7 类撤下(数据域复核翻案:
+            // v_tc90_dzh2.aaa901=年月串 hit=0 对 12 码/v_tc90_dzh2.aaa009=8 位编号
+            // 串 hit=0/53008 对 2 码=ledger 同名锚但列数据恒 miss 接线=虚翻·506
+            // 裁② ABP001 同律→转候裁=白名单只进消费类目)。AAC002/AAE002/ATB931/
+            // ATC931 双侧零行+错配恒 miss+aaa009/aaa901/aae119 翻案 3 行+atc93w
+            // 条件行 296 族=有意不进(f9 批4 裁②+数据域复核勘误·候裁不改码 12 行
+            // 如实注)
+            "AAC008", "ATB93T", "ATB99Z", "ATC105", "DSTATUS")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
