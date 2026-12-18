@@ -58,8 +58,11 @@
       // 腿 REQ-tdcaf_cont-tc9w1Store-Commit(LemisBusinessMgrPoJo.update·xml 实锚·registry
       // 在册 method=update)。名单表行选(单选·与旧 grid_1 selectType single 同义)=本键承载
       // (487 撤下的形同源·归属改保存键·487 签收态不破=撤销过月无行选维持)。
+      // 单492 四键波: jy=导出减员(jsid_jy→jsp:113→doJy :293-316 模板承载·doJy 与 af 叶旧
+      // doExport(specialExport2 mgexp 键)同名 doExport 异质分立)/jybg=减员表格(jsid_jybg→
+      // jsp:115→doPrint :351-375 报表窗 788f40a5 M22 转译·无 PRC 前置)。
       q: "REQ-tdcaf_cont-tc9w1Store-Q", store: "tc9w1Store_grid", mgexp: true, gridexp: true,
-      save: true },
+      save: true, jy: true, jybg: true },
     { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "3", param: "aaa020",
       gen: "PRC_公积金人员增减", emp: null, clr: true },
     { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1", param: "aaa110",
@@ -74,8 +77,12 @@
       // store 元数据表操作(xml 实锚)→TC90.atc90pa(varchar3 医保状态)清空链·两码 registry
       // 在册)。三键双证=活(静态 page_init 无隐藏+8091 完整树运行态 runtime_w3_488 实测:
       // save visible=true·knbj visible=true·in selfDisplay=inline 仅 tab2 容器折叠非自隐)。
+      // 单492 四键波: xcbexp=导出新参保(jsid_export→jsp:124→doExport :316-336 22 列模板
+      // 承载)/gzbprint=生成工资表打印版(jsid_print→jsp:130→doPrint :505-529·与 jsid_create1
+      // (:89·gzb 键)同名双键分立 icon print/user·print 支=PRC 成功不弹不刷→报表窗 02c4dbaa
+      // M22 转译=489 裁② 挂账解除件)。
       q: "REQ-tdcax_cont-tc9w2Store-Q", store: "tc9w2Store_grid", gridexp: true, gzb: true,
-      knbj: true, doin: true },
+      knbj: true, doin: true, xcbexp: true, gzbprint: true },
     // 单409w4 批1①: ay=旧 tdcad 员工市医保报增申请叶承载(md 22 ⑤#5【缺键·本账新立】候选 A
     // 「KINDS 加市医保报增页签」)——gen=PRC_市医保人员增减 flag='1'(旧 doCreate tdcad_cont.js
     // :373-418 第三参 "1" verbatim·成功 count 弹窗「报增名册生成成功,共生成N条…」→新=gen 族
@@ -280,6 +287,68 @@
       loadGrid(k, st.grids[k].page);
     } catch (e) { ElMessage.error(e.message); }
   }
+  // ── 单492 四键波(键①② af 两键+键③④ ax 两键·旧源回源亲读=考据件 20261218) ──
+  // 键① af 导出减员(旧 jsid_jy→tdcaf_cont.jsp:113→tdcaf_cont.js:16→doJy :293-316):
+  // 行数门「无可导出数据!」(:296 半角)→户头门「请先选择险金户头名称!」(:300 半角·
+  // jsid_aaa030_bz=险金户头 select 值一参双用: hql aaa030 过滤+bz 分支=="1"→chjy/else
+  // rzjy 模板)→specialExport1→IOUtilTxt 填充→新=GET /wb/af-jy-export(参数化+aa10 内联
+  // F_GET_AAA103·055 裁定)→blob 市医保减员登记表.xls(:311·成功静默=旧无 toast)。
+  async function afJyExp(k) {
+    const g = st.grids[k];
+    if (!g.total) return ElMessage.warning("无可导出数据!");
+    if (!st.aaa030) return ElMessage.warning("请先选择险金户头名称!");
+    try {
+      const q = new URLSearchParams({ aae002: st.aae002, aaa030: String(st.aaa030),
+        aaa100: st.aaa020, aae011: api.store.oper.aae011 || "" });
+      const resp = await fetch("/wb/af-jy-export?" + q);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      api.downloadBlob(await resp.blob(), "市医保减员登记表.xls");
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  // 键② af 减员表格(旧 jsid_jybg→tdcaf_cont.jsp:115→tdcaf_cont.js:17→doPrint :351-375):
+  // 门=form_1.validate(户头+年月 6 位)→「请校验必录项!」(半角)→window.open 报表窗直开
+  // (reportId=788f40a5·para=aaa030+aae002+aaa100+abp016=1+atc9w1=3 字面量·无 PRC 前置;
+  // aaa100 旧 jsid_aaa100 区划→新 st.aaa020 同源 12 位等义·gzb 486 同族)→新=M22 转译同参。
+  function afJybg() {
+    if (!st.aaa030 || !/^\d{6}$/.test(st.aae002)) { ElMessage.warning("请校验必录项!"); return; }
+    const q = new URLSearchParams({ aaa030: String(st.aaa030), aae002: st.aae002,
+      aaa100: st.aaa020, abp016: "1", atc9w1: "3" });
+    window.open("/wb/report-pilot/static?reportId=788f40a5-a063-4085-9802-5dd1e8eba01f&" + q);
+  }
+  // 键③ ax 导出新参保(旧 jsid_export→tdcax_cont.jsp:124→tdcax_cont.js:22→doExport
+  // :316-336): 两门同键① 形(:317/:321 半角同文 verbatim)→22 列 hql 原值直出(裁定⑧)
+  // order by aac002→tdcax_export.xls(行 0-1 标题+规则保留·col21 zynum 无头尾列=裁定⑦)→
+  // 新=GET /wb/ax-xcb-export→blob 省医保新参保报盘.xls(:334·成功静默)。
+  async function axXcbExp(k) {
+    const g = st.grids[k];
+    if (!g.total) return ElMessage.warning("无可导出数据!");
+    if (!st.aaa030) return ElMessage.warning("请先选择险金户头名称!");
+    try {
+      const q = new URLSearchParams({ aae002: st.aae002, aaa030: String(st.aaa030),
+        aaa100: st.aaa020, aae011: api.store.oper.aae011 || "" });
+      const resp = await fetch("/wb/ax-xcb-export?" + q);
+      if (!resp.ok) throw new Error("HTTP " + resp.status);
+      api.downloadBlob(await resp.blob(), "省医保新参保报盘.xls");
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  // 键④ ax 生成工资表打印版(旧 jsid_print→tdcax_cont.jsp:130→tdcax_cont.js:51→doPrint
+  // :505-529·与 jsid_create1(:89·486 gzb 键)同名双键分立 icon print/user): 门同 486 形
+  // 「请校验必录项!」→PRC_省医保工资表 四参(aaa030+aae002+aae011+aaa100→AAA110=486 载荷形
+  // aaa110=st.aaa020 等义申报沿用)→appCode==-1 alert errMsg(=catch ElMessage.error 等义)→
+  // ⭐成功支无 toast 无刷新(裁定⑨ verbatim·与 486 gzb 键=「生成成功」+doQuery 行为异分立
+  // 如实)→window.open 报表窗(reportId=02c4dbaa·para aaa020=aaa100&y=aae002.substring(0,4)
+  // &m=substring(4,6) :518-521 verbatim)。
+  async function gzbPrint() {
+    if (!st.aaa030 || !/^\d{6}$/.test(st.aae002)) { ElMessage.warning("请校验必录项!"); return; }
+    try {
+      await api.proc(ZR + "PRC_省医保工资表",
+        { aaa030: String(st.aaa030), aae002: st.aae002, aae011: api.store.oper.aae011,
+          aaa110: st.aaa020 });
+    } catch (e) { ElMessage.error(e.message); return; } // 旧 appCode==-1 alert errMsg return
+    const q = new URLSearchParams({ aae002: st.aae002, aaa030: String(st.aaa030),
+      aaa020: st.aaa020, y: st.aae002.substring(0, 4), m: st.aae002.substring(4, 6) });
+    window.open("/wb/report-pilot/static?reportId=02c4dbaa-d772-4c0d-9c31-2f829fdf6902&" + q);
+  }
   // 批C 乙三波 af 保存(旧 btn_save→tdcaf_cont.jsp:114→tdcaf_cont.js:15→doSave :278-289):
   // 门=名单行未选→「无可操作数据！」(:288 全角叹号 verbatim·旧 grid_1 selectType single
   // 单选=本承载同义)→选中行写 aae036=当前时间(旧 lemis.util.getCurrentDBTime()→新客户端
@@ -411,9 +480,25 @@
               :note="'东软 jsid_create1→tdcax_cont.jsp:89→tdcax_cont.js:402-428 doCreate1: 门「请校验必录项!」(半角叹号·form_1.validate 户头+年月)+PROC PKG_保险人员增减.PRC_省医保工资表(aaa030+aae002+aae011+aaa100=参保地代码·旧 jsid_aaa100 区划树→新=参保属地下拉同源 12 位)+「生成成功」→doQuery; 新承载=TdcahGzbProc(49fb702 W2 移植·TC9W_BP07 重建)·旧体无 COMMIT=新 @Transactional 等义申报(正本件 prc_gzt_diff.md)'">
               <el-button type="primary" @click="gzbGzt(K.key)">生成工资表</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.jy" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="导出减员"
+              :note="'东软 jsid_jy→tdcaf_cont.jsp:113→tdcaf_cont.js:16→doJy :293-316: 行数门「无可导出数据!」(:296 半角)+户头门「请先选择险金户头名称!」(:300 半角·jsid_aaa030_bz=险金户头 select 值一参双用: hql aaa030 过滤+bz 分支==&quot;1&quot;→tdcad_chjy_export else tdcad_rzjy_export 两模板·单位编号/名称异)→specialExport1→IOUtilTxt 填充(createRow(i+8) 行 8+N 起写·行 8+N..23 尾部样本 □/√ 残留如实复刻·标题块陈旧字面量随模板); 新承载=GET /wb/af-jy-export(hql JS 拼→参数化注入面+aa10 内联 F_GET_AAA103 055 裁定)+blob 市医保减员登记表.xls(:311)'">
+              <el-button @click="afJyExp(K.key)">导出减员</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.xcbexp" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="导出新参保"
+              :note="'东软 jsid_export→tdcax_cont.jsp:124→tdcax_cont.js:22→doExport :316-336: 两门同 af 形(「无可导出数据!」:317/「请先选择险金户头名称!」:321 半角同文)→22 列 hql(abp001..abp00k+aab004+zynum 原值直出无翻译=裁定⑧)order by aac002→tdcax_export.xls(createRow(i+2) 行 0-1 标题+填写规则保留·col21 zynum 无头尾列=裁定⑦ quirk)·filename=省医保新参保报盘(:334); 新承载=GET /wb/ax-xcb-export(参数化)+blob 同名.xls'">
+              <el-button @click="axXcbExp(K.key)">导出新参保</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.gzbprint" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="生成工资表"
+              :note="'东软 jsid_print→tdcax_cont.jsp:130→tdcax_cont.js:51→doPrint :505-529——⚠与本叶上方 jsid_create1(:89·486 gzb 键·icon user)同名双键「生成工资表」分立(本键 icon print): 门「请校验必录项!」(半角)→PRC_省医保工资表 四参(aaa030_bz+aae002+aae011+aaa100→AAA110 槽=486 载荷形 aaa110=st.aaa020 等义申报沿用)→appCode==-1 alert errMsg→成功支无 toast 无刷新(裁定⑨·与 create1=「生成成功」+doQuery 行为异分立如实)→window.open 报表窗(reportId=02c4dbaa·para &amp;aaa020=aaa100&amp;y=aae002.substr(0,4)&amp;m=substr(4,6) :518-521); 新承载=同 proc+M22 转译报表窗(单页全量=分页 chrome 不复刻申报)=489 裁② 挂账解除件'">
+              <el-button @click="gzbPrint()">生成工资表</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip v-if="K.save" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="保存"
               :note="'东软 btn_save→tdcaf_cont.jsp:114→tdcaf_cont.js:15→doSave :278-289: 门 getSelectedRowIndexs()&gt;0 else「无可操作数据！」(全角·:288)→setItemValue(&quot;aae036&quot;,getCurrentDBTime())→setInteraction(REQ-tdcaf_cont-tc9w1Store-Commit)→save→「保存成功！」(全角·:284)→doQuery; 旧 grid_1 单选(jsp:91 selectType single)=行选承载·非多选批量; 新=名单表 current-change 单选+客户端时间戳 aae036(旧 getCurrentDBTime 同页取时等义申报)+POST interaction 整行 __state=modified→成功一次刷新'">
               <el-button type="success" @click="saveAf(K.key)">保存</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.jybg" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="减员表格"
+              :note="'东软 jsid_jybg→tdcaf_cont.jsp:115→tdcaf_cont.js:17→doPrint :351-375: 门「请校验必录项!」(半角·form_1.validate)→window.open 报表窗直开(reportId=788f40a5·para &amp;aaa030&amp;aae002&amp;aaa100(旧 jsid_aaa100 区划→新 st.aaa020 同源 12 位等义·gzb 486 同族)+abp016=1+atc9w1=3 字面量·无 PRC 前置); 新承载=/wb/report-pilot/static M22 转译(492 定谳: 副标题/「单位：元」/「或养老金」定义在册产物不渲染=引擎同构·单页全量=Linage 分页 chrome 不复刻·seqNum() 小写 verbatim=ExprEval 492 起大小写不敏感)'">
+              <el-button @click="afJybg()">减员表格</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.knbj" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="跨年补缴名单"
               :note="'东软 jsid_knbj→tdcax_cont.jsp:131→tdcax_cont.js:20→doKnbj :484-504: 门「请校验必录项!」(半角叹号·form_1.validate)+DialogUtil 弹窗 tdcax_dialog_knbj.jsp(1200x550·dialogData aaa030/aaa100/aae002 三参)+弹窗内查询/重置/关闭三键; 弹窗查询=GET REQ-51f80b9111db48e1b4a5a59e749be517(LemisBusinessMgrPoJo.query·xml:16 实锚)条件 aaa000=&quot;2&quot;+三参+姓名/身份证可选·order atc900 desc; 主窗 onComplete→queryTc93()=跨页死引用(定义在 tddd_dialog_compute.js·ReferenceError 不可见)=新侧关闭零动作等义申报; 新承载=EP el-dialog(append-to-body)同形内嵌'">
@@ -563,7 +648,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, api, zh: WB.zh };
+      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, afJyExp, afJybg, axXcbExp, gzbPrint, api, zh: WB.zh };
     },
   };
 })();

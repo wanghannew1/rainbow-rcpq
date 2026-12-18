@@ -63,6 +63,15 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
          *  tddx_cont.js:28 doPrint1 connect 活态·:165-182 para=&atd040(window.open);
          *  tddx_dialog_query.js:19 同 ID 活态; 8091 运行时 200 实证(同上 O04)。 */
         const val TDDX_PRINT2_REPORT_ID = "0d265e32-7293-481c-83eb-a469fe9596cc"
+        /** 788f40a5(yb_xzry·市医保减员表格 492 键②)定义主键 — tdcaf_cont.js:17 doPrint 活态
+         *  :351-375(para=&aaa030&aae002&aaa100&abp016=1&atc9w1=3 字面量·window.open 直开·
+         *  无 PRC 前置); 8091 运行态 29 页实拍(work/ddcp492/ora_788f40a5_202110_*.html)。 */
+        const val YB_XZRY_REPORT_ID = "788f40a5-a063-4085-9802-5dd1e8eba01f"
+        /** 02c4dbaa(gzb_syb·省医保工资表打印版 492 键④)定义主键 — tdcax_cont.js:51 doPrint
+         *  活态 :505-529(PRC_省医保工资表 四参·appCode==-1 alert·成功支无 alert 无刷新→
+         *  window.open 五参 &aaa020={aaa100}&y={aae002.substring(0,4)}&m={substr(4,6)});
+         *  与 jsid_create1(:89)=同名双键分立; 10 页实拍(work/ddcp492/ora_02c4dbaa_*.html)。 */
+        const val GZB_SYB_REPORT_ID = "02c4dbaa-d772-4c0d-9c31-2f829fdf6902"
         const val UPSTREAM_ENV = "REPORT_PILOT_UPSTREAM"
         const val USER_ENV = "REPORT_PILOT_USER"
         const val PASS_ENV = "REPORT_PILOT_PASS"
@@ -196,6 +205,14 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                           @RequestParam(required = false) aae036_b: String?,
                           @RequestParam(required = false) aae036_e: String?,
                           @RequestParam(required = false) atd040: Long?,
+                          // 492 四键波两支新参(788f40a5 五参/02c4dbaa 五参·必需自校在 when 支)
+                          @RequestParam(required = false) aaa030: Long?,
+                          @RequestParam(required = false) aaa100: String?,
+                          @RequestParam(required = false) abp016: String?,
+                          @RequestParam(required = false) atc9w1: String?,
+                          @RequestParam(required = false) aaa020: String?,
+                          @RequestParam(required = false) y: String?,
+                          @RequestParam(required = false) m: String?,
                           response: HttpServletResponse) {
         // 289 池① 第二支: reportId 分发(旧 Report-ResultAction.do 单通道按 reportId 分发同形;
         // 缺省=bdeb761c=287 接线面兼容·salary.js feelistChannel 原样传参零改动);
@@ -219,6 +236,20 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                 response)
             TDDX_PRINT2_REPORT_ID -> return renderTddxPrint2(
                 atd040 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atd040 required for 0d265e32"),
+                response)
+            YB_XZRY_REPORT_ID -> return renderYbXzry(
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for 788f40a5"),
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for 788f40a5"),
+                aaa100 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa100 required for 788f40a5"),
+                abp016 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "abp016 required for 788f40a5"),
+                atc9w1 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atc9w1 required for 788f40a5"),
+                response)
+            GZB_SYB_REPORT_ID -> return renderGzbSyb(
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for 02c4dbaa"),
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for 02c4dbaa"),
+                aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for 02c4dbaa"),
+                y ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "y required for 02c4dbaa"),
+                m ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "m required for 02c4dbaa"),
                 response)
             else -> throw ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown reportId: $reportId")
         }
@@ -322,6 +353,94 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         val ms = System.currentTimeMillis() - t0
         audit.log(null, "report:pilot-static", "reportId=0d265e32 atd040=$atd040",
             mapOf("rows" to rows.size, "ms" to ms))
+        response.contentType = "text/html;charset=UTF-8"
+        response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
+    }
+
+    /** 788f40a5 支(yb_xzry·492 键② af 减员表格·M22 转译接线)。调用面锚: tdcaf_cont.js:17
+     *  doPrint 活态 :351-375(validate 门「请校验必录项!」半角=前端承载·para=&aaa030&aae002
+     *  &aaa100&abp016=1&atc9w1=3 字面量·window.open 直开·无 PRC 前置)。定义 verbatim
+     *  (work/ddcp492/rdx_datasets_extract.txt):
+     *  ds1=TC9W1 CASE 三臂(atc9w1='3'→AAA005 / atc9w1+abp016→变更类型 / STR1 STR2 √□)+
+     *      SUBSTR(ABP005,3,4)+WHERE 五参 ORDER BY BAZ001——PG 列小写 verbatim 翻写;
+     *  ds4=aa03 填报日期(sysdate→now() 同形·裁定⑤)。
+     *  运行时定谳五件(work/ddcp492/考据件 §三·Layout KDoc 详申报): ①副标题/「单位：元」/
+     *  「或养老金」定义在册产物不渲染(跨格覆盖/隐列=引擎同构) ②Linage=10 分页(285 行 29 页)
+     *  =chrome 不复刻→单页全量=旧末页结构自然推广(扩展带后无 RegionType 行仅末页渲染的
+     *  p29post 实拍→单页自然含 row8-11 全带·零特判) ③seqNum() 小写 verbatim(ExprEval
+     *  492 起大小写不敏感) ④引擎缺省列宽 60pt 实拍(col5/col11 显式照录) ⑤CASE 恒'停保' vs
+     *  键① aa10 '减员' 异源双轨不归一(裁定收编)。 */
+    private fun renderYbXzry(aaa030: Long, aae002: String, aaa100: String,
+                             abp016: String, atc9w1: String, response: HttpServletResponse) {
+        val t0 = System.currentTimeMillis()
+        val ds1 = jdbcTemplate.queryForList(
+            """SELECT baz001 AS "BAZ001",
+               (CASE WHEN atc9w1='3' THEN aaa005 ELSE NULL END) AS "AAA005",
+               aac003 AS "AAC003", substr(abp005,3,4) AS "ABP005", aac002 AS "AAC002",
+               (CASE WHEN atc9w1='1' AND abp016='0' THEN '新参保'
+                     WHEN atc9w1='1' AND abp016='6' THEN '续保'
+                     WHEN atc9w1='3' THEN '停保' ELSE NULL END) AS "ABP016",
+               aaa302_1 AS "AAA302_1",
+               (CASE WHEN abp016 IN ('0','6') THEN '√' ELSE '□' END) AS "STR1",
+               (CASE WHEN atc9w1='3' THEN '√' ELSE '□' END) AS "STR2"
+               FROM tc9w1 WHERE atc9w1=? AND abp016=? AND aae002=?::numeric
+                 AND aaa030=?::numeric AND aaa100=? ORDER BY baz001""",
+            atc9w1, abp016, aae002.toBigDecimal(), aaa030, aaa100).map { normRow(it) }
+        val ds4 = normRow(jdbcTemplate.queryForList(
+            """SELECT aaa031 AS "AAA031",
+               '填报日期：'||to_char(now(),'yyyy')||'年'||to_char(now(),'mm')||'月'||
+               to_char(now(),'dd')||'日' AS "TBRQ"
+               FROM aa03 WHERE aaa030=?::numeric""", aaa030).firstOrNull())
+        val vis = ReportPilotYbXzryLayout.COLS.associate { c -> c.idx to (c.gate == null) }
+        val single = mapOf("ds1" to ds1.firstOrNull(), "ds4" to ds4)
+        val html = renderGrid(YB_XZRY_DEF, vis, single, mapOf(7 to ds1))
+        val ms = System.currentTimeMillis() - t0
+        audit.log(null, "report:pilot-static",
+            "reportId=788f40a5 aaa030=$aaa030 aae002=$aae002 aaa100=$aaa100 abp016=$abp016 atc9w1=$atc9w1",
+            mapOf("rows" to ds1.size, "ms" to ms))
+        response.contentType = "text/html;charset=UTF-8"
+        response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
+    }
+
+    /** 02c4dbaa 支(gzb_syb·492 键④ ax 生成工资表打印版·M22 转译接线)。调用面锚:
+     *  tdcax_cont.js:51 doPrint 活态 :505-529(PRC_省医保工资表 四参·appCode==-1 alert
+     *  errMsg return=前端 catch 承载·成功支无 alert 无刷新→window.open reportId=02c4dbaa
+     *  &aae002&aaa030&aaa020={aaa100}&y=&m==report.js gzbPrint 同形)。定义 verbatim
+     *  (work/ddcp492/rdx_datasets_extract.txt):
+     *  ds1=TC9W_BP07 TO_CHAR(rownum) RM 十二列 where 三参——旧 rownum 物理任意序→新
+     *      to_char(row_number() OVER (ORDER BY id)) 显式 id 序(裁定⑩·277 先例声明分歧族);
+     *  ds2=TO_CHAR(sum(ABP002..008)) 七列——旧 TO_CHAR(sum()) 裸 number 剥尾零→PG sum()+
+     *      normVal 剥尾零同形(285 ds9 先例); bp07 abp002-008 varchar 列型(psql 实拍)→
+     *      sum(nullif(abp00x,'')::numeric)(''→NULL 同 Oracle 空串语义·202110 域 bp_empty=0
+     *      实测), alias 照定义字段名 AS "TO_CHAR(SUM(ABP00x))" 供 band6 表达式 verbatim 引用;
+     *  $y/$m 参数引用(标题计算值)=single["params"] 伪行承载(ExprEval $name 分支 492 新形制);
+     *  无显式 Linage→引擎缺省分页(179 行 10 页实拍)=chrome 不复刻单页全量(788 同申报);
+     *  合计行无行标 quirk 保留(裁⑪)·医疗 0.02/房积金 0.07 字面量 verbatim。 */
+    private fun renderGzbSyb(aae002: String, aaa030: Long, aaa020: String,
+                             y: String, m: String, response: HttpServletResponse) {
+        val t0 = System.currentTimeMillis()
+        val ds1 = jdbcTemplate.queryForList(
+            """SELECT to_char(row_number() OVER (ORDER BY id)) AS "RM", id AS "ID",
+               abpzzz AS "ABPZZZ", aac003 AS "AAC003", abp001 AS "ABP001", abp002 AS "ABP002",
+               abp003 AS "ABP003", abp004 AS "ABP004", abp005 AS "ABP005", abp006 AS "ABP006",
+               abp007 AS "ABP007", abp008 AS "ABP008"
+               FROM tc9w_bp07 WHERE aae002=?::numeric AND aaa030=?::numeric AND aaa020=?
+               ORDER BY id""",
+            aae002.toBigDecimal(), aaa030, aaa020).map { normRow(it) }
+        val sumCols = (2..8).map { "abp00$it" }
+            .joinToString(", ") { "sum(nullif($it,'')::numeric) AS \"TO_CHAR(SUM(${it.uppercase()}))\"" }
+        val ds2 = normRow(jdbcTemplate.queryForList(
+            """SELECT $sumCols FROM tc9w_bp07
+               WHERE aae002=?::numeric AND aaa030=?::numeric AND aaa020=?""",
+            aae002.toBigDecimal(), aaa030, aaa020).firstOrNull())
+        val vis = ReportPilotGzbSybLayout.COLS.associate { c -> c.idx to (c.gate == null) }
+        val single = mapOf("ds1" to ds1.firstOrNull(), "ds2" to ds2,
+            "params" to mapOf<String, String?>("y" to y, "m" to m))
+        val html = renderGrid(GZB_SYB_DEF, vis, single, mapOf(5 to ds1))
+        val ms = System.currentTimeMillis() - t0
+        audit.log(null, "report:pilot-static",
+            "reportId=02c4dbaa aae002=$aae002 aaa030=$aaa030 aaa020=$aaa020 y=$y m=$m",
+            mapOf("rows" to ds1.size, "ms" to ms))
         response.contentType = "text/html;charset=UTF-8"
         response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
     }
@@ -459,11 +578,21 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                 expect(','); skip(); expect('\''); val col = readUntil('\''); expect('\''); skip()
                 expect(')')
                 val row = if (isGet) rowCtx else null   // get: 优先当前行; select: 数据集源
-                (row?.get(col) ?: single[ds]?.get(col)) ?: ""
+                // ⭐492 null 泄漏修正(fixture T6.2 实锤): 键在值 null ≠ 键缺——get 行内
+                // null 单元格须空串臂, 不得落 single 首行(旧 elvis 形把键存在值 null 同键缺
+                // 混同, 泄漏 ds1[0] 值·Z2 abp005=NULL 渲染出 Z1 '2.50' 课); containsKey
+                // 分流后四支 CMP 零漂移(生产域 band 取数列零 null·788/02c4 全行多重集复验,
+                // 修正前手烟 CMP 已绿=无 null 展开行)。
+                when {
+                    row != null && row.containsKey(col) -> row[col] ?: ""
+                    else -> single[ds]?.get(col) ?: ""
+                }
             }
             // 289 新形制两枚(efe54027 定义在册·bdeb761c 零引用=零漂移):
-            s.startsWith("SeqNum()", i) -> { i += "SeqNum()".length; seq.toString() }
-                // 扩展带内行序号 1..N(引擎 Extend 实例序·旧 ds2 无 ORDER BY=物理任意序族声明)
+            s.regionMatches(i, "SeqNum()", 0, "SeqNum()".length, ignoreCase = true) -> {
+                i += "SeqNum()".length; seq.toString() }
+                // 扩展带内行序号 1..N(引擎 Extend 实例序·旧 ds2 无 ORDER BY=物理任意序族声明);
+                // 492 起 ignoreCase(788f40a5 定义在册小写 seqNum() verbatim)
             s.startsWith("ToString(", i) -> {
                 i += "ToString(".length; skip()
                 check(s.startsWith("now()", i)) { "ToString 支持形制=now()@$i: ${s.take(40)}" }
@@ -471,6 +600,17 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                 expect('\''); val fmt = readUntil('\''); expect('\''); skip(); expect(')')
                 DateTimeFormatter.ofPattern(fmt).format(LocalDate.now())
             }   // 渲染时点服务端日期(与 bdeb ds2 SJ=to_char(current_date) 同族·同日拍取等值)
+            // 492 新形制第三枚(02c4dbaa 标题 $y/$m 参数引用 verbatim·bdeb 族零引用=零漂移):
+            // $name → single["params"] 伪行(renderGzbSyb 以 URL y/m 参注入); 无 params 键
+            // 或名缺 → ""(引擎缺参空串同形)
+            s[i] == '$' -> {
+                i++
+                val name = StringBuilder()
+                while (i < s.length && (s[i].isLetterOrDigit() || s[i] == '_')) {
+                    name.append(s[i]); i++
+                }
+                single["params"]?.get(name.toString()) ?: ""
+            }
             s[i] == '\'' -> { i++; val v = readUntil('\''); i++; v }   // 消费闭引号
             else -> throw IllegalArgumentException("未知表达式形制@$i: ${s.take(60)}")
         }
@@ -554,6 +694,16 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         "Report Pilot 291 (M22 静态复刻·0d265e32 终止劳动合同协议书)",
         ReportPilotXieyiLayout.COLS, ReportPilotXieyiLayout.BANDS,
         ReportPilotXieyiLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    private val YB_XZRY_DEF = GridDef(
+        "Report Pilot 492 (M22 静态复刻·788f40a5 市医保减员表格)",
+        ReportPilotYbXzryLayout.COLS, ReportPilotYbXzryLayout.BANDS,
+        ReportPilotYbXzryLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    private val GZB_SYB_DEF = GridDef(
+        "Report Pilot 492 (M22 静态复刻·02c4dbaa 省医保工资表打印版)",
+        ReportPilotGzbSybLayout.COLS, ReportPilotGzbSybLayout.BANDS,
+        ReportPilotGzbSybLayout.ROW_HEIGHTS, emptyMap(), null, true)
 
     // ---- 网格渲染: 可见列 + 定义跨距(隐藏列收缩) + rowspan 占位 ----
     // 289 参数化面: 列数/带数/行门/扩展带改由 GridDef 驱动; bdeb761c 全参数原值传入

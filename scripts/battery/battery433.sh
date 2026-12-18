@@ -7,6 +7,8 @@
 #   +单笔生成工资/danbi_scgz——RUN441 spec=位置传 run-tag·.70 侧 env REG_BASE+REG_SSH 双切
 #   (⭐REG_SSH 只切 PG 侧 ssh·HTTP BASE 须 REG_BASE 另切——441int 废跑课: 只设 REG_SSH 时
 #   POST 打 local 应用而 sql 查 .70 库=查无欠费假挂 17/20)。本地 26 套·.70 25 套(批A2 ui455a2 入册 2026-12-17·套数勘正: 前注 24/23 系承前失真 ui411w3q 未计)。
+# 单492 尾入册(2026-12-18): m22_492=probe_492_4keys.py(RUN441 spec env 双切·M22 四键 API 实弹
+#   46 断言)——本地 29 套·.70 28 套。
 # ui413_azaa 入池=本波 REVIVED 修订版(D2 16·随复活十一叶递减·432 形制)
 # testbed 互斥锁(2026-12-16 裁定①②): 跑前查 rewrite-bridge/testbed.lock——存在且未过期
 # (持有者 PID 存活或 age<7200s)拒跑报持有者; TESTBED_HOLDER 重入(部署重启整段一把锁·外层
@@ -75,6 +77,7 @@ declare -a SUITES=(
   "scripts/ddcp441/probe_danbi_scgz.py|danbi_scgz|RUN441"
   "scripts/ddcp441/probe_prc_shengcheng_gongzi.py|scgz_prc469|RUN441"
   "scripts/ddcp459/probe_bt_prc_leg.py|bt_prc_leg|BASE RUN PG"
+  "scripts/ddcp492/probe_492_4keys.py|m22_492|RUN441"
 )
 else
 declare -a SUITES=(
@@ -106,6 +109,7 @@ declare -a SUITES=(
   "scripts/ddcp441/probe_danbi_scgz.py|danbi_scgz|RUN441"
   "scripts/ddcp441/probe_prc_shengcheng_gongzi.py|scgz_prc469|RUN441"
   "scripts/ddcp459/probe_bt_prc_leg.py|bt_prc_leg|BASE RUN PG"
+  "scripts/ddcp492/probe_492_4keys.py|m22_492|RUN441"
 )
 fi
 for row in "${SUITES[@]}"; do
