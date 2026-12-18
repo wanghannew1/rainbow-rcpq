@@ -26,7 +26,7 @@ T7 死支定谳（r2 实拍翻向+dump :996/:1067-1080 亲读·铁律10）: 旧�
   :308+log :35「选中1条…共生成2…1条银行卡号有问题」·组值 CC000/IC000 形）——本单=九腿
   全分支面补测·运行态先例已实证。
 夹具: copy_row 键域 102 段(>1e7 seq_offset 域外·同步引擎按 PK 永不触碰) — tb96/tc93/tc90/
-  tc8m 四表·atc937 探针串 'P469A4' 形(varchar)·经办人=既有 jiaq 不自插(S0 核在位)。
+  tc8m 四表·atc937 探针串 'PA4' 形(varchar(3) 列宽·首版 'P469A4' 溢出课勘正)·经办人=既有 jiaq 不自插(S0 核在位)。
 S9: tc8m(atc8m0 预置键+atb930 探针域)/tc93/tc90/tb96 四域物理删净零+audit 留痕不删
   +seq 净 delta 对账申报（PG 序列非事务性·T8 回滚耗值留置如实注）。
 用法: python3 -I scripts/ddcp441/probe_prc_shengcheng_gongzi.py <run-tag>  (REG_SSH=1 切 .70)"""
@@ -193,7 +193,7 @@ try:
     ww = w.split("/")
     d4b, dm4 = sq("seq_sys_baz002") - sq4b, sq("seq_tc8m_atc8m0") - sqm4b
     rec("T4 NDF 静默+主链: appCode=1「选中1条费用记录，共生成1工资记录，其中0条银行卡号有问题」"
-        "·NDF 不计·tc8m 一行(24 键: 组聚合+tb96 维度+atc937 varchar→null 现文形+经办六件)"
+        "·NDF 不计·tc8m 一行(24 键: 组聚合+tb96 维度+atc937 真值直绑[501 修]+经办六件)"
         "·tc93 回写 CC1234(6 位列宽真形)·tb96y='1'·seq Δ=+1/+1",
         st == 200 and r.get("appCode") == 1 and r.get("errMsg") ==
         "选中1条费用记录，共生成1工资记录，其中0条银行卡号有问题"
@@ -244,7 +244,7 @@ try:
     ww = w.split("/")
     d6b, dm6 = sq("seq_sys_baz002") - sq6b, sq("seq_tc8m_atc8m0") - sqm6b
     rec("T6 主链双组: appCode=1「选中1条费用记录，共生成2工资记录，其中0条银行卡号有问题」"
-        "·tc8m 两行 CC000(1|100|0)+IC000(1|250|0)·维度六件=tb96 一致·经办六件·atc937 null 形"
+        "·tc8m 两行 CC000(1|100|0)+IC000(1|250|0)·维度六件=tb96 一致·经办六件·atc937 真值直绑[501 修]"
         "·tc93 双行回写 CC1234/102+IC9876/201(6 位列宽真形)·tb96y='1'·seq Δ=+2/+2",
         st == 200 and r.get("appCode") == 1 and r.get("errMsg") ==
         "选中1条费用记录，共生成2工资记录，其中0条银行卡号有问题"
