@@ -128,13 +128,20 @@ def rows_of(html_text):
 
 
 def ne_rows(parsed):
-    """非空行(tuple 化供 Counter)·剔除页码行('','N','/','M' 形=分页 chrome 不复刻申报面)。"""
+    """非空行(tuple 化供 Counter)·剔除 chrome 行(两侧对称·不复刻申报面):
+    ①页码行('','N','/','M' 形=分页 chrome)②填报日期行(渲染时 now 形 chrome·ora 抓取件
+    12-18 定格 vs 现渲染日历日逐日偏移不可复刻——468批2 电池 run-626 T5.2/5.3/5.4 三 FAIL
+    定谳=探针日期脆弱性非应用缺陷(批2 刀零涉: 昨日同罐 12-18 全绿·今日惟日历差·双向实证
+    ora 件 grep 12月18日+现渲染 curl 12月19日)·单492 签收后勘微随批候裁 2026-12-19·
+    日期行在性仍由 T4.3 regex 断)"""
     out = []
     for r in parsed:
         if not any(c.strip() for c in r):
             continue
         if (len(r) == 8 and r[0] == "" and r[1] == "" and r[3] == "/" and r[5] == ""
                 and r[2].isdigit() and r[4].isdigit()):
+            continue
+        if any(re.match(r"^填报日期：\d{4}年\d{2}月\d{2}日$", c.strip()) for c in r):
             continue
         out.append(tuple(r))
     return out
