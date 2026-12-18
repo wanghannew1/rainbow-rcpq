@@ -83,6 +83,11 @@
     await loadBase();
     ygCodes.value = await api.codes("AAE00P");
     htCodes.value = await api.codes("ATC90A");
+    // 单468 L50-216: 批次明细网格 atc90a 渲染层翻译——本页提交写全串 '1-固定期限'(:11 默认)、
+    // Excel 批次行纯码, 双形态前缀兼容: WB.fmtCell 纯码查表/全串按 '-' 前缀取码译名
+    const t90a = {};
+    for (const it of htCodes.value) { const i = it.indexOf("-"); if (i > 0) t90a[it.slice(0, i)] = it.slice(i + 1); }
+    WB.codeFmt.atc90a = t90a;
     // 批A2: 12 类批量载(白名单批A2 段·AAA401/402/407 开关是/否+域类码表)
     const CATS = ["AAC005", "AAC011", "AAC012", "AAC009", "AAC013", "ATC907", "ATC909",
       "ATB90C", "ATC90AH", "ATC90AJ", "ATC90AM", "ATC90ZB", "ATC90ZA",
@@ -412,7 +417,7 @@
         <el-table :data="batchRows" size="small" border :height="tH(360)">
           <el-table-column prop="aac003" label="姓名" width="90"/>
           <el-table-column prop="aac002" label="身份证" width="170"/>
-          <el-table-column prop="atc90a" label="合同类别" width="110"/>
+          <el-table-column :formatter="fmtCol" prop="atc90a" label="合同类别" width="110"/>
           <el-table-column prop="atc90c" label="开始" width="100"/>
           <el-table-column prop="atc90d" label="终止" width="100"/>
           <el-table-column prop="atc905" label="合同工资" width="90"/>
@@ -463,7 +468,7 @@
           <el-table-column prop="aae00a" label="职工号" width="90"/>
           <el-table-column prop="aac013" label="招工性质" width="110"/>
           <el-table-column prop="aae00p" label="用工性质" width="100"/>
-          <el-table-column prop="atc90a" label="合同类别" width="100"/>
+          <el-table-column :formatter="fmtCol" prop="atc90a" label="合同类别" width="100"/>
           <el-table-column prop="atc909" label="用工方式" width="100"/>
           <el-table-column prop="atc90c" label="合同开始日期" width="105"/>
           <el-table-column prop="atc90d" label="合同终止日期" width="105"/>
@@ -495,7 +500,7 @@
       return { hire, units, agreements, settleOptions, baseErr, loadBase,
         ygCodes, htCodes, regions, onAgreementChange, onSettleChange, settleInfo, hireCodes,
         blRows, blVisible, hisRows, hisVisible, showBlacklist, showHistory,
-        batchRows, batchTable, run, api };
+        batchRows, batchTable, run, api, fmtCol: WB.fmtCol };
     },
   };
 })();

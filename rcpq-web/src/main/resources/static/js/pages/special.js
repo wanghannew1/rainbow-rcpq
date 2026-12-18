@@ -4,7 +4,11 @@
    与 imports 页(合同批量导入)同构但无单位/协议参数——专项匹配键在 Excel 列内
    (生育按医保编号/意外险按结算单元+保单号/补退与补偿金按身份证+姓名)。
    过程契约: 校验=ace100(+特殊情况另需 aae002 异动年月; 补退/意外险另需 aae011),
-   提交=ace100+aae011。 */
+   提交=ace100+aae011。
+   单468 缺翻译修复波首批(L50 special 13 行·296 先例族翻案落地): SPECIAL_CODEFMT 字段→
+   AA10 类目注册表+loadSpecialCodes 拉取登记 WB.codeFmt; tc06/tc05/tdx 网格 fmtCol 统一
+   收割(L50-147..155)+tc06 atc061 筛选下拉(L50-154)+tdx 弹窗网格四列(L50-156..159);
+   aae002 有意不在册=AAE002 aa10 零行码表缺件非前端活(L50-226 同族·另案申报)。 */
 (() => {
   const { reactive, ref, onMounted } = Vue;
   const { api } = WB;
@@ -248,6 +252,32 @@
       rows: [], busy: false, page: 1, total: 0, pageSize: 10 },
   });
   const headsQ = ref([]); // tc05 户头下拉(/wb/aaa030s, 旧 qs_aa03 QS 同源档案)
+  // 单468 缺翻译修复波首批(L50 special 13 行·296 先例族翻案落地): 渲染层码表翻译注册表。
+  // 字段→AA10 类目(全在册 PG aa10 实拍 2026-12-18: ATC061 7/ATC062-066 各 3/ATC067 4/
+  // ATC05Z 2/AAC004 2/AAE114 3/ATD04C 2/AAE119 4 行); aae002 有意不在册=AAE002 aa10 零行
+  // 码表缺件(L50-226 同族 cls E·非前端活, 补字典数据另案申报)。
+  // 消费三口: tc06/tc05/tdx 网格 :formatter="fmtCol" + tc06 atc061 筛选下拉 + wb-legacy-table
+  // cell() 兜底(components.js WB.codeFmt 统一收割, 仿旧模式同享)。
+  const SPECIAL_CODEFMT = {
+    atc061: "ATC061", atc062: "ATC062", atc063: "ATC063", atc064: "ATC064",
+    atc065: "ATC065", atc066: "ATC066", atc067: "ATC067",
+    atc05z: "ATC05Z", aac004: "AAC004", aae114: "AAE114", atd04c: "ATD04C", aae119: "AAE119",
+  };
+  const SCMAPS = {};
+  for (const f in SPECIAL_CODEFMT) SCMAPS[f] = reactive({});
+  async function loadSpecialCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏)
+    const cats = [...new Set(Object.values(SPECIAL_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in SPECIAL_CODEFMT)
+            if (SPECIAL_CODEFMT[f] === cat) SCMAPS[f][String(r.aaa102)] = r.aaa103;
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+    for (const f in SCMAPS) WB.codeFmt[f] = SCMAPS[f]; // 登记全局注册表(仿旧表/统一收割)
+  }
   const tdx = reactive({ open: false, busy: false, atb931: "", aab004: "", aac003: "", aac002: "",
     aae114: "", d1: "", d2: "", rows: [], page: 1, total: 0, pageSize: 10 });
   function tdxToday() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -503,7 +533,11 @@
                 <el-input v-model="q.tc06.aac003" clearable style="width:120px" @keyup.enter="q06Load(1)"/>
               </el-form-item>
               <el-form-item label="异动原因">
-                <el-input v-model="q.tc06.atc061" clearable style="width:120px" placeholder="代码"/>
+                <!-- 单468 L50-154: 旧筛选域 el-input placeholder=代码(旧 tdcaw tab2 裸码直填),
+                     旧 jsp :275 codelist lemis_codelist_atc061 下拉→el-select 同源(ATC061 七码) -->
+                <el-select v-model="q.tc06.atc061" clearable filterable style="width:130px">
+                  <el-option v-for="(v, k) in SCMAPS.atc061" :key="k" :value="k" :label="k + ' ' + v"/>
+                </el-select>
               </el-form-item>
               <el-form-item label="是否锁定">
                 <el-input disabled value="0(固定)" style="width:110px"/>
@@ -519,7 +553,7 @@
             </el-form>
                                   <wb-cols-panel v-if="!legacyOn()" :k="'special|tc06' + '#0'" :all="['aac002','aac003','atc061','aae002','atc062','atc063','atc064','atc065','atc066','atc067','atc06a','atc06b','atc06c','atc06d','atc06e','atc06f','aaa301','aaa302','aaa303','aaa304','aaa305','aaa306','aae013']"></wb-cols-panel>
 <el-table v-if="!legSwap('special|tc06', 0)" :data="q.tc06.rows" size="small" border :height="tH(260)" style="margin-top:4px">
-              <el-table-column v-for="c in colShow('special|tc06' + '#0', QCOLS.tc06)" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
+              <el-table-column v-for="c in colShow('special|tc06' + '#0', QCOLS.tc06)" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="fmtCol">
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -531,7 +565,7 @@
                       <wb-legacy-table v-if="legSwap('special|tc06', 0)" :face="'special|tc06'" :ti="0" :rows="q.tc06.rows" :height="tH(260)"></wb-legacy-table>
 
             <wb-pager :page="q.tc06.page" :page-size="q.tc06.pageSize" :total="q.tc06.total"
-              hint="码表转译列(异动情况六险种系)显示原值=296 先例族" @change="(p, s) => q06Load(p, s)"/>
+              hint="码表转译列(异动情况六险种系)已接 WB.codeFmt 渲染层翻译(单468 首批·296 先例族翻案落地); aae002=aa10 零行码表缺件维持原值(申报)" @change="(p, s) => q06Load(p, s)"/>
           </template>
           <!-- tc06 登记表单面(355 批 I122 P6: 旧 tdcaw tab1「特殊情况登记」·cont.js tab1 段) -->
           <template v-if="t.key === 'tc06'">
@@ -752,7 +786,7 @@
             </el-form>
                                   <wb-cols-panel v-if="!legacyOn()" :k="'special|tc05' + '#0'" :all="['aac003','aac002','atc051','atc052','atc053','atc05z','aaa031','atb931','aab004','aae019','aae020','aae036']"></wb-cols-panel>
 <el-table v-if="!legSwap('special|tc05', 0)" :data="q.tc05.rows" size="small" border :height="tH(260)" style="margin-top:4px">
-              <el-table-column v-for="c in colShow('special|tc05' + '#0', QCOLS.tc05)" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
+              <el-table-column v-for="c in colShow('special|tc05' + '#0', QCOLS.tc05)" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="fmtCol">
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -860,7 +894,7 @@
           <span class="kv">删除(旧=TD04 物理 DELETE 铁律8 §五池)/打印两键(reportId 10fdedb7·0d265e32 宿主键面)=299 挂账不硬做, 候宿主批</span>
         </el-form>
         <el-table :data="tdx.rows" size="small" border :height="tH(400)">
-          <el-table-column v-for="c in TDX_COLS" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
+          <el-table-column v-for="c in TDX_COLS" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="fmtCol">
             <template #header>
               <div style="line-height:1.15;padding:1px 0">
                 <div>{{ zh(c) }}</div>
@@ -870,7 +904,7 @@
           </el-table-column>
         </el-table>
         <wb-pager :page="tdx.page" :page-size="tdx.pageSize" :total="tdx.total"
-          hint="码表转译列(aac004/atd04c/aae119 等 codelist)显示原值=296 先例族; 旧 setPageSize(-1) 全量→分页=形制差异申报" @change="(p, s) => tdxLoad(p, s)"/>
+          hint="码表转译列(aac004/aae114/atd04c/aae119)已接 WB.codeFmt 渲染层翻译(单468 首批); 旧 setPageSize(-1) 全量→分页=形制差异申报" @change="(p, s) => tdxLoad(p, s)"/>
       </el-dialog>
       <!-- tc06 qs_1 已保存检索弹窗(旧 QuickSearch popup 400×200 三列承载形变·355 批) -->
       <el-dialog v-model="b06Q1.open" title="已保存特殊情况检索" width="620px" append-to-body>
@@ -911,12 +945,13 @@
       </el-dialog>
     </div>`,
     setup() {
-      onMounted(loadBase);
+      onMounted(() => { loadBase(); loadSpecialCodes(); }); // 单468: 码表注册表随页载拉取
       return { st, runs, tabs: TABS, cur, settleUnits,
         onFile, pickFile, upload, check, commit, downloadTemplate, batchExport, exportTd04, api,
         q, QCOLS, TDX_COLS, tdx, headsQ, tdxOpen, tdxLoad, tdxReset,
         q06Load, q06Reset, q05Load, q05Reset, q07Load, zh: WB.zh,
-        b06, b06Q1, b06Qp, b06Codes, b06Reset, b06Save, b06Del, b06Q1Search, b06Q1Pick, b06QpSearch, b06QpPick };
+        b06, b06Q1, b06Qp, b06Codes, b06Reset, b06Save, b06Del, b06Q1Search, b06Q1Pick, b06QpSearch, b06QpPick,
+        SPECIAL_CODEFMT, SCMAPS, fmtCol: WB.fmtCol }; // 单468: 网格列统一码表翻译
     },
   };
 })();

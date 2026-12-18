@@ -280,12 +280,12 @@
             <el-table :data="runs[t.key].rows" size="small" border :height="tH(360)">
               <el-table-column prop="aac003" label="姓名" width="90"/>
               <el-table-column prop="aac002" label="身份证" width="170"/>
-              <el-table-column v-if="t.key === 'bp'" prop="atc90a" label="合同类别" width="110"/>
+              <el-table-column v-if="t.key === 'bp'" :formatter="fmtCol" prop="atc90a" label="合同类别" width="110"/>
               <el-table-column v-if="t.key === 'bp'" prop="atc90c" label="开始" width="100"/>
               <el-table-column v-if="t.key === 'bp' || t.key === 'bp3'" prop="atc90d" label="终止" width="100"/>
               <el-table-column v-if="t.key === 'bp'" prop="atc905" label="合同工资" width="90"/>
               <el-table-column v-if="t.key === 'bp2'" prop="aae005" label="联系电话" width="120"/>
-              <el-table-column v-if="t.key === 'bp3'" prop="atc90a" label="新合同类别" width="110"/>
+              <el-table-column v-if="t.key === 'bp3'" :formatter="fmtCol" prop="atc90a" label="新合同类别" width="110"/>
               <el-table-column label="校验" width="80">
                 <template #default="{ row }">
                   <el-tag :type="api.batchType(row.ace10a)" size="small">{{ api.batchLabel(row.ace10a) }}</el-tag>
@@ -298,10 +298,22 @@
       </el-tabs>
     </div>`,
     setup() {
-      onMounted(loadBase);
+      // 单468 L50-214/215: 批次明细网格 atc90a(合同类别·bp 新签/bp3 续签两列)渲染层翻译——
+      // ATC90A 拉取(AA10 正本·PG 实拍 3 行 2026-12-18)登记 WB.codeFmt; Excel 批次行纯码
+      // ('1'/'2'/'3')查表译名, 全串 '1-固定期限' 前缀兼容(WB.fmtCell 双形态)。
+      const T90A = reactive({});
+      onMounted(() => {
+        loadBase();
+        api.wb("/codes?category=ATC90A").then(rows => {
+          if (!rows || !rows.length) return;
+          for (const r of rows) T90A[String(r.aaa102)] = r.aaa103;
+          WB.codeFmt.atc90a = T90A;
+        }).catch(() => { /* 拉取失败: 原码直显 */ });
+      });
       return { st, runs, tabs: TABS, units, agreements, settleOptions,
         onAgreementChange, onSettleChange, loadBase,
-        onFile, pickFile, upload, check, commit, downloadTemplate, api };
+        onFile, pickFile, upload, check, commit, downloadTemplate, api,
+        fmtCol: WB.fmtCol };
     },
   };
 })();

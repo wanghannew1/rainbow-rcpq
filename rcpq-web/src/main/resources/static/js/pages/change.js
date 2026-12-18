@@ -1,8 +1,11 @@
 /* 变更与退出: 合同续签(批次 tc90_bp3, 匹配生效合同, 写 TC90_QDLS + atc90f='2')
    与 合同终止(批次 tc90_bp1, 有效合同转审核 TB911=23, 已终审直接落报减年月)。
-   端到端参照 e2e_business.py 步 10-11。 */
+   端到端参照 e2e_business.py 步 10-11。
+   单468 缺翻译修复波首批(L50 change 2 行): atc90a/atc90k 批次网格列 :formatter="fmtCol"
+   +ATC90A/ATC90K 拉取登记 WB.codeFmt(L50-217/218)。 */
+
 (() => {
-  const { reactive, ref } = Vue;
+  const { reactive, ref, onMounted } = Vue;
   const { api } = WB;
 
   const renew = reactive({ aac002: "", aac003: "", atc90c: "", atc90d: "", contract: null,
@@ -84,7 +87,7 @@
       <pre class="log" v-if="renew.log">{{ renew.log }}</pre>
       <el-table v-if="renewRows.length" :data="renewRows" size="small" border style="margin-bottom:8px">
         <el-table-column prop="aac003" label="姓名" width="100"/>
-        <el-table-column prop="atc90a" label="新合同类别" width="110"/>
+        <el-table-column :formatter="fmtCol" prop="atc90a" label="新合同类别" width="110"/>
         <el-table-column prop="atc90c" label="新开始" width="100"/>
         <el-table-column prop="atc90d" label="新终止" width="100"/>
         <el-table-column label="校验" width="80">
@@ -115,7 +118,7 @@
         <el-table-column prop="aac003" label="姓名" width="100"/>
         <el-table-column prop="atc90i" label="终止日期" width="110"/>
         <el-table-column prop="aae003" label="费用结束" width="100"/>
-        <el-table-column prop="atc90k" label="终止原因" width="140"/>
+        <el-table-column :formatter="fmtCol" prop="atc90k" label="终止原因" width="140"/>
         <el-table-column label="校验" width="80">
           <template #default="{ row }">
             <el-tag :type="api.batchType(row.ace10a)" size="small">{{ api.batchLabel(row.ace10a) }}</el-tag>
@@ -125,7 +128,21 @@
       </el-table>
     </div>`,
     setup() {
-      return { renew, term, renewRows, termRows, pickRenew, pickTerm, renewRun, termRun, api };
+      // 单468 L50-217/218: 续签批次 atc90a(新合同类别)/终止批次 atc90k(终止原因)渲染层翻译——
+      // ATC90A 3 行/ATC90K 15 行(PG aa10 实拍 2026-12-18·白名单既册零后端); 拉取登记
+      // WB.codeFmt, 网格 :formatter="fmtCol" 统一收割(仿旧表 cell() 同享)。
+      const T90A = reactive({}), T90K = reactive({});
+      onMounted(() => {
+        for (const [cat, mp] of [["ATC90A", T90A], ["ATC90K", T90K]]) {
+          api.wb("/codes?category=" + encodeURIComponent(cat)).then(rows => {
+            if (!rows || !rows.length) return;
+            for (const r of rows) mp[String(r.aaa102)] = r.aaa103;
+          }).catch(() => { /* 拉取失败: 原码直显 */ });
+        }
+        WB.codeFmt.atc90a = T90A; WB.codeFmt.atc90k = T90K;
+      });
+      return { renew, term, renewRows, termRows, pickRenew, pickTerm, renewRun, termRun, api,
+        fmtCol: WB.fmtCol };
     },
   };
 })();

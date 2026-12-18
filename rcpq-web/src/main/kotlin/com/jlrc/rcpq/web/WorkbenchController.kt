@@ -522,7 +522,13 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 20-保险垫付/90-其他垫付)/AAE114 3(0-未审核/1-审核通过/2-审核不通过) 行 2026-12-16·
             // funds.js c982/c114+cfmt 网格码表列族; ATC937/ATB96Z/AAE119 已在册直用;
             // AAE002 零行不在册=tdlz 网格 aae002 列原值直显如实申报(333 先例))
-            "ATB982", "AAE114")
+            "ATB982", "AAE114",
+            // 单468 缺翻译修复波首批 3 类(渲染层码表翻译·special/audit): 保单状态+收取方式+
+            // 审核状态(旧 tdcbi_cont.jsp :95 atc05z/tdcbi_dialog atd04c/tdbd_dialog_mxjs.jsp
+            // atc9t4 codelist 绑定亲读·PG aa10 在册实拍 ATC05Z 2(0-未结算/1-已结算)/
+            // ATD04C 2/ATC9T4 4(1-暂存…) 行 2026-12-18·special.js SPECIAL_CODEFMT/
+            // audit.js T9T4 拉取消费)
+            "ATC05Z", "ATD04C", "ATC9T4")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

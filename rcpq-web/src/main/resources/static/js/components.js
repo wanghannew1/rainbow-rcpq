@@ -237,8 +237,28 @@
   WB.colsSave = (k, arr, legacy) => { localStorage.setItem(WB.layoutKit.qkey(k, legacy), JSON.stringify(arr)); WB.colsTick.v++; };
   WB.colsReset = (k, legacy) => { localStorage.removeItem(WB.layoutKit.qkey(k, legacy)); WB.colsTick.v++; };
 
+  /* 单468 渲染层码表翻译注册表: WB.codeFmt[字段码] = {码值: 名称}。各页 loadCodes 形
+     (api.wb("/codes?category=CAT")·AA10 正本·非空才覆写不白屏)拉取后登记; 消费三口:
+     ① el-table-column :formatter="fmtCol"(网格列统一收割) ② wb-legacy-table cell()
+     兜底(仿旧模式) ③ 页内 formatter(qcFmt 等)经 WB.fmtCell。库内两形态兼容: 纯码 '1'
+     查表译名; 全串 '1-固定期限' 按 '-' 前缀取码译名(hire 批次行 Excel 纯码/表单全串并存,
+     L50-216 双形态注记); 未登记/未命中=原值直显(申报)不白屏。 */
+  WB.codeFmt = {};
+  WB.fmtCell = (field, v) => {
+    if (v === null || v === undefined || v === "") return v;
+    const m = WB.codeFmt[field];
+    if (!m) return v;
+    const s = String(v);
+    if (m[s] != null) return m[s];
+    const k = s.split("-")[0];
+    return (k !== s && m[k] != null) ? m[k] : v;
+  };
+  WB.fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue); // :formatter 直挂形
+
   /* 仿旧网格(静态面用): face="page|tab"·ti=同面第几网格; 列=冻结旧列集列序(z=旧列名 verbatim),
-     值翻译走 WB.LAYOUT.fmt(收割缺=原值直显); 自定义分键 wb.qcols.legacy.<face#ti>。 */
+     值翻译走 WB.LAYOUT.fmt(收割缺=原值直显); 自定义分键 wb.qcols.legacy.<face#ti>。
+     单468: cell() 兜底扩 WB.codeFmt 页注册表(L50-036 统一收割——fmt 缺族走页注册表,
+     双轨: LAYOUT.fmt 静态收割账仍先行, 注册表未命中=原值直显申报不变)。 */
   WB.ui.legacyTable = {
     name: "WbLegacyTable",
     props: { face: String, ti: { type: Number, default: 0 }, rows: Array, busy: Boolean, height: [String, Number] },
@@ -259,9 +279,11 @@
     },
     methods: {
       cell(c, v) { // 码值翻译(WB.LAYOUT.fmt 收割账); 收割缺=原值直显(申报)
+        const hit = WB.fmtCell(c, v); // 单468: 页注册表(WB.codeFmt)兜底先行, 未命中走 fmt
+        if (hit !== v) return hit;
         const f = window.WB.LAYOUT && WB.LAYOUT.fmt[c];
-        const hit = (v === null || v === undefined) ? undefined : f && f[String(v)];
-        return hit !== undefined ? hit : v;
+        const h2 = (v === null || v === undefined) ? undefined : f && f[String(v)];
+        return h2 !== undefined ? h2 : v;
       },
     },
     template: `
