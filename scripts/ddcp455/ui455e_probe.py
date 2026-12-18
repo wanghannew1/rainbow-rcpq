@@ -1,18 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ui455e_probe.py — 单455 批C 乙二波(report.js af 撤销过月+ax 生成工资表 2 过程键)UI 级实弹(playwright).
+"""ui455e_probe.py — 单455 批C 乙二波 487 整改形(report.js af 撤销过月门关形归占位族+ax 生成工资表)UI 级实弹(playwright).
 
 探针形(v3 沿 ui455d): 名单网格无查询钮=既有设计+prod 包 dev 句柄剥离→行数据腿=WB.pages.report
   .setup() 直调(真生产函数真请求); 渲染面(按钮/门 toast/悬停 tip)真 UI 操作。
+  487 整改(f9 八裁②): af 撤销过月 UI 真键撤下归占位族=旧自隐键(tdcaf_cont.js :40
+  display:none+8091 完整树运行态 none 双证)运行态不可达——PA 组改占位形(be PC.3 先例);
+  后端 TdInsGycxProc 零回撤维持(数据面通道活·azaa 判例)=PA.4 fetch 直调数据面腿。
 
 断言面:
-  PA tdcaf 撤销过月: PA.1 键在页+enabled+af 外无(gzb 不串页)·PA.2 tip verbatim 锚三件
-     (tdcaf_cont.jsp:112/tdcaf_cont.js:86-113/请选择一条数据! 半角+PLS-00302+七律#8 申报)
-     ·PA.3 门渲染点击=「请选择一条数据!」半角叹号 toast·PA.4 行选 v3 直调 gycx→POST
-     /proc/PKG_保险人员增减.PRC_医保过月撤销→appCode=-1+errMsg PLS-00302 实文断言(零副作用:
-     handler 静态 map·DbProcCall 实文同源)+error toast 实文回放
-     ·PA.5 af 合并占位改牌「过月/导入」disabled(旧自隐两键 jsp :180/:110 照录)
-  PB tdcax 生成工资表: PB.1 键在页+ax 外无(revoke 不串页)·PB.2 tip verbatim 锚
+  PA tdcaf 撤销过月(487 门关形): PA.1 真键无(「撤销过月」异序不匹配占位 label)+生成工资表
+     不串页·PA.2 占位 tip=自隐族勘正注 verbatim(tdcaf_cont.js :40 display:none+8091 完整树
+     运行态 none+487 整改勘正+观察非缺陷照录)·PA.3 占位置灰 disabled+本段零写 POST
+     (be PC.3 先例形)·PA.4 后端零回撤数据面腿=fetch POST /proc/PKG_保险人员增减.
+     PRC_医保过月撤销→appCode=-1+PLS-00302 实文逐字(DbProcCall 同源·handler 静态 map 零 DB)
+  PB tdcax 生成工资表: PB.1 键在页+ax 外无(撤销过月不串页)·PB.2 tip verbatim 锚
      (tdcax_cont.jsp:89/tdcax_cont.js:402-428/请校验必录项! 半角/生成成功/TdcahGzbProc)
      ·PB.3 门渲染点击(无户头)=「请校验必录项!」toast·PB.4 假户头 v3 直调 gzbGzt→POST
      四参 body(aaa030/aae002/aae011/aaa110·键集全等断言)→appCode=-1「查询险金户头名称出错」
@@ -58,12 +60,13 @@ def goto_sub(pg, sub):
     return pg.locator(f"[id='pane-{sub}']")
 
 JS_SETUP = "() => { window.__t = WB.pages.report.setup(); return 'ok'; }"
-JS_FIRE = """(sub) => { window.__t.loadGrid(sub, 1); return 'fired'; }"""
-JS_SEL0 = """(sub) => { const g = window.__t.st.grids[sub];
-  g.sel = g.rows[0] || null; return g.sel ? String(g.sel.atc9w0) : null; }"""
 JS_GZB = """() => { const t = window.__t;
   t.st.aaa030 = '999999999999'; t.st.aae002 = '202612';
   return { aaa110: t.st.aaa020, aae011: t.api.store.oper.aae011 }; }"""
+JS_GYCX = """async () => {
+  const r = await fetch('/proc/PKG_保险人员增减.PRC_医保过月撤销',
+    {method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({atc9w0: '0'})});
+  return await r.json(); }"""
 
 def urlmatch(r, frag):
     try: return frag in urllib.parse.unquote(r.url)
@@ -89,46 +92,30 @@ with sync_playwright() as pw:
             pass
     pg.on("request", on_req)
 
-    # ══ PA tdcaf 撤销过月 ══
+    # ══ PA tdcaf 撤销过月=487 整改门关形(真键撤下归占位族) ══
     pane = goto_sub(pg, "af")
-    rev_b = pane.locator("button:has-text('撤销过月')").first
+    rev_b = pane.locator("button:has-text('撤销过月')").first  # 占位 label=「过月撤销/…」异序不匹配
     gzb_b = pane.locator("button:has-text('生成工资表')")
-    mgd_b = pane.locator("button:has-text('过月/导入')").first
-    chk("PA.1 af 撤销过月键在页+enabled+生成工资表不串页",
-        rev_b.count() >= 1 and rev_b.is_visible() and rev_b.is_enabled() and gzb_b.count() == 0,
-        f"rev={rev_b.count()} en={rev_b.is_enabled() if rev_b.count() else '-'} gzb={gzb_b.count()}")
-    t = tip_of(pg, rev_b)
-    chk("PA.2 af 撤销过月 tip verbatim(锚 jsp:112+js:86-113+门半角+PLS-00302 实文腿申报)",
-        "tdcaf_cont.jsp:112" in t and "tdcaf_cont.js:86-113" in t and "请选择一条数据!" in t
-        and "PLS-00302" in t and "七律#8" in t, f"tip={t[:140]}")
-    posts.clear(); rev_b.click(); pg.wait_for_timeout(900)
-    chk("PA.3 af 门渲染点击=「请选择一条数据!」(半角叹号 verbatim)且零写 POST",
-        toast_of(pg, "请选择一条数据!") != "" and len(posts) == 0,
-        f"toast={toast_of(pg, '请选择一条数据!')[:60]} posts={posts[:2]}")
-    pg.evaluate(JS_SETUP, None); pg.wait_for_timeout(300)
-    pg.evaluate(JS_FIRE, "af"); pg.wait_for_timeout(1700)
-    w0 = pg.evaluate(JS_SEL0, "af")
-    chk("PA4-pre af 生产 st 名单有行+行选写 sel(v3·atc9w0 实值)", w0 not in (None, "", "null"),
-        f"sel={w0}")
-    posts.clear()
-    with pg.expect_response(lambda r: urlmatch(r, "/proc/PKG_保险人员增减.PRC_医保过月撤销"),
-                            timeout=15000) as ri:
-        pg.evaluate("() => window.__t.gycx('af')")
-    body = ri.value.json()
+    mgd_b = pane.locator("button:has-text('过月撤销/批量修改/导入')").first
+    chk("PA.1 af 撤销过月真键无(487 门关形)+生成工资表不串页",
+        rev_b.count() == 0 and gzb_b.count() == 0,
+        f"rev={rev_b.count()} gzb={gzb_b.count()}")
+    t = tip_of(pg, mgd_b)
+    chk("PA.2 af 占位 tip=自隐族勘正注 verbatim(tdcaf_cont.js :40 display:none+8091 完整树+观察非缺陷照录)",
+        "tdcaf_cont.js :40" in t and "display:none" in t and "8091" in t
+        and "487 整改勘正" in t and "观察非缺陷照录" in t, f"tip={t[:180]}")
+    chk("PA.3 af 占位置灰 disabled(门关形·be PC.3 先例)+本段零写 POST",
+        mgd_b.count() >= 1 and mgd_b.is_visible() and not mgd_b.is_enabled() and len(posts) == 0,
+        f"mgd={mgd_b.count()} en={mgd_b.is_enabled() if mgd_b.count() else '-'} posts={posts[:2]}")
+    body = pg.evaluate(JS_GYCX, None)
     em = body.get("errMsg") or ""
-    chk("PA.4a af 撤销过月 POST=appCode -1+PLS-00302 实文(忠实报错腿·零副作用)",
-        body.get("appCode") == -1 and "PLS-00302" in em and "PRC_医保过月撤销" in em
-        and "ORA-06550" in em, f"body={json.dumps(body, ensure_ascii=False)[:180]}")
+    chk("PA.4a 后端零回撤数据面腿=POST /proc PRC_医保过月撤销→appCode -1+PLS-00302(TdInsGycxProc 活)",
+        body.get("appCode") == -1 and "PLS-00302" in em and "PRC_医保过月撤销" in em,
+        f"body={json.dumps(body, ensure_ascii=False)[:180]}")
     chk("PA.4b errMsg=DbProcCall 实文逐字(第 1 行, 第 24 列+第 1 行, 第 7 列)",
         "第 1 行, 第 24 列" in em and "第 1 行, 第 7 列" in em
         and "必须声明 'PRC_医保过月撤销' 组件" in em and "PL/SQL: Statement ignored" in em,
         f"em={em[:160]}")
-    pg.wait_for_timeout(700)
-    chk("PA.4c error toast=errMsg 实文回放(api.proc 信封处理实拍)", toast_of(pg, "PLS-00302") != "",
-        f"toast={toast_of(pg, 'PLS-00302')[:80]}")
-    chk("PA.5 af 合并占位改牌「过月/导入」disabled(旧自隐两键照录·撤销过月已拆真键)",
-        mgd_b.count() >= 1 and mgd_b.is_visible() and not mgd_b.is_enabled(),
-        f"mgd={mgd_b.count()} en={mgd_b.is_enabled() if mgd_b.count() else '-'}")
 
     # ══ PB tdcax 生成工资表 ══
     pane = goto_sub(pg, "ax")
