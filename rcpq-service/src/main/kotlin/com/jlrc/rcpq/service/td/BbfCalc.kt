@@ -137,7 +137,14 @@ class BbfCases(
         if (lb == "2" && ym < 202101L) {
             return mapOf("code" to ok, "msg" to null as String?, "bf" to bf, "skip" to true)
         }
-        val jsny = YearMonth.parse(aae002, FMT).minusMonths(1).atDay(1)
+        // 472b/497(494 裁③): aae002 已过 :125 toLongOrNull 门(BbfErr)但数值串仍可月>12("202613")
+        // 或短串("2026")→裸 parse 炸 500 裸栈(BbfErr 既有通道未走)。改 runCatching 门→BbfErr
+        // (:125 既有文案族)。旧锚=线索级(包体 INVALID·铁律1): 当月补缴(dump :193)
+        // D_JSNY:=ADD_MONTHS(TO_DATE(PRM_AAE002||'01','yyyymmdd'),-1) 真形=月13→ORA-01843/
+        // 短串→ORA-01840 报错中止·与 :125 既有门取向同(判性申报)。
+        val jsny = runCatching { YearMonth.parse(aae002, FMT) }
+            .getOrElse { throw BbfErr("业务年月格式不正确，无法计算补发信息") }
+            .minusMonths(1).atDay(1)
         var ks1: LocalDate? = null; var ks2: LocalDate? = null
         var ks3: LocalDate? = null; var ks4: LocalDate? = null
         var ny1 = 0; var ny2 = 0; var ny3 = 0; var ny4 = 0

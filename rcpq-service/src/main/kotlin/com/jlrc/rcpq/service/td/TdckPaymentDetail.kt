@@ -159,7 +159,16 @@ class TdckPaymentDetail(
             val raw = loadTc90(tc.atc900) ?: continue
             val start = runCatching { YearMonth.parse(tc.aaa203.substring(0, 6), DateTimeFormatter.ofPattern("yyyyMM")) }
                 .getOrElse { return mapOf("code" to err, "msg" to "计算补发信息出错：参保起始年月格式不正确") }
-            val endExcl = YearMonth.parse(aae002.substring(0, 6), DateTimeFormatter.ofPattern("yyyyMM")).minusMonths(1)
+            // 472b/497(494 裁③·L37 同形+短串纵深防御): aae002 已过入口 toLongOrNull 门(:146)但
+            // 数值串仍可月>12("20261301"→substring "202613" parse 炸 500)或短串("2026"→substring(0,6)
+            // StringIndexOutOfBounds 炸 500)——改 take(6)+runCatching 门(返 err 信封不裸栈)。
+            // 旧锚=线索级(包体 INVALID·铁律1): PRC_社保补缴明细(dump :1866-2013) V_XHNY/JSNY 面
+            // TO_DATE(PRM_AAE002||'01','yyyymmdd') 真形=月13→ORA-01843/短串→ORA-01840 报错中止+
+            // 模板串 verbatim 线索(:1973 '计算补发信息出错：'||PRM_MSG·包体 INVALID 不作行为依据)
+            // ——文案=模板前缀+:146 既有文案族拟定(判性申报)。
+            val endExcl = runCatching { YearMonth.parse(aae002.take(6), DateTimeFormatter.ofPattern("yyyyMM")) }
+                .getOrElse { return mapOf("code" to err, "msg" to "计算补发信息出错：社保年月格式不正确") }
+                .minusMonths(1)
             if (start > endExcl) continue
             // 逐年分组
             var cur = start

@@ -82,8 +82,12 @@ class TdcBatchCases(
             val fields = aa97Row.filterKeys { it != "__state" }
             val keys = listOf("aae001", "aac001")
             for (k in keys) if (fields[k] == null) throw IllegalArgumentException("缺少 $k")
-            val aae001 = fields["aae001"].toString().toLong()
-            val aac001 = fields["aac001"].toString().toLong()
+            // 472b/497(475 §五候裁点·495 签收函批准): 裸 toLong() NFE 500 裸栈→ConvException
+            // 入既有 catch 信封通道(475② 同法·ORA-01722 文案族)。
+            val aae001 = fields["aae001"].toString().toLongOrNull()
+                ?: throw ConvException("aae001格式不正确(ORA-01722)")
+            val aac001 = fields["aac001"].toString().toLongOrNull()
+                ?: throw ConvException("aac001格式不正确(ORA-01722)")
             val current = jdbcTemplate.query(
                 "SELECT 1 FROM aa97 WHERE aae001=? AND aac001=?", { rs, _ -> rs.getInt(1) },
                 aae001, aac001).firstOrNull()

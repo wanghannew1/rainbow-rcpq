@@ -10,6 +10,7 @@ import jakarta.persistence.PersistenceContext
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
+import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.util.concurrent.ConcurrentHashMap
 
 /**
@@ -39,8 +40,16 @@ class TddCases(
             "SELECT data_type FROM information_schema.columns WHERE table_name=? AND column_name=?",
             String::class.java, table, col.lowercase()) ?: "character varying"
     }
-    private fun bindCol(table: String, k: String, v: String): Any = when (typeOf(table, k)) {
-        "numeric", "bigint", "integer", "smallint" -> v.toBigDecimalOrNull() ?: v.toLongOrNull() ?: 0L
+    // 472b/497(475② 同法镜像·495 签收函批准): numeric 臂垃圾→ConvException(由 doSaveTc93 捕获转
+    // error/code=-30001 信封), 原 `?: 0L` 链尾=垃圾静默坍 0(铁律3 族·L47② 同型); v 可空化+调用方
+    // null→NULL 绑定(JSON null→"null" 串暗病顺修·475② 同款)。判性申报: tc93 直存通道无逐行旧锚
+    // (类型化推断锚); 注: 本函数尾接坏功能第三例必抛(回滚遮蔽·值面翻转可观察面=响应封套非落库)。
+    private class ConvException(val msg: String) : Exception(msg)
+
+    private fun bindCol(table: String, k: String, v: String?): Any? = when (typeOf(table, k)) {
+        "numeric", "bigint", "integer", "smallint" ->
+            if (v == null) null
+            else v.toBigDecimalOrNull() ?: throw ConvException("${k}格式不正确(ORA-01722)")
         else -> v
     }
 
@@ -119,10 +128,15 @@ class TddCases(
             ?: throw IllegalArgumentException("缺少 atc930")
         // TC93 整行按列类型回写(键 atc930)
         val fields = tc93Row.filterKeys { it != "__state" }
-        for ((k, v) in fields) {
-            if (k == "atc930") continue
-            jdbcTemplate.update("UPDATE tc93 SET $k=? WHERE atc930=?",
-                bindCol("tc93", k, v.toString()), atc930)
+        try {
+            for ((k, v) in fields) {
+                if (k == "atc930") continue
+                jdbcTemplate.update("UPDATE tc93 SET $k=? WHERE atc930=?",
+                    bindCol("tc93", k, v?.toString()?.takeIf { s -> s.isNotBlank() }), atc930)
+            }
+        } catch (e: ConvException) {
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly() // UPDATE 逐列中炸→半程回滚(475② 同款)
+            return mapOf("error" to e.msg, "code" to -30001)
         }
         // 【坏功能第三例】PRC_SALARYCOMPUTESINGLE 备份库不存在 → 旧调用必抛 -30032
         throw IllegalStateException(
