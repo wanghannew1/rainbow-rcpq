@@ -398,9 +398,16 @@ class Jishu6Cases(
         val user = loadUser(aae011, "获取经办人信息失败")
         val aae002N = aae002.toLongOrNull()
             ?: return mapOf("appCode" to -1, "errMsg" to "补发结束年月格式不正确，无法生成补缴基数")
+        // 472/L37 守卫归位: 旧包体 :1399-1405 对 PRM_AAE002 逐行 TO_DATE(x||'01','yyyymmdd')
+        // 语义门+EXCEPTION 文案分支——"26" 短串/"2026" 4位(ORA-01840)/"202613" 月越界(ORA-01843,
+        // 备份库 2026-12-18 实拍 work/ddcp472/todate_probe_20261218.log) 旧端均在守卫层被文案
+        // 拦下; 原纯数字门放行后下方 substring(0,4) 对短串越界 500。语义门前移拦截, 文案逐字=旧 :1405。
+        if (parseYm(aae002) == null)
+            return mapOf("appCode" to -1, "errMsg" to "补发结束年月格式不正确，无法生成补缴基数")
         val atc900N = atc900.toLongOrNull()
             ?: return mapOf("appCode" to -1, "errMsg" to "社保补发开始年月格式不正确，无法生成补缴基数")
-        val ymCur = aae002.substring(0, 4) // SUBSTR(PRM_AAE002,1,4)
+        // SUBSTR(PRM_AAE002,1,4) 短串返余串语义(纵深防御·语义门后不可达)
+        val ymCur = if (aae002.length >= 4) aae002.substring(0, 4) else aae002
         val segs = listOf(
             BsSeg("aaa401", "aaa201", "aaa203", "aaa208", "atc90p", "atc905", "1",
                 "aaa100", "aaa101", ""),

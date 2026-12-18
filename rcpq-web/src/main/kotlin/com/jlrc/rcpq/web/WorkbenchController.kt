@@ -524,7 +524,9 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // AAE002 零行不在册=tdlz 网格 aae002 列原值直显如实申报(333 先例))
             "ATB982", "AAE114",
             // 单468 缺翻译修复波首批 3 类(渲染层码表翻译·special/audit): 保单状态+收取方式+
-            // 审核状态(旧 tdcbi_cont.jsp :95 atc05z/tdcbi_dialog atd04c/tdbd_dialog_mxjs.jsp
+            // 审核状态(旧 tdcbi_cont.jsp :95 atc05z/atd04c=tddx_dialog_imp.jsp :42/:72+
+            // tddx_dialog_query.jsp :107(493 签收勘微①勘正·renderType=atd04c@lemis_codelist_atd04c
+            // 亲读)/tdbd_dialog_mxjs.jsp
             // atc9t4 codelist 绑定亲读·PG aa10 在册实拍 ATC05Z 2(0-未结算/1-已结算)/
             // ATD04C 2/ATC9T4 4(1-暂存…) 行 2026-12-18·special.js SPECIAL_CODEFMT/
             // audit.js T9T4 拉取消费)

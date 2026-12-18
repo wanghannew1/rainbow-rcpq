@@ -466,8 +466,18 @@ class Jishu5Tc0aCases(private val jdbc: JdbcTemplate) {
         val c98 = aa98Window("4", aae002N)
         val s985 = s98?.let { bd(it["aaa985"]) }
         val c985 = c98?.let { bd(it["aaa985"]) }
-        val prevYm = YearMonth.parse(aae002, DateTimeFormatter.ofPattern("yyyyMM")).minusMonths(1)
-            .format(DateTimeFormatter.ofPattern("yyyyMM")).toLong()
+        // 472/L38 守卫归位(档案 §7.1①): 旧缴费基数包体 :2508-2511 TO_DATE(PRM_AAE002||'01','yyyymmdd')
+        // +外层 :2572-2575 WHEN OTHERS '提交失败，原因为：'||SQLERRM——月越界/位宽形态旧端就地捕返回
+        // 文案, 裸 YearMonth.parse 未捕 500。复用本文件 parseYm 帮手; SQLERRM 尾段按备份库实拍
+        // 等价转写(work/ddcp472/todate_probe_20261218.log: 位不足 01840/月无效 01843/位超 01830)。
+        val prevYm = (parseYm(aae002) ?: return mapOf(
+            "appCode" to -1,
+            "errMsg" to when (val len = aae002.trim().length) {
+                6 -> "提交失败，原因为：ORA-01843: 无效的月份"
+                in 0..5 -> "提交失败，原因为：ORA-01840: 输入值对于日期格式不够长"
+                else -> "提交失败，原因为：ORA-01830: 日期格式图片在转换整个输入字符串之前结束"
+            }))
+            .minusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMM")).toLong()
         val rows = jdbc.queryForList(
             """SELECT a.*, b.aaa030, b.aaa031, c.atb931 FROM tc90 a, ab01 b, tb93 c
                WHERE a.aab001=b.aab001 AND a.atb930=c.atb930

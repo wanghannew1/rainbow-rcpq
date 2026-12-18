@@ -30,12 +30,20 @@ class TdcAhCases(
         else -> "tc9w_bp01" // tdcah
     }
 
+    // 472/L47⑤ 删除链年月守卫(档案 §7.1⑤): 旧端经框架类型化绑定, 非数字年月在框架转换层即被
+    // 拦回文案(推断锚·框架层不可逐行引, L47 §7.0⑤); 裸 toLong() NFE 不在 GatewayErrorAdvice
+    // 清单 → 500 裸栈。改 toLongOrNull+文案封套(键形=网关错误通道惯例 error/code),
+    // 文案=档案 §7.1⑤ 拟定(旧端框架层守卫无逐行实文可引)。aaa030.toLong() 同族余项未动(令文
+    // scope=aae002·如实申报候裁)。
+
     @Transactional
     fun delete(page: String, aae002: String, aaa030: String, aaa020: String): Map<String, Any?> {
         val table = tableFor(page)
+        val aae002N = aae002.toLongOrNull()
+            ?: return mapOf("error" to "年月参数格式不正确(ORA-01722)", "code" to -30001)
         val n = jdbcTemplate.update(
             "DELETE FROM $table WHERE aae002=? AND aaa030=? AND aaa020=?",
-            aae002.toLong(), aaa030.toLong(), aaa020)
+            aae002N, aaa030.toLong(), aaa020)
         return mapOf("table" to table, "deleted" to n)
     }
 
@@ -46,8 +54,10 @@ class TdcAhCases(
             // 旧 ay 副本拼串 bug: HQL "and aaa020" + 值(缺'=')→ 运行时 QueryException, 页面收 -3000
             throw IllegalStateException("tdcay delete1 旧拼串 bug(HQL 'and aaa020'缺'='), 与旧系统一致报错")
         }
+        val aae002N = aae002.toLongOrNull()
+            ?: return mapOf("error" to "年月参数格式不正确(ORA-01722)", "code" to -30001)
         val n = jdbcTemplate.update(
-            "DELETE FROM $table WHERE aae002=? AND aaa030=?", aae002.toLong(), aaa030.toLong())
+            "DELETE FROM $table WHERE aae002=? AND aaa030=?", aae002N, aaa030.toLong())
         return mapOf("table" to table, "deleted" to n)
     }
 

@@ -30,12 +30,24 @@ class Yueqk3Cases(private val jdbc: JdbcTemplate, private val engine: InsuranceC
     private fun pct(v: BigDecimal?): String? = v?.stripTrailingZeros()?.toPlainString() + "%"
     private fun nm(v: Any?): Long? = (v as Number?)?.toLong()
 
+    /** Oracle TO_DATE(x||'01','yyyy-mm-dd') 语义: yyyymm 合法性(与 Jishu5Tc0aCases 同款帮手) */
+    private fun parseYm(v: String?): java.time.YearMonth? = try {
+        java.time.YearMonth.parse(v!!.trim(), java.time.format.DateTimeFormatter.ofPattern("yyyyMM"))
+    } catch (e: Exception) {
+        null
+    }
+
     /** 医保月情况(省=TJ0B/B1, 市=TJ0C/C1)。
      *  detail 省线 32 参(32 列 - atj000), head 省线 30 参(33 列 - atj000/aae036/aaezzz);
      *  detail 市线 29 参(30 列 - atj000), head 市线 28 参(31 列 - 3 字面量)。 */
     @Transactional
     fun ybYue(aae002: String, aaa020: String, aaa030: String, aae011: String, sheng: Boolean): Map<String, Any?> {
         val ym = aae002.toLongOrNull() ?: throw YueErr3("年月格式不正确|")
+        // 472/L38 守卫归位(档案 §7.1② 门升级变体): 旧端月越界形态经转款子过程级 WHEN OTHERS
+        // (月情况包体 :1120-1123/:1545-1547 '统计转款信息出错'||SQLERRM)转呈文案; 原纯数字门放行
+        // "202613"/"202600" 后裸 YearMonth.parse 未捕 500(且炸点在两条 DELETE 之后)。语义门前移
+        // 至 DELETE 之前, 文案出口=本过程既有守卫文案(§7.1② 推荐式·与旧子过程级文案为有意差异, 回执注)。
+        val ymP = parseYm(aae002) ?: throw YueErr3("年月格式不正确|")
         val main = if (sheng) "tj0b" else "tj0c"
         val detail = if (sheng) "tj0b1" else "tj0c1"
         jdbc.query("SELECT id, label FROM aa12 WHERE id=?", { rs, _ -> rs.getString("id") }, aaa020)
@@ -62,8 +74,7 @@ class Yueqk3Cases(private val jdbc: JdbcTemplate, private val engine: InsuranceC
             return mapOf("code" to ok, "msg" to null as String?, "skipped" to "已确认月份不重建", "rows" to 0)
         jdbc.update("DELETE FROM $main WHERE aaa020=? AND aaa030=? AND aae002=?", aaa020, aaa030.toLong(), ym)
         jdbc.update("DELETE FROM $detail WHERE aaa020=? AND aaa030=? AND aae002=?", aaa020, aaa030.toLong(), ym)
-        val nextYm = java.time.YearMonth.parse(aae002, java.time.format.DateTimeFormatter.ofPattern("yyyyMM"))
-            .plusMonths(1).format(java.time.format.DateTimeFormatter.ofPattern("yyyyMM"))
+        val nextYm = ymP.plusMonths(1).format(java.time.format.DateTimeFormatter.ofPattern("yyyyMM"))
         // 单元循环: 市医保排除硬编码单元 37664(旧源码忠实)
         val units = jdbc.query(
             """SELECT a.atb930, a.atb931, a.aab001, b.aab004 FROM tb93 a JOIN ab01 b ON a.aab001=b.aab001
