@@ -26,8 +26,8 @@ TZ 无涉(无时间列断言)。
 import json, os, shlex, subprocess, sys, urllib.request
 
 # 双形参: ①手跑全参形 [BASE] [RUN] local|ssh70 pre|post(pre/post 显式=bug-present 两跑
-# 对照制·505 裁①) ②battery RUN441 形 [RUN](REG_BASE/REG_SSH env·PHASE 默认 post=
-# 电池腿恒修后回归面·pre 只许手跑显式)
+# 对照制·505 裁①) ②battery RUN441 形 [RUN](REG_BASE/REG_SSH env·L43_PHASE 默认 post=
+# 电池腿恒修后回归面·pre 只许手跑显式·505 签收勘微随批自更 2026-12-19)
 if len(sys.argv) >= 5:
     BASE, RUN, PGMODE, PHASE = sys.argv[1], sys.argv[2], sys.argv[3], sys.argv[4]
     if PGMODE not in ("local", "ssh70") or PHASE not in ("pre", "post"):
