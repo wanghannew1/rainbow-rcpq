@@ -216,19 +216,37 @@ class TdaProtocolCases(
         val atb900 = tb90.atb900 ?: throw IllegalArgumentException("缺少协议号 atb900")
         val managed = em.find(TB90::class.java, atb900)
             ?: throw IllegalArgumentException("协议不存在: $atb900")
+        // 475/L44① 校验前置=先验后改(loc-r1 F1b2/F2b 实拍课: managed 赋值在先时早退 return 仍随
+        // 事务提交 flush 脏态——atb90r='2' 照置状态机跳步+合法 atb90u 半程落库; @Transactional 正常
+        // return 不回滚, managed 脏态必落)。故日期两键先验, 验不过即在零赋值点退出=报错零写入。
+        for (c in listOf("atb90u", "bae036")) {
+            val v = tb90Row[c] ?: continue
+            parseDate10(v) ?: return mapOf(
+                "error" to (if (c == "atb90u") "终止日期格式不正确(ORA-01840)" else "经办日期格式不正确(ORA-01840)"),
+                "code" to -30001,
+            )
+        }
         managed.atb90r = "2"   // 旧 zz.js:44
         managed.atb90p = "0"   // 旧 zz.js:72 doConfirm
         for (c in listOf("atb90u", "atb90v", "bae011", "bae017", "bae019", "bae020", "bae022", "bae036")) {
             val v = tb90Row[c] ?: continue
             when (c) {
-                "atb90u" -> runCatching { managed.atb90u = java.time.LocalDate.parse(v.toString().take(10)) }
+                // 475/L44① 显式报错中止(原 runCatching 丢弃 Result=坏日期静默保旧值·atb90r='2' 照置
+                // 状态机无声跳步·fb-r2 F1 坐实): 旧端日期转换在框架通用保存通道 Oracle 隐式 TO_DATE 层,
+                // 坏日期出口=转换报错经框架回显(框架层推断·铁律10 如实标·L44 §7.0)——文案=档案 §7.1
+                // 拟定形; 可达形=JSON 数组形(toEntity JavaTimeModule 数组形放行·纯字符串垃圾在 toEntity
+                // 先炸 InvalidFormatException 400 不可达此路径)。下方 ?: return 出口=前置校验兜底
+                // (防御保留·loc-r2 后应为不可达)。
+                "atb90u" -> managed.atb90u = parseDate10(v)
+                    ?: return mapOf("error" to "终止日期格式不正确(ORA-01840)", "code" to -30001)
                 "atb90v" -> managed.atb90v = v.toString()
                 "bae011" -> managed.bae011 = v.toString()
                 "bae017" -> managed.bae017 = v.toString()
                 "bae019" -> managed.bae019 = v.toString()
                 "bae020" -> managed.bae020 = v.toString()
                 "bae022" -> managed.bae022 = v.toString()
-                "bae036" -> runCatching { managed.bae036 = java.time.LocalDate.parse(v.toString().take(10)) }
+                "bae036" -> managed.bae036 = parseDate10(v)
+                    ?: return mapOf("error" to "经办日期格式不正确(ORA-01840)", "code" to -30001)
                 else -> {}
             }
         }
@@ -270,27 +288,34 @@ class TdaProtocolCases(
     ): Map<String, Any?> {
         if (atb912 == "4" && aae013.isNullOrBlank())
             throw IllegalArgumentException("审核不通过必须录入审核意见") // 旧 doChange :56-65 '4'→aae013 必录
+        // 475/L44② 必录门(L39 同族·沿 :272 旧锚必录语义): atb91z=行定位键('11'/'12'/'14'=协议号
+        // atb900·'13'=变更号 atb920)——旧端保存走行实体通道按主键定位必录(框架层推断锚·L44 §5);
+        // 新端 null 绑 `?::numeric` 谓词 UNKNOWN→UPDATE 零行→appCode=1 假成功(fb-r2 F4/F5 坐实)。
+        // 门形 appCode=-1+errMsg=:283 既有失败出口同款(网关 :630 转顶层 error 信封)。
+        val b91z: Long = atb91z
+            ?: return mapOf("appCode" to -1, "errMsg" to "缺少协议号, 无法审核",
+                "atb911" to atb911, "atb912" to atb912)
         var appCode = 1
         var errMsg: String? = null
         when (atb911) {
             "11" -> if (atb912 == "3")
-                jdbcTemplate.update("UPDATE tb90 SET atb90r='3', aae100='1' WHERE atb900=?::numeric", atb91z?.toString())
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='3', aae100='1' WHERE atb900=?::numeric", b91z.toString())
             else
-                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", atb91z?.toString())
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", b91z.toString())
             "12" -> {
                 val b91 = jdbcTemplate.queryForList("SELECT * FROM tb91 WHERE atb910=?::numeric", atb910).firstOrNull()
                 if (b91 == null) {
                     appCode = -1; errMsg = "未查询到审核信息"
                 } else if (atb912 == "3") {
-                    jdbcTemplate.update("UPDATE tb90 SET atb90r='3', aae100='1' WHERE atb900=?::numeric", atb91z?.toString())
+                    jdbcTemplate.update("UPDATE tb90 SET atb90r='3', aae100='1' WHERE atb900=?::numeric", b91z.toString())
                     jdbcTemplate.update("UPDATE tb90 SET atb90r='5', aae100='0' WHERE atb900=?::numeric", b91["atb900"]?.toString())
                 } else {
-                    jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", atb91z?.toString())
+                    jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", b91z.toString())
                 }
             }
             "13" -> if (atb912 == "3") {
-                val b92 = jdbcTemplate.queryForList("SELECT * FROM tb92 WHERE atb920=?::numeric", atb91z).firstOrNull()
-                    ?: throw IllegalArgumentException("未查询到变更信息 atb920=$atb91z")
+                val b92 = jdbcTemplate.queryForList("SELECT * FROM tb92 WHERE atb920=?::numeric", b91z).firstOrNull()
+                    ?: throw IllegalArgumentException("未查询到变更信息 atb920=$b91z")
                 jdbcTemplate.update(
                     """UPDATE tb90 SET aab004=?, atb90y=?, atb90aa=?, atb90ab=?, atb905=?,
                        atb906=?, atb907=?, atb90a=?, atb90b=?, atb90z=?, atb90r='3'
@@ -299,11 +324,11 @@ class TdaProtocolCases(
                     b92["atb90ab_"], b92["atb905_"], b92["atb906_"], b92["atb907_"],
                     b92["atb90a_"], b92["atb90b_"], b92["atb90z_"], b92["atb900"])
             } else
-                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", atb91z?.toString())
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", b91z.toString())
             "14" -> if (atb912 == "3")
-                jdbcTemplate.update("UPDATE tb90 SET atb90r='5', aae100='0' WHERE atb900=?::numeric", atb91z?.toString())
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='5', aae100='0' WHERE atb900=?::numeric", b91z.toString())
             else
-                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", atb91z?.toString())
+                jdbcTemplate.update("UPDATE tb90 SET atb90r='4' WHERE atb900=?::numeric", b91z.toString())
             else -> throw IllegalArgumentException("未知审核类型 atb911=$atb911")
         }
         if (atb910 != null) jdbcTemplate.update(
@@ -350,6 +375,12 @@ class TdaProtocolCases(
         em.merge(tb92)
         return mapOf("atb920" to tb92.atb920, "atb910" to tb91.atb910, "atb900" to atb900)
     }
+
+    /** 475/L44①: take(10) 截取语义保持(旧 JS 全串传·截日期位·ISO 前 10 字符); 失败返 null
+     *  =显式报错由调用臂转 error/code=-30001 信封(472⑤/475② 先例形)——原 runCatching 丢弃
+     *  Result 形的吞错面即此处 getOrNull 与丢弃之别: 前者必有出口承接, 后者静默。 */
+    private fun parseDate10(v: Any?): LocalDate? =
+        runCatching { LocalDate.parse(v.toString().take(10)) }.getOrNull()
 
     @Suppress("UNCHECKED_CAST")
     private inline fun <reified T : Any> toEntity(row: Map<String, Any?>): T =
