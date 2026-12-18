@@ -35,6 +35,39 @@
   const { ElMessage, ElMessageBox } = ElementPlus;
   const ZR = "PKG_保险人员增减.";
 
+  /* 单468 批3(2026-12-19·census report 面 12 行缺翻译·f9 四裁准=可翻 10+候裁不改码 2):
+     REPORT_CODEFMT 字段→AA10 类目注册表+loadReportCodes 拉取登记 WB.codeFmt
+     (special.js SPECIAL_CODEFMT 批1/emplq.js EMPLQ_CODEFMT 批2 同形)。旧锚 JSP cell
+     renderType codelist lemis_codelist_* 亲读 2026-12-19: atc9w2(申报状态) tdca:114/
+     tdcaf:103/tdcb:110/tdcbe:102/tdcbo:106; atc9w8(审核状态) tdcaf:93/tdcb:176/tdcbe:93/
+     tdcbo:97; atc9w1(参保状态·yy 面) tdcan:96。PG+Oracle 备份库 aa10 双侧实拍逐类全同
+     (ATC9W1 3=1 新参保/2 续保/3 停保·ATC9W2 2=0 未申报/1 已申报·ATC9W8 4=1 暂存/
+     2 提交审核/3 审核通过（生效）/4 结果提交前台·零数据侧缺口)。候裁不改码两行(f9 裁②③
+     照准): ax|aac002=旧 tdcax_cont.jsp:98 renderType="aac002" 挂 lemis_codelist_abp001
+     =旧侧元数据错配(身份证列挂合同形态 4 码·ID 恒 miss→旧运行态=raw 直显·接线=虚翻·
+     ABP001 不进 /codes 白名单·#1 tc90 网格/knbj 弹窗零触碰); b|aae002=AAE002 码表双侧
+     零行(codelist 亦空旧渲染=raw=与旧一致·333 tdlz/:507/批2 tddy 先例同判)。消费=七面
+     主名单网格 #0(colShow 共享 v-for)+yy 参保异议网格 :formatter="fmtCol" 统一收割
+     (批1/批2 同法); 未登记字段原值直显零触碰。 */
+  const REPORT_CODEFMT = {
+    atc9w1: "ATC9W1", atc9w2: "ATC9W2", atc9w8: "ATC9W8",
+  };
+  const RCMAPS = {};
+  for (const f in REPORT_CODEFMT) RCMAPS[f] = reactive({});
+  async function loadReportCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏)
+    const cats = [...new Set(Object.values(REPORT_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in REPORT_CODEFMT)
+            if (REPORT_CODEFMT[f] === cat) RCMAPS[f][String(r.aaa102)] = r.aaa103;
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+    for (const f in RCMAPS) WB.codeFmt[f] = RCMAPS[f]; // 登记全局注册表(仿旧表/统一收割)
+  }
+
   const KINDS = [
     { key: "a", label: "社保报增", page: "五险一金 tdca_cont", flag: "1", param: "aaa020",
       gen: "PRC_社保人员增减", emp: "PRC_社保报增员工", clr: true }, // clr=批C 甲腿 18 tdca 清空条件/重置两键(旧锚 tdca_cont.jsp:103/:184)
@@ -441,6 +474,7 @@
     try { st.districts = (await api.wb("/districts")) || []; } catch (e) { st.districts = []; }
   }
   function onMountedAll() {
+    loadReportCodes(); // 单468 批3: 码表拉取登记(异步·行先渲染原值注册表填后 reactive 自动翻·批2 emplq 同形)
     const q = new URLSearchParams(location.search);
     const sub0 = q.get("sub");
     if (sub0 && (KINDS.some(k => k.key === sub0) || sub0 === "yy")) st.tab = sub0; // ?tab=report&sub=a 深链接(单391: 无效 sub 落默认首签 a=389 同病守卫; 409 子波1 F: yy=静态参保异议页签(旧 tdcan 落点)放行——守卫只认 KINDS 会静默拒掉深链接)
@@ -580,7 +614,7 @@
           <h4>名单(TC9W)</h4>
                               <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8']"></wb-cols-panel>
 <el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)" :highlight-current-row="K.key === 'af'" @current-change="r => { if (K.key === 'af') st.grids[K.key].sel = r }">
-            <el-table-column v-for="c in colShow('report|' + K.key + '#0', ['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8'])" :key="c" :prop="c" min-width="90">
+            <el-table-column v-for="c in colShow('report|' + K.key + '#0', ['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8'])" :key="c" :formatter="fmtCol" :prop="c" min-width="90"><!-- 单468 批3: fmtCol 前置形(493 课·:formatter 先于 :prop)=atc9w1/2/8 码表翻译·未登记列原值直显零触碰 -->
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -607,7 +641,7 @@
             </wb-dsf-tip>
           </el-form>
           <el-table :data="yy.rows" size="small" border :height="tH(340)">
-            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9w2','atc9w8','aaa050']" :key="c" :prop="c" min-width="90">
+            <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9w2','atc9w8','aaa050']" :key="c" :formatter="fmtCol" :prop="c" min-width="90"><!-- 单468 批3: yy 参保异议网格同形 fmtCol 前置形(493 课)=atc9w1 码表翻译(aae002 零行不改码 f9 裁③·原值直显) -->
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -648,7 +682,7 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, afJyExp, afJybg, axXcbExp, gzbPrint, api, zh: WB.zh };
+      return { fmtCol: WB.fmtCol, st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, afJyExp, afJybg, axXcbExp, gzbPrint, api, zh: WB.zh };
     },
   };
 })();

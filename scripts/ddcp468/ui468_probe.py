@@ -16,6 +16,12 @@
              查询(纯读 REQ·勿触 bt 面查询键=前置 PRC 写过程)→性别 aac004/合同状态
              atb90r/用工方式 atc909/合同类别 atc90a/合同签订类型 atc90f 五列值域⊆
              AA10 标签+零裸码(PG aa10 实拍 2026-12-19·atb904 全空列不取)
+  PR 表格列  report yy 面(参保异议查询·REQ-tdcan_cont-tc9wStore-Q GET 纯读)atc9w1/2/8
+             三列 fmtCol 批3 翻译: loadReportCodes 3 域注册→值域⊆AA10 标签∪表外原值
+             (tc9w 数据域实拍: atc9w2 '2' 2171/空 498·atc9w8 '9' 424=旧 codelist miss
+             同形忠实腿)+翻译发生正证两支: 首页样本含标签, 或首页全表外列(yy REQ 序头块
+             1400 行全'2'·REQ 排序≠atc900·aaa001 3.0e9 起)→API 同端点粗(200/页)细
+             (10/页)两段寻页+UI jumper 跳页 DOM 重读断标签(端到端·零硬编码页码)
   PL 仿旧    rcpq_layout_mode=legacy 下 wb-legacy-table cell() 注册表兜底: audit|tdae aab00e
              列(审核标志选'3'支开默认'4'门→atb911=11/13·aab00e='A' 三行真数据在域·零夹具
              写入)+special|tc06 atc061 列翻译(WB.layoutState.mode='legacy' 形核验)
@@ -27,8 +33,10 @@
   A3 课: EP tabs 隐藏 pane 留 DOM→一律 [id='pane-x'] 作用域。
   Chromium 族禁 ulimit(电池护栏恒行)。
 """
+import json
 import re
 import sys
+import urllib.request
 
 from playwright.sync_api import sync_playwright
 
@@ -282,6 +290,120 @@ def main():
             ok(f"PE.4「{hname}」列有数据行", len(vals_nz) > 0, f"vals={vals_nz[:5]}")
             ok(f"PE.5「{hname}」列值域⊆AA10 标签+零裸码残显", all(v in hset for v in vals_nz),
                f"越界={[v for v in vals_nz if v not in hset][:4]}")
+
+        # ══ PR report 站 fmtCol 批3 翻译(单468 批3·REPORT_CODEFMT 3 类) ══
+        # yy=参保异议查询(REQ-tdcan_cont-tc9wStore-Q GET 纯读·wb-dsf-tip note 只读双证)
+        # +挂载 auto loadReportCodes(onMountedAll 首行)。gen/emp/gzb 键=PRC 写全程不触。
+        # 数据域 2026-12-19 实拍: tc9w 35145 行 atc9w1∈{1,3}('2'零行)/atc9w2∈{0,1,'2'(2171
+        # 表外),''(498)}/atc9w8∈{1,4,'9'(424 表外),''}——表外值=旧 codelist miss 同形·fmtCell
+        # 未命中原值直显=忠实腿(「未命中=原值直显」运行态实证)·断言形=值域⊆(标签∪表外原值)
+        # +含≥1 标签(翻译发生正证·两支形见 PR_SETS 后注)+零可译裸码。yy REQ 序头块全'2'
+        # (粗扫 pageSize=200 1..7 页=1400 行实拍 2026-12-19·REQ 排序≠atc900 升序·aaa001
+        # 3.0e9 起)=首页样本无 atc9w2 在册码为数据序事实非缺陷。
+        pg.goto(BASE + "/?tab=report", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1200)
+        RC3 = "['atc9w1','atc9w2','atc9w8']"
+        try:  # 挂载竞态守窗(批2 PE.1 同形): 3 族 /codes 顺序拉取完才注册
+            pg.wait_for_function(
+                "() => " + RC3 + ".every(k => WB.codeFmt[k] && Object.keys(WB.codeFmt[k]).length > 0)",
+                timeout=12000)
+            reg3 = True
+        except Exception:
+            reg3 = False
+        ok("PR.1 loadReportCodes 3 域 WB.codeFmt 全注册非空", reg3)
+        click_tab(pg, r"参保异议查询")
+        pg.wait_for_timeout(600)
+        pyy = pane(pg, "yy")
+        qyy = pyy.locator("button", has_text=re.compile("^查询$"))
+        ok("PR.2 yy 查询键在(REQ 纯读)", qyy.count() >= 1, f"n={qyy.count()}")
+        if qyy.count():
+            qyy.first.click()
+            pg.wait_for_timeout(2500)
+        rows_yy = pyy.locator(".el-table__body tr")
+        ok("PR.3 yy 网格有行", rows_yy.count() > 0, f"rows={rows_yy.count()}")
+        ths_y = pyy.locator(".el-table__header th .cell")
+        # yy 列头=zh\n字段码 双行形(批2 表头双行形课恒行·首行归一)
+        hdrs_y = [(ths_y.nth(i).inner_text() or "").strip().split("\n")[0].strip()
+                  for i in range(ths_y.count())]
+        # 4 元组=(标签集, 表外原值白集, 在册码集, 行字段名)·标签=PG aa10 2026-12-19·
+        # zh=field-zh.js :1557-1559·表外=tc9w 数据域实拍 2026-12-19。
+        PR_SETS = {
+            "异动类型": ({"新参保", "续保", "停保"}, set(), {"1", "2", "3"}, "atc9w1"),   # 域全在册(码 2 零行不现)
+            "业务状态": ({"未申报", "已申报"}, {"2", ""}, {"0", "1"}, "atc9w2"),          # 表外 '2'(2171)+空(498)=miss 保原形如实注
+            "审核状态": ({"暂存", "提交审核", "审核通过（生效）", "结果提交前台"}, {"9", ""}, {"1", "2", "3", "4"}, "atc9w8"),  # 表外 '9'(424)
+        }
+        PRVals = {}
+        for hname, (hset, rawok, _codes, _fld) in PR_SETS.items():
+            if hdrs_y.count(hname) != 1:
+                ok(f"PR.4「{hname}」列头唯一同位", False, f"n={hdrs_y.count(hname)} hdrs={hdrs_y[:10]}")
+                continue
+            idx = hdrs_y.index(hname)
+            col = pyy.locator(f".el-table__body tr td:nth-child({idx + 1}) .cell")
+            vals = [(col.nth(i).inner_text() or "").strip() for i in range(col.count())]
+            vals_nz = [v for v in vals if v]
+            PRVals[hname] = vals_nz
+            ok(f"PR.4「{hname}」列有数据行", len(vals_nz) > 0, f"vals={vals_nz[:5]}")
+            over = [v for v in vals_nz if v not in hset and v not in rawok]
+            ok(f"PR.5「{hname}」列值域⊆标签∪表外原值+零可译裸码", not over,
+               f"越界={over[:4]} vals={vals_nz[:6]}")
+        # PR.6 翻译发生正证两支: ①首页样本列含≥1 标签(异动类型/审核状态挂载即命中)
+        # ②首页全表外列(yy atc9w2=数据序事实非缺陷·块首注)→API 同端点两段寻页(粗
+        # pageSize=200→细 10/页·粗页内 span 细页全扫·同端点同序零硬编码页码对同步漂移
+        # 稳健)→UI jumper 跳页→DOM 同列重读断≥1 标签(端到端翻译发生正证)。
+        for hname, (hset, rawok, codes, fld) in PR_SETS.items():
+            vals_nz = PRVals.get(hname)
+            if vals_nz is None:
+                continue  # PR.4 列头 FAIL 已记
+            hit = [v for v in vals_nz if v in hset]
+            if hit:
+                ok(f"PR.6「{hname}」列含≥1 码表标签(翻译发生·首页样本)", True, f"命中={hit[:3]}")
+                continue
+            ok6, note = False, ""
+            try:
+                coarse = per = None
+                for cp in range(1, 61):  # 粗扫 60×200=12000 行(头块 1400 行约 10 倍余量)
+                    u = (BASE + "/interaction/REQ-tdcan_cont-tc9wStore-Q"
+                         + "?store=tc9wStore_grid&page=%d&pageSize=200" % cp)
+                    with urllib.request.urlopen(u, timeout=20) as resp:
+                        rows = json.loads(resp.read().decode("utf-8")).get("rows") or []
+                    if not rows:
+                        break
+                    if per is None:
+                        per = len(rows)  # 服务端实准每页行数(500 请求被夹 200=实拍 2026-12-19)
+                    if any((r.get(fld) or "") in codes for r in rows):
+                        coarse = cp
+                        break
+                fine = None
+                if coarse is not None and per and per >= 10:
+                    span = per // 10
+                    for fp in range((coarse - 1) * span + 1, coarse * span + 1):
+                        u = (BASE + "/interaction/REQ-tdcan_cont-tc9wStore-Q"
+                             + "?store=tc9wStore_grid&page=%d&pageSize=10" % fp)
+                        with urllib.request.urlopen(u, timeout=20) as resp:
+                            rows = json.loads(resp.read().decode("utf-8")).get("rows") or []
+                        if any((r.get(fld) or "") in codes for r in rows):
+                            fine = fp
+                            break
+                if fine is not None:
+                    jmp = pyy.locator(".el-pagination__jump input")
+                    if jmp.count() >= 1:
+                        jmp.first.fill(str(fine))
+                        jmp.first.press("Enter")
+                        pg.wait_for_timeout(2500)
+                        idx2 = hdrs_y.index(hname)
+                        col2 = pyy.locator(f".el-table__body tr td:nth-child({idx2 + 1}) .cell")
+                        v2 = [(col2.nth(i).inner_text() or "").strip() for i in range(col2.count())]
+                        v2nz = [v for v in v2 if v]
+                        hit2 = [v for v in v2nz if v in hset]
+                        ok6 = bool(hit2)
+                        note = f"寻页粗={coarse} 细={fine} 跳页后 命中={hit2[:3]} vals={v2nz[:6]}"
+                    else:
+                        note = "yy 面无 jumper 输入框"
+                else:
+                    note = f"粗扫无在册码页(coarse={coarse})"
+            except Exception as e:
+                note = f"寻页腿异常 {e!r}"[:90]
+            ok(f"PR.6「{hname}」列含≥1 码表标签(翻译发生)", ok6, note)
 
         # ══ PX 零噪声 ══
         ok("PX.1 零 pageerror", len(errors) == 0, str(errors[:3]))

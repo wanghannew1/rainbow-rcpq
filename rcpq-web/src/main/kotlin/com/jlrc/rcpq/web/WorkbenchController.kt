@@ -536,7 +536,17 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // label「档案审核状态」绑定亲读 2026-12-19·PG aa10 在册实拍 ATC97A 3 行·
             // emplq.js EMPLQ_CODEFMT 19 族消费(其余 18 类 AAA401-407/AAC004/ATB904/ATB90R/
             // ATC909/ATC90A/ATC90F/ATC90G/ATC90H/ATC90K/ATC937/AAB00E 均已在册直用)
-            "ATC97A")
+            "ATC97A",
+            // 单468 批3 report 3 类(渲染层码表翻译·异动/补退费七面主名单网格+yy 参保异议):
+            // 申报状态 atc9w2(旧 tdca:114/tdcaf:103/tdcb:110/tdcbe:102/tdcbo:106 codelist
+            // lemis_codelist_atc9w2 亲读 2026-12-19)+审核状态 atc9w8(旧 tdcaf:93/tdcb:176/
+            // tdcbe:93/tdcbo:97)+参保状态 atc9w1(旧 tdcan_cont.jsp:96·yy 面)——PG+Oracle
+            // 备份库 aa10 双侧实拍逐类全同 ATC9W1 3(1-新参保/2-续保/3-停保)/ATC9W2 2
+            // (0-未申报/1-已申报)/ATC9W8 4(1-暂存/2-提交审核/3-审核通过（生效）/4-结果提交
+            // 前台)·report.js REPORT_CODEFMT 3 族消费。ABP001 有意不进(f9 批3 裁②: 旧
+            // tdcax_cont.jsp:98 renderType="aac002" 挂 lemis_codelist_abp001=旧侧元数据
+            // 错配·身份证列挂合同形态 4 码恒 miss→旧运行态=raw 直显·接线=虚翻)
+            "ATC9W1", "ATC9W2", "ATC9W8")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
