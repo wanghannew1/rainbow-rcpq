@@ -10,6 +10,38 @@
   const curYm = () => { const d = new Date();
     return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, "0"); };
 
+  /* 单468 续批 batch2(L50 emplq 37 行·bb/bc/bl/bo/bt 五面 layout-frozen 网格族+bo aab00e
+     dyn12): EMPLQ_CODEFMT 字段→AA10 类目注册表+loadEmplqCodes 拉取登记 WB.codeFmt
+     (special.js SPECIAL_CODEFMT 同形)。旧锚五 JSP cell renderType codelist lemis_codelist_*
+     绑定亲读 2026-12-19: tdbb :107-126/tdbc :89-109/tdbl :88/:142/tdbo :56/:133/:135
+     (atc97a label「档案审核状态」)/tdbt :94-96。PG aa10 19 类全在册实拍(AAA401-407 各 2/
+     AAB00E 6/AAC004 2/ATB904 5/ATB90R 5/ATC909 3/ATC90A 3/ATC90F 3/ATC90G 2/ATC90H 4/
+     ATC90K 15/ATC937 5/ATC97A 3 行·零数据侧缺口)。/codes 白名单 18 类已在册直用+
+     ATC97A 随批扩面(WorkbenchController 468 batch2 注)。消费=bt/bc/bb/bl/bo 主网格+
+     bl 穿梭网格 :formatter="fmtCol" 统一收割(special 批1 同法); 未登记字段原值直显零触碰。 */
+  const EMPLQ_CODEFMT = {
+    aaa401: "AAA401", aaa402: "AAA402", aaa403: "AAA403", aaa404: "AAA404",
+    aaa405: "AAA405", aaa406: "AAA406", aaa407: "AAA407", aac004: "AAC004",
+    atb904: "ATB904", atb90r: "ATB90R", atc909: "ATC909", atc90a: "ATC90A",
+    atc90f: "ATC90F", atc90g: "ATC90G", atc90h: "ATC90H", atc90k: "ATC90K",
+    atc97a: "ATC97A", atc937: "ATC937", aab00e: "AAB00E",
+  };
+  const ECMAPS = {};
+  for (const f in EMPLQ_CODEFMT) ECMAPS[f] = reactive({});
+  async function loadEmplqCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏)
+    const cats = [...new Set(Object.values(EMPLQ_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in EMPLQ_CODEFMT)
+            if (EMPLQ_CODEFMT[f] === cat) ECMAPS[f][String(r.aaa102)] = r.aaa103;
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+    for (const f in ECMAPS) WB.codeFmt[f] = ECMAPS[f]; // 登记全局注册表(仿旧表/统一收割)
+  }
+
   const TABS = [
     { key: "bt", label: "应发工资花名册核对", page: "派遣工资 tdbt_cont", sort: "aae036",
       note: "TC93_CHECK 核对视图(ALIVE); PRC_工资花名册前台在册; 结算单元下拉+所属年月预填=旧面同款(299 池② I014 P4: 旧 qs_atb930 单元弹窗非 leader 按 zzz011 收敛→下拉走 /wb/settle-units?zzz011 视图基查, leader 全量=旧 1=1 同款; 旧 resetForm :33 jsid_atc931 预填当前月用户可清; PRC 过程腿=池④ I014 P3 维持)",
@@ -661,6 +693,7 @@
   }
 
   function onMountedAll() {
+    loadEmplqCodes(); // 单468 batch2: 码表注册登记(异步·表格先渲染原值注册表填后自动翻)
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     if (sub && st.grids[sub]) st.tab = sub; // ?tab=emplq&sub=bl 深链接
@@ -828,7 +861,13 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl'" type="selection" width="42"/>
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
+            <!-- 单468 batch2: fmtCol=WB.fmtCol 统一收割(WB.codeFmt 注册表翻译·未登记原值直显)。
+                 原条 :formatter 三元 iwFmt 死形删除如实注: iwFmt 未在 setup 返回恒 undefined·
+                 'iw' 非 gridTabs 成员(TABS=bt/bc/bb/bl/bo)=五面恒 undefined(split388 残留)·
+                 删后五面恒 fmtCol=live 语义等价+未登记字段零触碰。formatter 前置 prop=scan401
+                 扫描器 group(0) 形(493 恒行)。批1 注释课: 注勿入 el-table-column 内(有 slot 即
+                 走自定义渲染=全列空白险)·置列外 el-table 内(列遍历按组件名过滤)。 -->
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip">
               <!-- 单409w4 批1③: bc 姓名蓝链(旧 tdbc aac003 dataFormat=doFormatter 蓝字 onclick
                    openDialog·tdbc_cont.js:183-185 verbatim 形)→单击开员工详细信息弹窗 -->
               <template v-if="t.key === 'bc' && c === 'aac003'" #default="s">
@@ -881,7 +920,9 @@
             <el-table :data="bl.newRows" size="small" border height="220" style="margin-top:2px"
               @selection-change="rows => bl.newSel = rows">
               <el-table-column type="selection" width="42"/>
-              <el-table-column v-for="c in st.grids.bl.show" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+              <!-- 单468 batch2: bl 穿梭目标网格同收割(调转面 atc909/atc90a 旧锚 tdbl :142/:88
+                   codelist 同源)·formatter 前置 prop=扫描器形·注释置列外(批2 注释课同款)。 -->
+              <el-table-column v-for="c in st.grids.bl.show" :key="c" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip>
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}<span v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</span></div>
@@ -1437,7 +1478,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol: WB.fmtCol, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
     },
   };
 })();

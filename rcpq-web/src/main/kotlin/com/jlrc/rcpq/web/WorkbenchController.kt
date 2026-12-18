@@ -530,7 +530,13 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // atc9t4 codelist 绑定亲读·PG aa10 在册实拍 ATC05Z 2(0-未结算/1-已结算)/
             // ATD04C 2/ATC9T4 4(1-暂存…) 行 2026-12-18·special.js SPECIAL_CODEFMT/
             // audit.js T9T4 拉取消费)
-            "ATC05Z", "ATD04C", "ATC9T4")
+            "ATC05Z", "ATD04C", "ATC9T4",
+            // 单468 续批 batch2 emplq 1 类(渲染层码表翻译·bo 网格 atc97a 档案审核状态列):
+            // 旧 tdbo_cont.jsp :135 cell renderType=atc97a codelist lemis_codelist_atc97a
+            // label「档案审核状态」绑定亲读 2026-12-19·PG aa10 在册实拍 ATC97A 3 行·
+            // emplq.js EMPLQ_CODEFMT 19 族消费(其余 18 类 AAA401-407/AAC004/ATB904/ATB90R/
+            // ATC909/ATC90A/ATC90F/ATC90G/ATC90H/ATC90K/ATC937/AAB00E 均已在册直用)
+            "ATC97A")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

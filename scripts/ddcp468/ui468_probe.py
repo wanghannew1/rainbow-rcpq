@@ -11,6 +11,11 @@
              +AAE100/ATC9T4 随批回归零破)
   PF 表单    audit tdae 组别查询域 aab00e el-select(AAB00E A组..F组 六选项·census 缺翻译行
              修复落地·audit.js el-input→el-select)
+  PE 表格列  emplq bc 面(员工信息变更申请·V_TC90_TC90LIST 53,083 行)27 列预设 fmtCol
+             批2 翻译: 深链 sub=bc 挂载→loadEmplqCodes 19 域 WB.codeFmt 全注册非空→
+             查询(纯读 REQ·勿触 bt 面查询键=前置 PRC 写过程)→性别 aac004/合同状态
+             atb90r/用工方式 atc909/合同类别 atc90a/合同签订类型 atc90f 五列值域⊆
+             AA10 标签+零裸码(PG aa10 实拍 2026-12-19·atb904 全空列不取)
   PL 仿旧    rcpq_layout_mode=legacy 下 wb-legacy-table cell() 注册表兜底: audit|tdae aab00e
              列(审核标志选'3'支开默认'4'门→atb911=11/13·aab00e='A' 三行真数据在域·零夹具
              写入)+special|tc06 atc061 列翻译(WB.layoutState.mode='legacy' 形核验)
@@ -228,6 +233,55 @@ def main():
         ok("PL.2 仿旧 special|tc06 atc061 列 cell() 翻译", len(lg_061) > 0,
            f"标签格 {len(lg_061)}: {lg_061[:4]}")
         pg.evaluate("localStorage.setItem('rcpq_layout_mode','new')")
+
+        # ══ PE 表格列: emplq bc 面 fmtCol 批2 翻译(单468 批2·EMPLQ_CODEFMT 19 类) ══
+        # bc=员工信息变更申请(V_TC90_TC90LIST 待审合同镜像·REQ 纯读·27 列预设=409 B1 冻结
+        # 旧列序=fresh profile 无 savedShow 即默认 show·defCols t.cols 全量返回 :194)·深链
+        # sub=bc 挂载 auto 首载(:700)。勿触 bt 面「查询」键(:175 前置 PRC_工资花名册前台
+        # 写过程=非纯读)·bl 面「查询」有 atb930 必选门(非纯读形态)均不点。
+        pg.goto(BASE + "/?tab=emplq&sub=bc", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1200)
+        EQ19 = ("['aaa401','aaa402','aaa403','aaa404','aaa405','aaa406','aaa407','aac004',"
+                "'atb904','atb90r','atc909','atc90a','atc90f','atc90g','atc90h','atc90k',"
+                "'atc97a','atc937','aab00e']")
+        try:  # 挂载竞态守窗: 19 族 /codes 顺序拉取完才有全部注册(race 行先渲染后注册=再查询翻向)
+            pg.wait_for_function(
+                "() => " + EQ19 + ".every(k => WB.codeFmt[k] && Object.keys(WB.codeFmt[k]).length > 0)",
+                timeout=12000)
+            reg19 = True
+        except Exception:
+            reg19 = False
+        ok("PE.1 loadEmplqCodes 19 域 WB.codeFmt 全注册非空", reg19)
+        pbc = pane(pg, "bc")
+        qbc = pbc.locator("button", has_text=re.compile("^查询$"))
+        ok("PE.2 bc 查询键在(REQ 纯读)", qbc.count() >= 1, f"n={qbc.count()}")
+        if qbc.count():
+            qbc.first.click()
+            pg.wait_for_timeout(2500)
+        rows_bc = pbc.locator(".el-table__body tr")
+        ok("PE.3 bc 网格有行", rows_bc.count() > 0, f"rows={rows_bc.count()}")
+        ths_b = pbc.locator(".el-table__header th .cell")
+        # emplq 表头 cell=zh\n字段码 双行形(loc-b2-r1 课: inner_text 含码行·取首行归一)
+        hdrs = [(ths_b.nth(i).inner_text() or "").strip().split("\n")[0].strip()
+                for i in range(ths_b.count())]
+        EQ_SETS = {
+            "性别": {"男", "女"},
+            "合同状态": {"暂存", "提交审核", "审核通过（生效）", "审核不通过（打回）", "审核通过（终止）"},
+            "用工方式": {"临时性岗位", "辅助性岗位", "替代性岗位"},
+            "合同类别": {"固定期限", "无固定期限", "以完成一定工作任务为期限"},
+            "合同签订类型": {"新订", "续订", "补订"},
+        }  # PG aa10 实拍 2026-12-19(AAC004/ATB90R/ATC909/ATC90A/ATC90F·atb904 视图全空列不取)
+        for hname, hset in EQ_SETS.items():
+            if hdrs.count(hname) != 1:
+                ok(f"PE.4「{hname}」列头唯一同位", False, f"n={hdrs.count(hname)} hdrs={hdrs[:16]}")
+                continue
+            idx = hdrs.index(hname)
+            col = pbc.locator(f".el-table__body tr td:nth-child({idx + 1}) .cell")
+            vals = [(col.nth(i).inner_text() or "").strip() for i in range(col.count())]
+            vals_nz = [v for v in vals if v]
+            ok(f"PE.4「{hname}」列有数据行", len(vals_nz) > 0, f"vals={vals_nz[:5]}")
+            ok(f"PE.5「{hname}」列值域⊆AA10 标签+零裸码残显", all(v in hset for v in vals_nz),
+               f"越界={[v for v in vals_nz if v not in hset][:4]}")
 
         # ══ PX 零噪声 ══
         ok("PX.1 零 pageerror", len(errors) == 0, str(errors[:3]))
