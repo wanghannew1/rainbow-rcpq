@@ -12,6 +12,13 @@
    487 整改(f9 八裁②)UI 真键撤下归占位族=旧自隐键(tdcaf_cont.js :40 display:none+8091 完整树
    运行态 none 双证)运行态不可达; 后端 TdInsGycxProc 零回撤维持(数据面通道活·伺服 ay tdcad
    候其波次)。
+   批C 乙三波(2026-12-18·回执 491): af 保存=interaction REQ-tdcaf_cont-tc9w1Store-Commit
+   (LemisBusinessMgrPoJo.update·xml 实锚·名单表单选承载=旧 grid_1 selectType single 同义);
+   ax 跨年补缴名单=el-dialog(append-to-body)承载旧 tdcax_dialog_knbj.jsp→REQ-51f80b91 查
+   TC08(GET 纯读实弹)·主窗 onComplete queryTc93()=跨页死引用→关闭零动作等义申报; ax 转入=
+   TC90.atc90pa 清空链(REQ-tdcax_cont-tc9w2Store-Q/Commit 挂 tc90Store 按 store 元数据)·
+   旧异步循环外立即弹时序缺陷照录→新=完成后一次刷新(有意差异申报)——三键写腿探针不实弹
+   (禁写恒行·门支+渲染+GET 纯读实弹)。
    甄别归档(075 先例三分类): 回盘三页(ah 省医保/aj 公积金/bp 省工伤)=hz.js 六险种回盘已接;
    月垫付(tdce)=yue.js 已接; 参保地变更(tdcbg)=insure.js W6 已接; 平均工资(tdcao)=
    salary.js tdix 已接(075); 合同报备(tdcaa)=hz.js M5 报备面; 意外险维护(tdcbh)=
@@ -25,7 +32,7 @@
 (() => {
   const { reactive, onMounted, watch } = Vue;
   const { api } = WB;
-  const { ElMessage } = ElementPlus;
+  const { ElMessage, ElMessageBox } = ElementPlus;
   const ZR = "PKG_保险人员增减.";
 
   const KINDS = [
@@ -47,7 +54,12 @@
       // 完整树运行态 none 双证·官方册 23 册 :44【缺键】与同册 ⑥#3 自隐判自相矛盾以 ⑥#3
       // 为准)运行态不可达·观察非缺陷照录。后端忠实报错腿 TdInsGycxProc 零回撤维持(数据面
       // 通道活·azaa 判例·伺服 ay tdcad 活键候其波次)。
-      q: "REQ-tdcaf_cont-tc9w1Store-Q", store: "tc9w1Store_grid", mgexp: true, gridexp: true },
+      // 批C 乙三波: save=保存键(旧 btn_save→tdcaf_cont.jsp:114 doSave :278-289)——interaction
+      // 腿 REQ-tdcaf_cont-tc9w1Store-Commit(LemisBusinessMgrPoJo.update·xml 实锚·registry
+      // 在册 method=update)。名单表行选(单选·与旧 grid_1 selectType single 同义)=本键承载
+      // (487 撤下的形同源·归属改保存键·487 签收态不破=撤销过月无行选维持)。
+      q: "REQ-tdcaf_cont-tc9w1Store-Q", store: "tc9w1Store_grid", mgexp: true, gridexp: true,
+      save: true },
     { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "3", param: "aaa020",
       gen: "PRC_公积金人员增减", emp: null, clr: true },
     { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1", param: "aaa110",
@@ -55,7 +67,15 @@
       // 批C 乙二波: gzb=生成工资表键(旧 jsid_create1→tdcax_cont.jsp:89 doCreate1 :402-428)
       // ——PRC_省医保工资表=TdcahGzbProc 在册(TdcahCases.kt:477·49fb702 W2 已移植, spec :96
       // 四参 PRM_AAA030/AAE002/AAE011/AAA110 与 Kotlin 契约合)。
-      q: "REQ-tdcax_cont-tc9w2Store-Q", store: "tc9w2Store_grid", gridexp: true, gzb: true },
+      // 批C 乙三波: knbj=跨年补缴名单弹窗键(jsid_knbj jsp:131 doKnbj :484-504·弹窗
+      // tdcax_dialog_knbj.jsp 87 行+弹窗 js——REQ-51f80b9111db48e1b4a5a59e749be517 查 TC08
+      // registry 在册·弹窗内三键 查询/重置/关闭); in=转入键(jsid_in jsp:195 doIn :447-479
+      // 复杂流程·REQ-tdcax_cont-tc9w2Store-Q/Commit 挂 tc90Store=LemisBusinessMgrPoJo 按
+      // store 元数据表操作(xml 实锚)→TC90.atc90pa(varchar3 医保状态)清空链·两码 registry
+      // 在册)。三键双证=活(静态 page_init 无隐藏+8091 完整树运行态 runtime_w3_488 实测:
+      // save visible=true·knbj visible=true·in selfDisplay=inline 仅 tab2 容器折叠非自隐)。
+      q: "REQ-tdcax_cont-tc9w2Store-Q", store: "tc9w2Store_grid", gridexp: true, gzb: true,
+      knbj: true, doin: true },
     // 单409w4 批1①: ay=旧 tdcad 员工市医保报增申请叶承载(md 22 ⑤#5【缺键·本账新立】候选 A
     // 「KINDS 加市医保报增页签」)——gen=PRC_市医保人员增减 flag='1'(旧 doCreate tdcad_cont.js
     // :373-418 第三参 "1" verbatim·成功 count 弹窗「报增名册生成成功,共生成N条…」→新=gen 族
@@ -77,7 +97,9 @@
   const st = reactive({ tab: "a", aaa030: null, aae002: "", heads: [],
     aaa020: "220100000000", districts: [],
     tc90: [], tc90sel: null, busy: false, tc90page: 1, tc90total: 0, tc90size: 10,
-    grids: {}, c90sel: [], log: "" });
+    grids: {}, c90sel: [], log: "",
+    // 乙三波: knbj=跨年补缴名单弹窗态(tdcax_dialog_knbj 承载·visible/两条件域/tc08 行集)
+    knbj: { visible: false, aac003: "", aac002: "", rows: [], busy: false } });
   KINDS.forEach(k => { st.grids[k.key] = { rows: [], busy: false, page: 1, total: 0, pageSize: 10 }; });
   // 属地默认随页签翻(旧页面各自硬编码: tdca=长春 220100000000 / tdcax=省直 229900000000),
   // 用户手动选过则不覆盖(仍等于上一页签规范默认值才算未自定义)
@@ -258,6 +280,84 @@
       loadGrid(k, st.grids[k].page);
     } catch (e) { ElMessage.error(e.message); }
   }
+  // 批C 乙三波 af 保存(旧 btn_save→tdcaf_cont.jsp:114→tdcaf_cont.js:15→doSave :278-289):
+  // 门=名单行未选→「无可操作数据！」(:288 全角叹号 verbatim·旧 grid_1 selectType single
+  // 单选=本承载同义)→选中行写 aae036=当前时间(旧 lemis.util.getCurrentDBTime()→新客户端
+  // 当前时间等义申报·tc9w1.aae036=timestamp)→POST /interaction/REQ-tdcaf_cont-tc9w1Store-
+  // Commit(rows=[整行 __state:modified]·store=tc9w1Store_grid·旧 LemisBusinessMgrPoJo.update
+  // 同义=按主键 UPDATE TC9W1·xml 实锚 applicationContext-tdcax_cont.jsp.xml 同族)→
+  // 「保存成功！」(:284 全角 verbatim)→doQuery()。探针禁写恒行=写腿不实弹·门支+渲染实弹。
+  async function saveAf(k) {
+    const g = st.grids[k];
+    if (!g.sel) { ElMessage.warning("无可操作数据！"); return; }
+    try {
+      const now = new Date(), p = n => String(n).padStart(2, "0");
+      const ts = `${now.getFullYear()}-${p(now.getMonth() + 1)}-${p(now.getDate())} ${p(now.getHours())}:${p(now.getMinutes())}:${p(now.getSeconds())}`;
+      const body = { rows: [{ ...g.sel, aae036: ts, __state: "modified" }],
+        store: "tc9w1Store_grid", aae011: api.store.oper.aae011 };
+      await api.interaction("REQ-tdcaf_cont-tc9w1Store-Commit", body);
+      st.log = `${"市医保报减"} 保存 atc9w0=${g.sel.atc9w0} aae036=${ts}`;
+      ElMessage.success("保存成功！");
+      loadGrid(k, g.page);
+    } catch (e) { ElMessage.error(e.message); }
+  }
+  // 批C 乙三波 ax 跨年补缴名单(旧 jsid_knbj→tdcax_cont.jsp:131→cont.js:20→doKnbj :484-504):
+  // 门=form_1.validate(户头+年月 6 位+属地)→「请校验必录项!」(:486 半角 verbatim)→旧
+  // DialogUtil.showDialog(tdcax_dialog_knbj.jsp 1200x550·dialogData={aae002,aaa030,aaa100})
+  // →新=EP el-dialog(append-to-body 恒行·title「跨年补缴名单」)内嵌条件两域(aac003 姓名/
+  // aac002 身份证)+查询/重置/关闭三键(弹窗 jsp :57/:58/:80 verbatim)+TC08 名单表。弹窗
+  // doQuery(弹窗 js :15-23)=GET REQ-51f80b9111db48e1b4a5a59e749be517(LemisBusinessMgrPoJo.
+  // query·applicationContext-tdcax_dialog_knbj.jsp.xml:16 实锚·registry 在册)条件 aaa000='2'
+  // +aaa030/aaa020=aaa100/aae002 三参+form 两域·order atc900 desc(→QueryExecutor sort/order
+  // 白名单承载)。doReset(弹窗 js :25-29)=form reset+RS reset(行集清=网格空)照录。主窗
+  // onComplete→queryTc93()(:501)=**跨页死引用**(定义在 tddd_dialog_compute.js·tdcax 页
+  // ReferenceError 不可见零效果)=新侧关闭零动作等义申报。
+  function knbj(k) {
+    if (!st.aaa030 || !/^\d{6}$/.test(st.aae002) || !st.aaa020) { ElMessage.warning("请校验必录项!"); return; }
+    st.knbj = { visible: true, aac003: "", aac002: "", rows: [], busy: false };
+    knbjQuery();
+  }
+  async function knbjQuery() {
+    st.knbj.busy = true;
+    try {
+      const params = { store: "tc08Store", aaa000: "2", aaa030: st.aaa030 || "",
+        aaa020: st.aaa020, aae002: st.aae002, sort: "atc900", order: "desc" };
+      if (st.knbj.aac003) params.aac003 = st.knbj.aac003; // 旧 createCondition form_1 可选域等义
+      if (st.knbj.aac002) params.aac002 = st.knbj.aac002;
+      const r = await iquery("REQ-51f80b9111db48e1b4a5a59e749be517", params);
+      st.knbj.rows = r.rows || [];
+    } catch (e) { ElMessage.error(e.message); } finally { st.knbj.busy = false; }
+  }
+  function knbjReset() { st.knbj.aac003 = ""; st.knbj.aac002 = ""; st.knbj.rows = []; }
+  // 批C 乙三波 ax 转入(旧 jsid_in→tdcax_cont.jsp:195→cont.js:37→doIn :447-479 复杂流程):
+  // 门=TC90 行未选→「请至少选择一条数据!」(:478 半角 verbatim·旧 grid_2 selectType single
+  // =st.tc90sel 单选同义·旧选择源=v_tc90_xzyb_2 专用视图(PKG_COMMON.SET_PARAM 三参条件
+  // doQuery1 门「请先选择险金户头和所属地！」)→新=通用 TC90 表承载·选择源承载差申报
+  // atc900 同源)→confirm「确认转入？」(:450 全角问号 verbatim)→按 atc900 查 TC90(GET
+  // REQ-tdcax_cont-tc9w2Store-Q store=tc90Store·旧 getDS("tc90Store") 挂同 REQ=LemisBusiness
+  // MgrPoJo 按 store 元数据表操作 xml 实锚=查 TC90 非 TC9W2·REQ 名带 tc9w2 系旧复用怪形
+  // 如实注)→首行 atc90pa=""(TC90.atc90pa varchar(3) 医保状态清空·ds.js :1292 label 医保
+  // 状态)→POST REQ-tdcax_cont-tc9w2Store-Commit(update 写 TC90)。旧时序缺陷照录=「保存
+  // 成功」(:470 无叹号)在异步循环外无条件立即弹+doQuery1 闭包终值恒等多次触发→新=完成后
+  // 一次 toast+loadTc90 刷新(有意差异申报)。探针禁写恒行=写腿不实弹·confirm 取消支纯读形。
+  async function doInTc() {
+    if (!st.tc90sel) { ElMessage.warning("请至少选择一条数据!"); return; }
+    try {
+      await ElMessageBox.confirm("确认转入？", "提示", { type: "warning" });
+    } catch (e) { return; } // 取消支(旧 value!=true return 等义)
+    try {
+      const r = await iquery("REQ-tdcax_cont-tc9w2Store-Q",
+        { store: "tc90Store", atc900: String(st.tc90sel.atc900) });
+      const row0 = (r.rows || [])[0];
+      if (!row0) { ElMessage.warning("无可操作数据！"); return; } // 旧 getRow(0) 越界 ReferenceError→新跳过申报
+      await api.interaction("REQ-tdcax_cont-tc9w2Store-Commit",
+        { rows: [{ ...row0, atc90pa: "", __state: "modified" }], store: "tc90Store",
+          aae011: api.store.oper.aae011 });
+      st.log = `转入 atc900=${st.tc90sel.atc900} atc90pa 已清空`;
+      ElMessage.success("保存成功");
+      loadTc90();
+    } catch (e) { ElMessage.error(e.message); }
+  }
   // 重置(旧 tdcag_cont.js:105-109/tdcbo_cont.js:113-117 resetForm1):
   // form_2 报增员工名册查询 store reset+addRow+form_2 rebind(grid_2 不动)——form_2 名册
   // 查询域未随迁(403 账缺域)=新承载=合同(TC90)选择清空(报增员工键的条件态)·网格不动同旧。
@@ -310,6 +410,18 @@
             <wb-dsf-tip v-if="K.gzb" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="生成工资表"
               :note="'东软 jsid_create1→tdcax_cont.jsp:89→tdcax_cont.js:402-428 doCreate1: 门「请校验必录项!」(半角叹号·form_1.validate 户头+年月)+PROC PKG_保险人员增减.PRC_省医保工资表(aaa030+aae002+aae011+aaa100=参保地代码·旧 jsid_aaa100 区划树→新=参保属地下拉同源 12 位)+「生成成功」→doQuery; 新承载=TdcahGzbProc(49fb702 W2 移植·TC9W_BP07 重建)·旧体无 COMMIT=新 @Transactional 等义申报(正本件 prc_gzt_diff.md)'">
               <el-button type="primary" @click="gzbGzt(K.key)">生成工资表</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.save" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="保存"
+              :note="'东软 btn_save→tdcaf_cont.jsp:114→tdcaf_cont.js:15→doSave :278-289: 门 getSelectedRowIndexs()&gt;0 else「无可操作数据！」(全角·:288)→setItemValue(&quot;aae036&quot;,getCurrentDBTime())→setInteraction(REQ-tdcaf_cont-tc9w1Store-Commit)→save→「保存成功！」(全角·:284)→doQuery; 旧 grid_1 单选(jsp:91 selectType single)=行选承载·非多选批量; 新=名单表 current-change 单选+客户端时间戳 aae036(旧 getCurrentDBTime 同页取时等义申报)+POST interaction 整行 __state=modified→成功一次刷新'">
+              <el-button type="success" @click="saveAf(K.key)">保存</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.knbj" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="跨年补缴名单"
+              :note="'东软 jsid_knbj→tdcax_cont.jsp:131→tdcax_cont.js:20→doKnbj :484-504: 门「请校验必录项!」(半角叹号·form_1.validate)+DialogUtil 弹窗 tdcax_dialog_knbj.jsp(1200x550·dialogData aaa030/aaa100/aae002 三参)+弹窗内查询/重置/关闭三键; 弹窗查询=GET REQ-51f80b9111db48e1b4a5a59e749be517(LemisBusinessMgrPoJo.query·xml:16 实锚)条件 aaa000=&quot;2&quot;+三参+姓名/身份证可选·order atc900 desc; 主窗 onComplete→queryTc93()=跨页死引用(定义在 tddd_dialog_compute.js·ReferenceError 不可见)=新侧关闭零动作等义申报; 新承载=EP el-dialog(append-to-body)同形内嵌'">
+              <el-button @click="knbj(K.key)">跨年补缴名单</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.doin" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="合同" btn="转入"
+              :note="'东软 jsid_in→tdcax_cont.jsp:195→tdcax_cont.js:37→doIn :447-479 复杂流程: 门「请至少选择一条数据!」(半角叹号·grid_2 单选)+confirm「确认转入？」(全角问号)+按 atc900 查 TC90(REQ-tdcax_cont-tc9w2Store-Q 挂 tc90Store=LemisBusinessMgrPoJo 按 store 元数据表操作·xml 实锚——REQ 名带 tc9w2 系旧复用怪形如实注)→首行 atc90pa(TC90.atc90pa varchar3 医保状态)清空→REQ-…-Commit update; 「保存成功」(无叹号)=旧异步循环外立即弹时序缺陷照录→新=完成后一次刷新(有意差异申报); 旧选择源=v_tc90_xzyb_2 专用视图→新=通用 TC90 表(承载差申报·atc900 同源)'">
+              <el-button type="success" @click="doInTc()">转入</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="生成名单"
               :note="'PROC '+ZR+K.gen+'(aaa030+aae002+flag='+K.flag+'+aae011+'+K.param+'=参保属地12位, 107 单返工后真数据可命中)'">
@@ -382,7 +494,7 @@
           <wb-pager :page="st.tc90page" :page-size="st.tc90size" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
                               <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8']"></wb-cols-panel>
-<el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)">
+<el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)" :highlight-current-row="K.key === 'af'" @current-change="r => { if (K.key === 'af') st.grids[K.key].sel = r }">
             <el-table-column v-for="c in colShow('report|' + K.key + '#0', ['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8'])" :key="c" :prop="c" min-width="90">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -423,10 +535,35 @@
           <div class="kv">异议处理=PRC_异议处理/医保异议同步(在册)——处理键随 hz.js 成果确认面, 此处只读</div>
         </el-tab-pane>
       </el-tabs>
+      <el-dialog v-model="st.knbj.visible" title="跨年补缴名单" width="1200px" append-to-body :close-on-click-modal="false">
+        <el-form inline size="small">
+          <el-form-item label="姓名"><el-input v-model="st.knbj.aac003" clearable style="width:140px"/></el-form-item>
+          <el-form-item label="身份证号"><el-input v-model="st.knbj.aac002" clearable style="width:180px"/></el-form-item>
+          <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›省医保报增" page="派遣市医保 tdcax_dialog_knbj" area="弹窗" btn="查询"
+            note="东软弹窗 btn_query→tdcax_dialog_knbj.js doQuery: GET REQ-51f80b9111db48e1b4a5a59e749be517(LemisBusinessMgrPoJo query)条件 aaa000='2'+aaa030/aaa020/aae002(主窗 dialogData 三参)+姓名/身份证可选·setOrder atc900 desc">
+            <el-button type="primary" :loading="st.knbj.busy" @click="knbjQuery()">查询</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›员工异动/补退费管理›省医保报增" page="派遣市医保 tdcax_dialog_knbj" area="弹窗" btn="重置"
+            note="东软弹窗 btn_reset→doReset: form_1.reset+RS reset(清行集)——新=清两条件域+行集等义">
+            <el-button @click="knbjReset()">重置</el-button>
+          </wb-dsf-tip>
+          <el-button @click="st.knbj.visible = false">关闭</el-button>
+        </el-form>
+        <el-table :data="st.knbj.rows" size="small" border max-height="380" v-loading="st.knbj.busy">
+          <el-table-column v-for="c in ['aac003','aac002','aae000','ksny','jsny','aaa300','atb931','aaa031','aaa021']" :key="c" :prop="c" min-width="100">
+            <template #header>
+              <div style="line-height:1.15;padding:1px 0">
+                <div>{{ zh(c) }}</div>
+                <div v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</div>
+              </div>
+            </template>
+          </el-table-column>
+        </el-table>
+      </el-dialog>
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, api, zh: WB.zh };
+      return { st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, api, zh: WB.zh };
     },
   };
 })();
