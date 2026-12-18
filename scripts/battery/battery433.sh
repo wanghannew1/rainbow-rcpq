@@ -73,6 +73,7 @@ declare -a SUITES=(
   "scripts/ddcp441/probe_dianfu.py|dianfu|RUN441"
   "scripts/ddcp441/probe_gongzi_tijiao.py|gongzi_tijiao|RUN441"
   "scripts/ddcp441/probe_danbi_scgz.py|danbi_scgz|RUN441"
+  "scripts/ddcp441/probe_prc_shengcheng_gongzi.py|scgz_prc469|RUN441"
 )
 else
 declare -a SUITES=(
@@ -102,6 +103,7 @@ declare -a SUITES=(
   "scripts/ddcp441/probe_dianfu.py|dianfu|RUN441"
   "scripts/ddcp441/probe_gongzi_tijiao.py|gongzi_tijiao|RUN441"
   "scripts/ddcp441/probe_danbi_scgz.py|danbi_scgz|RUN441"
+  "scripts/ddcp441/probe_prc_shengcheng_gongzi.py|scgz_prc469|RUN441"
 )
 fi
 for row in "${SUITES[@]}"; do
