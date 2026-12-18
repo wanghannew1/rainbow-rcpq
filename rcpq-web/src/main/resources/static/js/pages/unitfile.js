@@ -382,6 +382,49 @@
       if (!azadCd[c]) api.codes(c.toUpperCase()).then(v => { azadCd[c] = lxOpts(v); }).catch(() => {});
     });
   }
+  // ═══ 单468 批5: unitfile 站码表翻译注册表(f9 六裁①批准·2026-12-19·申报件 work/ddcp468/
+  //     申报件_单468批5_unitfile站范围.md) ═══
+  // 9 字段=五簇裸码直显位(azaa 网格+联系人弹窗/azad/i0+azad/i2 网格/azad det 弹窗/联系人
+  // 表单)。旧锚亲读: azaa_cont:118+azad_cont:139 div+CL(aab019)·azad_cont:215-216 cell+CL
+  // (aab071/078)·azad_cont:79/85/91/99/105/139 form div+CL+azad_dialog_detail:199 readonly
+  // div+CL(七 D 字段)·azaa_dialog_contact:68/:120 div+CL(联系人下拉)。数据域 hit-rate 申报
+  // 前实拍: aab019/aab020=100%·aab023 全空列(接线但零可观测·批1 atb904 先例)·aac009 族见
+  // azba 表单注释。azad 主网格旧 22 列无 aab019=新增列一致向收益(批2 bb|aab00e 先例形)。
+  const UNITFILE_CODEFMT = { aab019: "AAB019", aab020: "AAB020", aab048: "AAB048", aab054: "AAB054",
+    aab021: "AAB021", aab022: "AAB022", aab023: "AAB023", aab071: "AAB071", aab078: "AAB078" };
+  // 批4 query 站形: UCMAPS=码→名 map(fmtCol 经 WB.codeFmt 消费·detVal 直查)·UCOPTS=数组
+  // (联系人表单 select options)·双视图同源原地 mutate(reactive 引用恒·覆写非替换)
+  const UCMAPS = {}; for (const f in UNITFILE_CODEFMT) UCMAPS[f] = reactive({});
+  const UCOPTS = {}; for (const f in UNITFILE_CODEFMT) UCOPTS[f] = reactive([]);
+  async function loadUnitfileCodes() {
+    const cats = [...new Set(Object.values(UNITFILE_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows) {
+          for (const f in UNITFILE_CODEFMT) if (UNITFILE_CODEFMT[f] === cat) {
+            UCMAPS[f][String(r.aaa102)] = r.aaa103;
+            UCOPTS[f].push({ v: String(r.aaa102), zh: r.aaa103 });
+          }
+        }
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+    for (const f in UCMAPS) WB.codeFmt[f] = UCMAPS[f]; // 登记全局注册表(批3/4 同形·同键他站后写覆盖=同一 AA10 正本值等义零实害如实注)
+  }
+  // det 弹窗码表名显示(descriptions 裸插值→detVal·census 改尺2 formatter:pairdesc 载体=
+  // scan401 :294 区插值调用形+成员门)。注册字段码→名·未注册/null/空原值直显
+  // (azad_dialog_detail.jsp:199 readonly codelist div 复归=一致)。
+  function detVal(val, f) {
+    if (val == null || val === "") return val == null ? "" : val;
+    if (!UNITFILE_CODEFMT[f]) return val;
+    const m = UCMAPS[f] || {};
+    return m[String(val)] != null ? m[String(val)] : val;
+  }
+  // 单468 批5: 页内本地 fmtCol(WB.fmtCell 包装·批3 report/批4 query 站形·unitfile 无豁免
+  // 族=零 QUERY_FMT_EXEMPT 对应物)——注册字段码→名·未注册原值直显(WB.fmtCell miss 分支)。
+  // :formatter 前置 prop 恒行(493 课)·:formatter 字面量=scan401 :261/:278 块成员门扫描形。
+  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
   // 重置(旧 doReset azad_cont.js:116-126 verbatim): 清条件+selectChild(tab1) 强回·网格不清
   // (:119-121 注释行实锚=网格重置为死支)·v_ab01_ab07Store reset/清屏bae011 两支=弹窗域死支不搬
   function resetAzad() {
@@ -596,9 +639,12 @@
     ["aac015", "职业资格等级"], ["aac0b2", "执业资格情况"], ["aac0b3", "岗位"], ["aac0b5", "成绩及奖惩"],
     ["aac0b6", "见习标志"], ["aac0b7", "在职培训情况"], ["aac0b8", "离职原因"], ["aac0ba", "离职日期"]];
   // codelist 绑定列(旧 jsp renderType meta codelist 11+4 类·/wb/codes 白名单随批扩 15 类)
+  // 单468 批5: +aac014(旧 azba_dialog_grxz.jsp:407 cell+CL=lemis_codelist_aac014 真锚·tab3
+  // 休眠网格 azbaFmt 三元形一键生效=白名单 AAC014 同批扩·f9 六裁①批准·改尺1 降级回翻)
   const AZBA_CODE_CATS = { aac0d2: "AAC0D2", aac0d3: "AAC0D3", aac0d6: "AAC0D6", atc011: "ATC011",
     aac037: "AAC037", aac038: "AAC038", aac039: "AAC039", aac041: "AAC041", aac042: "AAC042",
-    aac0d7: "AAC0D7", aac043: "AAC043", aac0b1: "AAC0B1", aac015: "AAC015", aac0b6: "AAC0B6", aac0b8: "AAC0B8" };
+    aac0d7: "AAC0D7", aac043: "AAC043", aac0b1: "AAC0B1", aac015: "AAC015", aac0b6: "AAC0B6", aac0b8: "AAC0B8",
+    aac014: "AAC014" };
   // 弹窗字段族(旧 jsp renderType+desc verbatim 亲读实录【jybj/gzjl descs】段·含经办四件尾)
   const AZBA_DLG_JYBJ = [["aac045", "毕业院校"], ["aac0d2", "学校性质"], ["aac0d3", "培养方式"],
     ["aac046", "毕(肄)业时间"], ["aac0d5", "毕业证书(认证)编号"], ["aac0d6", "学制"], ["atc011", "学历"],
@@ -614,9 +660,15 @@
   const AZBA_DLG_DATES = ["aac046", "aae030", "aae031", "aac0ba"]; // DateBox 族(315 课 value-format 防串型)
   // 单455 批A1: tab1 表单码表 7 类(旧 azba_cont.jsp codelist 新增域·fcodes 独立缓存防
   // tab2/3 网格 formatter 伴生变化=降级伴生不修护栏)·tab 进入惰性载
+  // 单468 批5(f9 六裁⑥翻案追认·2026-12-19): +aac009/aac013/aae00p/aae00r 四键=表单
+  // el-input→el-select(fcodes 同源形·旧 azba_cont:90/:392/:398/:404 div+CL 下拉 widget
+  // 复归)。翻案法理: 批A1「降级伴生不修护栏」原义=fcodes 独立缓存防 tab2/3 网格 formatter
+  // 伴生扩散·非字段故意 raw; 「aac009 候裁不入本批」=彼批边界非永禁·保存校验/必录门零涉
+  // (widget 级口径)·clearable 保空值路径·9 兄弟字段既行同形转换先例。
   const AZBA_FORM_CATS = { aac004: "AAC004", // aac004 性别 ro codelist 中文回显使能(AAC004 白名单现册零改动·批A1 azaa 申报)
     aac005: "AAC005", aac011: "AAC011", aac024: "AAC024", aac033: "AAC033", aac017: "AAC017",
-    atc90r: "ATC90R", acc029: "ACC029", aac015: "AAC015" };
+    atc90r: "ATC90R", acc029: "ACC029", aac015: "AAC015",
+    aac009: "AAC009", aac013: "AAC013", aae00p: "AAE00P", aae00r: "AAE00R" };
   function azbaLoadFormCodes() {
     Object.keys(AZBA_FORM_CATS).forEach(k => {
       if (!azba.fcodes[k]) api.codes(AZBA_FORM_CATS[k]).then(v => { azba.fcodes[k] = lxOpts(v); }).catch(() => {});
@@ -753,6 +805,7 @@
   };
 
   function onMountedAll() { // 388 形变: 默认页签 azab; azaa 深链接走门关(azaaOn=false 拦=旧同态)
+    loadUnitfileCodes(); // 单468 batch5: 异步行先渲染原值·注册表填后 reactive 自动翻(批1-4 同法)
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     // 单389 补漏单: 深链接仅有效名直载(azaa 仅 azaaOn=true 时有效; 门关态落默认 azab
@@ -785,7 +838,8 @@
             </wb-dsf-tip>
           </el-form>
           <el-table :data="st.az.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickAz">
-            <el-table-column v-for="c in ['aab001','aab004','aab00a','aab019','aae005','aab998']" :key="c" :prop="c" :label="zh(c)" min-width="100"/>
+            <!-- 单468 批5: aab019 注册 fmtCol(旧 azaa=树+表单面无网格列·一致向收益=批2 bb|aab00e 先例形) -->
+            <el-table-column v-for="c in ['aab001','aab004','aab00a','aab019','aae005','aab998']" :key="c" :formatter="fmtCol" :prop="c" :label="zh(c)" min-width="100"/>
           </el-table>
             <wb-pager :page="st.az.page" :page-size="st.az.pageSize" :total="st.az.total" @change="(p, s) => loadAz(p, s)"/>
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
@@ -833,11 +887,24 @@
                  可见(azad det dialog 同款先例·EP dialog 原位渲染随父 pane 显隐之坑) -->
             <el-table :data="st.az.c.rows" size="small" border max-height="200" highlight-current-row
                       @current-change="r=>{st.az.c.sel=r; st.az.c.form={}; ['aab071','aac003','aab072','aab078'].forEach(c=>st.az.c.form[c]=r&&r[c]!=null?String(r[c]):'')}">
-              <el-table-column v-for="c in ['id','aab004','aab071','aac003','aab072','aab078']" :key="c" :prop="c" :label="zh(c)" min-width="80"/>
+              <!-- 单468 批5: aab071/aab078 注册 fmtCol(azaa_dialog_contact.jsp:68/:120 div+CL 复归=一致) -->
+              <el-table-column v-for="c in ['id','aab004','aab071','aac003','aab072','aab078']" :key="c" :formatter="fmtCol" :prop="c" :label="zh(c)" min-width="80"/>
             </el-table>
+            <!-- 单468 批5: aab071/aab078 el-input→el-select(旧 contact:68/:120 下拉 widget 复归·UCMAPS
+                 同源形); 三段 v-for 拆分=select/input 循环分离(census dyn 块 per 循环判 mech·同槽
+                 v-if 双标签形会被 classify「any 缺翻译取严」压回缺翻译故拆·UI 域序保持)·a-b 三段
+                 静态等义循环键跨段无重=零 key 冲突 -->
             <el-form inline size="small" @submit.prevent>
-              <el-form-item v-for="c in ['aab071','aac003','aab072','aab078']" :key="c" :label="zh(c)">
+              <el-form-item v-for="c in ['aab071']" :key="c" :label="zh(c)">
+                <el-select v-model="st.az.c.form[c]" clearable filterable style="width:120px">
+                  <el-option v-for="o in (UCOPTS[c] || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                </el-select></el-form-item>
+              <el-form-item v-for="c in ['aac003','aab072']" :key="c" :label="zh(c)">
                 <el-input v-model="st.az.c.form[c]" style="width:120px"/></el-form-item>
+              <el-form-item v-for="c in ['aab078']" :key="c" :label="zh(c)">
+                <el-select v-model="st.az.c.form[c]" clearable filterable style="width:120px">
+                  <el-option v-for="o in (UCOPTS[c] || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
+                </el-select></el-form-item>
               <el-button type="success" @click="saveContact">保存</el-button>
             </el-form>
           </el-dialog>
@@ -944,7 +1011,8 @@
             <el-tab-pane label="结果列表" name="1">
                               <wb-cols-panel v-if="!legacyOn()" :k="'unitfile|azad/i0' + '#0'" :all="['aab001','aab004','aab019','aab013','aae004','aae005','aae006','aab301']"></wb-cols-panel>
 <el-table v-if="!legSwap('unitfile|azad/i0', 0)" :data="st.azad.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="azadSel">
-            <el-table-column v-for="c in colShow('unitfile|azad/i0' + '#0', ['aab001','aab004','aab019','aab013','aae004','aae005','aae006','aab301'])" :key="c" :prop="c" :label="zh(c)" min-width="100"/>
+            <!-- 单468 批5: aab019 注册 fmtCol(census 改尺3 colShow 网格载体=scan401 has_fmt 门块) -->
+            <el-table-column v-for="c in colShow('unitfile|azad/i0' + '#0', ['aab001','aab004','aab019','aab013','aae004','aae005','aae006','aab301'])" :key="c" :formatter="fmtCol" :prop="c" :label="zh(c)" min-width="100"/>
           </el-table>                    
                     <wb-legacy-table v-if="legSwap('unitfile|azad/i0', 0)" :face="'unitfile|azad/i0'" :ti="0" :rows="st.azad.rows" :height="tH(340)"></wb-legacy-table>
 
@@ -960,14 +1028,17 @@
             <el-tab-pane label="联系人列表" name="3">
               <wb-cols-panel v-if="!legacyOn()" :k="'unitfile|azad/i2#0'" :all="AZAD_AB07_COLS.map(c => c[0])"></wb-cols-panel>
               <el-table v-if="!legSwap('unitfile|azad/i2', 0)" :data="st.azad.ab07" size="small" border height="300">
-                <el-table-column v-for="c in AZAD_AB07_COLS" :key="c[0]" :prop="c[0]" :label="c[1]" min-width="110" show-overflow-tooltip/>
+                <!-- 单468 批5: aab071/aab078 注册 fmtCol(azad_cont.jsp:215-216 cell+CL 复归=一致) -->
+                <el-table-column v-for="c in AZAD_AB07_COLS" :key="c[0]" :formatter="fmtCol" :prop="c[0]" :label="c[1]" min-width="110" show-overflow-tooltip/>
               </el-table>
               <wb-legacy-table v-if="legSwap('unitfile|azad/i2', 0)" :face="'unitfile|azad/i2'" :ti="0" :rows="st.azad.ab07" :height="300"></wb-legacy-table>
             </el-tab-pane>
           </el-tabs>
           <el-dialog v-model="st.azad.det.open" title="单位基本信息查询--详细" width="720px" append-to-body>
             <el-descriptions :column="2" border size="small">
-              <el-descriptions-item v-for="c in AZAD_DET_COLS" :key="c[0]" :label="c[1]">{{ st.azad.det.row[c[0]] == null ? "" : st.azad.det.row[c[0]] }}</el-descriptions-item>
+              <!-- 单468 批5: 七 D 字段(aab019/020/048/054/022/021/023)经 detVal 显示码表名(旧 azad_cont
+                   form 六 div+CL+azad_dialog_detail:199 readonly div+CL 复归=一致·其余 18 域未注册原值直显零变) -->
+              <el-descriptions-item v-for="c in AZAD_DET_COLS" :key="c[0]" :label="c[1]">{{ detVal(st.azad.det.row[c[0]], c[0]) }}</el-descriptions-item>
             </el-descriptions>
             <template #footer>
               <el-button @click="st.azad.det.open = false">关闭</el-button>
@@ -1080,7 +1151,10 @@
               <el-col :span="8"><el-form-item label="性别"><el-select v-model="azba.row.aac004" disabled style="width:100%"><el-option v-for="o in (azba.fcodes.aac004 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="民族"><el-select v-model="azba.row.aac005" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac005 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="出生日期"><el-date-picker v-model="azba.row.aac006" type="date" value-format="YYYY-MM-DD" readonly style="width:100%"/></el-form-item></el-col>
-              <el-col :span="8"><el-form-item label="户口性质"><el-input v-model="azba.row.aac009" placeholder="aac009"/></el-form-item></el-col>
+              <!-- 单468 批5: 四字段 el-input→el-select(fcodes 同源形·旧 azba_cont:90/:392/:398/:404
+                   div+CL 下拉 widget 复归=f9 六裁①⑥·保存校验/必录门零涉 widget 级口径·placeholder
+                   调试残留随 select 化 drop=兄弟字段同形) -->
+              <el-col :span="8"><el-form-item label="户口性质"><el-select v-model="azba.row.aac009" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac009 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="政治面貌"><el-select v-model="azba.row.aac024" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac024 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="健康状况"><el-select v-model="azba.row.aac033" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac033 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="婚姻状况"><el-select v-model="azba.row.aac017" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac017 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
@@ -1134,9 +1208,9 @@
               <el-col :span="8"><el-form-item label="项目负责人手机号"><el-input v-model="azba.row.aae00i" placeholder="aae00i"/></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="紧急联系人"><el-input v-model="azba.row.aae00j" placeholder="aae00j"/></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="紧急联系人手机号"><el-input v-model="azba.row.aae00k" placeholder="aae00k"/></el-form-item></el-col>
-              <el-col :span="8"><el-form-item label="招工性质"><el-input v-model="azba.row.aac013" placeholder="aac013·必录"/></el-form-item></el-col>
-              <el-col :span="8"><el-form-item label="用工性质"><el-input v-model="azba.row.aae00p" placeholder="aae00p·必录"/></el-form-item></el-col>
-              <el-col :span="8"><el-form-item label="是否海外人员"><el-input v-model="azba.row.aae00r" placeholder="aae00r·必录"/></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="招工性质"><el-select v-model="azba.row.aac013" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aac013 || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="用工性质"><el-select v-model="azba.row.aae00p" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aae00p || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
+              <el-col :span="8"><el-form-item label="是否海外人员"><el-select v-model="azba.row.aae00r" clearable filterable style="width:100%"><el-option v-for="o in (azba.fcodes.aae00r || [])" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/></el-select></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="档案号"><el-input v-model="azba.row.aae00m" placeholder="aae00m"/></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="档案所在地"><el-input v-model="azba.row.aae009" placeholder="aae009"/></el-form-item></el-col>
               <el-col :span="8"><el-form-item label="银行账户"><el-input v-model="azba.row.bbb001" placeholder="bbb001"/></el-form-item></el-col>
@@ -1240,7 +1314,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, AB_REQUIRED, AB_ZH, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS, AZBC_AC06_COLS, AZBC_COLS, AZBC_DET, AZAA_FORM, AZAB_FORM, AZBA_B0_COLS, AZBA_CODE_CATS, AZBA_D0_COLS, AZBA_DLG_DATES, AZBA_DLG_GZJL, AZBA_DLG_JYBJ, AZBA_REQUIRED, AZBA_ZH, abRequiredCheck, azaaAab00aGates, azadCd, azadDetOpen, azadGate, azadLoadAb06, azadLoadAb07, azadLoadCodes, azadSel, azadTab, azba, azbaLoadFormCodes, azbcAdv, azbcDetOpen, azbcGate, azbcSel, azbcTab, azabClear, azbaDel, azbaDlgAdd, azbaDlgOpen, azbaDlgSave, azbaFmt, azbaGate, azbaImport, azbaLoad0, azbaLoadB, azbaLoadCodes, azbaNow, azbaSave, azbaSearch, azbaTab, azbaTabDel, azbaTemplate, loadAz, loadAzab, loadAzad, loadAzbc, loadAzbcAc06, loadContacts, loadRegion, loadRegionOnce, lxOpts, newAz, onMountedAll, onTab, pickAz, pickAzab, regionPick, regionSt, resetAzad, resetAzbc, saveAz, saveAzab, saveContact, unitCd, unitLoadCodes, api };
+      return { st, zh: WB.zh, AB_REQUIRED, AB_ZH, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS, AZBC_AC06_COLS, AZBC_COLS, AZBC_DET, AZAA_FORM, AZAB_FORM, AZBA_B0_COLS, AZBA_CODE_CATS, AZBA_D0_COLS, AZBA_DLG_DATES, AZBA_DLG_GZJL, AZBA_DLG_JYBJ, AZBA_REQUIRED, AZBA_ZH, abRequiredCheck, azaaAab00aGates, azadCd, azadDetOpen, azadGate, azadLoadAb06, azadLoadAb07, azadLoadCodes, azadSel, azadTab, azba, azbaLoadFormCodes, azbcAdv, azbcDetOpen, azbcGate, azbcSel, azbcTab, azabClear, azbaDel, azbaDlgAdd, azbaDlgOpen, azbaDlgSave, azbaFmt, azbaGate, azbaImport, azbaLoad0, azbaLoadB, azbaLoadCodes, azbaNow, azbaSave, azbaSearch, azbaTab, azbaTabDel, azbaTemplate, detVal, fmtCol, loadAz, loadAzab, loadAzad, loadAzbc, loadAzbcAc06, loadContacts, loadRegion, loadRegionOnce, lxOpts, newAz, onMountedAll, onTab, pickAz, pickAzab, regionPick, regionSt, resetAzad, resetAzbc, saveAz, saveAzab, saveContact, unitCd, unitLoadCodes, UCOPTS, api };
     },
   };
 })();

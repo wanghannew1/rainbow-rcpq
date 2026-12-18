@@ -34,6 +34,16 @@
              tdhc:102 裸 cell 无 codelist meta=raw 契约→QUERY_FMT_EXEMPT one-face
              豁免·值∈{1..5} 零 ATC937 标签污染)+PQ.15 tdhaa|atc937 照翻边界(旧
              tdhaa:85 有 meta=缺翻→已翻一致复归·标签命中=hc-only 不外溢)
+  PU 表格列  unitfile 站批5 五簇翻译(UNITFILE_CODEFMT 9 字段 25 键·f9 六裁 2026-12-19):
+             azad(单位查询 REQ-azad_cont-ab01Store-Query 纯读)网格 aab019 单位性质
+             (改尺3 colShow :formatter 载体·853/853 hit=100% 硬腿)+det 弹窗 detVal
+             (改尺2 载体·azad_dialog_detail:199 readonly div)+azaa(单位维护·433 五叶
+             复活活面)网格 aab019 一致向收益腿+联系人弹窗表单 aab071/aab078 select 化
+             (UCOPTS 实拍 options⊆五/二标签·label 形 v-zh)+azba(员工档案变更·搜索
+             载入=旧同态·姜海艳 433 数据锚)表单四 select 使能+aac009 options⊆八标签
+             (fcodes 同源形); ab07 全库 1 行 aab001=2 悬挂(ab01 无单位行)→PU.9f API
+             同 REQ 直拍 aab071='1'/aab078='1' 真值腿; aab023 全空列不取如实注;
+             休眠面 azba tab2/3 aac014=代码级 26th move 连带如实注(357 既判勿复活)
   PL 仿旧    rcpq_layout_mode=legacy 下 wb-legacy-table cell() 注册表兜底: audit|tdae aab00e
              列(审核标志选'3'支开默认'4'门→atb911=11/13·aab00e='A' 三行真数据在域·零夹具
              写入)+special|tc06 atc061 列翻译(WB.layoutState.mode='legacy' 形核验)
@@ -618,6 +628,178 @@ def main():
             ok("PQ.15b tdhaa|atc937 照翻边界(hc-only 豁免不外溢·标签命中)",
                len(nzt) >= 1 and len(labt) >= 1,
                f"非空={nzt[:6]} 标签命中={labt[:3]}(tdhaa:85 有 meta=旧已翻·一致复归)")
+
+        # ══ PU: unitfile 站批5 五簇翻译(25 键·申报件 work/ddcp468/申报件_单468批5_
+        #    unitfile站范围.md·f9 六裁①-⑥批准 2026-12-19) ══
+        # 休眠面(azba tab2/3 网格 aac014 azbaFmt+弹窗 aac014 select 化连带 26th move)=
+        # tabsOn=false 代码级如实注(357 既判勿复活)无 UI 腿。ab07 全库 1 行且 aab001=2
+        # 悬挂(ab01 无该单位行·双端 psql 实拍同=同步态)→联系人行值 UI 腿不可达→API 同
+        # REQ 直拍+UI select options 实拍双证(如实注)。
+        pg.goto(BASE + "/?tab=unitfile&sub=azad", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1200)
+        UF9 = ("['aab019','aab020','aab048','aab054','aab021','aab022','aab023',"
+               "'aab071','aab078']")
+        try:  # 挂载竞态守窗(PE.1 同形): 9 族 /codes 顺序拉取完才有全部注册
+            pg.wait_for_function(
+                "() => " + UF9 + ".every(k => WB.codeFmt[k] && Object.keys(WB.codeFmt[k]).length > 0)",
+                timeout=12000)
+            reg9 = True
+        except Exception:
+            reg9 = False
+        ok("PU.1 loadUnitfileCodes 9 域 WB.codeFmt 全注册非空", reg9)
+        pazd = pane(pg, "azad")
+        qzd = pazd.locator("button", has_text=re.compile("^查询$"))
+        ok("PU.2 azad 挂载+查询键在(REQ-azad_cont-ab01Store-Query 纯读)", qzd.count() >= 1,
+           f"n={qzd.count()}")
+        if qzd.count():
+            qzd.first.click()
+            pg.wait_for_timeout(2500)
+        ok("PU.3 azad 网格有行", pazd.locator(".el-table__body tr").count() > 0,
+           f"rows={pazd.locator('.el-table__body tr').count()}")
+        a019 = set()
+        try:
+            with urllib.request.urlopen(BASE + "/wb/codes?category=AAB019", timeout=20) as resp:
+                a019 = {str(r.get("aaa103") or "") for r in json.loads(resp.read().decode("utf-8"))}
+        except Exception:
+            pass
+        # azad/i0(tab1 结果列表 colShow 网格)=改尺3 colShow 载体: ab01.aab019 853/853
+        # hit=100%→非空值全 AAB019 标签零裸码
+        v19z, zd0h = col_vals(pg, pazd, "单位性质")
+        if v19z is None:
+            ok("PU.4 azad/i0|aab019 翻译正证(列头同位)", False, f"hdrs={zd0h[:14]}")
+        else:
+            nzz = [v for v in v19z if v]
+            rawz = [v for v in nzz if v not in a019]
+            ok("PU.4 azad/i0|aab019 列值⊆AAB019 标签+零裸码(853/853 hit=100%)",
+               len(nzz) >= 1 and not rawz,
+               f"非空={nzz[:6]} 裸码={rawz[:3]}(colShow :formatter=改尺3 载体 AAB019 6 标签)")
+        # det 弹窗: 选首行→详细→「单位性质」槽 detVal 翻译(aab019 硬腿)·主管部门 aab023=
+        # 全空列如实注不断值(批1 atb904 先例)
+        pazd.locator(".el-table__body tr").first.click()
+        pg.wait_for_timeout(600)
+        detbtn = pazd.locator("button", has_text=re.compile("^详细$"))
+        ok("PU.5 详细键在(azadDetOpen·REQ-azad_dialog_detail 纯读)", detbtn.count() >= 1)
+        if detbtn.count():
+            detbtn.first.click()
+            pg.wait_for_timeout(2000)
+            dd = pg.locator(".el-dialog:visible")
+            ok("PU.5b det 弹窗开", dd.count() >= 1)
+            if dd.count():
+                # r1 课: EP descriptions 单行两 label 挤一 tr(inner_text 全取=邻格噪声)→
+                # cell 数组法: tr 内 cell 序找「单位性质」label 取其后一格
+                item = dd.locator(".el-descriptions__table tr", has_text="单位性质").first
+                dv = ""
+                if item.count():
+                    cells = [(item.locator(".el-descriptions__cell").nth(i).inner_text() or "").strip()
+                             for i in range(item.locator(".el-descriptions__cell").count())]
+                    for i, t in enumerate(cells):
+                        if t == "单位性质" and i + 1 < len(cells):
+                            dv = cells[i + 1]
+                            break
+                ok("PU.5c det|单位性质 值⊆AAB019 标签(detVal 改尺2 载体腿)",
+                   dv in a019, f"val={dv!r}(azad_dialog_detail:199 readonly div+CL 复归)")
+                close_dialog(pg)
+        # azad/i2 联系人列表 tab3: 列头腿(ab07 唯一行悬挂=选中单位无联系人=0 行·行值腿
+        # 不可达如实注)
+        i2tab = pazd.locator(".el-tabs__item", has_text=re.compile("联系人列表"))
+        ok("PU.6 联系人列表子页签在", i2tab.count() >= 1)
+        if i2tab.count():
+            i2tab.first.click()
+            pg.wait_for_timeout(1200)
+            ths_i2 = pazd.locator(".el-table__header th .cell")
+            hdrs_i2 = [(ths_i2.nth(i).inner_text() or "").strip().split("\n")[0].strip()
+                       for i in range(ths_i2.count())]
+            ok("PU.6b azad/i2 列头 联系人类别+是否默认联系人 在(fmtCol 注册列)",
+               "联系人类别" in hdrs_i2 and "是否默认联系人" in hdrs_i2, f"hdrs={hdrs_i2[:12]}")
+        # azaa 面(azaaOn=true 活面·单433 五叶复活): 网格 aab019 一致向收益腿
+        ok("PU.7 azaa 页签挂载(单位维护)", click_tab(pg, r"单位维护"))
+        pg.wait_for_timeout(1200)
+        paz = pane(pg, "azaa")
+        qaz = paz.locator("button", has_text=re.compile("^查询$"))
+        ok("PU.7b azaa 查询键在(REQ-azaa_cont-ab01Store-query 纯读)", qaz.count() >= 1)
+        if qaz.count() and paz.locator(".el-table__body tr").count() == 0:
+            qaz.first.click()
+            pg.wait_for_timeout(2500)
+        v19a, zah = col_vals(pg, paz, "单位性质")
+        if v19a is None:
+            ok("PU.8 azaa|aab019 网格列翻译(列头同位)", False, f"hdrs={zah[:12]}")
+        else:
+            nza = [v for v in v19a if v]
+            rawa = [v for v in nza if v not in a019]
+            ok("PU.8 azaa|aab019 网格列值⊆AAB019 标签(一致向收益·旧无网格列批2 bb 先例形)",
+               len(nza) >= 1 and not rawa, f"非空={nza[:6]} 裸码={rawa[:3]}")
+        # 联系人弹窗: 选行→联系人→表格列头+表单 aab071/aab078 select options(UCOPTS 实拍)
+        paz.locator(".el-table__body tr").first.click()
+        pg.wait_for_timeout(600)
+        cbtn = paz.locator("button", has_text=re.compile("^联系人$"))
+        ok("PU.9 联系人键在(REQ-azaa_dialog_contact-ab07Store-query 纯读)", cbtn.count() >= 1)
+        if cbtn.count():
+            cbtn.first.click()
+            pg.wait_for_timeout(2000)
+            cd = pg.locator(".el-dialog:visible")
+            ok("PU.9b 联系人弹窗开", cd.count() >= 1)
+            if cd.count():
+                ths_c = cd.locator(".el-table__header th .cell")
+                hdrs_c = [(ths_c.nth(i).inner_text() or "").strip().split("\n")[0].strip()
+                          for i in range(ths_c.count())]
+                ok("PU.9c 弹窗表格列头 联系人类别/是否默认联系人 在(fmtCol 注册列)",
+                   "联系人类别" in hdrs_c and "是否默认联系人" in hdrs_c, f"hdrs={hdrs_c[:10]}")
+                nsel = cd.locator(".el-form .el-select").count()
+                ok("PU.9d 联系人表单 select 化(aab071/aab078 两槽)", nsel >= 2, f"selects={nsel}")
+                if nsel >= 1:
+                    cd.locator(".el-form .el-select").first.click()
+                    pg.wait_for_timeout(800)
+                    opts = visible_dropdown_options(pg, 10)
+                    a071 = {"财务联系人", "人事联系人", "办公室", "领导", "其他"}
+                    strip = [re.sub(r"^[^\\-]*-", "", o) for o in opts]
+                    ok("PU.9e aab071 options⊆AAB071 五标签(UCOPTS 实拍)",
+                       len(opts) >= 1 and all(s in a071 for s in strip),
+                       f"opts={opts[:6]}(label 形 v-zh·contact:68 div+CL 复归)")
+                    pg.keyboard.press("Escape")
+                    pg.wait_for_timeout(300)
+                close_dialog(pg)
+        # ab07 悬挂行 API 直拍(翻译数据源在=真值腿·双端 psql 锚 2|1|1 实拍)
+        try:
+            with urllib.request.urlopen(BASE + "/interaction/REQ-azaa_dialog_contact-ab07Store-query"
+                                        "?store=ab07Store&aab001=2", timeout=20) as resp:
+                ab07r = json.loads(resp.read().decode("utf-8")).get("rows") or []
+            r0 = ab07r[0] if ab07r else {}
+            ok("PU.9f ab07 锚行 API 直拍(aab071='1'/aab078='1'=标签域)",
+               str(r0.get("aab071")) == "1" and str(r0.get("aab078")) == "1",
+               f"rows={len(ab07r)} aab071={r0.get('aab071')} aab078={r0.get('aab078')}"
+               f"(悬挂行 aab001=2 双端实拍同)")
+        except Exception as e:
+            ok("PU.9f ab07 锚行 API 直拍", False, str(e)[:90])
+        # azba 面: 搜索载入(姜海艳=433 双端数据锚)→azba.row 自动载首行→表单四 select 使能
+        # +aac009 options(99.97% 部分命中族=白名单 8 标签全实拍)
+        ok("PU.10 azba 页签挂载(员工档案变更·搜索载入=旧同态)", click_tab(pg, r"员工档案变更"))
+        pg.wait_for_timeout(800)
+        pazb = pane(pg, "azba")
+        qinp = pazb.locator(".el-input input[placeholder*='前缀']")
+        ok("PU.10b azba 搜索框在", qinp.count() >= 1)
+        if qinp.count():
+            qinp.first.fill("姜海艳")
+            pazb.locator("button", has_text=re.compile("^查询$")).first.click()
+            pg.wait_for_timeout(2500)
+        ok("PU.11 azba 表单四 select 使能(户口性质/招工性质/用工性质/是否海外人员)",
+           pazb.locator(".el-form-item", has_text="户口性质").locator(".el-select").count() >= 1
+           and pazb.locator(".el-form-item", has_text="招工性质").locator(".el-select").count() >= 1
+           and pazb.locator(".el-form-item", has_text="用工性质").locator(".el-select").count() >= 1
+           and pazb.locator(".el-form-item", has_text="是否海外人员").locator(".el-select").count() >= 1,
+           f"azba.row 渲染={pazb.locator('.el-form .el-select').count()} selects(azba_cont:90/:392/:398/:404 div+CL 复归)")
+        hh = pazb.locator(".el-form-item", has_text="户口性质")
+        if hh.locator(".el-select").count():
+            hh.locator(".el-select").first.click()
+            pg.wait_for_timeout(800)
+            opts9 = visible_dropdown_options(pg, 12)
+            a009 = {"城镇户口", "本市城镇户口", "非本市城镇户口", "农业户口（农村）",
+                    "本市农村户口", "非本市农村户口", "台港澳人员", "外籍人士"}
+            strip9 = [re.sub(r"^[^\\-]*-", "", o) for o in opts9]
+            ok("PU.12 aac009 options⊆AAC009 八标签(fcodes 同源形·99.97% 部分命中族)",
+               len(opts9) >= 1 and all(s in a009 for s in strip9),
+               f"opts={opts9[:8]}(AAC009 已在册直用·白名单零扩)")
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(300)
 
         ok("PX.1 零 pageerror", len(errors) == 0, str(errors[:3]))
         soft = [x for x in bad4xx if "favicon" not in x]

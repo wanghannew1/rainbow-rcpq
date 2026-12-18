@@ -562,7 +562,20 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // ATC931 双侧零行+错配恒 miss+aaa009/aaa901/aae119 翻案 3 行+atc93w
             // 条件行 296 族=有意不进(f9 批4 裁②+数据域复核勘误·候裁不改码 12 行
             // 如实注)
-            "AAC008", "ATB93T", "ATB99Z", "ATC105", "DSTATUS")
+            "AAC008", "ATB93T", "ATB99Z", "ATC105", "DSTATUS",
+            // 单468 批5 unitfile 4 类(渲染层码表翻译·单位/个人档案站五簇 25 键·申报件
+            // work/ddcp468/申报件_单468批5_unitfile站范围.md·f9 六裁全准 2026-12-19):
+            // 联系人类别 aab071(azaa_dialog_contact.jsp:68 div+CL+azad_cont.jsp:215 cell+CL
+            // 亲读)+是否默认联系人 aab078(azaa_dialog_contact.jsp:120+azad_cont.jsp:216)+
+            // 主管部门 aab023(azad_cont.jsp:139 form div+CL+azad_dialog_detail.jsp:199
+            // readonly div+CL·全空列=接线但零可观测批1 atb904 先例如实注)+技术职务
+            // aac014(azba_dialog_grxz.jsp:407 cell+CL·tab3 休眠网格 azbaFmt 三元形)——
+            // PG+Oracle 备份库 aa10 双侧逐类实拍全同 AAB071 5/AAB078 2/AAB023 16/
+            // AAC014 5 行 2026-12-19 DbQ2·unitfile.js UNITFILE_CODEFMT 9 字段+
+            // AZBA_FORM_CATS/AZBA_CODE_CATS 消费(其余 10 类 AAB019/AAB020/AAB021/
+            // AAB022/AAB048/AAB054/AAC009/AAC013/AAE00P/AAE00R 均已在册直用: 单299/
+            // 单335/单455 批A1 历波既扩 grep 实证)
+            "AAB071", "AAB078", "AAB023", "AAC014")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
