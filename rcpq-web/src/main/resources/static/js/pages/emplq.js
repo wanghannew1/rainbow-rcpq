@@ -97,7 +97,7 @@
     } catch (e) { /* 保底空表 */ }
     st.unitsBusy = false;
   }
-  function load(k, page, size) {
+  function load(k, page, size, auto) { // auto=进页首载(:647 tab-change/深链·388 课通用行为)
     const t = TABS.find(x => x.key === k);
     const g = st.grids[k]; g.page = page || 1;
     // fields unit 下拉数据先行(325 run1 课: bl 门拦查询不拦下拉装载——units 空则下拉无选项)
@@ -111,6 +111,14 @@
       const miss = t.fields.filter(f => f.required && (g.fv[f.col] === undefined || g.fv[f.col] === null || g.fv[f.col] === ""));
       if (miss.length) { ElMessage.error("请校验必录项!"); return; }
     }
+    // 单459: bt 查询前置 PRC(旧 tdbt_cont.js doQuery :46-72 两段串行形·census §四要素1 四件 458 全格采认):
+    // 先 POST /proc/PKG_工资发放.PRC_工资花名册前台 三参裸键名(huamingceQiantai params 直取 :435-437
+    // ·旧 paraIn [atb930,atc931,aae011] 位置参→新具名等义·'' 同 Oracle null 形传 null 防 ::numeric
+    // 22P02 非忠实)·aae011=登录态(旧 getUserInfo()["aae011"] 等价 store.oper)·atb930=单元下拉(fv)
+    // ·atc931=年月框(快捷条件 f 预填 @curYm 用户可清=旧 jsid_atc931 同); appCode==1 才发起 REQ 刷
+    // 网格(api.proc resolve=appCode!==1 抛 e.result 带 errMsg)·-1 弹 errMsg 阻断·网格旧数据维持
+    // (要素3·旧 :55-59 MessageBox.alert+return 等价)。翻页(load 带 page)不走 PRC=旧网格翻页不重跑过程。
+    const run = () => {
     if (size || !g.pageSize) g.pageSize = size || 10; g.busy = true;
     const q = Object.assign(buildQ(k), { page: String(g.page), pageSize: String(g.pageSize) });
     const tag = api.seqTag(g); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
@@ -128,6 +136,18 @@
       if (!g.show.length && g.allCols.length) g.show = defCols(t, g);
       g.busy = false;
     }).catch(e => { if (api.isStale(g, tag)) return; ElMessage.error(e.message); g.busy = false; }); // 单452: stale 失败不弹错
+    };
+    // 挂载首载(auto)不走 PRC=旧 page_init 只预填不跑 doQuery(r5 课: 挂载 PRC(null)→-1 进页弹错非忠实)
+    if (k === "bt" && !page && !auto) {
+      g.busy = true;
+      api.proc("PKG_工资发放.PRC_工资花名册前台", {
+        aae011: api.store.oper.aae011,
+        atb930: g.fv.atb930 ?? null,
+        atc931: (g.f.col === "atc931" ? g.f.val : g.fv.atc931) || null
+      }).then(() => { run(); }).catch(e => { ElMessage.error(e.message); g.busy = false; }); // -1 errMsg 阻断(要素3)
+      return;
+    }
+    run();
   }
   function clearF(k) {
     const g = st.grids[k]; g.f = { col: "", val: "", mode: "eq" };
@@ -644,13 +664,13 @@
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     if (sub && st.grids[sub]) st.tab = sub; // ?tab=emplq&sub=bl 深链接
-    load(sub && st.grids[sub] ? sub : "bt");
+    load(sub && st.grids[sub] ? sub : "bt", undefined, undefined, true); // auto=首载旗(388 深链挂载·bt skip PRC 同 :653)
   }
 
   WB.pages.emplq = {
     template: `
     <div class="page">
-        <el-tabs v-model="st.tab" @tab-change="k=>{ if(st.grids[k] && !st.grids[k].rows.length) load(k) }"> // 单388: naTj 支随拆页迁 matters+hac 守卫
+        <el-tabs v-model="st.tab" @tab-change="k=>{ if(st.grids[k] && !st.grids[k].rows.length) load(k, undefined, undefined, true) }"> // 单388: naTj 支随拆页迁 matters+hac 守卫; 单459: auto=首载旗 bt skip PRC
         <el-tab-pane v-for="t in gridTabs" :key="t.key" :name="t.key" :label="t.label">
           <div class="kv">{{ t.note }}</div>
           <el-form inline size="small" style="margin:4px 0" @submit.prevent>

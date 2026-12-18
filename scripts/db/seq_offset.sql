@@ -423,3 +423,17 @@ SELECT setval('seq_tc10_atc100', GREATEST((SELECT COALESCE(last_value,0) FROM se
 -- 不回落式抬段(GREATEST 三支幂等·305 勘A 教义·is_called=true 收口):
 SELECT setval('seq_tc02_atc020', GREATEST((SELECT COALESCE(last_value,0) FROM seq_tc02_atc020),
     (SELECT COALESCE(max(atc020),0)::bigint FROM tc02), 10000001), true);
+
+-- 20261218 单459(bt 花名册 PRC 过程腿挂接·探针 T2a 断言实拍净发现): seq_tc93_check_checkid
+-- B6-2(20261130 桥单 060 上段)抬越式 166608+10=166618——当时只修「落后撞存量」未设 1e7 地板;
+-- 而 TC93_CHECK 在全量自动发现同步族(work/sync.log "TC93_CHECK: OK read=93010 upsert=93010"
+-- 每夜在册), Oracle 生产发号器同域(备份库实拍 max(checkid)=166597·DbQ 20261218)且日涨
+-- (生产每核对一单元=DELETE+INSERT 耗数十~数百号·dmp 快照隔日到港)→PG 续号 166689 仅领先
+-- 92 号, 生产一两个单元核对即追平→夜同步 upsert 按 pk 覆盖 PG 核对结果行(353 批
+-- seq_tc90_list_ikey 爬行带重叠同族判据)。457 census §四要素4「已抬段 1e7 域」预期与
+-- B6-2 抬越式实态不一致=欠账落空。抬 1e7 地板(全库同步表先例 tb91 27M→5e7/tc90_list
+-- 987万→1e7/tc10 1842→1e7 族·Oracle 键域 16 万级月涨数千→1e7 余量百年级)。
+-- 不回落教义形(305 勘A·幂等重跑不倒退)。
+SELECT setval('seq_tc93_check_checkid', GREATEST(
+  (SELECT COALESCE(last_value,0) FROM seq_tc93_check_checkid),
+  (SELECT COALESCE(MAX(checkid),0)::bigint FROM tc93_check), 10000001::bigint), true);
