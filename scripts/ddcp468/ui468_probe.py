@@ -30,6 +30,10 @@
              78% 命中=miss raw 同态裁③)+aac005(民族⊆56 标签∪raw 码形)+aaa901(撤
              注册正证: 非空值∩AAA901 工资项目标签=∅=年月串 raw 保持·数据域复核
              翻案 2026-12-19); 字段全选形=字段 popover 全选钮(默认列族不含目标列面)
+             批4 补正腿(f9 508 裁②豁免判): PQ.14 hc|atc937 豁免 raw 保持(旧
+             tdhc:102 裸 cell 无 codelist meta=raw 契约→QUERY_FMT_EXEMPT one-face
+             豁免·值∈{1..5} 零 ATC937 标签污染)+PQ.15 tdhaa|atc937 照翻边界(旧
+             tdhaa:85 有 meta=缺翻→已翻一致复归·标签命中=hc-only 不外溢)
   PL 仿旧    rcpq_layout_mode=legacy 下 wb-legacy-table cell() 注册表兜底: audit|tdae aab00e
              列(审核标志选'3'支开默认'4'门→atb911=11/13·aab00e='A' 三行真数据在域·零夹具
              写入)+special|tc06 atc061 列翻译(WB.layoutState.mode='legacy' 形核验)
@@ -568,6 +572,52 @@ def main():
             ok("PQ.13 aaa901 撤注册正证(非空值∩AAA901 标签=∅·年月串 raw 保持)",
                len(nzp) >= 1 and not cont,
                f"非空={nzp[:3]} 项目名污染={cont[:3]}(AAA901 白名单撤下=不虚翻 506 裁② 同律)")
+        # ── hc|atc937 豁免正证 + tdhaa|atc937 照翻边界(f9 508 裁②豁免判补正腿) ──
+        # 法理: 旧 tdhc_cont.jsp:102 裸 cell 无 codelist meta=旧运行态 raw 契约→hc 面
+        # QUERY_FMT_EXEMPT 豁免=raw 直显(:class-name=t.key 载体); tdhaa_cont.jsp:85 有
+        # meta=旧已翻→照翻(边界=hc-only 抑制)。ATC937 标签={第一次..第五次}·tc93 域
+        # {1:969826,2:160019,3:52183,4:33320,5:21951} 零空·v_tb96 当月 202612 486 行全在。
+        a937set = set()
+        try:
+            with urllib.request.urlopen(BASE + "/wb/codes?category=ATC937", timeout=20) as resp:
+                a937set = {str(r.get("aaa103") or "") for r in json.loads(resp.read().decode("utf-8"))}
+        except Exception:
+            pass
+        # PQ.14 hc 面: 豁免=raw 码 {1..5} 直显·标签零污染(正证=豁免生效)
+        ok("PQ.14 hc 页签挂载(工资查询·REQ 纯读)", click_tab(pg, r"工资查询"))
+        pg.wait_for_timeout(600)
+        phc = pane(pg, "hc")
+        qhc = phc.locator("button", has_text=re.compile("^查询$"))
+        if qhc.count():
+            qhc.first.click()
+            pg.wait_for_timeout(2500)
+        vh9, hch = col_vals(pg, phc, "工资发放次数")
+        if vh9 is None:
+            ok("PQ.14b hc|atc937 豁免 raw 保持(列头同位+值∈{1..5})", False, f"hdrs={hch[:16]}")
+        else:
+            nzh = [v for v in vh9 if v]
+            labh = [v for v in nzh if v in a937set]
+            ok("PQ.14b hc|atc937 豁免 raw 保持(值∈{1..5} 零标签污染)",
+               len(nzh) >= 1 and all(v in {"1", "2", "3", "4", "5"} for v in nzh) and not labh,
+               f"非空={nzh[:6]} 越界={[v for v in nzh if v not in {'1','2','3','4','5'}][:3]} "
+               f"标签污染={labh[:3]}(tdhc:102 裸 cell 契约=复刻锚铁律 f9 508 裁②)")
+        # PQ.15 tdhaa 面: 旧有 codelist meta(缺翻→已翻=一致复归)→照翻=标签命中(边界锁)
+        ok("PQ.15 tdhaa 页签挂载(工资发放查询·REQ 纯读·@curYm 预置)", click_tab(pg, r"工资发放查询"))
+        pg.wait_for_timeout(600)
+        ptda = pane(pg, "tdhaa")
+        qtda = ptda.locator("button", has_text=re.compile("^查询$"))
+        if qtda.count():
+            qtda.first.click()
+            pg.wait_for_timeout(2500)
+        vta, tdah = col_vals(pg, ptda, "工资发放次数")
+        if vta is None:
+            ok("PQ.15b tdhaa|atc937 照翻边界(列头同位)", False, f"hdrs={tdah[:16]}")
+        else:
+            nzt = [v for v in vta if v]
+            labt = [v for v in nzt if v in a937set]
+            ok("PQ.15b tdhaa|atc937 照翻边界(hc-only 豁免不外溢·标签命中)",
+               len(nzt) >= 1 and len(labt) >= 1,
+               f"非空={nzt[:6]} 标签命中={labt[:3]}(tdhaa:85 有 meta=旧已翻·一致复归)")
 
         ok("PX.1 零 pageerror", len(errors) == 0, str(errors[:3]))
         soft = [x for x in bad4xx if "favicon" not in x]

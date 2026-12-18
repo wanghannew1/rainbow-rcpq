@@ -160,6 +160,23 @@
     for (const f in QCMAPS) WB.codeFmt[f] = QCMAPS[f]; // 登记全局注册表(WB.fmtCol 消费·批3 同形; audit.js :109-112 同键 atb911/atb912 后写覆盖=两站 MAPS 同一 AA10 正本值等义零实害·如实注)
   }
 
+  /* 单468 batch4 补正(f9 508 回执裁②豁免判·2026-12-19): hc|atc937 one-face 豁免=raw
+     直显。法理=复刻锚铁律: 旧 tdhc_cont.jsp:102 裸 cell 无 codelist meta=旧运行态 raw
+     契约(vs tdhaa_cont.jsp:85 有 meta 对照)——QUERY_CODEFMT 全局注册表经 gridTabs 共享
+     fmtCol 外溢到 hc 面=忠实→已翻=超一致分歧(f9 508 裁②: 超一致收益不在缺翻译修复波
+     章程内·豁免为默认)。注册表 33 字段不动(hb/hq|atc937 alt-new 收益行照翻·无旧契约
+     可违; tdhaa/hcc/hdd/tdhaa2|atc937 旧有 meta 缺翻→已翻=一致复归)。
+     载体=el-table-column :class-name=t.key(EP 列配置含 className 且入 formatter column
+     参·element-plus.full.min.js 实文: cell 渲染 n.formatter(t,n,a,o) 列配置含 u.className)
+     →fmtCol 按 (column.className, column.property) 豁免。scan401 census 同步豁免规则
+     (改尺申报制随回执 508 补正)。修复向(hc 对齐 tdhaa 族翻译)=候用户清单件·未得令不落。 */
+  const QUERY_FMT_EXEMPT = { hc: ["atc937"] };
+  const fmtCol = (row, column, cellValue) => {
+    const ex = QUERY_FMT_EXEMPT[column.className];
+    if (ex && ex.indexOf(column.property) >= 0) return cellValue; // 豁免=原值直显
+    return WB.fmtCell(column.property, cellValue);
+  };
+
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
     // mod1=基本信息变更审核申请·htb=合同信息变更审核申请(106 字段 7 FieldSet 双轨)
@@ -709,13 +726,14 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl' || t.key === 'hm'" type="selection" width="42"/>
-            <!-- 单468 batch4: fmtCol=WB.fmtCol 统一收割(WB.codeFmt 注册表翻译·未登记原值直显)。
-                 原三元「:formatter 绑 iwFmt」为死形删除(iwFmt 全文无定义无 setup return=
-                 恒 undefined·iw 非 TABS 键=split388 残留·批2 emplq 同族先例)。formatter
-                 前置 prop=scan401 扫描器 group(0) 形(493 恒行)。批1 注释课: 注勿入
-                 el-table-column 内(有 slot 即走自定义渲染=全列空白险)·置列外 el-table 内
-                 (列遍历按组件名过滤)。 -->
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip>
+            <!-- 单468 batch4: fmtCol=页内本地收割器(上方 QUERY_FMT_EXEMPT 豁免判注释)·
+                 未登记/豁免原值直显。原三元「:formatter 绑 iwFmt」为死形删除(iwFmt 全文
+                 无定义无 setup return=恒 undefined·iw 非 TABS 键=split388 残留·批2 emplq
+                 同族先例)。formatter 前置 prop=scan401 扫描器 group(0) 形(493 恒行)。
+                 :class-name=t.key=豁免载体+td class 面锚(probe 可按面作用域)。批1 注释课:
+                 注勿入 el-table-column 内(有 slot 即走自定义渲染=全列空白险)·置列外
+                 el-table 内(列遍历按组件名过滤)。 -->
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :formatter="fmtCol" :class-name="t.key" :prop="c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -1389,7 +1407,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol: WB.fmtCol, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
     },
   };
 })();
