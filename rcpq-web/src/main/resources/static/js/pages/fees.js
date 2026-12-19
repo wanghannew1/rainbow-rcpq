@@ -60,6 +60,7 @@
   const FOPTS = {}; // {类目: [{v,zh}]} dfd 编辑 select options 同源形(批5 UCOPTS 同构)
   for (const f in FEES_CODEFMT) { const c = FEES_CODEFMT[f]; if (!FOPTS[c]) FOPTS[c] = reactive([]); }
   async function loadFeesCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏·批4 同形)
+    const _maps = FMAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(批8 同族刀·513 候勘件裁决扩围六站): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格(批7 r6 课); audit.js 同键后写覆盖=同一 AA10 正本值等义零实害如实注
     const cats = [...new Set(Object.values(FEES_CODEFMT))];
     for (const cat of cats) {
       try {
@@ -73,7 +74,6 @@
           }
       } catch (e) { /* 拉取失败: 原码直显 */ }
     }
-    for (const f in FMAPS) WB.codeFmt[f] = FMAPS[f]; // 全局登记(audit.js 同键后写覆盖=同一 AA10 正本值等义零实害如实注)
   }
   /* 网格显示层码表收割器(批4 query.js 形): className=t.key 携面键(EP 列配置含 className
      入 formatter column 参·element-plus.full.min.js 实文 n.formatter(t,n,a,o))→豁免面原值

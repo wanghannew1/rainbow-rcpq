@@ -55,6 +55,7 @@
   const RCMAPS = {};
   for (const f in REPORT_CODEFMT) RCMAPS[f] = reactive({});
   async function loadReportCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏)
+    const _maps = RCMAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(批8 同族刀·513 候勘件裁决扩围六站): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格(批7 r6 课)
     const cats = [...new Set(Object.values(REPORT_CODEFMT))];
     for (const cat of cats) {
       try {
@@ -65,7 +66,6 @@
             if (REPORT_CODEFMT[f] === cat) RCMAPS[f][String(r.aaa102)] = r.aaa103;
       } catch (e) { /* 拉取失败: 原码直显 */ }
     }
-    for (const f in RCMAPS) WB.codeFmt[f] = RCMAPS[f]; // 登记全局注册表(仿旧表/统一收割)
   }
 
   const KINDS = [

@@ -397,6 +397,7 @@
   const UCMAPS = {}; for (const f in UNITFILE_CODEFMT) UCMAPS[f] = reactive({});
   const UCOPTS = {}; for (const f in UNITFILE_CODEFMT) UCOPTS[f] = reactive([]);
   async function loadUnitfileCodes() {
+    const _maps = UCMAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(批8 同族刀·513 候勘件裁决扩围六站·首役践行): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格(批7 r6 课); UCOPTS 编辑 options 视图+detVal 直查 UCMAPS 路径不涉注册时点零变
     const cats = [...new Set(Object.values(UNITFILE_CODEFMT))];
     for (const cat of cats) {
       try {
@@ -410,7 +411,6 @@
         }
       } catch (e) { /* 拉取失败: 原码直显 */ }
     }
-    for (const f in UCMAPS) WB.codeFmt[f] = UCMAPS[f]; // 登记全局注册表(批3/4 同形·同键他站后写覆盖=同一 AA10 正本值等义零实害如实注)
   }
   // det 弹窗码表名显示(descriptions 裸插值→detVal·census 改尺2 formatter:pairdesc 载体=
   // scan401 :294 区插值调用形+成员门)。注册字段码→名·未注册/null/空原值直显

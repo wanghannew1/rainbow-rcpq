@@ -71,6 +71,7 @@
   const MMAPS = {};
   for (const f in MATTERS_CODEFMT) MMAPS[f] = reactive({});
   async function loadMattersCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏·批4 同形)
+    const _maps = MMAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(批8 同族刀·513 候勘件裁决扩围六站): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格(批7 r6 课); audit.js 同键后写覆盖=同一 AA10 正本值等义零实害如实注
     const cats = [...new Set(Object.values(MATTERS_CODEFMT))];
     for (const cat of cats) {
       try {
@@ -81,7 +82,6 @@
             if (MATTERS_CODEFMT[f] === cat) MMAPS[f][String(r.aaa102)] = r.aaa103;
       } catch (e) { /* 拉取失败: 原码直显 */ }
     }
-    for (const f in MMAPS) WB.codeFmt[f] = MMAPS[f]; // 全局登记(audit.js 同键后写覆盖=同一 AA10 正本值等义零实害如实注)
   }
   /* 网格显示层码表收割器(批4 query.js 形): className=t.key 携面键→iw/tdil/tdim 分流既有
      转译器(iwFmt 男女·mmFmt 原样透传)·其余面 WB.fmtCell 查表 miss 保原值。原 :1171 三元
