@@ -575,7 +575,23 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // AZBA_FORM_CATS/AZBA_CODE_CATS 消费(其余 10 类 AAB019/AAB020/AAB021/
             // AAB022/AAB048/AAB054/AAC009/AAC013/AAE00P/AAE00R 均已在册直用: 单299/
             // 单335/单455 批A1 历波既扩 grep 实证)
-            "AAB071", "AAB078", "AAB023", "AAC014")
+            "AAB071", "AAB078", "AAB023", "AAC014",
+            // ── 单468 批6(f9 追认令 2026-12-19·fees/matters/query 三站 +6 类·批6 其余注册键
+            // 已在册直用: AAB00E/ATB904/ATB90Y/ATB90AA/ATB90R/AAC004/AAA401/ATC101/ATC104/
+            // ATC105)——ATB90AE 劳务类别(fees da/dc·旧 tdda:138-142 div+CL 亲读·
+            // v_ab01_tb90_tb93.atb90ae 值域{01×325,02×942,03×8,04×47} 1322/1322=100%)+
+            // AAA802 模板停用标志(fees df 主网格·旧 tddf:30 aa802 cell+CL·aa80 值域{0,1}
+            // 397/397=100%)+AAA901 工资项目(fees df 明细 aa81·旧 tddf:51/:55 aa901 cell+CL
+            // 亲读·aa81.aaa901 值域 8 值 617/617=100%⊆AAA901 12 键——f9 注记①: 注册键=
+            // fees|df|aaa901·query hm|aaa901 年月串族保持不注册·电池 PQ.13 腿 raw 断言绿)+
+            // ACB208 是否冻结(fees df·旧 tddf:30/:51/:55 同面板·aa81.acb208 值域{0}⊆
+            // {0,1} 616/616=100%)+AAE214 确认标记(matters ip/tdis·旧 tdip:112/tdis:115 亲读
+            // ·tc04.aae214 值域{1,0} 973/973=100%)+ATC93W 发放标记(query tdhaa2·tc93.atc93w
+            // 值域{0,1}⊆键域 hit=100%·直查证据 work/ddcp510/b6_query14_probe_out.txt·f9
+            // 追认令准)——PG+Oracle 备份库 aa10 双侧逐类实拍全同 ATB90AE 4/AAA802 2/AAA901
+            // 12/ACB208 2/AAE214 3/ATC93W 2 行 2026-12-19 DbQ2·批6 红线①遵行: 只读白名单
+            // 扩=零 DDL·零表结构·零同步链触碰
+            "ATB90AE", "AAA802", "AAA901", "ACB208", "AAE214", "ATC93W")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

@@ -143,6 +143,12 @@
     // hq 协议 / tdhz 退休
     atb90ac: "ATB90AC", atb90y: "ATB90Y", atb93t: "ATB93T",
     atc101: "ATC101", atc104: "ATC104", atc105: "ATC105",
+    // tdhaa2 发放标记(批6 扩充令②: tc93.atc93w 值域 0/1 两值⊆ATC93W 键域 hit=100%·ATC93W
+    // 双侧 2 行=0 否/1 是 PG+Oracle 全同·旧锚 lemis_codelist_atc93w 同名按锚接线·
+    // f9 追认令准·直查证据 work/ddcp510/b6_query14_probe_out.txt·注: 本块注释禁用
+    // 花括号字符=scan401 cfm 正则以右花括号为捕获界·注释带花括号截断注册键
+    // =atc93w run1 缺翻残行课)
+    atc93w: "ATC93W",
   };
   const QCMAPS = {};
   for (const f in QUERY_CODEFMT) QCMAPS[f] = reactive({});
@@ -160,22 +166,16 @@
     for (const f in QCMAPS) WB.codeFmt[f] = QCMAPS[f]; // 登记全局注册表(WB.fmtCol 消费·批3 同形; audit.js :109-112 同键 atb911/atb912 后写覆盖=两站 MAPS 同一 AA10 正本值等义零实害·如实注)
   }
 
-  /* 单468 batch4 补正(f9 508 回执裁②豁免判·2026-12-19): hc|atc937 one-face 豁免=raw
-     直显。法理=复刻锚铁律: 旧 tdhc_cont.jsp:102 裸 cell 无 codelist meta=旧运行态 raw
-     契约(vs tdhaa_cont.jsp:85 有 meta 对照)——QUERY_CODEFMT 全局注册表经 gridTabs 共享
-     fmtCol 外溢到 hc 面=忠实→已翻=超一致分歧(f9 508 裁②: 超一致收益不在缺翻译修复波
-     章程内·豁免为默认)。注册表 33 字段不动(hb/hq|atc937 alt-new 收益行照翻·无旧契约
-     可违; tdhaa/hcc/hdd/tdhaa2|atc937 旧有 meta 缺翻→已翻=一致复归)。
-     载体=el-table-column :class-name=t.key(EP 列配置含 className 且入 formatter column
-     参·element-plus.full.min.js 实文: cell 渲染 n.formatter(t,n,a,o) 列配置含 u.className)
-     →fmtCol 按 (column.className, column.property) 豁免。scan401 census 同步豁免规则
-     (改尺申报制随回执 508 补正)。修复向(hc 对齐 tdhaa 族翻译)=候用户清单件·未得令不落。 */
-  const QUERY_FMT_EXEMPT = { hc: ["atc937"] };
-  const fmtCol = (row, column, cellValue) => {
-    const ex = QUERY_FMT_EXEMPT[column.className];
-    if (ex && ex.indexOf(column.property) >= 0) return cellValue; // 豁免=原值直显
-    return WB.fmtCell(column.property, cellValue);
-  };
+  /* 单468 batch6 扩充令①(f9 转发用户终裁·2026-12-19): hc|atc937 修复向转正=撤 508
+     batch4 补正的 QUERY_FMT_EXEMPT hc:['atc937'] 豁免·atc937 接线翻译恢复。法理翻案=
+     恒行册修订: 508「忠实→已翻=豁免默认」翻案为「正确翻译径落默认(申报如实注+实拍核
+     +虚翻防线不变)」——用户终裁「前台页面不必完全一致·功能一致即可」=前台渲染层验收
+     基线改功能等价; 旧 tdhc_cont.jsp:102 裸 cell 无 meta 的 raw 契约不再约束新前台
+     (对照: tdhaa_cont.jsp:85 有 meta 同列=旧侧两面形本就分裂·hc 对齐 tdhaa 族翻译=
+     功能等价向)。落刀前实拍核: tc93.atc937 nonnull=1237299 dist=5 值域{1..5}⊆ATC937
+     键域 hit=1237299/1237299=100%(f9 亲算同)·真翻非虚翻。PQ.14b 探针腿随批反向为
+     翻译断言。 */
+  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
 
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·

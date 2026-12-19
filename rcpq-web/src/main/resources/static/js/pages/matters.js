@@ -28,7 +28,7 @@
       save: "REQ-tdim_cont-tc02Store-Save", del: "REQ-tdim_cont-tc02Store_Form-Del" },
     { key: "tdiq", label: "工伤信息查询", page: "工伤信息查询 tdiq_cont", note: "TC02 工伤行(旧 tdiq 主网格 tc02Store 同款 REQ)", sort: "aae036",
       q: "REQ-tdiq_cont-tc02Store-Q" },
-    { key: "tdir", label: "工亡信息查询", page: "工亡信息查询 tdir_cont", note: "TC03 工亡行(单433 子波1 复活叶·旧 tdir 主网格同款 REQ-tdir_cont-tc03Store-Q); store 显式 pin tc03Store_grid(旧 grid_1 binding 旧 jsp:121·结果 store 恰候选序首仍显式 pin=恒行; tc03Store_query 系 form store=甄别件); 排序=无(旧两 ds order=\"\"+无 setOrder·views orderType client=自然序·TC03 数据面 1 行如实); 12 列=旧 grid_1 verbatim(fixed aac002/aac003+header 10·旧 jsp :122-:136 亲读; aac004 码表转译列显示原值=296 先例族); 条件行=旧 form_1 verbatim(快捷 aac002 eq+组合 8 参 aac003/aac004 eq+atc051/atc052/aae036 各 ge/le=旧 sqlopera 6 参恰合·高级查询键折叠行2-3=新侧组合行常在承载形变申报); 无写按键",
+    { key: "tdir", label: "工亡信息查询", page: "工亡信息查询 tdir_cont", note: "TC03 工亡行(单433 子波1 复活叶·旧 tdir 主网格同款 REQ-tdir_cont-tc03Store-Q); store 显式 pin tc03Store_grid(旧 grid_1 binding 旧 jsp:121·结果 store 恰候选序首仍显式 pin=恒行; tc03Store_query 系 form store=甄别件); 排序=无(旧两 ds order=\"\"+无 setOrder·views orderType client=自然序·TC03 数据面 1 行如实); 12 列=旧 grid_1 verbatim(fixed aac002/aac003+header 10·旧 jsp :122-:136 亲读; aac004 码表转译列=批6 接线显名——tc03.aac004 hit=1/1=100%⊆AAC004 键域·用户 2026-12-19 终裁「前台功能等价+正确翻译径落默认」·296 先例显示原值条自本裁更新·fmtCol 共享收割器面级直达); 条件行=旧 form_1 verbatim(快捷 aac002 eq+组合 8 参 aac003/aac004 eq+atc051/atc052/aae036 各 ge/le=旧 sqlopera 6 参恰合·高级查询键折叠行2-3=新侧组合行常在承载形变申报); 无写按键",
       q: "REQ-tdir_cont-tc03Store-Q", store: "tc03Store_grid",
       cols: ["aac002", "aac003", "aab004", "aac004", "aac006", "atc051", "atc052", "atc053", "aae013", "aae019", "aae020", "aae036"],
       advPreset: [{ c: "aac003", o: "eq" }, { c: "aac004", o: "eq" }, { c: "atc051", o: "ge" }, { c: "atc051", o: "le" },
@@ -47,6 +47,51 @@
       q: "REQ-02c91bccee684125a20e2b4370dc17a6", store: "tj016Store",
       fixed: [{ c: "aae011", o: "eq", oper: true }] },
   ];
+
+  /* 单468 批6(f9 批6 加速令·2026-12-19): matters 站码表翻译 12 键+tdir 连带 1 键。旧锚 jsp
+     亲读(tdip:110/:112/:119+tdiw:74+tdic:58 readonly+tdiq:158+tdis:111/:121+tdiu:92/:95/:98/:99
+     cell+CL 逐行=lemis_codelist_* 真锚·atc043 列挂 lemis_codelist_aaa401=错配按锚: 列头同位
+     「单位状态」+tc04 域 hit 963/963=100% 命中 AAA401 键域→照靶接线·批4 atc0a1 同律)+
+     PG/Oracle 备份库 aa10 双侧逐类实拍全同(2026-12-19 DbQ: AAC004 2·AAE214 3=0 未确认/
+     1 已确认/2 确认不通过·AAA401 2·ATC101/104/105 在册)+数据域 hit-rate(work/ddcp510/
+     b6_domain_probe.txt): tc04 aac004/aae214 100%+atc043→AAA401 963/963·tc40 aac004 3/3·
+     v_tc90_tb90_tb93 aac004 53010/53010·tc02 aac004 4/4·tc10 aac004/atc101/atc104/atc105
+     全 100%·tdir tc03 aac004 hit=1/1=100%(新裁⑤「正确翻译径落默认」→296 先例显示原值条
+     更新为接线·无账行 census 零影响·连带如实申报)。考据目标=功能等价基线: 确认挂表正确
+     +hit-rate 如实。判留族不注册=虚翻防线: ip/tdis|aae002(tc04 域=年月串 202303 非码值+
+     AAE002 类目 PG/Oracle 双侧零行=缺件不 PG 直插红线②)·tdiq|aae119(tc02 域=人名串
+     车雨航/董健平 hit 0%·tdla 面 AAE119 另有消费不涉)。iw|aac004 缺翻真因=iwCodeLoad
+     懒装(网格主路径不装)→onMountedAll 补 eager=真翻落账。 */
+  const MATTERS_CODEFMT = {
+    aac004: "AAC004",  // ip/iw/tdiq/tdis/tdic/tdiu+tdir 性别(七面同键同源)
+    aae214: "AAE214",  // ip/tdis 确认标记
+    atc043: "AAA401",  // ip 单位状态(错配按锚: 列 atc043 挂 AAA401·tdip:119 亲读)
+    atc101: "ATC101", atc104: "ATC104", atc105: "ATC105", // tdiu 退休审批三态
+  };
+  const MMAPS = {};
+  for (const f in MATTERS_CODEFMT) MMAPS[f] = reactive({});
+  async function loadMattersCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏·批4 同形)
+    const cats = [...new Set(Object.values(MATTERS_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in MATTERS_CODEFMT)
+            if (MATTERS_CODEFMT[f] === cat) MMAPS[f][String(r.aaa102)] = r.aaa103;
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+    for (const f in MMAPS) WB.codeFmt[f] = MMAPS[f]; // 全局登记(audit.js 同键后写覆盖=同一 AA10 正本值等义零实害如实注)
+  }
+  /* 网格显示层码表收割器(批4 query.js 形): className=t.key 携面键→iw/tdil/tdim 分流既有
+     转译器(iwFmt 男女·mmFmt 原样透传)·其余面 WB.fmtCell 查表 miss 保原值。原 :1171 三元
+     链收编入函数内 dispatch=模板字面量 :formatter="fmtCol" 保持(scan401 三件齐晋升门)。 */
+  const fmtCol = (row, column, cellValue) => {
+    const face = column.className;
+    if (face === "iw") return iwFmt(row, column, cellValue);
+    if (face === "tdil" || face === "tdim") return mmFmt(row, column, cellValue);
+    return WB.fmtCell(column.property, cellValue);
+  };
 
   const st = reactive({ tab: "ip", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
@@ -948,6 +993,8 @@
   }
 
   function onMountedAll() {
+    loadMattersCodes(); // 单468 批6: 码表拉取登记(异步·行先渲染原值注册表填后 reactive 自动翻·批1-4 同形)
+    iwCodeLoad(); // 批6: AAC004 eager 装(原懒装只挂弹窗族=网格主路径 iwFmt miss 显 raw=census iw|aac004 缺翻真因·直接进 iw 页签即网格翻译)
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     if (sub && st.grids[sub]) st.tab = sub; // ?tab=matters&sub=na 深链接
@@ -1168,7 +1215,13 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl' || t.key === 'tdiu'" type="selection" width="42"/>
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : ((t.key === 'tdil' || t.key === 'tdim') ? mmFmt : undefined)">
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="fmtCol" :class-name="t.key">
+              <!-- 单468 批6: fmtCol=页内本地收割器(MATTERS_CODEFMT 6 键·iw/tdil/tdim 函数内分流
+                   既有转译器·tdir|aac004 新裁⑤接线 hit 1/1=100%)·:class-name=t.key 携面键(批4
+                   query.js 同形)。原三元 t.key==='iw'?iwFmt:((tdil||tdim)?mmFmt:undefined) 收编
+                   入函数内 dispatch=行为零变·模板字面量 :formatter="fmtCol" 保持(scan401 三件齐
+                   晋升门)。 -->
+
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -1979,7 +2032,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boDate, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, icAdd, icDel, icMod, icPick, icQSearch, icSave, tlAdd, tlDel, tlMod, tlPick, tlQSearch, tlSave, tmAdd, tmDel, mmFmt, tmMod, tmSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boDate, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, fmtCol, icAdd, icDel, icMod, icPick, icQSearch, icSave, tlAdd, tlDel, tlMod, tlPick, tlQSearch, tlSave, tmAdd, tmDel, mmFmt, tmMod, tmSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
     },
   };
 })();

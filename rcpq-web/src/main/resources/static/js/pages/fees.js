@@ -28,6 +28,65 @@
       preset: { col: "ksny", val: "@curYm" } },
   ];
 
+  /* 单468 批6(f9 批6 加速令·2026-12-19): fees 站码表翻译 13 键。旧锚 jsp 亲读
+     (tdda:138/:139/:141/:142+tddc:123/:124/:125/:127/:128/:132+tddf:30/:51/:55 cell+CL
+     逐行=lemis_codelist_* 真锚)+PG/Oracle 备份库 aa10 双侧逐类实拍全同(2026-12-19 DbQ:
+     ATB90AE 4=01 劳务派遣/02 人才派遣/03 人事代理/04 岗位外包·AAA802 2=0 否/1 是·
+     AAA901 12·ACB208 2=0 未冻结/1 已冻结)+数据域 hit-rate 实拍(work/ddcp510/
+     b6_domain_probe.txt): da/dc=v_ab01_tb90_tb93 8 列全 100%(aab00e 3/3·atb904 1322/1322·
+     atb90aa 1137/1137·atb90y 1322/1322·atb90ae 1322/1322·atb90r 1322/1322·atb90t 793/793)·
+     df=aa80 aaa802 397/397+aa81 aaa901 617/617{1,2,3,4,9,10,11,12}+acb208 616/617{0}。
+     考据目标=功能等价基线(用户 2026-12-19 终裁): 确认挂表正确+hit-rate 如实·非复刻旧显示。
+     dag 险金计算器 4 行不注册=虚翻防线(hit=0%: tc01.aac002=身份证串/baa200=金额
+     608.50/daa002=0.00×70/atb90t=0.00×946——旧 tddag:82/:86/:87/:98 CL meta 名义锚而
+     数据域恒 miss=接线即虚翻·506 裁② ABP001 同律·扩充令②「查无此码→维持裸码如实注
+     数据非码值·功能正确态」)。dc|aab020 查询下拉已译(单299 白名单)网格列判留 dyn12
+     盲区=unitfile|azad|aab020 同形。acb208 列在 aa81 明细行内编辑控件(旧 jsp :49 rowEdit
+     singleClickEdit+CL=编辑下拉显示码表名)→dfd 编辑 select options 同步 label 化。 */
+  const FEES_CODEFMT = {
+    // da 工资项目细项 / dc 导入工资(v_ab01_tb90_tb93 宽视图列·两侧 aa10 在册)
+    aab00e: "AAB00E", atb904: "ATB904", atb90y: "ATB90Y", atb90aa: "ATB90AA",
+    atb90ae: "ATB90AE", atb90r: "ATB90R", atb90t: "ATB90T",
+    // df 工资细项模板(aaa802=aa80 主网格:30·aaa901/acb208=aa81 明细网格 :51/:55)
+    aaa802: "AAA802", aaa901: "AAA901", acb208: "ACB208",
+  };
+  /* dag|atb90t 面级豁免: FEES_CODEFMT.atb90t 系 dc 面(793/793)注册·共享 v-for formatter
+     外溢 dag 面(金额 0.00×946 恒 miss)=census 虚升防线——fmtCol 按 (className,property)
+     豁免维持 raw(同 query.js QUERY_FMT_EXEMPT 形·scan401 改尺4 通名解析)。dag 其余三键
+     aac002/baa200/daa002 未注册自然 raw。 */
+  const FEES_FMT_EXEMPT = { dag: ["atb90t"] };
+  const FMAPS = {};
+  for (const f in FEES_CODEFMT) FMAPS[f] = reactive({});
+  const FOPTS = {}; // {类目: [{v,zh}]} dfd 编辑 select options 同源形(批5 UCOPTS 同构)
+  for (const f in FEES_CODEFMT) { const c = FEES_CODEFMT[f]; if (!FOPTS[c]) FOPTS[c] = reactive([]); }
+  async function loadFeesCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏·批4 同形)
+    const cats = [...new Set(Object.values(FEES_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in FEES_CODEFMT) {
+            if (FEES_CODEFMT[f] !== cat) continue;
+            FMAPS[f][String(r.aaa102)] = r.aaa103;
+            FOPTS[cat].push({ v: String(r.aaa102), zh: r.aaa103 }); // 数组视图(排序按 aa10 返序)
+          }
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+    for (const f in FMAPS) WB.codeFmt[f] = FMAPS[f]; // 全局登记(audit.js 同键后写覆盖=同一 AA10 正本值等义零实害如实注)
+  }
+  /* 网格显示层码表收割器(批4 query.js 形): className=t.key 携面键(EP 列配置含 className
+     入 formatter column 参·element-plus.full.min.js 实文 n.formatter(t,n,a,o))→豁免面原值
+     直显·否则 WB.fmtCell 查表 miss 保原值。df 明细网格 aaa901/acb208 显示列经 #default 槽
+     {{ dfdZh(...) }} 同源查表(列槽含编辑态 formatter 不适用)。 */
+  const fmtCol = (row, column, cellValue) => {
+    const ex = FEES_FMT_EXEMPT[column.className];
+    if (ex && ex.indexOf(column.property) >= 0) return cellValue; // dag|atb90t 翻案保 raw
+    return WB.fmtCell(column.property, cellValue);
+  };
+  const dfdZh = (v, f) => WB.fmtCell(f, v); // df 明细显示 span 同源查表
+  const acb208Opts = () => (FOPTS.ACB208 && FOPTS.ACB208.length ? FOPTS.ACB208 : [{ v: "0", zh: "0" }, { v: "1", zh: "1" }]); // 拉取失败回落裸码(旧形)
+
   const st = reactive({ tab: "da", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
     // mod1=基本信息变更审核申请·htb=合同信息变更审核申请(106 字段 7 FieldSet 双轨)
@@ -461,6 +520,7 @@
   }
 
   function onMountedAll() {
+    loadFeesCodes(); // 单468 批6: 码表拉取登记(异步·行先渲染原值注册表填后 reactive 自动翻·批1-4 同形)
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     if (sub && st.grids[sub]) st.tab = sub; // ?tab=fees&sub=df 深链接
@@ -764,7 +824,12 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl'" type="selection" width="42"/>
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="fmtCol" :class-name="t.key">
+              <!-- 单468 批6: fmtCol=页内本地收割器(FEES_CODEFMT 13 键·FEES_FMT_EXEMPT dag|atb90t
+                   豁免)·:class-name=t.key 携面键(批4 query.js 同形)。原三元 t.key==='iw'?iwFmt:
+                   undefined 死形删除如实注=iwFmt 全文无定义无 setup return 恒 undefined·'iw' 非
+                   fees TABS 键=split388 残留(批4 query.js 同族同律)。 -->
+
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -921,7 +986,8 @@
                 <template #header><div>{{ zh('aaa901') }}<div v-if="zh('aaa901') !== 'aaa901'" style="font-size:11px;color:#909399;font-weight:400">aaa901</div></div></template>
                 <template #default="s">
                   <el-input v-if="dfd.edit && dfd.edit === s.row" v-model="dfd.edit.aaa901" size="small" placeholder="码值(1-12)"/>
-                  <span v-else>{{ s.row.aaa901 }}</span>
+                  <!-- 批6: 显示 span 码表转译(AAA901 12 码 hit 617/617·旧 jsp :51 cell+CL)/编辑仍 input(旧 rowEdit+CL=编辑下拉·控件级改造挂账如实注) -->
+                  <span v-else>{{ dfdZh(s.row.aaa901, 'aaa901') }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="aaa902" min-width="160">
@@ -935,10 +1001,13 @@
               <el-table-column prop="acb208" min-width="100">
                 <template #header><div>{{ zh('acb208') }}<div v-if="zh('acb208') !== 'acb208'" style="font-size:11px;color:#909399;font-weight:400">acb208</div></div></template>
                 <template #default="s">
-                  <el-select v-if="dfd.edit && dfd.edit === s.row" v-model="dfd.edit.acb208" size="small" style="width:80px">
-                    <el-option value="0" label="0"/><el-option value="1" label="1"/>
+                  <!-- 批6: 显示 span 转译(ACB208 hit 616/617·旧 jsp :55 cell+CL)+编辑 select options
+                       label 化(value 绑定零变=保存链零涉·旧 rowEdit+CL=编辑下拉显示码表名=widget 复归;
+                       FOPTS 拉取失败回落裸码 0/1=旧形) -->
+                  <el-select v-if="dfd.edit && dfd.edit === s.row" v-model="dfd.edit.acb208" size="small" style="width:110px">
+                    <el-option v-for="o in acb208Opts()" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
                   </el-select>
-                  <span v-else>{{ s.row.acb208 }}</span>
+                  <span v-else>{{ dfdZh(s.row.acb208, 'acb208') }}</span>
                 </template>
               </el-table-column>
               <el-table-column prop="aae019" :label="zh('aae019') + '(aae019)'" min-width="100" show-overflow-tooltip/>
@@ -1411,7 +1480,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, DAB_FIELDS, EXPORT_EMPTY, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, dabAdd, dabEdit, dabEditOpen, dabPick, dabQSearch, dabSave, dabShow, dabTpl, daMod, daModDel, daModOpen, daModSave, daSet, daSetOpen, daSetSave, dagCalc, defCols, dfDlg, dfDlgClosed, dfDlgOpen, dfDlgSave, dfFmt, dfd, dfdAaa902, dfdAdd, dfdDel, dfdDirty, dfdLoad, dfdOnMaster, dfdRowClick, dfdSave, expClient, expCols, expServer, load, loadUnits, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, DAB_FIELDS, EXPORT_EMPTY, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, dabAdd, dabEdit, dabEditOpen, dabPick, dabQSearch, dabSave, dabShow, dabTpl, daMod, daModDel, daModOpen, daModSave, daSet, daSetOpen, daSetSave, dagCalc, defCols, dfDlg, dfDlgClosed, dfDlgOpen, dfDlgSave, dfFmt, dfd, dfdAaa902, dfdAdd, dfdDel, dfdDirty, dfdLoad, dfdOnMaster, dfdRowClick, dfdSave, dfdZh, acb208Opts, fmtCol, expClient, expCols, expServer, load, loadUnits, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
     },
   };
 })();

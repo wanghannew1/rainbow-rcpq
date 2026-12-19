@@ -171,6 +171,16 @@
     };
     // 挂载首载(auto)不走 PRC=旧 page_init 只预填不跑 doQuery(r5 课: 挂载 PRC(null)→-1 进页弹错非忠实)
     if (k === "bt" && !page && !auto) {
+      // 单468 批6 扩充令③(f9 转发用户终裁批准落刀·候用户①销·503 有意差异④销项): bt 前端
+      // 必录门=恢复旧侧 validate 先拦形——旧 tdbt_cont.js doQuery :45 form_1.validate() 失败
+      // 支 :69-71 showMsg「请校验必录项！」全角叹号 verbatim(三份镜像亲读同文)·必录集=
+      // tc93_checkStore.ds.js nullable=false 表单可见二件 atb930(结算单元)/atc931(所属年月
+      // ·resetForm :9 预填当前月用户可清·清空即触发旧门同形)。旧序=validate 先拦→PRC→REQ,
+      // 门置 PRC 前=序忠实; 纯前端拦截 PRC 不发=写路径/数据契约零涉(批6 红线①)。页内 :142
+      // 通用必录门(tddag 锚·半角·只吃 fields.required)不覆盖 atc931 故 bt 专属门分立, 文案
+      // 标点随 tdbt 旧实文全角=两门并存如实注。探针 PE 门腿随批。
+      const ym = (g.f.col === "atc931" ? g.f.val : g.fv.atc931);
+      if (!g.fv.atb930 || !(ym || "").trim()) { ElMessage.error("请校验必录项！"); return; }
       g.busy = true;
       api.proc("PKG_工资发放.PRC_工资花名册前台", {
         aae011: api.store.oper.aae011,

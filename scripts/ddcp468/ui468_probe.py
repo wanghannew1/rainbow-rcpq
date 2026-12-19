@@ -30,10 +30,33 @@
              78% 命中=miss raw 同态裁③)+aac005(民族⊆56 标签∪raw 码形)+aaa901(撤
              注册正证: 非空值∩AAA901 工资项目标签=∅=年月串 raw 保持·数据域复核
              翻案 2026-12-19); 字段全选形=字段 popover 全选钮(默认列族不含目标列面)
-             批4 补正腿(f9 508 裁②豁免判): PQ.14 hc|atc937 豁免 raw 保持(旧
-             tdhc:102 裸 cell 无 codelist meta=raw 契约→QUERY_FMT_EXEMPT one-face
-             豁免·值∈{1..5} 零 ATC937 标签污染)+PQ.15 tdhaa|atc937 照翻边界(旧
-             tdhaa:85 有 meta=缺翻→已翻一致复归·标签命中=hc-only 不外溢)
+             批6 扩充令①(f9 转发用户终裁 2026-12-19): PQ.14b hc|atc937 反向=翻译
+             断言(撤 QUERY_FMT_EXEMPT hc:['atc937'] 豁免·hit=100% 值域⊆ATC937
+             标签零 raw·恒行册「正确翻译径落默认」)+PQ.15 tdhaa|atc937 照翻边界
+             (标签命中·hc-only 撤豁免后两面同翻)+PQ.16 tdhaa2|atc93w 新接线腿
+             (扩充令②直查重审: tc93.atc93w 值域 0/1⊆ATC93W 键域 hit=100%·字段
+             全选→atc93w 列(元数据 label=结算信息来源·「个人是否欠费」为旧 desc·
+             字段码定位 b6-loc-r2 课)值⊆{否,是}·V_TC93_AB01 网格可见+API 白名单活证)
+  PH 表格列  fees 站批6 腿(FEES_CODEFMT 10 键·FEES_FMT_EXEMPT dag|atb90t): dc 面
+             (导入工资信息维护·v_ab01_tb90_tb93 1322 行)atb904 协议类别/atb90ae
+             工资名头两列值⊆标签(1322/1322 hit=100% 零 raw)+df 面主网格逐行点击
+             带出明细(dfdOnMaster·aa81 617 行·明细表判据=字段码 aaa901——store 元
+             数据 label=工伤参保年月（前台）reuse 噪声非旧 desc 工资项目)aaa901/
+             acb208 字段码定位腿(值⊆AAA901/ACB208 标签∪raw·617/616 hit=100%)
+             +dag 面(ksny 预填改 202610=域内 867 行·preset @curYm 现月零行 r2 课)
+             豁免 raw 正证(atb90t 金额形 0.00 保持·ATB90T {新签,续签} 标签零污染
+             =面级豁免生效·tddag:82-98 名义锚亲读)
+  PM 表格列  matters 站批6 腿(MATTERS_CODEFMT 6 键): ip 面(生育津贴拨付确认·tc04
+             973 行)aac004 性别/aae214 确认标记/atc043 工资是否发放(错配按锚
+             tdip:119·挂 AAA401)三列值⊆标签(973/973 hit=100% 零 raw)+tdiu 面
+             (退休待遇审批·tc10 162 行)atc101/atc104/atc105 三列值⊆标签∪raw
+             +iw 省医保退休补缴 eager 正证(iwCodeLoad 懒装翻案=onMountedAll 首挂
+             即注册·挂载竞态守窗全 6 域非空=懒装下不可达)
+  PE 门腿    emplq bt 面(应发工资花名册核对)前端必录门批6 扩充令③(候用户①销·
+             503 有意差异④销): 旧 tdbt_cont.js doQuery :45 form_1.validate() 失败
+             支 :69-71 showMsg「请校验必录项！」全角 verbatim 恢复=atb930 空+点
+             查询→ElMessage 门文案实拍+零 /proc 请求(PRC 不发=写路径零涉·批6
+             红线①正证)
   PU 表格列  unitfile 站批5 五簇翻译(UNITFILE_CODEFMT 9 字段 25 键·f9 六裁 2026-12-19):
              azad(单位查询 REQ-azad_cont-ab01Store-Query 纯读)网格 aab019 单位性质
              (改尺3 colShow :formatter 载体·853/853 hit=100% 硬腿)+det 弹窗 detVal
@@ -439,7 +462,7 @@ def main():
                  "atb992", "atb993", "atb99z", "aac009", "aac012", "atb911", "atb912",
                  "atc90l", "aac004", "aac005", "aac008", "aac011", "aae00p", "atb90r",
                  "atc90f", "atc90p", "atc90pa", "atc90pb", "atc90w", "bbb002",
-                 "atb90ac", "atb90y", "atb93t", "atc101", "atc104", "atc105"]
+                 "atb90ac", "atb90y", "atb93t", "atc101", "atc104", "atc105", "atc93w"]
         pg.goto(BASE + "/?tab=query", wait_until="networkidle", timeout=45000)
         pg.wait_for_timeout(1200)
         try:  # 挂载竞态守窗(批2 PE.1/批3 PR.1 同形): 32 族 /codes 顺序拉取完才注册
@@ -449,7 +472,7 @@ def main():
             reg33 = True
         except Exception:
             reg33 = False
-        ok("PQ.1 loadQueryCodes 33 域 WB.codeFmt 全注册非空", reg33)
+        ok("PQ.1 loadQueryCodes 34 域 WB.codeFmt 全注册非空(批6 +atc93w)", reg33)
 
         def open_all_cols(pg, panex):
             """字段 popover→全选(纯客户端改列显·零服务端写)
@@ -480,6 +503,23 @@ def main():
             col = panex.locator(f".el-table__body tr td:nth-child({idx + 1}) .cell")
             vals = [(col.nth(i).inner_text() or "").strip() for i in range(col.count())]
             return vals, hdrs
+
+        def col_vals_by_code(pg, panex, fcode):
+            """按字段码(表头第二行)定位列→取该列全部 cell 文本。
+            b6-loc-r2 课: zh label 跨字段撞名(个人欠款=qfje+atc93e 双列抢标·atc93w
+            实名=结算信息来源)→zh 定位 count=2 失配, 字段码行唯一=同位恒形。"""
+            ths = panex.locator(".el-table__header th .cell")
+            hits = []
+            for i in range(ths.count()):
+                lines = (ths.nth(i).inner_text() or "").strip().split("\n")
+                if len(lines) >= 2 and lines[1].strip() == fcode:
+                    hits.append(i)
+            if len(hits) != 1:
+                return None, [((ths.nth(i).inner_text() or "").strip().split("\n")[0]).strip()
+                              for i in range(ths.count())]
+            col = panex.locator(f".el-table__body tr td:nth-child({hits[0] + 1}) .cell")
+            vals = [(col.nth(i).inner_text() or "").strip() for i in range(col.count())]
+            return vals, hits[0]
 
         # ── hb 公积金基数上下限 ──
         ok("PQ.2 hb 页签挂载+查询键在(REQ 纯读)", click_tab(pg, r"公积金基数上下限"))
@@ -593,7 +633,9 @@ def main():
                 a937set = {str(r.get("aaa103") or "") for r in json.loads(resp.read().decode("utf-8"))}
         except Exception:
             pass
-        # PQ.14 hc 面: 豁免=raw 码 {1..5} 直显·标签零污染(正证=豁免生效)
+        # PQ.14 hc 面: 批6 扩充令① 反向=翻译断言(撤 508 QUERY_FMT_EXEMPT hc:['atc937']
+        # 豁免·恒行册「正确翻译径落默认」)——hit=100%(1237299/1237299 dist=5 全在册)→
+        # 值域全 ATC937 标签零 raw(tdhaa:85 有 meta 形=hc 对齐·功能等价向)
         ok("PQ.14 hc 页签挂载(工资查询·REQ 纯读)", click_tab(pg, r"工资查询"))
         pg.wait_for_timeout(600)
         phc = pane(pg, "hc")
@@ -603,14 +645,15 @@ def main():
             pg.wait_for_timeout(2500)
         vh9, hch = col_vals(pg, phc, "工资发放次数")
         if vh9 is None:
-            ok("PQ.14b hc|atc937 豁免 raw 保持(列头同位+值∈{1..5})", False, f"hdrs={hch[:16]}")
+            ok("PQ.14b hc|atc937 翻译正证(列头同位+值⊆ATC937 标签)", False, f"hdrs={hch[:16]}")
         else:
             nzh = [v for v in vh9 if v]
             labh = [v for v in nzh if v in a937set]
-            ok("PQ.14b hc|atc937 豁免 raw 保持(值∈{1..5} 零标签污染)",
-               len(nzh) >= 1 and all(v in {"1", "2", "3", "4", "5"} for v in nzh) and not labh,
-               f"非空={nzh[:6]} 越界={[v for v in nzh if v not in {'1','2','3','4','5'}][:3]} "
-               f"标签污染={labh[:3]}(tdhc:102 裸 cell 契约=复刻锚铁律 f9 508 裁②)")
+            rawh = [v for v in nzh if re.fullmatch(r"[1-5]", v)]
+            ok("PQ.14b hc|atc937 翻译正证(值⊆ATC937 标签·零 raw 残显)",
+               len(nzh) >= 1 and len(labh) >= 1 and not rawh,
+               f"非空={nzh[:6]} 标签命中={labh[:3]} raw 残显={rawh[:3]}"
+               f"(批6 撤豁免·508 裁②翻案=恒行册「正确翻译径落默认」)")
         # PQ.15 tdhaa 面: 旧有 codelist meta(缺翻→已翻=一致复归)→照翻=标签命中(边界锁)
         ok("PQ.15 tdhaa 页签挂载(工资发放查询·REQ 纯读·@curYm 预置)", click_tab(pg, r"工资发放查询"))
         pg.wait_for_timeout(600)
@@ -628,6 +671,44 @@ def main():
             ok("PQ.15b tdhaa|atc937 照翻边界(hc-only 豁免不外溢·标签命中)",
                len(nzt) >= 1 and len(labt) >= 1,
                f"非空={nzt[:6]} 标签命中={labt[:3]}(tdhaa:85 有 meta=旧已翻·一致复归)")
+
+        # ── PQ.16 tdhaa2|atc93w 批6 新接线(扩充令②直查重审·f9 追认令准): tc93.atc93w
+        #    值域 0/1⊆ATC93W 键域 hit=100%·双侧 2 行(0=否/1=是)·旧锚 tdhaa_cont.jsp:125/
+        #    :128 表单 div+CL「个人是否欠费」——新侧网格无默认列(defCols 前 15 无 atc93w)
+        #    但 store 全池 V_TC93_AB01 含该列→字段全选可达=UI 真腿+API 白名单活证双腿。
+        #    注: advPreset 条件行 atc93w=296 族文本输入形(非本批范围·如实注)。
+        ok("PQ.16 tdhaa2 页签挂载(个人月费用 tab2·REQ 纯读)", click_tab(pg, r"个人月费用"))
+        pg.wait_for_timeout(600)
+        p2 = pane(pg, "tdhaa2")
+        q2 = p2.locator("button", has_text=re.compile("^查询$"))
+        if q2.count():
+            q2.first.click()
+            pg.wait_for_timeout(2500)
+        ok("PQ.16a tdhaa2 网格有行+字段全选展开",
+           p2.locator(".el-table__body tr").count() > 0 and open_all_cols(pg, p2))
+        # 列头定位=按字段码(b6-loc-r2 课): v_tc93_ab01Store_1 元数据 atc93w label=
+        # 「结算信息来源」(r2 预记「个人欠款」勘误——「个人欠款」=qfje+atc93e 双列抢标,
+        # zh 匹配 count=2 失配·字段码行唯一=同位恒形)。旧 jsp desc=个人是否欠费·
+        # 元数据 label 与旧 desc 不同名=非本批改动如实注。
+        v93, h93 = col_vals_by_code(pg, p2, "atc93w")
+        if v93 is None:
+            ok("PQ.16b tdhaa2|atc93w 字段码唯一同位(结算信息来源列)", False,
+               f"hdrs={h93[:20]}")
+        else:
+            nz93 = [v for v in v93 if v]
+            ok("PQ.16b tdhaa2|atc93w 字段码唯一同位+有数据行", len(nz93) > 0,
+               f"vals={nz93[:6]}")
+            ok("PQ.16c tdhaa2|atc93w 值域⊆ATC93W 标签(否/是·零 raw)",
+               all(v in {"否", "是"} for v in nz93) and len(nz93) > 0,
+               f"越界={[v for v in nz93 if v not in {'否','是'}][:4]} vals={nz93[:6]}")
+        try:
+            with urllib.request.urlopen(BASE + "/wb/codes?category=ATC93W", timeout=20) as resp:
+                w93 = json.loads(resp.read().decode("utf-8"))
+            ok("PQ.16d /codes ATC93W 白名单活证=2 行(0=否/1=是·批6 +ATC93W)",
+               len(w93) == 2 and {str(r.get("aaa102")) for r in w93} == {"0", "1"},
+               f"rows={len(w93)} {[(r.get('aaa102'), r.get('aaa103')) for r in w93]}")
+        except Exception as e:
+            ok("PQ.16d /codes ATC93W 白名单活证=2 行(0=否/1=是·批6 +ATC93W)", False, str(e)[:80])
 
         # ══ PU: unitfile 站批5 五簇翻译(25 键·申报件 work/ddcp468/申报件_单468批5_
         #    unitfile站范围.md·f9 六裁①-⑥批准 2026-12-19) ══
@@ -800,6 +881,261 @@ def main():
                f"opts={opts9[:8]}(AAC009 已在册直用·白名单零扩)")
             pg.keyboard.press("Escape")
             pg.wait_for_timeout(300)
+
+        # ══ PH: fees 站批6 五簇翻译(FEES_CODEFMT 10 键·FEES_FMT_EXEMPT dag|atb90t·
+        #    f9 追认令 2026-12-19) ══
+        # 数据域(2026-12-19 PG 实拍): dc 面 v_ab01_tb90_tb93 1322 行 atb904
+        # {01×1266,04×35,02×18,05×3}/atb90ae {02×942,01×325,04×47,03×8} hit=100%;
+        # df 主网格 aa80 397 行 aaa802{0,1}·明细 aa81 617 行 aaa901 域内 8 值/acb208{0};
+        # dag 面 tc01 948 行 atb90t 金额形(0.00×946)=面级豁免 raw 正证域。
+        pg.goto(BASE + "/?tab=fees", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1200)
+        F10 = ("['aab00e','atb904','atb90y','atb90aa','atb90ae','atb90r','atb90t',"
+               "'aaa802','aaa901','acb208']")
+        try:  # 挂载竞态守窗(PE.1 同形): 10 族 /codes 顺序拉取完才注册
+            pg.wait_for_function(
+                "() => " + F10 + ".every(k => WB.codeFmt[k] && Object.keys(WB.codeFmt[k]).length > 0)",
+                timeout=12000)
+            reg10 = True
+        except Exception:
+            reg10 = False
+        ok("PH.1 loadFeesCodes 10 域 WB.codeFmt 全注册非空", reg10)
+        ok("PH.2 dc 页签挂载+查询键在(REQ-tddc_cont-tb90Store-Q 纯读)",
+           click_tab(pg, r"导入工资信息维护"))
+        pg.wait_for_timeout(600)
+        pdc = pane(pg, "dc")
+        qdc = pdc.locator("button", has_text=re.compile("^查询$"))
+        if qdc.count():
+            qdc.first.click()
+            pg.wait_for_timeout(2500)
+        ok("PH.3 dc 网格有行+字段全选展开",
+           pdc.locator(".el-table__body tr").count() > 0 and open_all_cols(pg, pdc),
+           f"rows={pdc.locator('.el-table__body tr').count()}")
+        v904, h904 = col_vals(pg, pdc, "协议类别")
+        if v904 is None:
+            ok("PH.4 dc|atb904 协议类别 列值⊆ATB904 标签", False, f"hdrs={h904[:16]}")
+        else:
+            nz4 = [v for v in v904 if v]
+            ok("PH.4 dc|atb904 协议类别 列值⊆ATB904 标签(派遣/代理/政府雇员/外包/其他·零 raw)",
+               len(nz4) > 0 and all(v in {"派遣", "代理", "政府雇员", "外包", "其他"} for v in nz4),
+               f"越界={[v for v in nz4 if v not in {'派遣','代理','政府雇员','外包','其他'}][:4]} vals={nz4[:6]}")
+        vae, hae = col_vals(pg, pdc, "工资名头")
+        if vae is None:
+            vae, hae = col_vals(pg, pdc, "险金发放情况")
+        if vae is None:
+            ok("PH.5 dc|atb90ae 列值⊆ATB90AE 标签", False, f"hdrs={hae[:16]}")
+        else:
+            nze = [v for v in vae if v]
+            ok("PH.5 dc|atb90ae 列值⊆ATB90AE 标签(劳务派遣/人才派遣/人事代理/岗位外包·零 raw)",
+               len(nze) > 0 and all(v in {"劳务派遣", "人才派遣", "人事代理", "岗位外包"} for v in nze),
+               f"越界={[v for v in nze if v not in {'劳务派遣','人才派遣','人事代理','岗位外包'}][:4]} vals={nze[:6]}")
+        # df 面主网格→首行点击带出明细(dfdOnMaster=旧 doCheckSelect 同构)
+        ok("PH.6 df 页签挂载(工资细项模板维护)", click_tab(pg, r"工资细项模板维护"))
+        pg.wait_for_timeout(900)
+        pdf = pane(pg, "df")
+        qdf = pdf.locator("button", has_text=re.compile("^查询$"))
+        if qdf.count():
+            qdf.first.click()
+            pg.wait_for_timeout(2200)
+        drows = pdf.locator(".el-table__body tr")
+        ok("PH.6b df 主网格有行", drows.count() > 0, f"rows={drows.count()}")
+        dvals_ok, d901, dcb = False, [], []
+        if drows.count():
+            # 逐主行点击带出直至明细非空(4/397 主行无 aa81 子行·aa81 617 行 393 主)
+            # 明细表判据=字段码 aaa901(b6-loc-r2 课): aa81 store 元数据 aaa901 label=
+            # 「工伤参保年月（前台）」(reuse 字段 label 噪声·r2 预记「工资项目」=旧 jsp
+            # desc, 新 store 不同名→zh 判据失配 vals=[]·字段码行恒唯一)
+            for ri in range(min(drows.count(), 6)):
+                drows.nth(ri).locator("td").first.click()
+                pg.wait_for_timeout(1800)
+                dtbl = None
+                dts = pdf.locator(".el-table")
+                for i in range(dts.count()):
+                    thi = dts.nth(i).locator(".el-table__header th .cell")
+                    hci = [(thi.nth(j).inner_text() or "").strip().split("\n")[1].strip()
+                           if len((thi.nth(j).inner_text() or "").strip().split("\n")) >= 2
+                           else ""
+                           for j in range(thi.count())]
+                    if "aaa901" in hci:
+                        dtbl = dts.nth(i)
+                        break
+                if dtbl is None:
+                    continue
+                v901, _h1 = col_vals_by_code(pg, dtbl, "aaa901")
+                vcb, _h2 = col_vals_by_code(pg, dtbl, "acb208")
+                d901 = [v for v in (v901 or []) if v]
+                dcb = [v for v in (vcb or []) if v]
+                if d901:
+                    dvals_ok = True
+                    break
+            # pane 内双表注: 明细表=表头含字段码 aaa901 的表, col_vals_by_code 作用域
+            # 到该表元素(泛 pane 匹配会串主网格行=污染防)
+        ok("PH.7 df 明细 aaa901 列有数据(dfdOnMaster 带出·字段码定位·label=工伤参保年月（前台）为元数据噪声如实注)",
+           dvals_ok, f"vals={d901[:6]}")
+        if dvals_ok:
+            ok("PH.7b df 明细 aaa901 值⊆AAA901 标签∪raw(617/617 hit·域内 8 值全译)",
+               all(v in {"应发工资", "扣款", "补发", "免税", "年终奖", "事假", "经济补偿金",
+                         "病假", "税后扣除", "返还单位", "个人交纳现金", "返还单位福利"}
+                   or re.fullmatch(r"\d{1,2}", v) for v in d901),
+               f"越界={[v for v in d901 if not (v in {'应发工资','扣款','补发','免税','年终奖','事假','经济补偿金','病假','税后扣除','返还单位','个人交纳现金','返还单位福利'} or re.fullmatch(r'[0-9]{1,2}', v))][:4]} vals={d901[:8]}")
+            ok("PH.8 df 明细 acb208 值⊆ACB208 标签∪raw(冻结标记·616/616 值域 0)",
+               all(v in {"未冻结", "已冻结"} or re.fullmatch(r"[01]", v) for v in dcb),
+               f"vals={dcb[:6]}")
+        # dag 面级豁免 raw 正证: atb90t(协议类型列)金额形保持·ATB90T 标签零污染
+        # (dag 必录门=fields atb930 required 通用门(299 I035·tddag:37-39)→先选结算单元;
+        # ksny 预填=@curYm 现月——tc01 域 202612=0 行(202610=867·2026-12-19 psql 实拍)
+        # →r2 空网格课: 查询前预填输入件改 202610 域内值)
+        ok("PH.9 dag 页签挂载(险金计算器查询)", click_tab(pg, r"险金计算器查询"))
+        pg.wait_for_timeout(600)
+        pdg = pane(pg, "dag")
+        ksn = pdg.locator(".el-input__inner").first
+        ksny_set = False
+        if ksn.count():
+            ksn.fill("202610")
+            pg.wait_for_timeout(400)
+            ksny_set = ksn.input_value() == "202610"
+        ok("PH.9p dag ksny 预填改 202610(域内 867 行·preset 现月零行)", ksny_set)
+        f930 = pdg.locator(".el-form-item").filter(
+            has=pg.locator(".el-form-item__label", has_text=re.compile(r"^结算单元$")))
+        picked9 = False
+        if f930.count():
+            f930.first.locator(".el-select").first.click()
+            pg.wait_for_timeout(700)
+            opt9 = pg.locator(".el-select-dropdown:visible .el-select-dropdown__item")
+            if opt9.count():
+                opt9.first.click()
+                pg.wait_for_timeout(500)
+                picked9 = True
+            else:
+                pg.keyboard.press("Escape")
+                pg.wait_for_timeout(300)
+        qdg = pdg.locator("button", has_text=re.compile("^查询$"))
+        ok("PH.9a dag 结算单元选值(必录门前置·299 I035 形)", picked9,
+           f"form_item={f930.count()}")
+        if picked9 and qdg.count():
+            qdg.first.click()
+            pg.wait_for_timeout(2200)
+        drows9 = pdg.locator(".el-table__body tr").count()
+        ok("PH.9r dag 网格有行(202610 域)", drows9 > 0, f"rows={drows9}")
+        ok("PH.9d dag 字段全选展开(atb90t 非默认 12 列族·字段池可达)", open_all_cols(pg, pdg))
+        dcells = pdg.locator(".el-table__body td .cell")
+        dtexts = [(dcells.nth(i).inner_text() or "").strip()
+                  for i in range(min(dcells.count(), 800))]
+        # atb90t=字段码定位(r2 课): UI 原值=JSON 数值化 "0" 形(psql ::text 数据域考据
+        # 0.00×946=列形态·UI 渲染 raw 同态非翻译·如实注)
+        v90t, _ix = col_vals_by_code(pg, pdg, "atb90t")
+        nzt = [t for t in (v90t or []) if t]
+        ok("PH.9b dag|atb90t 豁免 raw 正证(ATB90T 标签零污染·FEES_FMT_EXEMPT 生效)",
+           v90t is not None and dtexts
+           and not any(t in {"新签", "续签"} for t in dtexts),
+           f"标签污染={[t for t in dtexts if t in {'新签','续签'}][:3]} cells={len(dtexts)} col={v90t is not None}")
+        ok("PH.9c dag|atb90t 金额原值形(数据域 0.00::text→UI 数值 0 形 raw 保真)",
+           len(nzt) > 0 and all(re.fullmatch(r"\d+(\.\d+)?", t) for t in nzt),
+           f"vals={nzt[:6]}")
+
+        # ══ PM: matters 站批6 三簇翻译(MATTERS_CODEFMT 6 键·f9 追认令 2026-12-19) ══
+        # 数据域(2026-12-19 PG 实拍): ip 面 tc04 973 行 aac004{2×687,1×286}/aae214
+        # {1×963,0×10}/atc043{1×770,0×193} hit=100% 错配按锚 tdip:119(挂 AAA401);
+        # tdiu 面 tc10 162 行 atc101{1×161,0×1}/atc104{2×158,1×4}/atc105{1×114,2×46};
+        # iw 懒装翻案=onMountedAll 首挂 eager(旧 iwCodeLoad 只挂弹窗族=进页不注册)。
+        pg.goto(BASE + "/?tab=matters", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1200)
+        M6 = "['aac004','aae214','atc043','atc101','atc104','atc105']"
+        try:  # 挂载竞态守窗: 6 域非空=wtmatters eager 正证(懒装下 aac004 进页不注册)
+            pg.wait_for_function(
+                "() => " + M6 + ".every(k => WB.codeFmt[k] && Object.keys(WB.codeFmt[k]).length > 0)",
+                timeout=12000)
+            reg6 = True
+        except Exception:
+            reg6 = False
+        ok("PM.1 loadMattersCodes 6 域 WB.codeFmt 全注册非空(iw eager 正证)", reg6)
+        ok("PM.2 ip 页签挂载+查询键在(REQ-tdip_cont-tc04Store_new-Query 纯读)",
+           click_tab(pg, r"生育津贴拨付确认"))
+        pg.wait_for_timeout(600)
+        pip = pane(pg, "ip")
+        qip = pip.locator("button", has_text=re.compile("^查询$"))
+        if qip.count():
+            qip.first.click()
+            pg.wait_for_timeout(2200)
+        ok("PM.3 ip 网格有行+字段全选展开",
+           pip.locator(".el-table__body tr").count() > 0 and open_all_cols(pg, pip),
+           f"rows={pip.locator('.el-table__body tr').count()}")
+        vx4, hx4 = col_vals(pg, pip, "性别")
+        if vx4 is None:
+            ok("PM.4 ip|aac004 性别 列值⊆{男,女}", False, f"hdrs={hx4[:16]}")
+        else:
+            nzx = [v for v in vx4 if v]
+            ok("PM.4 ip|aac004 性别 列值⊆{男,女}(973/973 hit·零 raw)",
+               len(nzx) > 0 and all(v in {"男", "女"} for v in nzx),
+               f"越界={[v for v in nzx if v not in {'男','女'}][:4]} vals={nzx[:6]}")
+        v214, h214 = col_vals(pg, pip, "确认标记")
+        if v214 is None:
+            ok("PM.5 ip|aae214 确认标记 列值⊆AAE214 标签", False, f"hdrs={h214[:16]}")
+        else:
+            nz2 = [v for v in v214 if v]
+            ok("PM.5 ip|aae214 确认标记 列值⊆{已确认,未确认,确认不通过}(973/973 hit·零 raw)",
+               len(nz2) > 0 and all(v in {"已确认", "未确认", "确认不通过"} for v in nz2),
+               f"越界={[v for v in nz2 if v not in {'已确认','未确认','确认不通过'}][:4]} vals={nz2[:6]}")
+        v043, h043 = col_vals(pg, pip, "工资是否发放")
+        if v043 is None:
+            ok("PM.6 ip|atc043 工资是否发放 列值⊆{是,否}", False, f"hdrs={h043[:16]}")
+        else:
+            nz3 = [v for v in v043 if v]
+            ok("PM.6 ip|atc043 工资是否发放 列值⊆{是,否}(错配按锚挂 AAA401·973/973 hit)",
+               len(nz3) > 0 and all(v in {"是", "否"} for v in nz3),
+               f"越界={[v for v in nz3 if v not in {'是','否'}][:4]} vals={nz3[:6]}")
+        ok("PM.7 tdiu 页签挂载+查询(退休待遇审批·REQ 纯读)", click_tab(pg, r"退休待遇审批"))
+        pg.wait_for_timeout(600)
+        piu = pane(pg, "tdiu")
+        qiu = piu.locator("button", has_text=re.compile("^查询$"))
+        if qiu.count():
+            qiu.first.click()
+            pg.wait_for_timeout(2200)
+        open_all_cols(pg, piu)  # tdiu 三态列不在默认列族→全选展开(批4 PQ.3b 同形)
+        vu1, hu1 = col_vals(pg, piu, "是否本单位退休")
+        vu4, hu4 = col_vals(pg, piu, "审批退休标识")
+        vu5, hu5 = col_vals(pg, piu, "待遇享受标识")
+        ok("PM.8 tdiu atc101/atc104/atc105 三列头同位",
+           vu1 is not None and vu4 is not None and vu5 is not None,
+           f"h101={vu1 is not None} h104={vu4 is not None} h105={vu5 is not None} hdrs={hu1[:16]}")
+        if vu1 is not None:
+            nzu = [v for v in vu1 if v]
+            ok("PM.8b tdiu|atc101 值⊆{是,否}(162/162 hit)",
+               len(nzu) > 0 and all(v in {"是", "否"} for v in nzu),
+               f"越界={[v for v in nzu if v not in {'是','否'}][:4]} vals={nzu[:6]}")
+        if vu4 is not None and vu5 is not None:
+            nzv = [v for v in vu4 + vu5 if v]
+            ok("PM.9 tdiu|atc104/atc105 值⊆{待审批,审批通过}∪raw(162 行 hit=100%·miss raw 同态腿)",
+               all(v in {"待审批", "审批通过"} or re.fullmatch(r"[0-9]", v) for v in nzv) and nzv,
+               f"越界={[v for v in nzv if not (v in {'待审批','审批通过'} or re.fullmatch(r'[0-9]', v))][:4]} vals={nzv[:8]}")
+
+        # ══ PE.7: emplq bt 前端必录门(批6 扩充令③·候用户①销·503 有意差异④销) ══
+        # 旧 tdbt_cont.js doQuery :45 form_1.validate() 失败支 :69-71 showMsg「请校验必录项！」
+        # 全角 verbatim(三份镜像亲读)·必录集=tc93_checkStore.ds.js nullable=false 二件
+        # atb930/atc931(resetForm :9 预填当前月可清)·门置 PRC 前=旧序忠实·PRC 不发零写涉。
+        pg.goto(BASE + "/?tab=emplq", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1500)
+        pbt = pane(pg, "bt")
+        ok("PE.7 bt 页签挂载(应发工资花名册核对)", pbt.count() >= 1)
+        proc_urls = []
+        pg.on("response", lambda r: proc_urls.append(r.url) if "/proc/" in r.url else None)
+        qbt = pbt.locator("button", has_text=re.compile("^查询$"))
+        ok("PE.7b bt 查询键在", qbt.count() >= 1, f"n={qbt.count()}")
+        if qbt.count():
+            qbt.first.click()
+            pg.wait_for_timeout(1500)
+        msg = pg.locator(".el-message").filter(has_text="请校验必录项！")
+        allmsg = []
+        nm = pg.locator(".el-message").count()
+        for i in range(min(nm, 3)):
+            try:
+                allmsg.append(pg.locator(".el-message").nth(i).inner_text())
+            except Exception:
+                pass
+        ok("PE.7c bt 必录门文案实拍(「请校验必录项！」全角·tdbt:69-71 verbatim)",
+           msg.count() >= 1, f"el-message={msg.count()} all={allmsg}")
+        ok("PE.7d 门拦下零 /proc 请求(PRC 不发·红线①写路径零涉正证)", len(proc_urls) == 0,
+           f"proc={proc_urls[:3]}")
 
         ok("PX.1 零 pageerror", len(errors) == 0, str(errors[:3]))
         soft = [x for x in bad4xx if "favicon" not in x]
