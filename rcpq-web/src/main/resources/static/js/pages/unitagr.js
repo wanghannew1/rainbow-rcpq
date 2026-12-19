@@ -143,14 +143,28 @@
     }
     // 尾行全局登记已前移至本函数首行(先注册后填·r6 课)——此处不再重复赋值
   }
-  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+  // 单470 批2 日期显示纯化(裁定=f9 518 验收条8: 显示层截 yyyy-MM-dd=复刻旧 91 显示契约
+  // DateDisplayFormatter 默认·显存分离库存零动): 页级列名白名单分流(本页仅 tdaa/tdab/tdac
+  // 三面全在批2 界内=页级分流零越界)·白名单=col_ledger_470.json 三面 22 行去重 10 名·
+  // 非白名单列 WB.fmtCell 原形零变·可逆=还原本函数为 WB.fmtCell 直通即回批1 普查态。
+  // 注: atb90u/bae036 等列不在当前网格 v-for 列集=挂刀待显(用户勾选可显)如实注。
+  const UNITAGR_DATE_COLS = ["atb905", "atb906", "atb907", "atb90u", "aae036", "bae036",
+    "atb905_", "atb906_", "atb907_", "atb921"];
+  const fmtCol = (row, column, cellValue) =>
+    UNITAGR_DATE_COLS.includes(column.property)
+      ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+      : WB.fmtCell(column.property, cellValue);
   const onCellDet = (row, column) => { // 批7: tdab 列 #default span 点击承载→cell-click(EP 列
     if (column && column.property) openDet(row);        // #default 优先于 formatter=装饰性假翻防线
   };
   const detVal = (c) => { // 协议详情弹窗插值翻译(el-descriptions 无 formatter 概念·census 插值盲区如实申报)
     const row = st.tdab.det.row;
     if (!row) return "";
-    return WB.fmtCell(c, row[c] == null ? "" : String(row[c]));
+    const v = row[c] == null ? "" : String(row[c]);
+    // 单470 批2: 日期列同白名单截 10 位(批8 课=插值槽优先于 formatter·det 列 atb905/906/907
+    // 在 UNITAGR_DATE_COLS=显示面必须同刀·非日期臂 WB.fmtCell 原形零变)
+    if (UNITAGR_DATE_COLS.includes(c)) return v.slice(0, 10);
+    return WB.fmtCell(c, v);
   };
   // 件1 查单位: 旧 qs_aab004 QuickSearch configId=azaa_ab01→「FROM V_AB01 WHERE ... and lv=1」
   // (QuickSearchConfig.xml:2962 实文+tdaa_cont.js :20-21 value_1="lv=1")——v_ab01 定义=递归

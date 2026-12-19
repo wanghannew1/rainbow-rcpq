@@ -85,11 +85,21 @@
   }
   /* 网格显示层码表收割器(批4 query.js 形): className=t.key 携面键→iw/tdil/tdim 分流既有
      转译器(iwFmt 男女·mmFmt 原样透传)·其余面 WB.fmtCell 查表 miss 保原值。原 :1171 三元
-     链收编入函数内 dispatch=模板字面量 :formatter="fmtCol" 保持(scan401 三件齐晋升门)。 */
+     链收编入函数内 dispatch=模板字面量 :formatter="fmtCol" 保持(scan401 三件齐晋升门)。
+     单470 批2: +ip 面日期纯化分流 ipFmt(裁定=f9 518 验收条8 显示层截 yyyy-MM-dd 复刻旧
+     91 契约)·IP_DATE_COLS=col_ledger ip 面 6 名(need_purify 5+cand aae036 同刀)·白名单
+     仅 ip 面生效(tdil/tdim 面同名列 cand 域=批3 界勿提前罩=面级分流)·TD_DATE_COLS/mmFmt
+     436 基线零触碰·可逆=删本臂还原本函数 dispatch 形即回批1 普查态。 */
+  const IP_DATE_COLS = ["aac006", "aae036", "aae236", "atc041", "atc90c", "atc90d"];
+  function ipFmt(row, col, val) {
+    return IP_DATE_COLS.includes(col.property)
+      ? (val == null || val === "" ? "" : String(val).slice(0, 10)) : val;
+  }
   const fmtCol = (row, column, cellValue) => {
     const face = column.className;
     if (face === "iw") return iwFmt(row, column, cellValue);
     if (face === "tdil" || face === "tdim") return mmFmt(row, column, cellValue);
+    if (face === "ip") return ipFmt(row, column, cellValue);
     return WB.fmtCell(column.property, cellValue);
   };
 
@@ -638,7 +648,11 @@
     atb931: "结算单元名称", atc041: "日期", atc042: "生育补助金", aae002: "费款所属期",
     aae219: "确认人", aae236: "确认日期", aae220: "确认机构" }; // 旧 tdip_dialog_update.jsp desc verbatim
   const IPD_RO = ["aac002", "aac003", "aac004", "aac006", "atb931", "atc041", "atc042", "aae002", "aae219", "aae236", "aae220"]; // 旧只读面字段序(jsp :39-155)
-  function ipdShow(c) { const v = st.ipd.disp[c]; return v == null ? "" : String(v); }
+  // 单470 批2: IPD 弹窗只读面日期三件(aac006/atc041/aae236·436 boDate 形=disabled 展示件)
+  // 显示截 10 位复刻旧 91 契约(atc90c/atc90d 可编辑件已在 ipCommOpen 既有 slice 净化+
+  // date-picker 宽解析零触碰·436 picker 先例同律)。可逆=还原本函数为纯 String 直显。
+  const IPD_DATE_COLS = ["aac006", "atc041", "aae236"];
+  function ipdShow(c) { const v = st.ipd.disp[c]; if (v == null) return ""; const s = String(v); return IPD_DATE_COLS.includes(c) ? s.slice(0, 10) : s; }
   function ipCommOpen() { // 旧 doComm(tdip_cont.js:44-66): 门「请选择一条生育津贴信息！」(:63 全角)→
     // DialogUtil「生育津贴确认」dialogData{atc040}→弹窗 qsSelect(:15-28) 载行+预填确认人三件
     const r = st.grids.ip.sel;

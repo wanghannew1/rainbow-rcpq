@@ -175,7 +175,17 @@
      功能等价向)。落刀前实拍核: tc93.atc937 nonnull=1237299 dist=5 值域{1..5}⊆ATC937
      键域 hit=1237299/1237299=100%(f9 亲算同)·真翻非虚翻。PQ.14b 探针腿随批反向为
      翻译断言。 */
-  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+  // 单470 批2: tdhaa 面日期纯化分流(裁定=f9 518 验收条8 显示层截 yyyy-MM-dd 复刻旧 91
+  // 契约 DateDisplayFormatter 默认)·面级分流=column.className==="tdhaa"(网格 :class-name
+  // =t.key 现成)——白名单仅 tdhaa 生效·hm/hb/hcc 等面同名列 cand/need_purify_t 域=批3 界
+  // 勿提前罩·QUERY_DATE_COLS=col_ledger tdhaa 面 4 名(cand aae036/aae136/aae236+
+  // need_purify aae336·默认列集仅 aae036 显示·余 colShow 可选列勾选即罩)·可逆=还原本
+  // 函数为 WB.fmtCell 直通即回批1 普查态。
+  const QUERY_DATE_COLS = ["aae036", "aae136", "aae236", "aae336"];
+  const fmtCol = (row, column, cellValue) =>
+    column.className === "tdhaa" && QUERY_DATE_COLS.includes(column.property)
+      ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+      : WB.fmtCell(column.property, cellValue);
 
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·

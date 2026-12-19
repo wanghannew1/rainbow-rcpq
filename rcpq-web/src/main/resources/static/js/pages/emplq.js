@@ -42,6 +42,21 @@
     }
   }
 
+  // 单470 批2: bc 面日期纯化分流(裁定=f9 518 验收条8 显示层截 yyyy-MM-dd 复刻旧 91 契约
+  // DateDisplayFormatter 默认)·BC_DATE_COLS=col_ledger bc 面 26 名(need_purify 24+
+  // cand aae036/atc921 同刀)·面级分流=column.className==="bc"(主网格列 :class-name=t.key
+  // 随刀加·bl 穿梭网格无 class-name=undefined 走 WB.fmtCol 原形零变·bt/bb/bo 面带类名但
+  // dispatch 不命中=原形零变=批3 界勿提前罩)·默认列集显示面触发=atc90b/c/d/aae036 四列
+  // (余 22 名=colShow 可选列勾选即罩)·可逆=setup return 还原 fmtCol 为 WB.fmtCol+删主网格列 class-name 即回批1 普查态。
+  const BC_DATE_COLS = ["aac006", "aac006_", "aac181", "aac184", "aac185", "aaa801",
+    "aae036", "atc921", "atc90ab", "atc90ab_", "atc90ac", "atc90ac_", "atc90ae",
+    "atc90ae_", "atc90ak", "atc90ak_", "atc90al", "atc90al_", "atc90b", "atc90b_",
+    "atc90c", "atc90c_", "atc90d", "atc90d_", "atc90j", "atc90q"];
+  const fmtCol = (row, column, cellValue) =>
+    column.className === "bc" && BC_DATE_COLS.includes(column.property)
+      ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+      : WB.fmtCol(row, column, cellValue);
+
   const TABS = [
     { key: "bt", label: "应发工资花名册核对", page: "派遣工资 tdbt_cont", sort: "aae036",
       note: "TC93_CHECK 核对视图(ALIVE); PRC_工资花名册前台在册; 结算单元下拉+所属年月预填=旧面同款(299 池② I014 P4: 旧 qs_atb930 单元弹窗非 leader 按 zzz011 收敛→下拉走 /wb/settle-units?zzz011 视图基查, leader 全量=旧 1=1 同款; 旧 resetForm :33 jsid_atc931 预填当前月用户可清; PRC 过程腿=池④ I014 P3 维持)",
@@ -877,7 +892,7 @@
                  删后五面恒 fmtCol=live 语义等价+未登记字段零触碰。formatter 前置 prop=scan401
                  扫描器 group(0) 形(493 恒行)。批1 注释课: 注勿入 el-table-column 内(有 slot 即
                  走自定义渲染=全列空白险)·置列外 el-table 内(列遍历按组件名过滤)。 -->
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip">
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :class-name="t.key" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip">
               <!-- 单409w4 批1③: bc 姓名蓝链(旧 tdbc aac003 dataFormat=doFormatter 蓝字 onclick
                    openDialog·tdbc_cont.js:183-185 verbatim 形)→单击开员工详细信息弹窗 -->
               <template v-if="t.key === 'bc' && c === 'aac003'" #default="s">
@@ -1488,7 +1503,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol: WB.fmtCol, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
     },
   };
 })();
