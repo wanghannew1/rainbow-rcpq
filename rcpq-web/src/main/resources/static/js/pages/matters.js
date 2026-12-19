@@ -93,7 +93,9 @@
   const IP_DATE_COLS = ["aac006", "aae036", "aae236", "atc041", "atc90c", "atc90d"];
   function ipFmt(row, col, val) {
     return IP_DATE_COLS.includes(col.property)
-      ? (val == null || val === "" ? "" : String(val).slice(0, 10)) : val;
+      ? (val == null || val === "" ? "" : String(val).slice(0, 10))
+      : WB.fmtCell(col.property, val); // 非日期臂交回码表收割器(批6 MATTERS_CODEFMT ip 列
+    // aae214/atc043 翻译不断——ui468 PM.5/PM.6 两红自纠: 整面接管透传 raw=截断翻译刀侧误)
   }
   const fmtCol = (row, column, cellValue) => {
     const face = column.className;
