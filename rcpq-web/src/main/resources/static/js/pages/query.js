@@ -193,6 +193,12 @@
   // 65 cols 无 aae036=显示零暴露不进面集(翻案如实注)·可逆=删本臂+两池即回批3 态。
   const QY5_FACES = ["hac", "hc", "hdd", "tdhaa2", "tdhz"];
   const QY5_DATE_COLS = ["aae036"];
+  // 单470 批5 P1: hb/hcc/hff 三面日期纯化(令 P1 CAND-only·逐面×逐列精确矩阵防越域刀
+  // ——QY5 五面网格若显 aae136 不入本臂)·wire 实证=hb REQ-1c36fc32 aae036 iso_t×20+aae136
+  // ×18/hcc REQ-273ac97f aae136×12+tb96_aae036×20+tb98_aae036×20/hff REQ-6f9ea6c4 aae036
+  // ×20+bae036×12·show=savedShow(allCols) wire 动态在显=网格列集双证·report|yy 翻案不进
+  // (yy 网格固定 7 列无 aae036)·非命中臂交回原收割器·可逆=删本臂+池即回批4 态。
+  const QYB_DATE_COLS = { hb: ["aae036", "aae136"], hcc: ["aae136", "tb96_aae036", "tb98_aae036"], hff: ["aae036", "bae036"] };
   const fmtCol = (row, column, cellValue) =>
     column.className === "tdhaa" && QUERY_DATE_COLS.includes(column.property)
       ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
@@ -200,7 +206,9 @@
         ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
         : QY5_FACES.includes(column.className) && QY5_DATE_COLS.includes(column.property)
           ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
-          : WB.fmtCell(column.property, cellValue);
+          : (QYB_DATE_COLS[column.className] || []).includes(column.property)
+            ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+            : WB.fmtCell(column.property, cellValue);
 
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·

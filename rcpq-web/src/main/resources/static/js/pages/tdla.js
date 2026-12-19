@@ -73,7 +73,13 @@
   const TDLA_CODEFMT = { atc8m3: "ATC8M3", atc8m4: "ATC8M4", atc937: "ATC937", bbb002: "BBB002" };
   const TDLA_FMT = { atc8m3: "ATC8M3", atc8m4: "ATC8M4", atc937: "ATC937", bbb002: "BBB002", aae219: "AAE119" }; // fmtCol 字段→类目
   const TDLA_WBF = { ATC8M3: "atc8m3", ATC8M4: "atc8m4", ATC937: "atc937", BBB002: "bbb002", AAE119: "aae219" };
+  // 单470 批5 P1 日期显示白名单(wire REQ-1b677bd8 tc8mStore_1 实拍 aae036/aae236 iso_t 形+
+  // 栅池 :276 colShow 15 名两列在显; ledger in_newjs 文件级误判已勘正=栅池实证)·
+  // 可逆=删 TDLA_B5_DATE_COLS 及此 if 臂
+  const TDLA_B5_DATE_COLS = ["aae036", "aae236"];
   const fmtCol = (row, column, cellValue) => { // 本页 zhMap 源(309 已建)直查; 未注册字段原值直显
+    if (TDLA_B5_DATE_COLS.includes(column.property))
+      return cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10); // 单470 批5: 显示层截 yyyy-MM-dd(436 基线·非命中臂=原收割器不变)
     const cat = TDLA_FMT[column.property];
     return cat ? zhOf(cat, cellValue) : (cellValue == null ? "" : String(cellValue));
   };

@@ -67,10 +67,17 @@
   // tc90 列表等共用 fmtCol 他网格类名不命中=WB.fmtCell 原形零变·可逆=还原本函数直通
   // +删载体即回批2 态。
   const TDDB_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atb905", "atb906", "atb907", "atb90u", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "bae036"];
+  // 单470 批5 P1: tddae 面 aae136 纯化(令 P1 CAND-only·wire 实证=REQ-53084192 三列
+  // aae036/aae136/aae236 全 iso_t×10·网格列集双证=TDDAECOLS 12 名仅 aae136 在显——
+  // aae036/aae236 不在池=翻案零暴露不进本池)·主网格随刀补 :class-name="'tddae'" 载体
+  // ·非命中臂交回原收割器·可逆=删臂+池+还原 class 即回批4 态。
+  const TDDAE_DATE_COLS = ["aae136"];
   const fmtCol = (row, column, cellValue) =>
     column.className === "tddb" && TDDB_DATE_COLS.includes(column.property)
       ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
-      : WB.fmtCell(column.property, cellValue);
+      : column.className === "tddae" && TDDAE_DATE_COLS.includes(column.property)
+        ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+        : WB.fmtCell(column.property, cellValue);
   // 单470 批3: check 面结算工作窗只读日期件纯化(sw.form atb905/atb906=disabled 展示件·
   // 436 boDate/ipdShow 先例同律 :model-value 单向形·v-model 写路径零动=swSave 载荷不涉·
   // atb907 非白名单勿动·CHECK_DATE_COLS=col_ledger salary|check 面 in_newjs 渲染 2 名)
@@ -1182,6 +1189,11 @@
   // desc verbatim 亲读——wave_plan「15 字段」系排波时笔记误记, 实文 13 定谳如实勘正)
   const TDDB13_COLS = ["atb931", "atb904", "aab004", "aab00a", "atb905", "atb906", "atb907",
     "atb934", "atb935", "atb90ad", "atb90y", "atb90aa", "atb90ab"];
+  // 单470 批5 P0-①: 带出区日期三件显示纯化(TDDB13 池 3 名·只读插值件零写路径=挂账① 同律
+  // 可落刀)——wire REQ-tddb_cont-tb90Store-Q atb905/906/907 非空 60 行全 iso_t 实拍+cols 三列
+  // 在册(2026-12-20·work/ddcp524/p0_1_wire_dingji.log)·显示层截 yyyy-MM-dd 复刻旧 91 契约
+  // (批1 四证链·显存分离库存零动)·可逆=白名单置空即回批4 态
+  const TDDB13_DATE_COLS = ["atb905", "atb906", "atb907"];
   const _currMonth = () => { const d = new Date(); return d.getFullYear() * 100 + d.getMonth() + 1; }; // 旧 :17 currMonth
   // 全量拉行(交互面默认 10 行/页·旧 hqlExport=服务端全量→客户端按 200/页循环拉全·296 批 cap 口径)
   async function tddbQall(code, params) {
@@ -2171,7 +2183,7 @@
              导出键=既有行为); 带出区行=开窗反查行快照(tddb.unitRow)。 -->
         <el-dialog :title="tddb.dlgTitle" v-model="tddb.dlg" width="960px">
           <div v-if="tddb.unitRow" style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px 16px;margin-bottom:8px;font-size:12px">
-            <div v-for="c in TDDB13_COLS" :key="c"><span style="color:#909399">{{ zh(c) }}:</span> {{ tddb.unitRow[c] == null ? "" : tddb.unitRow[c] }}</div>
+            <div v-for="c in TDDB13_COLS" :key="c"><span style="color:#909399">{{ zh(c) }}:</span> {{ TDDB13_DATE_COLS.includes(c) ? (tddb.unitRow[c] ? String(tddb.unitRow[c]).slice(0, 10) : "") : (tddb.unitRow[c] == null ? "" : tddb.unitRow[c]) }}</div>
           </div>
           <el-form inline size="small" @submit.prevent>
             <el-form-item label="工资年月">
@@ -2384,7 +2396,7 @@
                           <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddae' + '#0'" :all="['atb931','atc931','atc8g7','atc937','bbb002','atc8m1','atc8m2','isempty','aaa031','atc8m3','aae119','aae136']"></wb-cols-panel>
 <el-table v-if="!legSwap('salary|tddae', 0)" :data="tddae.rows" size="small" border :height="tH(340)" @selection-change="r => tddae.sel = r">
           <el-table-column type="selection" width="42"/>
-          <el-table-column v-for="c in colShow('salary|tddae' + '#0', TDDAECOLS)" :key="c" :prop="c" min-width="90" :formatter="fmtCol">
+          <el-table-column v-for="c in colShow('salary|tddae' + '#0', TDDAECOLS)" :key="c" :prop="c" min-width="90" :formatter="fmtCol" :class-name="'tddae'">
             <template #header>
               <div style="line-height:1.15;padding:1px 0">
                 <div>{{ zh(c) }}</div>
@@ -2436,7 +2448,7 @@
         tddg, tddgTemplate, tddgUpload, tddgCommit, tddgLoad, tddgBpLoad, tddgBpExp, tddgPass, tddgPass1, tddgDel,
         tddgAllPass, xm, xmOpen, xmSave, xmClose, XM_TABS, xmd, xmdOpen, xmdSave, xmdClose, XMD_TABS, jexp,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
-        tddbCheckSel, tddbC90View, tddbCodes, tddbReset, TDDB13_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)+409w4 M族重置
+        tddbCheckSel, tddbC90View, tddbCodes, tddbReset, TDDB13_COLS, TDDB13_DATE_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)+409w4 M族重置+批5 P0-① 日期池(漏挂=批7 课 ReferenceError)
         tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, // I064 P6 重置+P8 leader 收敛单元源
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, TDDX_BACKFILL, tddxAdd, tddxConfirm, tddxReset, tddxQsSearch, tddxQsPick, tddxExp,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,

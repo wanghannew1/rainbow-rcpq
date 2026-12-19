@@ -84,8 +84,13 @@
   // 暴露不落刀如实注·dab REQ-470083e72 aae036 iso_t×20 实证)·非命中臂交回原收割器
   // (EXEMPT 豁免优先级不变·dag 面不进臂零变)·可逆=删臂+池即回批3 态。
   const FEE_DATE_COLS = ["aae036"];
+  // 单470 批5 P1: df 面入臂(令 P1 CAND-only·wire 实证=REQ-tddf_cont-Q aae036 iso_t×20
+  // ·主栅 allCols=Object.keys(rows[0]) wire 动态在显+dfd 明细栅 aae036 列 :1024 dfFmt
+  // Date 分支外 iso 串 :513 原样透传=双暴露)·非命中臂交回原收割器(EXEMPT 豁免优先级
+  // 不变·da/dc/dag 零变)·可逆=className 门去 "df"+还原两插值位即回批4 态。
+  const FEE_B5_FACES = ["dab", "df"];
   const fmtCol = (row, column, cellValue) => {
-    if (column.className === "dab" && FEE_DATE_COLS.includes(column.property))
+    if (FEE_B5_FACES.includes(column.className) && FEE_DATE_COLS.includes(column.property))
       return (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10));
     const ex = FEES_FMT_EXEMPT[column.className];
     if (ex && ex.indexOf(column.property) >= 0) return cellValue; // dag|atb90t 翻案保 raw
@@ -1021,7 +1026,9 @@
               <el-table-column prop="aae020" :label="zh('aae020') + '(aae020)'" min-width="110" show-overflow-tooltip/>
               <el-table-column prop="aae036" min-width="150" show-overflow-tooltip>
                 <template #header><div>{{ zh('aae036') }}<div v-if="zh('aae036') !== 'aae036'" style="font-size:11px;color:#909399;font-weight:400">aae036</div></div></template>
-                <template #default="s"><span>{{ dfFmt(s.row.aae036) }}</span></template>
+                <!-- 单470 批5 P1: df 明细 aae036 显示纯化(dfFmt Date 分支外 iso 串 :513 原样透传
+                     ·wire aa81 族 iso_t 同机制)·只读插值件零写路径·可逆=还原 dfFmt 调用即回批4 态 -->
+                <template #default="s"><span>{{ s.row.aae036 == null || s.row.aae036 === "" ? "" : String(s.row.aae036).slice(0, 10) }}</span></template>
               </el-table-column>
             </el-table>
             <wb-pager :page="dfd.page" :page-size="dfd.pageSize" :total="dfd.total"
@@ -1258,7 +1265,8 @@
               </el-form-item>
               <el-form-item label="经办人(aae019)"><el-input :model-value="dfFmt(dfDlg.row.aae019)" disabled/></el-form-item>
               <el-form-item label="经办机构(aae020)"><el-input :model-value="dfFmt(dfDlg.row.aae020)" disabled/></el-form-item>
-              <el-form-item label="经办日期(aae036)"><el-input :model-value="dfFmt(dfDlg.row.aae036)" disabled/></el-form-item>
+              <!-- 单470 批5 P1: 弹窗带出 aae036 只读件同律截纯(:model-value 非 v-model 零写路径)·可逆=还原 dfFmt 即回批4 态 -->
+              <el-form-item label="经办日期(aae036)"><el-input :model-value="dfDlg.row.aae036 == null || dfDlg.row.aae036 === '' ? '' : String(dfDlg.row.aae036).slice(0, 10)" disabled/></el-form-item>
             </el-form>
             <div style="margin-top:8px;display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(派遣费用管理)" :page="t.page" area="工资模板维护弹窗" btn="保存"

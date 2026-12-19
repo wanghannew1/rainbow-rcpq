@@ -250,6 +250,20 @@
     TC05_DATE_COLS.includes(column.property)
       ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
       : WB.fmtCol(row, column, cellValue);
+  // 单470 批5 P1: tc07 面 aae036 纯化(令 P1 CAND-only·wire 实证=REQ-485a36be
+  // iso_t×10·网格列集双证=QCOLS.tc07 8 名含 aae036 在显; tc07 aae236 wire 在册但
+  // QCOLS.tc07 无=翻案零暴露不进池)。
+  // ⚠批5 自纠(AFTER 探针 debug 腿抓出): tc06 臂初刀已回撤——初判「QCOLS.tc06 23 名
+  // 含 aae036」系考据笔误(实文 :236-241 亲读 23 名=atc061 异动族+aae002+aaa301-306+
+  // aae013 无 aae036·cols-panel :all 同集=用户勾选亦不可达=零暴露实锤·非批2 tdhaa
+  // 「勾选即罩」防御域)·wire REQ-tdcaw_cont-tc06Store-query aae036 iso_t×10 系引擎
+  // 响应全集列, 网格列集无=批4 tdgf/tddg 同型翻案·tc06 网格还原共享 fmtCol(禁改
+  // 守律零触碰)。tc07Fmt 非命中臂=裸绑空安全等价·可逆=网格还原+删函数即回批4 态。
+  const TCB5_DATE_COLS = ["aae036"];
+  const tc07Fmt = (row, column, cellValue) =>
+    TCB5_DATE_COLS.includes(column.property)
+      ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+      : (cellValue == null ? "" : cellValue);
   const TDX_COLS = ["aac003", "aac002", "aac004", "aae114", "atd043", "atd04c", "atd042", "atd045",
     "atd041", "atd046", "atd044", "atb931", "aab004", "atc90b", "atc90i", "bbb001", "aae119",
     "aae120", "aae136", "aae013", "aae019", "aae020", "aae036"];
@@ -836,7 +850,7 @@
             </el-form>
                                   <wb-cols-panel v-if="!legacyOn()" :k="'special|tc07' + '#0'" :all="['aae002','aac003','aac002','bba200','baa200','aae019','aae020','aae036']"></wb-cols-panel>
 <el-table v-if="!legSwap('special|tc07', 0)" :data="q.tc07.rows" size="small" border :height="tH(260)" style="margin-top:4px">
-              <el-table-column v-for="c in colShow('special|tc07' + '#0', QCOLS.tc07)" :key="c" :prop="c" min-width="105" show-overflow-tooltip>
+              <el-table-column v-for="c in colShow('special|tc07' + '#0', QCOLS.tc07)" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="tc07Fmt">
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -961,7 +975,7 @@
         q, QCOLS, TDX_COLS, tdx, headsQ, tdxOpen, tdxLoad, tdxReset,
         q06Load, q06Reset, q05Load, q05Reset, q07Load, zh: WB.zh,
         b06, b06Q1, b06Qp, b06Codes, b06Reset, b06Save, b06Del, b06Q1Search, b06Q1Pick, b06QpSearch, b06QpPick,
-        tc05Fmt, SPECIAL_CODEFMT, SCMAPS, fmtCol: WB.fmtCol }; // 单468: 网格列统一码表翻译
+        tc05Fmt, tc07Fmt, SPECIAL_CODEFMT, SCMAPS, fmtCol: WB.fmtCol }; // 单468: 网格列统一码表翻译+批5 tc07 包装(tc06 臂自纠回撤·漏挂=批7 课 ReferenceError)
     },
   };
 })();
