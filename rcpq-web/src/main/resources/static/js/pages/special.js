@@ -266,6 +266,7 @@
   const SCMAPS = {};
   for (const f in SPECIAL_CODEFMT) SCMAPS[f] = reactive({});
   async function loadSpecialCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显不白屏)
+    const _maps = SCMAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(批9 同族刀·515 候裁兑现)
     const cats = [...new Set(Object.values(SPECIAL_CODEFMT))];
     for (const cat of cats) {
       try {
@@ -276,7 +277,6 @@
             if (SPECIAL_CODEFMT[f] === cat) SCMAPS[f][String(r.aaa102)] = r.aaa103;
       } catch (e) { /* 拉取失败: 原码直显 */ }
     }
-    for (const f in SCMAPS) WB.codeFmt[f] = SCMAPS[f]; // 登记全局注册表(仿旧表/统一收割)
   }
   const tdx = reactive({ open: false, busy: false, atb931: "", aab004: "", aac003: "", aac002: "",
     aae114: "", d1: "", d2: "", rows: [], page: 1, total: 0, pageSize: 10 });
