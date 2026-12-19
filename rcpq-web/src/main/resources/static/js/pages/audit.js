@@ -1314,8 +1314,9 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
           <el-table-column v-if="colOn('audit|tdae' + '#0', 'aae019')" prop="aae019" label="提交经办人" width="90"/>
           <el-table-column v-if="colOn('audit|tdae' + '#0', 'aae020')" prop="aae020" label="经办机构" min-width="130" show-overflow-tooltip/>
           <el-table-column v-if="colOn('audit|tdae' + '#0', 'bae019')" prop="bae019" label="审核经办人" width="90"/>
+          <!-- 单470 批4: bae036 审核日期显示纯化(fmtDT 保留时间形→fmtD 截 yyyy-MM-dd=518 裁定显示契约复刻旧 91 形·wire REQ-tdbd_cont-tb91Store-Q bae036 iso_t×10 双端实证·可逆=改回 fmtDT 即回批3 态) -->
           <el-table-column v-if="colOn('audit|tdae' + '#0', 'bae036')" prop="bae036" label="审核日期" width="150">
-            <template #default="{row}">{{ api.fmtDT(row.bae036) }}</template>
+            <template #default="{row}">{{ api.fmtD(row.bae036) }}</template>
           </el-table-column>
           <el-table-column label="操作" width="90">
             <template #default="{row}">

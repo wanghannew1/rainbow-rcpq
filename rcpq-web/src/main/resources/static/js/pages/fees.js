@@ -79,7 +79,14 @@
      入 formatter column 参·element-plus.full.min.js 实文 n.formatter(t,n,a,o))→豁免面原值
      直显·否则 WB.fmtCell 查表 miss 保原值。df 明细网格 aaa901/acb208 显示列经 #default 槽
      {{ dfdZh(...) }} 同源查表(列槽含编辑态 formatter 不适用)。 */
+  // 单470 批4: dab 面日期纯化分流(518 裁定显示层截 yyyy-MM-dd 复刻旧 91 形)·面级分流=
+  // className==="dab"(批4 wire true-up: da/dc 两面 REQ wire cols 59 名无 aae036=显示零
+  // 暴露不落刀如实注·dab REQ-470083e72 aae036 iso_t×20 实证)·非命中臂交回原收割器
+  // (EXEMPT 豁免优先级不变·dag 面不进臂零变)·可逆=删臂+池即回批3 态。
+  const FEE_DATE_COLS = ["aae036"];
   const fmtCol = (row, column, cellValue) => {
+    if (column.className === "dab" && FEE_DATE_COLS.includes(column.property))
+      return (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10));
     const ex = FEES_FMT_EXEMPT[column.className];
     if (ex && ex.indexOf(column.property) >= 0) return cellValue; // dag|atb90t 翻案保 raw
     return WB.fmtCell(column.property, cellValue);

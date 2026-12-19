@@ -34,6 +34,15 @@
     }
   }
   const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+  // 单470 批4: bk 面 aae036 显示纯化(P2 域翻案落刀: ledger 静态 in_newjs=False 误——bk 面
+  // cols :74 九名在显 aae036+curl 直查 REQ-7ab7e47a 21 cols 在册(行样本空·引擎 timestamp
+  // 列 iso 序列化恒形)·518 裁定截 yyyy-MM-dd)·白名单命中截·非命中返原值=裸绑零变等价
+  // (五面 cols 无 aae036 零命中)·可逆=网格还原裸绑+删函数即回批3 态。
+  const TAX_DATE_COLS = ["aae036"];
+  const dateFmt = (row, column, cellValue) =>
+    TAX_DATE_COLS.includes(column.property)
+      ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+      : cellValue;
 
   // ── 回盘/导入五路(与 special.js 同构: 上传→校验→批次预览→提交) ──
   const IMPORTS = [
@@ -437,7 +446,7 @@
             </el-form>
                                   <wb-cols-panel v-if="!legacyOn()" :k="'tax|' + t.key + '#0'" :all="t.main.cols"></wb-cols-panel>
 <el-table v-if="!legSwap('tax|' + t.key, 0)" :data="mq[t.key].rows" size="small" border :height="tH(300)" style="margin-top:4px">
-              <el-table-column v-for="c in colShow('tax|' + t.key + '#0', t.main.cols)" :key="c" :prop="c" min-width="110" show-overflow-tooltip>
+              <el-table-column v-for="c in colShow('tax|' + t.key + '#0', t.main.cols)" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="dateFmt">
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -573,7 +582,7 @@
     </div>`,
     setup() {
       onMounted(() => { loadBase(); loadTaxCodes(); });
-      return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads, mq, fmtCol,
+      return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads, mq, fmtCol, dateFmt,
         onFile, pickFile, upload, check, commit, downloadTemplate, mainQuery,
         clearImp, clearBp, clearYear,
         genBaopan, loadBpGrid, compare, loadDb, confirmRow, nobtRow, allConfirm, csv, api , zh: WB.zh };

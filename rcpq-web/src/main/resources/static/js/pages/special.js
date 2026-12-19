@@ -241,6 +241,15 @@
       "aae019", "aae020", "aae036"],
     tc07: ["aae002", "aac003", "aac002", "bba200", "baa200", "aae019", "aae020", "aae036"],
   };
+  // 单470 批4: tc05 面 3 列日期纯化(P2 域翻案落刀: ledger 静态 in_newjs=False 误——QCOLS.tc05
+  // 在显 atc051/atc052/aae036 三列+v2 wire REQ-2b927311 三列 iso_t×10 实证·518 裁定截
+  // yyyy-MM-dd 复刻旧 91 形)·本地包装不动共享 fmtCol(全站共享禁改)·非命中臂交回原收割器
+  // WB.fmtCol·ledger 勘正候裁申报·可逆=网格还原 fmtCol+删函数即回批3 态。
+  const TC05_DATE_COLS = ["atc051", "atc052", "aae036"];
+  const tc05Fmt = (row, column, cellValue) =>
+    TC05_DATE_COLS.includes(column.property)
+      ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+      : WB.fmtCol(row, column, cellValue);
   const TDX_COLS = ["aac003", "aac002", "aac004", "aae114", "atd043", "atd04c", "atd042", "atd045",
     "atd041", "atd046", "atd044", "atb931", "aab004", "atc90b", "atc90i", "bbb001", "aae119",
     "aae120", "aae136", "aae013", "aae019", "aae020", "aae036"];
@@ -786,7 +795,8 @@
             </el-form>
                                   <wb-cols-panel v-if="!legacyOn()" :k="'special|tc05' + '#0'" :all="['aac003','aac002','atc051','atc052','atc053','atc05z','aaa031','atb931','aab004','aae019','aae020','aae036']"></wb-cols-panel>
 <el-table v-if="!legSwap('special|tc05', 0)" :data="q.tc05.rows" size="small" border :height="tH(260)" style="margin-top:4px">
-              <el-table-column v-for="c in colShow('special|tc05' + '#0', QCOLS.tc05)" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="fmtCol">
+              <!-- 单470 批4: tc05 面日期纯化(tc05Fmt 本地包装·P2 域翻案落刀: ledger 静态 in_newjs=False 误=QCOLS.tc05 在显 atc051/atc052/aae036 三列+v2 wire REQ-2b927311 三列 iso_t×10 实证·518 裁定截 yyyy-MM-dd·共享 fmtCol 禁改恒律遵行·可逆=还原 fmtCol+删函数即回批3 态) -->
+              <el-table-column v-for="c in colShow('special|tc05' + '#0', QCOLS.tc05)" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="tc05Fmt">
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}</div>
@@ -951,7 +961,7 @@
         q, QCOLS, TDX_COLS, tdx, headsQ, tdxOpen, tdxLoad, tdxReset,
         q06Load, q06Reset, q05Load, q05Reset, q07Load, zh: WB.zh,
         b06, b06Q1, b06Qp, b06Codes, b06Reset, b06Save, b06Del, b06Q1Search, b06Q1Pick, b06QpSearch, b06QpPick,
-        SPECIAL_CODEFMT, SCMAPS, fmtCol: WB.fmtCol }; // 单468: 网格列统一码表翻译
+        tc05Fmt, SPECIAL_CODEFMT, SCMAPS, fmtCol: WB.fmtCol }; // 单468: 网格列统一码表翻译
     },
   };
 })();

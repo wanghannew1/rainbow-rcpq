@@ -249,7 +249,12 @@
         <el-table-column label="状态" width="80"><template #default="{row}">
           <el-tag size="small" :type="row.aaezzz === '1' ? 'success' : 'info'">{{ stTag(row.aaezzz) }}</el-tag>
         </template></el-table-column>
-        <el-table-column prop="aae036" label="经办时间" width="150"/>
+        <!-- 单470 批4: aae036 经办时间显示纯化(裸 prop→template 槽纯串截 yyyy-MM-dd·同 518
+             裁定显示契约复刻旧 91 形·wire WB-yue/main aae036 iso_t×20 实证·页面 return 无
+             api=纯串截零依赖形·可逆=还原裸 prop 即回批3 态) -->
+        <el-table-column prop="aae036" label="经办时间" width="150">
+          <template #default="{row}">{{ row.aae036 ? String(row.aae036).slice(0, 10) : "" }}</template>
+        </el-table-column>
       </el-table>
       <div class="kv">点行看明细; 应收合计口径因险种而异(社保 ATJ0A7 含补缴滞纳金/工伤 ATJ0F5=工伤单位缴 等, 旧系统忠实)。补缴列仅社保/省医保/工伤有表头 _B 口径(市医保/公积金补缴藏于明细 ATJ000='2' 行)。</div>
 
@@ -301,7 +306,9 @@
         </template></el-table-column>
         <el-table-column v-if="colOn('yue|' + '#0', 'dfmoney')" prop="dfmoney" label="垫付金额" width="105"/>
         <el-table-column v-if="colOn('yue|' + '#0', 'zzz019')" prop="zzz019" label="业务员" width="90"/>
-        <el-table-column v-if="colOn('yue|' + '#0', 'aae036')" prop="aae036" label="经办时间" width="150"/>
+        <el-table-column v-if="colOn('yue|' + '#0', 'aae036')" prop="aae036" label="经办时间" width="150">
+          <template #default="{row}">{{ row.aae036 ? String(row.aae036).slice(0, 10) : "" }}</template>
+        </el-table-column>
       </el-table>                
                 <wb-legacy-table v-if="legSwap('yue|', 0)" :face="'yue|'" :ti="0" :rows="rp.dfRows" :height="300"></wb-legacy-table>
 

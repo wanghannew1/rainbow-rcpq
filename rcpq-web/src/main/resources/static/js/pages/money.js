@@ -445,7 +445,12 @@
         <el-table-column prop="atb971" label="单位缴" width="90"/>
         <el-table-column prop="atb973" label="合计" width="90"/>
         <el-table-column prop="aae011" label="经办人" width="100"/>
-        <el-table-column prop="aae036" label="导入批次" width="100"/>
+        <!-- 单470 批4: aae036 导入批次显示纯化(裸 prop→template 槽 fmtD 截 yyyy-MM-dd·同
+             :442/:493 atb974 同族形·518 裁定显示契约复刻旧 91 形·wire REQ-376802645 列在
+             册+WB-arrivals aae036 iso_t×20 实证·可逆=还原裸 prop 即回批3 态) -->
+        <el-table-column prop="aae036" label="导入批次" width="100">
+          <template #default="{row}">{{ api.fmtD(row.aae036) }}</template>
+        </el-table-column>
       </el-table>
       <div class="kv">已认领 (atb976='2'; 取消后八列清空回池)</div>
       <el-table :data="claimed" size="small" border :height="tH(200)" @selection-change="onClaimedSel">

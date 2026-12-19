@@ -59,7 +59,15 @@
         ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
         : column.className === "bl" && BL_DATE_COLS.includes(column.property)
           ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
-          : WB.fmtCol(row, column, cellValue);
+          : column.className === "bo" && BO_DATE_COLS.includes(column.property)
+            ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+            : column.className === "bt" && BT_DATE_COLS.includes(column.property)
+              ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+              : WB.fmtCol(row, column, cellValue);
+  // 单470 批4: bo/bt 面日期纯化分流(同 bc/bb/bl 形·518 裁定显示层截 yyyy-MM-dd)·BO=emplq|bo
+  // 面 1 名·BT=emplq|bt 面 1 名·面级分流=className(:906 主网格 :class-name=t.key 现成)·
+  // wire 实证=bo REQ-e5dfd051 aae036 iso_t×20/bt REQ-1a2f06e2 aae036 列在册(64 cols·行样
+  // 本空·引擎 timestamp 列 iso 序列化恒形)·可逆=删两臂即回批3 态。
   // 单470 批3: bb/bl 面日期纯化分流(同 bc 形·518 裁定显示层截 yyyy-MM-dd)·BB=col_ledger
   // emplq|bb 面 22 名·BL=emplq|bl 面 17 名·面级分流=className("bb"主网格 :class-name=t.key
   // 现成·"bl"主网格现成+穿梭目标网格随刀补 :class-name="'bl'" 载体=三处注意①选形申报)
@@ -67,6 +75,8 @@
   // 走类名不命中=原形零变·可逆=删两臂+穿梭载体即回批2 态。
   const BB_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atb905", "atb906", "atb907", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "atc9x2", "atc9x3", "atc9y2", "atc9y3"];
   const BL_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "atb905", "atb906", "atb907", "atb90u", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "bae036"];
+  const BO_DATE_COLS = ["aae036"];
+  const BT_DATE_COLS = ["aae036"];
 
   const TABS = [
     { key: "bt", label: "应发工资花名册核对", page: "派遣工资 tdbt_cont", sort: "aae036",

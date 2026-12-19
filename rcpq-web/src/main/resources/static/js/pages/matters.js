@@ -100,8 +100,14 @@
   const fmtCol = (row, column, cellValue) => {
     const face = column.className;
     if (face === "iw") return iwFmt(row, column, cellValue);
-    if (face === "tdil" || face === "tdim") return mmFmt(row, column, cellValue);
+    // 单470 批4: +tdiq 挂 mmFmt(与 tdil/tdim 同 TC02 族同五列池·wire REQ-tdiq iso_t 实证)
+    if (face === "tdil" || face === "tdim" || face === "tdiq") return mmFmt(row, column, cellValue);
     if (face === "ip") return ipFmt(row, column, cellValue);
+    // 单470 批4: tdis/tdiu 日期臂(批3 界勿提前罩兑现·na/nb/tdic wire 无 aae036 列=不进臂零变)
+    if (face === "tdis" && MT_TDIS_DATE_COLS.includes(column.property))
+      return (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10));
+    if (face === "tdiu" && MT_TDIU_DATE_COLS.includes(column.property))
+      return (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10));
     return WB.fmtCell(column.property, cellValue);
   };
 
@@ -334,6 +340,8 @@
   function iwCodeLoad() { if (!iwCodes.length) api.codes("AAC004").then(v => iwCodes.push(...lxOpts(v))).catch(() => {}); }
   function iwZhCode(v) { const it = iwCodes.find(x => x.v === String(v == null ? "" : v)); return it ? it.zh : (v == null ? "" : String(v)); }
   function iwFmt(row, col, val) { // 网格显示层码表转译(行数据零改写·旧 renderType codelist 等价)
+    // 单470 批4: aae036 显示纯化(wire REQ-b1e29c1d aae036 iso_t×6 实证·518 裁定截 yyyy-MM-dd)
+    if (col.property === "aae036") return (val == null || val === "" ? "" : String(val).slice(0, 10));
     return col.property === "aac004" ? iwZhCode(val) : val;
   }
   function iwNum(v) { const n = parseFloat(v); return isNaN(n) ? 0 : n; }
@@ -625,7 +633,18 @@
   // formatter 条件去掉即回 7394677 形。
   function boDate(row, c) { const v = row[c]; return v === undefined || v === null || v === "" ? "—" : String(v).slice(0, 10); }
   const TD_DATE_COLS = ["aac006", "atc021", "atc022", "atc023"];
+  // 单470 批4: 池扩 aae036+atc031(主网格域·437 批=弹窗 picker 域不同显示位)·tdil/tdim/tdiq
+  // 三面 wire 五列全 iso_t 实证(REQ-tdil/tdim_cont-tc02Store_new-Q·REQ-tdiq_cont-tc02Store-Q·
+  // atc031 curl 现时点实值全 iso_t·r1 计数 mixed 如实注以 curl 为裁)·atc021/022/023 三列
+  // mmFmt 436 已截=显示已纯零新增·可逆=回删两名即回 436 基线态。
+  TD_DATE_COLS.push("aae036", "atc031");
   function mmFmt(row, col, val) { return TD_DATE_COLS.includes(col.property) ? (val == null || val === "" ? "" : String(val).slice(0, 10)) : val; }
+  // 单470 批4: tdis/tdiu 面日期纯化分流(518 裁定截 yyyy-MM-dd)·TDIS=tdis 面 3 名(aae036+
+  // atc90c/d wire REQ-tdis_cont-tc04Store-Q iso_t×20 三列实证)·TDIU=tdiu 面 1 名(wire
+  // REQ-319992e0 aae036 iso_t×20)·面级分流=className·非命中臂交回原收割器·可逆=删两臂
+  // +两池即回批3 态。
+  const MT_TDIS_DATE_COLS = ["aae036", "atc90c", "atc90d"];
+  const MT_TDIU_DATE_COLS = ["aae036"];
   function onDbl(k, row) { if (k === "bo") boDetOpen(row); }
   function onGridSel(k, r) { // 主网格选行(原内联箭头改函数: df 页签挂明细带出钩·其余页签行为不变)
     st.grids[k].sel = r;

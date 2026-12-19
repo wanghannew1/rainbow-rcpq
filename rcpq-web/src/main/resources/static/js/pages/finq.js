@@ -30,7 +30,15 @@
       } catch (e) { /* 拉取失败: 原码直显 */ }
     }
   }
-  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+  // 单470 批4: lv/lx 面 aae036 显示纯化(518 裁定显示层截 yyyy-MM-dd 复刻旧 91 形)·
+  // 网格(:595)无 :class-name=lv/lx 两活跃面共用一栅·列名池即面级分流(两面列池各含
+  // aae036 亲证)·wire 实证=lv REQ-9c6f77fe/lx REQ-daf9edaf aae036 iso_t×20 双腿·
+  // 非命中臂交回原收割器 WB.fmtCell·可逆=回退单行即回批3 态。
+  const FINQ_DATE_COLS = ["aae036"];
+  const fmtCol = (row, column, cellValue) =>
+    FINQ_DATE_COLS.includes(column.property)
+      ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+      : WB.fmtCell(column.property, cellValue);
 
   const curYm = () => { const d = new Date();
     return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, "0"); };

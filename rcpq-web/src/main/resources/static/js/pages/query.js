@@ -187,12 +187,20 @@
   // col_ledger query|hm 面 46 名(need_purify_t 41+面内 cand 5·BEFORE 复拍 aae036
   // iso_t×10 双端=wire 实证)·可逆=删本臂即回批2 态。
   const HM_DATE_COLS = ["aaa801", "aac006", "aac007", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atb905", "atb906", "atb907", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90au", "atc90ax", "atc90b", "atc90c", "atc90d", "atc90e", "atc90i", "atc90j", "atc90q", "atc915", "atc972", "atc975", "atc982", "atc983", "atc9f2", "atc9f5", "atc9f6", "atc9f7", "atc9f9", "atc9fa", "atc9fc", "atc9fd", "atc9ff", "atc9fg", "atc9fj", "atc9fn", "atc9fp", "bae036"];
+  // 单470 批4: hac/hc/hdd/tdhaa2/tdhz 五面日期纯化分流(518 裁定截 yyyy-MM-dd)·面集+列
+  // 池形(五面刀行列各 1 名 aae036)·wire 实证=hac REQ-1c36fc32/hc REQ-271a67cf/hdd
+  // REQ-85546e72/tdhaa2 REQ-07a23d85/tdhz REQ-1066d519 aae036 iso_t 全数·hq 面 wire
+  // 65 cols 无 aae036=显示零暴露不进面集(翻案如实注)·可逆=删本臂+两池即回批3 态。
+  const QY5_FACES = ["hac", "hc", "hdd", "tdhaa2", "tdhz"];
+  const QY5_DATE_COLS = ["aae036"];
   const fmtCol = (row, column, cellValue) =>
     column.className === "tdhaa" && QUERY_DATE_COLS.includes(column.property)
       ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
       : column.className === "hm" && HM_DATE_COLS.includes(column.property)
         ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
-        : WB.fmtCell(column.property, cellValue);
+        : QY5_FACES.includes(column.className) && QY5_DATE_COLS.includes(column.property)
+          ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+          : WB.fmtCell(column.property, cellValue);
 
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
