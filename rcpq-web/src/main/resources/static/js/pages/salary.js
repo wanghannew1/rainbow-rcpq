@@ -62,9 +62,11 @@
   // DateDisplayFormatter 默认)·条件白名单形(批2 恒行=整面接管禁用)·面级分流=column
   // .className==="tddb"(主网格随刀补 :class-name="'tddb'" 载体)·TDDB_DATE_COLS=
   // col_ledger salary|tddb 面 19 名(need_purify_t 16+面内 cand 3·BEFORE 复拍 鼎吉单元
-  // 筛 atb905/atb907 iso_t×2 双端=wire 实证)·tddg/tddb 弹窗 tc90 列表等共用 fmtCol 他
-  // 网格类名不命中=WB.fmtCell 原形零变·可逆=还原本函数直通+删载体即回批2 态。
-  const TDDB_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atb905", "atb906", "atb90u", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "bae036"];
+  // 筛 atb905/atb907 iso_t×2 双端=wire 实证)·批3 自纠②: 补 atb907(colShow 池在显·
+  // 鼎吉行 wire 三件全 iso_t 实拍·账面 pure 误=col_ledger 静态误判)·tddg/tddb 弹窗
+  // tc90 列表等共用 fmtCol 他网格类名不命中=WB.fmtCell 原形零变·可逆=还原本函数直通
+  // +删载体即回批2 态。
+  const TDDB_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atb905", "atb906", "atb907", "atb90u", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "bae036"];
   const fmtCol = (row, column, cellValue) =>
     column.className === "tddb" && TDDB_DATE_COLS.includes(column.property)
       ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))

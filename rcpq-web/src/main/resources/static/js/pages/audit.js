@@ -322,8 +322,10 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
   // qcFmt=tdbd 面唯一收割口(:1158 插值槽·清单/动态列共用一栅·他页签 tdad/tdae 不经此)
   // ·TDBD_DATE_COLS=col_ledger audit|tdbd 面 29 名(含 _ 后缀双合同变体·动态列池
   // allCols=rows[0] 键域勾选即显任意 wire 列·BEFORE 复拍 经办日期/终止解除经办日期
-  // iso_t×10 双端=wire 实证)·可逆=删本分支即回批2 态。
-  const TDBD_DATE_COLS = ["aaa801", "aac006_", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atc90ab", "atc90ab_", "atc90ac", "atc90ac_", "atc90ae", "atc90ae_", "atc90ak", "atc90ak_", "atc90al", "atc90al_", "atc90b_", "atc90c_", "atc90d_", "atc90j", "atc90q", "atc921", "atc9x2", "atc9x3", "atc9y2", "atc9y3"];
+  // iso_t×10 双端=wire 实证)·批3 自纠①: 补 bae036(wire 键=REQ-tdbd_cont-tb91Store-Q
+  // v_tc90_tb91Store_L 62 列实拍·终止解除经办日期 iso_t·账面 pure 误=col_ledger 静态
+  // 误判·atc90j 系旧渲染模板名 wire 不在册=includes 恒 false 无害保留)·可逆=删本分支即回批2 态。
+  const TDBD_DATE_COLS = ["aaa801", "aac006_", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atc90ab", "atc90ab_", "atc90ac", "atc90ac_", "atc90ae", "atc90ae_", "atc90ak", "atc90ak_", "atc90al", "atc90al_", "atc90b_", "atc90c_", "atc90d_", "atc90j", "atc90q", "atc921", "atc9x2", "atc9x3", "atc9y2", "atc9y3", "bae036"];
   function qcFmt(row, c) { // 码值翻译列(清单/动态列共用)
     if (TDBD_DATE_COLS.includes(c)) { // 批3: 白名单日期列截 yyyy-MM-dd(空→""·原收割器形等值)
       const v = row[c];
