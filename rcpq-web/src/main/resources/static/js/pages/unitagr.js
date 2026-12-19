@@ -96,6 +96,62 @@
     }
   }
   loadTdabCodeOpts(); // 进页预载(tdab 页签查询条件即用)
+
+  // ── 码表接线(单468 批7·直查尺 hit: tb90 atb904/atb90r/atb90y/aae100·tb91 atb911/
+  //    atb912·tb92 atb90y/atb90aa 值域⊆键域→接线(数据域实拍 930/930·104070/104070 等
+  //    全中 2026-12-19); 旧锚 form tdaa_cont.jsp:125/364/167/425/439·grid tdab_dialog_xq:
+  //    121/201/169·tdac_cont.jsp:135/141 lemis_codelist_* 亲读=底册; ATB90W 新类=PG+
+  //    Oracle 备份库 aa10 双侧 2 行全同·余 8 类已在册; tb90.atb90w 数据域全空=旧 select
+  //    形锚亲读复刻如实注; tb93 bbb002 错配判留不注册; 表单域 el-input 系→el-select
+  //    共享 v-for 拆段=批5 取严规则(any 缺翻译槽压回缺翻译故拆)) ──
+  const UNITAGR_CODEFMT = { atb904: "ATB904", atb90r: "ATB90R", atb90y: "ATB90Y",
+    atb911: "ATB911", atb912: "ATB912", atb90aa: "ATB90AA", atb90w: "ATB90W",
+    aae100: "AAE100", "atb90aa_": "ATB90AA", "atb90y_": "ATB90Y" };
+  const UNITAGR_MAPS = {};
+  const UOPTS = {}; // 类目→[{v,zh}] 表单 el-select options 同源形(批5 UCOPTS/批6 FOPTS 同构)
+  // 拆段变量形(批5 取严规则·与 TB90COLS/TB92CHG 原生 const 同构): 表单 v-for 用
+  // const 数组变量而非字面量——共享 v-for 拆段不引入字面量数组载体(arr 补充块只认
+  // 字面量形, 变量形零 B 面载体行=census 总恒保持·批7 改尺申报随回执)
+  const TB90_SEL = ["atb904", "atb90r", "atb90y"];
+  const TB90_INP = ["atb903", "atb905", "atb906", "atb907", "atb90a", "atb909"];
+  const TB92_SEL = ["atb90y_", "atb90aa_"];
+  const TB92_INP = ["aab004_", "atb90ab_", "atb905_", "atb906_", "atb907_", "atb90a_", "atb90b_", "atb90z_"];
+  for (const f in UNITAGR_CODEFMT) {
+    UNITAGR_MAPS[f] = reactive({});
+    const c = UNITAGR_CODEFMT[f];
+    if (!UOPTS[c]) UOPTS[c] = reactive([]);
+  }
+  async function loadUnitagrCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+    const cats = [...new Set(Object.values(UNITAGR_CODEFMT))];
+    // 先注册后填(r6 实拍课·批7 刀缺陷自纠): 尾行注册形=首渲时 fmtCell 读 WB.codeFmt[f]
+    // 得 undefined 早退(WB.codeFmt 普通对象读不追踪·REQ 行集渲染快于 9 类串行拉取)
+    // →后填键不触发重渲=raw 定格; 先注册 reactive 空对象→首渲读 proxy 建立 get 轨道
+    // 依赖→键填触发重渲=自动翻成立。批5 unitfile 同形尾注=同隐患赌时序(已签收+实拍
+    // 绿不动·同族同刀申报候裁制如实注随回执)。
+    for (const f in UNITAGR_MAPS) WB.codeFmt[f] = UNITAGR_MAPS[f];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in UNITAGR_CODEFMT) {
+            if (UNITAGR_CODEFMT[f] !== cat) continue;
+            UNITAGR_MAPS[f][String(r.aaa102)] = r.aaa103;
+            UOPTS[cat].push({ v: String(r.aaa102), zh: r.aaa103 }); // 数组视图(排序按 aa10 返序)
+          }
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+    // 尾行全局登记已前移至本函数首行(先注册后填·r6 课)——此处不再重复赋值
+  }
+  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+  const onCellDet = (row, column) => { // 批7: tdab 列 #default span 点击承载→cell-click(EP 列
+    if (column && column.property) openDet(row);        // #default 优先于 formatter=装饰性假翻防线
+  };
+  const detVal = (c) => { // 协议详情弹窗插值翻译(el-descriptions 无 formatter 概念·census 插值盲区如实申报)
+    const row = st.tdab.det.row;
+    if (!row) return "";
+    return WB.fmtCell(c, row[c] == null ? "" : String(row[c]));
+  };
   // 件1 查单位: 旧 qs_aab004 QuickSearch configId=azaa_ab01→「FROM V_AB01 WHERE ... and lv=1」
   // (QuickSearchConfig.xml:2962 实文+tdaa_cont.js :20-21 value_1="lv=1")——v_ab01 定义=递归
   // 树(pg_views 实文·lv=根起深度)→lv=1 ⇔ parentid=根 id, ab01Store 同义集复达(库面零改动)
@@ -547,6 +603,7 @@
     if (sub && ["tdaa", "tdab", "tdac"].includes(sub)) { st.tab = sub; onTab(sub); } // ?tab=unitagr&sub=tdaa
     loadTdaa();
     loadAtb904Opts(); // atb904 表单下拉候选拉取(旧 jsid_atb904 FilteringSelect 同义)
+    loadUnitagrCodes(); // 批7 码表接线(网格 fmtCol+表单 select options 同源)
   }
 
   WB.pages.unitagr = {
@@ -559,7 +616,8 @@
                  列语义锚=旧 qs_1 弹窗(单位名称/协议编号/协议类别)+协议信息 FieldSet
                  (atb906/90b)+底部经办三件(aae013/019/036); aab004 列本体在 PG tb90
                  (tb90Store.ds.js :388 同载), 端点 SELECT * 实测全返回, 纯前端补显 -->
-            <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb906','atb907','atb90a','atb90b','atb90r','aae100','aae013','aae019','aae036']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+            <!-- 批7 码表接线: 列注置列外(批1 注释课)·共享 v-for 成员门=非注册列 varr 零变 -->
+            <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb906','atb907','atb90a','atb90b','atb90r','aae100','aae013','aae019','aae036']" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
           </el-table>
             <wb-pager :page="st.tdaa.page" :page-size="st.tdaa.pageSize" :total="st.tdaa.total" @change="(p, s) => loadTdaa(p, s)"/>
           <!-- 单407 件1: 单位绑定恢复(旧 qs_aab004 QuickSearch 单位检索→doSelectAb01) -->
@@ -576,16 +634,33 @@
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <!-- atb904 onChange 挂重复签约门(旧 :28 dojo.connect jsid_atb904 onChange→doCheckAtb904);
                  atb904=下拉(旧 jsid_atb904 FilteringSelect 同义·码域 01-05), 余列裸输入 -->
-            <el-form-item v-for="c in TB90COLS" :key="c" :label="zh(c)">
+            <!-- 批7 码表接线: 表单域旧 FilteringSelect(tdaa_cont.jsp:125 atb904/:364 atb90r/
+                 :167 atb90y lemis_codelist 亲读)→el-select 忠实修复; 共享 v-for 拆段=批5
+                 取严规则(同槽 v-if 双标签形会被 dyn-input 槽压回缺翻译故拆) -->
+            <el-form-item v-for="c in TB90_SEL" :key="c" :label="zh(c)">
               <el-select v-if="c === 'atb904'" v-model="st.tdaa.form[c]" style="width:110px" @change="onAtb904Change()">
                 <el-option v-for="o in st.tdaa.atb904Opts" :key="o.v" :label="o.t" :value="o.v"/>
               </el-select>
-              <el-input v-else v-model="st.tdaa.form[c]" style="width:100px"/>
+              <el-select v-else-if="c === 'atb90r'" v-model="st.tdaa.form[c]" style="width:110px">
+                <el-option v-for="o in UOPTS.ATB90R" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+              </el-select>
+              <el-select v-else v-model="st.tdaa.form[c]" style="width:110px">
+                <el-option v-for="o in UOPTS.ATB90Y" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+              </el-select>
+            </el-form-item>
+            <el-form-item v-for="c in TB90_INP" :key="c" :label="zh(c)">
+              <el-input v-model="st.tdaa.form[c]" style="width:100px"/>
             </el-form-item>
           </el-form>
           <el-form inline size="small" @submit.prevent>
-            <el-form-item label="审核类型"><el-input v-model="st.tdaa.au.atb911" style="width:60px"/></el-form-item>
-            <el-form-item label="审核标志"><el-input v-model="st.tdaa.au.atb912" style="width:60px"/></el-form-item>
+            <!-- 批7 码表接线: 审核类型/标志旧 FilteringSelect(tdaa_cont.jsp:425 atb911/:439
+                 atb912 lemis_codelist 亲读·tb91 数据域 104070/104070 全中)→el-select -->
+            <el-form-item label="审核类型"><el-select v-model="st.tdaa.au.atb911" style="width:110px">
+              <el-option v-for="o in UOPTS.ATB911" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+            </el-select></el-form-item>
+            <el-form-item label="审核标志"><el-select v-model="st.tdaa.au.atb912" style="width:110px">
+              <el-option v-for="o in UOPTS.ATB912" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+            </el-select></el-form-item>
             <el-form-item label="审核内容"><el-input v-model="st.tdaa.au.atb913" style="width:220px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›新签单位协议申请" page="td/a/a tdaa_cont" area="当前缴费比例" btn="暂存"
               note="REQ-tdaa_cont-Save→tdaaService.doSave{tb90,tb91}">
@@ -657,12 +732,10 @@
             </wb-dsf-tip>
           </el-form>
                               <wb-cols-panel v-if="!legacyOn()" :k="'unitagr|tdab' + '#0'" :all="['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100']"></wb-cols-panel>
-<el-table v-if="!legSwap('unitagr|tdab', 0)" :data="st.tdab.rows" size="small" border :height="tH(340)" highlight-current-row>
-            <el-table-column v-for="c in colShow('unitagr|tdab' + '#0', ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :prop="c" :label="zh(c)" min-width="90">
-              <template #default="{row}">
-                <span @click="openDet(row)" style="cursor:pointer">{{ row[c] }}</span>
-              </template>
-            </el-table-column>
+<el-table v-if="!legSwap('unitagr|tdab', 0)" :data="st.tdab.rows" size="small" border :height="tH(340)" highlight-current-row @cell-click="onCellDet">
+            <!-- 批7 码表接线: 列注置列外(批1 注释课)·#default span 点击承载改 @cell-click=
+                 EP 列 #default 优先于 formatter(装饰性假翻防线)·热区 span 文字→整格=承载形变申报 -->
+            <el-table-column v-for="c in colShow('unitagr|tdab' + '#0', ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
             <el-table-column label="操作" width="170">
               <template #default="{row}">
                 <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_cont" area="单位派遣协议信息" btn="续签申请"
@@ -681,7 +754,18 @@
             <wb-pager :page="st.tdab.page" :page-size="st.tdab.pageSize" :total="st.tdab.total" @change="(p, s) => loadTdab(p, s)"/>
           <el-dialog title="续签申请 (xq)" v-model="st.tdab.xq.open" width="640px">
             <el-form inline size="small" @submit.prevent>
-              <el-form-item v-for="c in ['atb903','atb904','atb905','atb906','atb907','atb90a','atb90w']" :key="c" :label="zh(c)">
+              <!-- 批7 码表接线: xq 表单 atb904/atb90w 旧 FilteringSelect(tdab_dialog_xq.jsp:121/
+                   :201 lemis_codelist 亲读)→el-select; 共享 v-for 拆段=批5 取严规则;
+                   atb90w 数据域 tb90 全空=旧 select 形复刻如实注 -->
+              <el-form-item v-for="c in ['atb904','atb90w']" :key="c" :label="zh(c)">
+                <el-select v-if="c === 'atb904'" v-model="st.tdab.xq.form[c]" style="width:110px">
+                  <el-option v-for="o in tdabCodeOpts.ATB904" :key="o.v" :value="o.v" :label="o.v+' '+o.t"/>
+                </el-select>
+                <el-select v-else v-model="st.tdab.xq.form[c]" style="width:110px">
+                  <el-option v-for="o in UOPTS.ATB90W" :key="o.v" :value="o.v" :label="o.v+'-'+o.zh"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item v-for="c in ['atb903','atb905','atb906','atb907','atb90a']" :key="c" :label="zh(c)">
                 <el-input v-model="st.tdab.xq.form[c]" style="width:110px"/></el-form-item>
               <!-- 271 #16 ⑧': atb90y/atb90aa 联动件(旧 tdbb dialog doChangeAtb90y :202-214:
                    atb90y=='1'→atb90aa 启用必录; else→置空+禁用) -->
@@ -692,8 +776,12 @@
                 </el-select>
               </el-form-item>
               <el-form-item label="代发情况">
-                <el-input v-model="st.tdab.xq.form.atb90aa" style="width:110px"
-                  :disabled="String(st.tdab.xq.form.atb90y||'')!=='1'"/>
+                <!-- 批7 码表接线: atb90aa 旧 FilteringSelect(tdab_dialog_xq.jsp:169 lemis_codelist
+                     亲读·tb92 数据域 159/160 命中)→el-select·271 联动 disabled 绑定保持 -->
+                <el-select v-model="st.tdab.xq.form.atb90aa" style="width:110px"
+                  :disabled="String(st.tdab.xq.form.atb90y||'')!=='1'">
+                  <el-option v-for="o in UOPTS.ATB90AA" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+                </el-select>
               </el-form-item>
               <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_dialog_xq" area="协议信息" btn="提交到审核"
                 note="REQ-tdab_dialog_xq-tb90Store-Update→tdabService.doContinue">
@@ -710,18 +798,25 @@
           </el-dialog>
           <el-dialog title="协议详情" v-model="st.tdab.det.open" width="680px">
             <el-descriptions :column="3" border size="small">
+              <!-- 批7 码表接线: det 值经 detVal 同源查表(atb904/atb90r/atb90y/aae100 等注册
+                   字段显名·miss 保原值; 插值形=census 盲区如实申报) -->
               <el-descriptions-item v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb906','atb907','atb90a','atb90r','aae100','atb909','atb90y']"
-                :key="c" :label="zh(c)">{{ st.tdab.det.row ? st.tdab.det.row[c] : '' }}</el-descriptions-item>
+                :key="c" :label="zh(c)">{{ detVal(c) }}</el-descriptions-item>
             </el-descriptions>
           </el-dialog>
         </el-tab-pane>
         <el-tab-pane name="tdac" label="协议变更申请">
           <el-table :data="st.tdac.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickTdac">
-            <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+            <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
+            <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r']" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
           </el-table>
             <wb-pager :page="st.tdac.page" :page-size="st.tdac.pageSize" :total="st.tdac.total" @change="(p, s) => loadTdac(p, s)"/>
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
-            <el-form-item v-for="c in TB92CHG" :key="c" :label="zh(c)"><el-input v-model="st.tdac.form[c]" style="width:120px"/></el-form-item>
+            <!-- 批7 码表接线: TB92CHG 拆段=批5 取严律(同 v-for select/input 双臂互斥形会被 input 槽压回缺翻译); select 段锚=旧 tdac_cont.jsp:135/:141 FilteringSelect; 字段序承载形变如实申报 -->
+            <el-form-item v-for="c in TB92_SEL" :key="c" :label="zh(c)">
+              <el-select v-model="st.tdac.form[c]" style="width:120px"><el-option v-for="o in (c==='atb90y_' ? UOPTS.ATB90Y : UOPTS.ATB90AA)" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/></el-select>
+            </el-form-item>
+            <el-form-item v-for="c in TB92_INP" :key="c" :label="zh(c)"><el-input v-model="st.tdac.form[c]" style="width:120px"/></el-form-item>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息变更申请" page="td/a/c tdac_cont" area="变更信息(3)" btn="提交到审核"
               note="REQ-tdac_cont-tb92Store-Save (TB92 变更落库通道); AB01 组别 HQL 门在过程内">
               <el-button type="primary" @click="tdacCommit">提交到审核</el-button>
@@ -734,7 +829,8 @@
           </el-form>
           <el-dialog title="协议查询" v-model="st.tdac.qq.open" width="680px">
             <el-table :data="st.tdac.qq.rows" size="small" border max-height="260">
-              <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb90r','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+              <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
+              <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb90r','aae100']" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
             </el-table>
           </el-dialog>
         </el-tab-pane>
@@ -743,7 +839,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, tdabCodeOpts, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdaaDel, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
+      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, TB90_SEL, TB90_INP, TB92_SEL, TB92_INP, tdabCodeOpts, UOPTS, fmtCol, detVal, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onCellDet, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdaaDel, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
     },
   };
 })();

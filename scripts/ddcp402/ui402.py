@@ -70,8 +70,17 @@ with sync_playwright() as pw:
     chk("C0 首行合同状态非空", bool(row_90r))
     body_rows.first.click()
     pg.wait_for_timeout(500)
-    v90r = pane.locator(".el-form-item:has-text('合同状态') input").first.input_value()
-    chk("C1 点行表单回填 合同状态=行值", v90r.strip() == row_90r,
+    # b7 课: 批7 刀 atb90r el-input→el-select(TB90_SEL 接线·承载形变申报)——EP select
+    # 回显=input 恒空(批B 课)·判形双读: select 形读 .el-select__selected-item 文本
+    fi90r = pane.locator(".el-form-item:has-text('合同状态')").first
+    if fi90r.locator(".el-select").count():
+        # EP 新版回显=select inner_text 全文本·label=o.v+'-'+o.zh 形(diag_u402c1 实拍
+        # '1-暂存')→去 v- 前缀对网格 formatter 形('暂存')
+        raw90r = fi90r.locator(".el-select").first.inner_text().strip()
+        v90r = raw90r.split("-", 1)[1].strip() if "-" in raw90r else raw90r
+    else:
+        v90r = fi90r.locator("input").first.input_value().strip()
+    chk("C1 点行表单回填 合同状态=行值", v90r == row_90r,
         f"form={v90r!r} row={row_90r!r}")
 
     # D. 分页器在且总数>0(wb-pager 根=裸 div·总数文本在 .el-pagination__total)

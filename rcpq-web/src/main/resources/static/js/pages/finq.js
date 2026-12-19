@@ -7,6 +7,31 @@
   const { api } = WB;
   const { ElMessage } = ElementPlus;
 
+  // ── 码表接线(单468 批7·直查尺 hit: tb99 atb991/atb992/atb99z/dstatus 值域⊆键域→接线;
+  //    旧锚 grid tdlv_cont.jsp:119/:120/:122 dstatus 族 lemis_codelist 亲读;
+  //    ATB991/ATB992/ATB99Z/DSTATUS 均已在册白名单; atb993 复合码+aaa031 atb995 错配+
+  //    lx atb931/atb972 atc937 错配判留不注册; 共享 v-for 列挂 fmtCol=直查尺 hit 键随
+  //    列现(如 lx 面 dstatus 列)同尺接线·miss 字段 WB.fmtCell 保原值零变) ──
+  const FINQ_CODEFMT = { atb991: "ATB991", atb992: "ATB992", atb99z: "ATB99Z", dstatus: "DSTATUS" };
+  const FINQ_MAPS = {};
+  for (const f in FINQ_CODEFMT) FINQ_MAPS[f] = reactive({});
+  async function loadFinqCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+    const _maps = FINQ_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(r6 课·批7 同族自纠): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格
+    const cats = [...new Set(Object.values(FINQ_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in FINQ_CODEFMT) {
+            if (FINQ_CODEFMT[f] !== cat) continue;
+            FINQ_MAPS[f][String(r.aaa102)] = r.aaa103;
+          }
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+  }
+  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+
   const curYm = () => { const d = new Date();
     return String(d.getFullYear()) + String(d.getMonth() + 1).padStart(2, "0"); };
 
@@ -400,6 +425,7 @@
   }
 
   function onMountedAll() {
+    loadFinqCodes();
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
     if (sub && st.grids[sub]) st.tab = sub; // ?tab=finq&sub=lv 深链接
@@ -566,7 +592,7 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl'" type="selection" width="42"/>
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="t.key === 'iw' ? iwFmt : undefined">
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="fmtCol">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -1170,7 +1196,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FP_DETAIL, FP_DETAIL_ZH, LXV_COLS, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, load, loadUnits, lvAdd, lvCon, lvMod, lvWrite, lxFp, lxFpOpen, lxFpSave, lxNow, lxOpts, lxv, lxvDel, lxvLoad, lxvOpen, lxvPlus1, lxvReset, lxvToday, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, FP_DETAIL, FP_DETAIL_ZH, LXV_COLS, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, load, loadUnits, lvAdd, lvCon, lvMod, lvWrite, lxFp, lxFpOpen, lxFpSave, lxNow, lxOpts, lxv, lxvDel, lxvLoad, lxvOpen, lxvPlus1, lxvReset, lxvToday, onDbl, onGridSel, onMountedAll, onSave, pickAll, pickDef, saveCols, api, fmtCol };
     },
   };
 })();

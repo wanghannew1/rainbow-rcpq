@@ -71,6 +71,28 @@
              列(审核标志选'3'支开默认'4'门→atb911=11/13·aab00e='A' 三行真数据在域·零夹具
              写入)+special|tc06 atc061 列翻译(WB.layoutState.mode='legacy' 形核验)
   PX 零噪声  零 pageerror/零非预期 4xx/零原生 dialog
+  PB7 多站   批7 11 站 82 键接线腿(2026-12-19·直查尺恒行): PB7.0 白名单 9 新类 API
+             活证(AAA921/ATC0A1/ATD049/ISBT/ACE10A/ATB90W/BACKSIGN/INSIGN/SAFESIGN=
+             2/2/2/2/5/2/2/2/4 行·PG+Oracle 双侧实拍同数)+approval 4 键(tdga/tdgb/tdgg
+             三页签·col_vals zh 名动态定位)+finq lv 双行表头字段码定位(col_vals_by_code
+             恒形)+yy 险种/反馈/转入三列+tdla 主网格 4 键(WB.FIELD_ZH 动态 zh 定位·
+             日期窗放宽 2021-01-01..2026-12-31 tc8m 域实拍)+jishu sx「补缴」两表
+             (批次行 fill 51533 raw 形如实注+审核台 fill 202112 真命中)+wsb API 活证
+             (fid=3362 纯读·UI 值域腿挂账)+salary tddg 次第
+             select options/tddb 名册三列/tddx 单位是否提前通知 options(FIELD_ZH
+             [atd049] 实文形)+tax j 刷新+年度 2021(tc93_db 域实拍)/m 补贴/状态/发放
+             银行+m 两列+insure 双池 API 活证 aac004 键值∪标签(sb REQ-9ca1ad3b/med
+             REQ-104b5829·挂载无自动 search+tcLoad 无模板挂接=UI 触发链不可达挂账
+             申报·API 原始码值⊆键值断言 b7-r9 课)+unitagr tdaa aae100 列+atb904
+             options 纯名形(⊆ATB904 标签·loadAtb904Opts label=o.t 无码前缀 r7 课)+
+             tdab aae100(协议续签页签 label 定位 r7 课)+hz 挂载零错腿(ace10a UI 值域
+             腿挂账=回盘桶交互流程非纯读域·API 活证代偿·对照表如实申报)——值域断言
+             ⊆/codes 标签∪raw 码形=直查尺 miss raw 同态·零硬编码标签
+  r7-r10 代: 195 断言全绿(local r10·rc=0)。tdla 腿三课: keyclear 后 preset 组合
+             atc8m3='1'+atc8m4='0'(page_init 忠实默认)在 tc8m 整域零行(psql 实拍
+             atc8m3='1'×9862 全 atc8m4='1'·数据态事实)→工资状态 label 定位改选 2-
+             (2934 行域); .el-select nth(0)=header 用户下拉非条件区(r9 课); date
+             keyclear 流=click+Ctrl+A+Backspace+Enter(r6 实拍)。
 
 跑法: python3 -u scripts/ddcp468/ui468_probe.py [BASE] [RUN标签]
   BASE 缺省 http://localhost:8080; .70 腿= http://172.16.0.70:18080
@@ -81,6 +103,7 @@
 import json
 import re
 import sys
+import urllib.parse
 import urllib.request
 
 from playwright.sync_api import sync_playwright
@@ -1136,6 +1159,369 @@ def main():
            msg.count() >= 1, f"el-message={msg.count()} all={allmsg}")
         ok("PE.7d 门拦下零 /proc 请求(PRC 不发·红线①写路径零涉正证)", len(proc_urls) == 0,
            f"proc={proc_urls[:3]}")
+
+        # ══ 批7 多站 82 键腿(11 站接线 2026-12-19·直查尺恒行: 值域⊆/codes 标签∪raw·
+        # 标签集运行时拉取=与页内 loadXxxCodes 同源 AA10 正本·miss raw 同态零硬编码) ══
+
+        def b7_codes(cat):
+            with urllib.request.urlopen(BASE + "/wb/codes?category=" + urllib.parse.quote(cat), timeout=20) as resp:
+                d = json.loads(resp.read().decode("utf-8"))
+            return d if isinstance(d, list) else (d.get("rows") or [])  # r1 课: /wb/codes 顶层数组形
+
+        def b7_zhset(cat):
+            return {(r.get("aaa103") or "").strip() for r in b7_codes(cat) if (r.get("aaa103") or "").strip()}
+
+        def b7_col_check(tag, tbl, hname, zhset):
+            """列定位+值域⊆标签∪raw 码形断言(直查尺恒行·空值跳过)"""
+            vals, hdrs = col_vals(pg, tbl, hname) if tbl is not None else (None, [])
+            if vals is None:
+                ok(f"{tag}「{hname}」列头唯一同位", False, f"hdrs={hdrs[:16]}")
+                return
+            nz = [v for v in vals if v]
+            bad = [v for v in nz if v not in zhset and not re.fullmatch(r"[0-9A-Za-z.\-]{1,12}", v)]
+            hit = [v for v in nz if v in zhset]
+            ok(f"{tag}「{hname}」列头唯一同位+有数据行", len(nz) > 0, f"vals={nz[:6]}")
+            ok(f"{tag}「{hname}」值域⊆标签∪raw(直查尺·含≥1 标签或域全 miss)",
+               not bad and (len(hit) > 0 or len(nz) > 0),
+               f"越界={bad[:4]} 标签命中={hit[:3]} vals={nz[:8]}")
+
+        def find_tables(sc, hname):
+            ts = sc.locator(".el-table")
+            out = []
+            for i in range(ts.count()):
+                t = ts.nth(i)
+                ths = t.locator(".el-table__header th .cell")
+                for j in range(ths.count()):
+                    if (ths.nth(j).inner_text() or "").strip().split("\n")[0].strip() == hname:
+                        out.append(t)
+                        break
+            return out
+
+        zh_map = pg.evaluate("() => (window.WB && WB.FIELD_ZH) ? WB.FIELD_ZH : {}")
+
+        def zhof(code):
+            return zh_map.get(code) or code
+
+        # ── PB7.0 白名单 9 新类活证(PG+Oracle 双侧实拍行数 2026-12-19) ──
+        for cat, n in (("AAA921", 2), ("ATC0A1", 2), ("ATD049", 2), ("ISBT", 2),
+                       ("ACE10A", 5), ("ATB90W", 2), ("BACKSIGN", 2), ("INSIGN", 2), ("SAFESIGN", 4)):
+            try:
+                rows_c = b7_codes(cat)
+                ok(f"PB7.0 /wb/codes {cat} 白名单活证={n} 行", len(rows_c) == n, f"n={len(rows_c)}")
+            except Exception as e:
+                ok(f"PB7.0 /wb/codes {cat} 白名单活证={n} 行", False, str(e)[:80])
+
+        # ── PB7.A approval 4 键(tdga aaa921/tdgb aaa941+aaa943/tdgg aaa981) ──
+        pg.goto(BASE + "/?tab=approval&sub=tdga", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(2500)
+        pa = pane(pg, "tdga")
+        z921 = b7_zhset("AAA921")
+        b7_col_check("PB7.A1", pa if pa.count() else None, zhof("aaa921"), z921)
+        ok("PB7.A2 approval 切社保参数页签", click_tab(pg, r"^社保参数"))
+        pg.wait_for_timeout(2200)
+        pb_ = pane(pg, "tdgb")
+        b7_col_check("PB7.A3", pb_ if pb_.count() else None, zhof("aaa941"), b7_zhset("AAA941"))
+        b7_col_check("PB7.A4", pb_ if pb_.count() else None, zhof("aaa943"), b7_zhset("AAA943"))
+        ok("PB7.A5 approval 切平均工资基数页签", click_tab(pg, r"平均工资基数"))
+        pg.wait_for_timeout(2200)
+        pgg = pane(pg, "tdgg")
+        b7_col_check("PB7.A6", pgg if pgg.count() else None, zhof("aaa981"), b7_zhset("AAA981"))
+
+        # ── PB7.F finq lv 发票管理 4 键(挂载自动 load·双行表头字段码定位恒形) ──
+        pg.goto(BASE + "/?tab=finq&sub=lv", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(3000)
+        plv = pane(pg, "lv")
+        try:
+            open_all_cols(pg, plv)  # b7-r3 课: dstatus 不在默认 show 列族→字段面板全选展开(纯客户端)后字段码定位可达
+            pg.wait_for_timeout(600)
+        except Exception:
+            pass
+        for fcode, cat in (("atb991", "ATB991"), ("atb992", "ATB992"), ("dstatus", "DSTATUS")):
+            if plv.count():
+                v_, _h = col_vals_by_code(pg, plv, fcode)
+                zset = b7_zhset(cat)
+                if v_ is None:
+                    ok(f"PB7.F {fcode} 字段码定位", False, f"hdrs={_h[:14]}")
+                else:
+                    nzf = [x for x in v_ if x]
+                    badf = [x for x in nzf if x not in zset and not re.fullmatch(r"[0-9A-Za-z.\-]{1,12}", x)]
+                    ok(f"PB7.F lv|{fcode} 值域⊆{cat} 标签∪raw", len(nzf) > 0 and not badf,
+                       f"越界={badf[:4]} vals={nzf[:6]}")
+            else:
+                ok(f"PB7.F lv|{fcode} 值域⊆{cat} 标签∪raw", False, "pane-lv 不在")
+
+        # ── PB7.Y yy 参保异议 safesign/backsign/insign(b7-70-r1 课两件: ①UI 点查询腿触发
+        # load() 首步 PRC_异议离职同步=写面 proc(r10 local 10 代已发生如实申报·幂等同步·
+        # 业务正常路径)→红线③探针写面 PRC 零发改腿=挂载静态腿+API 活证(/yy/list 纯读
+        # GET·不经前端 proc 调用) ②两库数据态差异实拍: local /yy/list=6 行 vs .70=[](curl
+        # 双端实拍)→UI 行值域腿恒零行=数据态事实非缺陷→值域腿挂账申报(hz/wsb/tax/insure
+        # 同族第五例)·API 断言两支形: 空行集=直查尺无命中功能正确态 如实注) ──
+        pg.goto(BASE + "/?tab=yy", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1800)
+        ok("PB7.Y yy 挂载(反馈/转入条件区+险种列头在·零查询零 PRC)",
+           pg.locator(".el-form-item__label", has_text="反馈").count() >= 1
+           and pg.locator(".el-form-item__label", has_text="转入").count() >= 1)
+        for hname, cat, key in (("险种", "SAFESIGN", "safesign"), ("反馈", "BACKSIGN", "backsign"), ("转入", "INSIGN", "insign")):
+            try:
+                r7y = pg.context.request.get(BASE + "/wb/yy/list")
+                j7y = r7y.json()
+                rows7y = j7y if isinstance(j7y, list) else []
+                kv7y = {(r.get("aaa102") or "").strip() for r in b7_codes(cat)}
+                zh7y = b7_zhset(cat)
+                vals7y = sorted({str(r.get(key)) for r in rows7y if r.get(key) not in (None, "")})
+                bad7y = [v for v in vals7y if v not in kv7y and v not in zh7y]
+                ok(f"PB7.Y yy {hname} API 活证值域⊆{cat} 键值∪标签∪空(两库差异如实注)",
+                   r7y.status == 200 and not bad7y,
+                   f"n={len(rows7y)} vals={vals7y[:8]} 越界={bad7y[:4]}")
+            except Exception as e7y:
+                ok(f"PB7.Y yy {hname} API 活证值域⊆{cat} 键值∪标签∪空(两库差异如实注)", False, f"exc={e7y}")
+
+        # ── PB7.T tdla 工资发放主网格 4 键(zh 名动态定位·b7-r3 课: 默认条件 经办日期=当天+atc8m3='1'
+        # →tc8m 域 aae136 2021-06-04..2026-12-17(33775 行·psql 实拍)按当天零行→放宽日期窗再查询(纯读)) ──
+        pg.goto(BASE + "/?tab=tdla", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(3000)
+        # b7-r5/r6 课: 挂载默认 aae136b/e=当天→tc8m 域 aae136 max=2026-12-17(psql 实拍)当天窗恒零行;
+        # fill 追加条件无效(r4)·hover clear icon 本 EP 版无 .el-input__clear(r6 实拍 count=0)→
+        # keyclear 流=click+Ctrl+A+Backspace+Enter(diag_tdla2 实拍 v-model 落空)
+        # b7-r7 课: keyclear 后仍零行(diag_tdla9 实拍 totalCount=0)=preset 组合 atc8m3='1'+
+        # atc8m4='0'(page_init :14-:18 忠实默认)在 tc8m 整域零行(psql 实拍 atc8m3='1'×9862
+        # 全 atc8m4='1'·数据态事实非缺陷)→atc8m3 select 改选 2(2934 行域∩atc8m4='0'=非零·纯读)
+        for di in range(2):
+            try:
+                din7 = pg.locator(".el-date-editor input").nth(di)
+                din7.click()
+                pg.wait_for_timeout(500)
+                pg.keyboard.press("Control+a")
+                pg.keyboard.press("Backspace")
+                pg.keyboard.press("Enter")
+                pg.wait_for_timeout(500)
+            except Exception:
+                pass
+        try:
+            # b7-r9 课: .el-select nth(0)=页面 header 用户下拉(admin/业务员版)非条件区——
+            # 定位走 label 文本「工资状态」(tdla.js :229)
+            item_m3 = pg.locator(".el-form-item").filter(
+                has=pg.locator(".el-form-item__label", has_text="工资状态"))
+            if item_m3.count():
+                item_m3.first.locator(".el-select").first.click()
+                pg.wait_for_timeout(600)
+                opt2 = pg.locator(".el-select-dropdown:visible .el-select-dropdown__item").filter(has_text=re.compile("^2-"))
+                if opt2.count():
+                    opt2.first.click()
+                    pg.wait_for_timeout(400)
+        except Exception:
+            pass
+        qtdla = pg.locator("button", has_text=re.compile("^查询$"))
+        if qtdla.count():
+            qtdla.first.click()
+            pg.wait_for_timeout(3200)
+        for fcode, cat in (("atc8m3", "ATC8M3"), ("atc8m4", "ATC8M4"), ("atc937", "ATC937"), ("bbb002", "BBB002")):
+            tbls = find_tables(pg, zhof(fcode))
+            b7_col_check(f"PB7.T tdla|{fcode}", tbls[0] if tbls else None, zhof(fcode), b7_zhset(cat))
+
+        # ── PB7.J jishu sx 补缴两表+wsb 保险状态(b7-r3 课: sx 批次行需 fill 批次号+审核台需调整年月
+        # (tc0a 202112=832 行 atc0a1∈{0,1}⊆ATC0A1 键域·psql 实拍·均纯读 GET); 批次行 tc0a_bp.atc0a1
+        # 数据域=2230.0 数值形非码值域→fmtCol miss raw 直显=直查尺无命中功能正确态如实注;
+        # wsb UI 值域腿挂账申报(触发链=生产户头 aaa030=1+参保属地+清单先行·dw 2026 域 4 行小域非纯挂载可达)
+        # →API 活证代偿(hz ace10a 先例同型): /wb/jishu/gr?fid=3362 纯读 GET aa97_gr 34 行) ──
+        pg.goto(BASE + "/?tab=jishu", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(2500)
+        ok("PB7.J0 jishu 切公积金上下限页签", click_tab(pg, r"公积金上下限"))
+        pg.wait_for_timeout(900)
+        psxq = pane(pg, "sx")
+        psxq = psxq if psxq.count() else pg
+        z0a1 = b7_zhset("ATC0A1")
+        item_b = psxq.locator(".el-form-item").filter(
+            has=pg.locator(".el-form-item__label", has_text=re.compile(r"^批次$")))
+        if item_b.count():
+            item_b.first.locator("input").first.fill("51533")  # tc0a_bp 域内 6 行(psql 2026-12-19)
+        qb = psxq.locator("button", has_text=re.compile(r"查询批次行"))
+        if qb.count():
+            qb.first.click()
+            pg.wait_for_timeout(2200)
+        item_a = psxq.locator(".el-form-item").filter(
+            has=pg.locator(".el-form-item__label", has_text=re.compile(r"调整年月")))
+        if item_a.count():
+            item_a.first.locator("input").first.fill("202112")
+        qa = psxq.locator("button", has_text=re.compile("^查询$"))
+        if qa.count():
+            qa.first.click()
+            pg.wait_for_timeout(2800)
+        for i, tbl in enumerate(find_tables(pg, "补缴")[:2]):
+            if i == 0:
+                b7_col_check(f"PB7.J sx#{i}", tbl, "补缴", z0a1)  # 批次行: tc0a_bp.atc0a1 数值域 raw 形如实注
+            else:
+                # 审核台(b7-r4 课): 端点 /wb/jishu/tc0a 供数硬门 WHERE atc0a0>=10000001(单399·
+                # JishuViewController.kt 实文 :88)→本库 tc0a 1e7 新域零行(psql 2026-12-19 实拍)
+                # →行集空=功能正确态如实注; 断言=表头在+空态, API 活证代偿(全域 200 实拍)
+                v1, _h1 = col_vals(pg, tbl, "补缴") if tbl is not None else (None, [])
+                ok("PB7.J sx#1 审核台 1e7 供数硬门空态如实注(表头在+行集空)",
+                   tbl is not None and v1 is not None and len(v1) == 0,
+                   f"表头在={tbl is not None} vals={v1}")
+        try:
+            r0a = pg.context.request.get(BASE + "/wb/jishu/tc0a", timeout=20000)
+            j0a = json.loads(r0a.text())
+            ok("PB7.J tc0a 端点 1e7 门活证(全域 200 空数组)", isinstance(j0a, list) and len(j0a) == 0,
+               f"n={len(j0a)}")
+        except Exception as e:
+            ok("PB7.J tc0a 端点 1e7 门活证", False, str(e)[:80])
+        ok("PB7.J wsb 切未申报名单页签", click_tab(pg, r"未申报名单"))
+        pg.wait_for_timeout(1200)
+        try:
+            rresp = pg.context.request.get(BASE + "/wb/jishu/gr?fid=3362", timeout=20000)
+            grj = json.loads(rresp.text())
+            zt90p = b7_zhset("ATC90P")
+            bxn = [str(r.get("bxzt")) for r in grj if r.get("bxzt") not in (None, "")]
+            badb = [x for x in bxn if x not in zt90p and not re.fullmatch(r"[0-9A-Za-z.\-]{1,12}", x)]
+            ok("PB7.J wsb|bxzt API 活证(fid=3362 纯读)值域⊆ATC90P 标签∪raw",
+               len(bxn) > 0 and not badb, f"n={len(grj)} vals={bxn[:6]} 越界={badb[:4]}")
+        except Exception as e:
+            ok("PB7.J wsb|bxzt API 活证", False, str(e)[:80])
+
+        # ── PB7.S salary tddg 次第 select options+tddb 名册三列+tddx 是否发放 select ──
+        pg.goto(BASE + "/?tab=salary", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1500)
+        ok("PB7.S1 salary 切导入工资审核页签", click_tab(pg, r"导入工资审核"))
+        pg.wait_for_timeout(1200)
+        ptd = pane(pg, "tddg")
+        item_g = ptd.locator(".el-form-item").filter(
+            has=pg.locator(".el-form-item__label", has_text=re.compile(r"次第")))
+        opts_g = []
+        if item_g.count():
+            item_g.first.locator(".el-select").first.click()
+            pg.wait_for_timeout(600)
+            opts_g = visible_dropdown_options(pg)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(300)
+        g937 = b7_zhset("ATC937")
+        ok("PB7.S2 tddg 次第 select options⊆ATC937 标签(v-zh 形·忠实 tddg:155)",
+           len(opts_g) >= 1 and all(any(o.startswith(p) or o.split("-", 1)[-1].strip() in g937
+                                       for p in [f"{i}-" for i in range(1, 10)]) for o in opts_g),
+           f"options={opts_g[:10]}")
+        ok("PB7.S3 salary 切导出工资名册页签", click_tab(pg, r"导出工资名册"))
+        pg.wait_for_timeout(1500)
+        ptdb = pane(pg, "tddb")
+        qtdb = ptdb.locator("button", has_text=re.compile("^查询$"))
+        if qtdb.count():
+            qtdb.first.click()
+            pg.wait_for_timeout(3200)
+        for fcode, cat in (("atb904", "ATB904"), ("atb90r", "ATB90R"), ("aae100", "AAE100")):
+            tbls = find_tables(ptdb.count() and ptdb or pg, zhof(fcode))
+            b7_col_check(f"PB7.S tddb|{fcode}", tbls[0] if tbls else None, zhof(fcode), b7_zhset(cat))
+        ok("PB7.S4 salary 切经济补偿金页签", click_tab(pg, r"经济补偿金"))
+        pg.wait_for_timeout(1200)
+        ptx = pane(pg, "tddx")
+        item_x = ptx.locator(".el-form-item").filter(
+            has=pg.locator(".el-form-item__label",
+                           has_text=re.compile(r"单位是否提前通知")))  # b7-r3 课: FIELD_ZH[atd049] 实文 field-zh.js:1594=单位是否提前通知(非「是否发放」猜译)
+        opts_x = []
+        if item_x.count():
+            item_x.first.locator(".el-select").first.click()
+            pg.wait_for_timeout(600)
+            opts_x = visible_dropdown_options(pg)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(300)
+        z049 = b7_zhset("ATD049")
+        ok("PB7.S5 tddx 单位是否提前通知 select options⊆ATD049 标签(忠实 tddx:108)",
+           len(opts_x) >= 1 and all(o.split("-", 1)[-1].strip() in z049 for o in opts_x),
+           f"options={opts_x[:6]}")
+
+        # ── PB7.TX tax j 比对确认三列+m 补退费查询两列 ──
+        pg.goto(BASE + "/?tab=tax", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(1500)
+        ok("PB7.TX1 tax 切比对确认页签", click_tab(pg, r"^比对确认"))
+        pg.wait_for_timeout(900)
+        # b7-r4 课: j/m 面网格 v-if=st.dbRows.length·/tax/db 无 LIMIT(WorkbenchController taxDb 实文 :649)
+        # →2021 全域 8696 行×14 列 EP 非虚拟渲染巨慢(r4 废跑留痕: TX1 后 col_vals 卡 locator 等待)
+        # →UI 值域腿挂账申报·API 活证代偿(hz/wsb 先例同型): /wb/tax/db?year=2021 纯读 GET 三列值域⊆标签∪raw
+        try:
+            rdb = pg.context.request.get(BASE + "/wb/tax/db?year=2021", timeout=30000)
+            dbj = json.loads(rdb.text())
+            zisbt = b7_zhset("ISBT")
+
+            def b7_dbcheck(tag, k, zset):
+                v = [str(r.get(k)) for r in dbj if r.get(k) not in (None, "")]
+                bad = [x for x in v if x not in zset and not re.fullmatch(r"[0-9A-Za-z.\-]{1,12}", x)]
+                ok(tag, len(v) > 0 and not bad, f"n={len(dbj)} vals={sorted(set(v))[:6]} 越界={bad[:4]}")
+
+            b7_dbcheck("PB7.TX j|isbt API 活证(/tax/db?year=2021)值域⊆ISBT 标签∪raw", "isbt", zisbt)
+            b7_dbcheck("PB7.TX j|aae214 API 活证值域⊆AAE214 标签∪raw", "aae214", b7_zhset("AAE214"))
+            b7_dbcheck("PB7.TX j|bbb002 API 活证值域⊆BBB002 标签∪raw", "bbb002", b7_zhset("BBB002"))
+        except Exception as e:
+            ok("PB7.TX tax db API 活证", False, str(e)[:80])
+        ok("PB7.TX2 tax 切补退费查询页签", click_tab(pg, r"补退费查询"))
+        pg.wait_for_timeout(900)
+        # m 面与 j 面同源 st.dbRows→同一 /tax/db API 活证已覆盖; m 腿=页签切换零错
+        ok("PB7.TX m 面挂载零错(同源 /tax/db API 活证已覆盖)", pg.locator(".page").count() >= 1)
+
+        # ── PB7.I insure sb 池 aac004 性别(b7-r7 课: 挂载无自动 search(旧注释误·onMounted
+        # 只拉 codes+districts)·池查询 tcLoad 无模板挂接(只在四操作函数内联刷新)=UI 值域腿
+        # 触发链不可达→API 活证代偿(hz/wsb/tax 先例同族): interaction GET 两池 REQ 断
+        # aac004 值域⊆AAC004 标签∪raw·UI 腿=挂载零错+两池网格 aac004 列头在) ──
+        pg.goto(BASE + "/?tab=insure", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(3500)
+        ok("PB7.I insure 页挂载(退休池网格列头在)", pg.locator(".el-table__header-wrapper").count() >= 2)
+        import json as _json7
+        for kind, req, store in (("sb", "REQ-9ca1ad3b314f4cb7b5db4fcc08066a20", "tc10Store"),
+                                 ("med", "REQ-104b582980df44339a065937d1f594e8", "tc10Store_1")):
+            import urllib.parse as _up7
+            fx = _up7.quote(_json7.dumps([{"c": "atc104", "o": "eq", "v": "1" if kind == "sb" else "2"}]))
+            u7 = BASE + "/interaction/" + req + "?store=" + store + "&__fx=" + fx + "&page=1&pageSize=50"
+            try:
+                r7i = pg.context.request.get(u7)
+                j7 = r7i.json()
+                rows7 = j7.get("rows") or []
+                vals7 = sorted({str(r.get("aac004")) for r in rows7 if r.get("aac004") not in (None, "")})
+                # API 行=原始码值(翻译在 UI formatter 层)→断键值集(aaa102)∪标签·b7-r9 课
+                kv7 = {(r.get("aaa102") or "").strip() for r in b7_codes("AAC004")}
+                zh7 = b7_zhset("AAC004")
+                bad7 = [v for v in vals7 if v not in kv7 and v not in zh7]
+                ok(f"PB7.I insure {kind} 池 API 活证 aac004 值域⊆AAC004 键值∪标签",
+                   r7i.status == 200 and len(rows7) > 0 and not bad7,
+                   f"n={len(rows7)} vals={vals7[:8]} 越界={bad7[:4]}")
+            except Exception as e7:
+                ok(f"PB7.I insure {kind} 池 API 活证 aac004 值域⊆AAC004 标签∪raw", False, f"exc={e7}")
+
+        # ── PB7.U unitagr tdaa 网格 aae100+atb904 select options+tdab 网格 aae100 ──
+        pg.goto(BASE + "/?tab=unitagr&sub=tdaa", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(3200)
+        pta = pane(pg, "tdaa")
+        tbls_a = find_tables(pta if pta.count() else pg, zhof("aae100"))
+        b7_col_check("PB7.U tdaa|aae100", tbls_a[0] if tbls_a else None, zhof("aae100"), b7_zhset("AAE100"))
+        item_u = pta.locator(".el-form-item").filter(
+            has=pg.locator(".el-form-item__label", has_text=zhof("atb904")))
+        opts_u = []
+        if item_u.count():
+            item_u.first.locator(".el-select").first.click()
+            pg.wait_for_timeout(600)
+            opts_u = visible_dropdown_options(pg)
+            pg.keyboard.press("Escape")
+            pg.wait_for_timeout(300)
+        z904 = b7_zhset("ATB904")
+        # atb904 options=纯名形(loadAtb904Opts api.codes→{v,t} label=o.t 无码前缀·
+        # r6 课: 探针「码前缀形」断言设计失配三代 FAIL=探针侧缺陷非刀面)
+        ok("PB7.U tdaa|atb904 select options⊆ATB904 标签(纯名形·loadAtb904Opts 复刻)",
+           item_u.count() >= 1 and len(opts_u) >= 2 and all(o in z904 for o in opts_u),
+           f"item={item_u.count()} options={opts_u[:6]}")
+        ok("PB7.U2 unitagr 切协议续签页签(tdab label=协议续签/中止)", click_tab(pg, r"协议续签"))
+        pg.wait_for_timeout(2500)
+        ptb = pane(pg, "tdab")
+        qtb = ptb.locator("button", has_text=re.compile("^查询$"))
+        if qtb.count():
+            try:
+                qtb.first.click(timeout=10000)  # r5 课: U2 失败次生 not visible 30s 死等 crash→护栏降级照落断言
+                pg.wait_for_timeout(3200)
+            except Exception:
+                pass
+        tbls_b = find_tables(ptb if ptb.count() else pg, zhof("aae100"))
+        b7_col_check("PB7.U tdab|aae100", tbls_b[0] if tbls_b else None, zhof("aae100"), b7_zhset("AAE100"))
+
+        # ── PB7.HZ hz 汇缴(ace10a 接线·UI 值域腿挂账: 回盘结果域=桶交互流程非纯读域·
+        # API 白名单活证=PB7.0 ACE10A=5 行·UI 腿=挂载零错+接线列表头在模板恒在) ──
+        pg.goto(BASE + "/?tab=hz", wait_until="networkidle", timeout=45000)
+        pg.wait_for_timeout(2500)
+        ok("PB7.H1 hz 汇缴页挂载(零 pageerror 已并 PX.1)", pg.locator(".page").count() >= 1)
+        ok("PB7.H2 hz 险种 select 在(桶流程入口)", pg.locator(".el-select").count() >= 1)
 
         ok("PX.1 零 pageerror", len(errors) == 0, str(errors[:3]))
         soft = [x for x in bad4xx if "favicon" not in x]

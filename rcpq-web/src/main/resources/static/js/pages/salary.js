@@ -26,6 +26,40 @@
   const { ElMessage, ElMessageBox } = ElementPlus;
   const W = "PKG_工资发放.";
 
+  // ── 码表接线(单468 批7·直查尺 hit: tc93/tc94/tc95 atc937·tc8m atc8m3/bbb002·
+  //    tc90 atb904/atb90r/aae100·tb97_atd049 值域⊆键域→接线; 旧锚 form tddg_cont.jsp:155
+  //    atc937/:108 atd049·grid tdaa 系 tddb/tddae 网格 lemis_codelist 亲读=底册;
+  //    ATD049 新类=PG+Oracle 备份库 aa10 双侧 2 行全同 2026-12-19·ATC937/ATC8M3/BBB002/
+  //    ATB904/ATB90R/AAE100 已在册; tddg atc937/tddx atd049 表单域 el-input 系→el-select
+  //    转换=旧 FilteringSelect 形忠实修复(分类 mech select→census 真翻);
+  //    tddae aae119/tddx aac003/atd041/atd045 判留不注册) ──
+  const SALARY_CODEFMT = { atc937: "ATC937", atc8m3: "ATC8M3", bbb002: "BBB002",
+    atb904: "ATB904", atb90r: "ATB90R", aae100: "AAE100", atd049: "ATD049" };
+  const SALARY_MAPS = {};
+  const SALARY_OPTS = {}; // 类目→[{v,zh}] 表单 el-select options 同源形(批5 UCOPTS/批6 FOPTS 同构)
+  for (const f in SALARY_CODEFMT) {
+    SALARY_MAPS[f] = reactive({});
+    const c = SALARY_CODEFMT[f];
+    if (!SALARY_OPTS[c]) SALARY_OPTS[c] = reactive([]);
+  }
+  async function loadSalaryCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+    const _maps = SALARY_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(r6 课·批7 同族自纠): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格
+    const cats = [...new Set(Object.values(SALARY_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in SALARY_CODEFMT) {
+            if (SALARY_CODEFMT[f] !== cat) continue;
+            SALARY_MAPS[f][String(r.aaa102)] = r.aaa103;
+            SALARY_OPTS[cat].push({ v: String(r.aaa102), zh: r.aaa103 }); // 数组视图(排序按 aa10 返序)
+          }
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+  }
+  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+
   function iquery(code, params) { return api.iquery(code, params); }
 
   // ── ① 工资核对 (原有) ──
@@ -601,7 +635,7 @@
     const tag = api.seqTag(tddg); // 单452 M16 窄化: 序号令牌·busy 复位归新请求管
     try {
       const r = await iquery("REQ-tddd_dialog_compute-tc93Store-Q",
-        { store: "tc93Store", atb930: tddg.atb930, atc931: tddg.aae002, atc937: tddg.atc937,
+        { store: "tc93Store", atb930: tddg.atb930, atc931: tddg.aae002, atc937: String(tddg.atc937), // 批7: select 值恒字符串=载荷形零变(input-number 变更后曾为数值型)
           page: String(tddg.page), pageSize: String(tddg.pageSize) });
       if (api.isStale(tddg, tag)) return; // 单452 硬序: stale 判置 await 返回体首行·丢弃不触回填
       tddg.rows = r.rows || []; tddg.total = r.totalCount || 0;
@@ -1889,7 +1923,11 @@
             </el-select></el-form-item>
           <el-form-item label="费用年月">
             <el-date-picker v-model="tddg.aae002" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
-          <el-form-item label="次第"><el-input-number v-model="tddg.atc937" :min="1" :max="9" :controls="false" style="width:60px"/></el-form-item>
+          <!-- 批7 码表接线: tddg 次第旧 FilteringSelect(tddg_cont.jsp:155 lemis_codelist_atc937
+               亲读)→el-select 码表 options 忠实修复(el-input-number 1-9 系承载形变撤) -->
+          <el-form-item label="次第"><el-select v-model="tddg.atc937" style="width:110px">
+            <el-option v-for="o in SALARY_OPTS.ATC937" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+          </el-select></el-form-item>
           <el-form-item><input type="file" @change="e=>{tddg.file=e.target.files[0]||null}"/></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›导入工资信息审核" page="td/d/g tddg_cont" area="工资信息导入" btn="导入"
             note="Excel→/import/sys tc95_bp 批次(seq_tc95_id); 表头行 aac003='姓名' 判别面">
@@ -1923,7 +1961,8 @@
         <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddg#0'" :all="['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']"></wb-cols-panel>
         <el-table v-if="!legSwap('salary|tddg', 0)" :data="tddg.rows" size="small" border :height="tH(400)" @selection-change="r=>tddg.sel=r">
           <el-table-column type="selection" width="36"/>
-          <el-table-column v-for="c in ['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']" :key="c" :prop="c" min-width="90">
+          <!-- 批7 码表接线: 列注置列外(批1 注释课)·共享 v-for 成员门=非注册列 varr 零变 -->
+          <el-table-column v-for="c in ['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']" :key="c" :prop="c" min-width="90" :formatter="fmtCol">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -2090,7 +2129,7 @@
                           <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddb' + '#0'" :all="['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']"></wb-cols-panel>
 <el-table v-if="!legSwap('salary|tddb', 0)" :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>{tddb.sel=r; tddbCheckSel(r);}">
           <!-- I025 P13: 行点击带出(旧 doCheckSelect onAfterSelect :30-31)·视图行自带 atb90aa/atb90ae(P12) -->
-          <el-table-column v-for="c in colShow('salary|tddb' + '#0', ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :prop="c" min-width="90">
+          <el-table-column v-for="c in colShow('salary|tddb' + '#0', ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :prop="c" min-width="90" :formatter="fmtCol">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -2129,7 +2168,7 @@
           </el-form>
           <el-table :data="tddbC90View" size="small" border max-height="240" @selection-change="r=>tddb.c90sel=r">
             <el-table-column type="selection" width="36"/>
-            <el-table-column v-for="c in ['atc900','aac003','aac002','atc905','atb90r']" :key="c" :prop="c" :label="zh(c)" min-width="90"/>
+            <el-table-column v-for="c in ['atc900','aac003','aac002','atc905','atb90r']" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
           </el-table>
           <div class="kv" style="margin-top:4px">提示：如果发上个月的工资，则虽合同已终止，但仍需结算上个月的工资;</div> <!-- 旧 tddb_dialog_export.jsp :164 foot verbatim(尾分号半角实文) -->
           <div style="margin-top:6px">
@@ -2207,7 +2246,11 @@
             <el-select v-model="tddx.atb930" filterable placeholder="选结算单元" style="width:220px">
               <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
             </el-select></el-form-item>
-          <el-form-item :label="zh('atd049')"><el-input v-model="tddx.atd049" style="width:60px"/></el-form-item>
+          <!-- 批7 码表接线: tddx 是否补发旧 FilteringSelect(tddx_cont.jsp:108 lemis_codelist_
+               atd049 亲读)→el-select 码表 options 忠实修复(载荷 atd049 字符串 "1" 形零变) -->
+          <el-form-item :label="zh('atd049')"><el-select v-model="tddx.atd049" style="width:110px">
+            <el-option v-for="o in SALARY_OPTS.ATD049" :key="o.v" :label="o.v+'-'+o.zh" :value="o.v"/>
+          </el-select></el-form-item>
           <wb-dsf-tip menu="人才派遣管理›派遣费用管理›经济补偿金录入/确认" page="td/d/x tddx_cont" area="经济补偿金" btn="重新计算补偿金"
             note="PKG_工资发放.PRC_计算补偿金(atc900+atb930+atd049); TB93 atb90y 门在过程内">
             <el-button type="primary" :loading="tddx.busy2" @click="tddxCalc">重新计算补偿金</el-button>
@@ -2320,7 +2363,7 @@
                           <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddae' + '#0'" :all="['atb931','atc931','atc8g7','atc937','bbb002','atc8m1','atc8m2','isempty','aaa031','atc8m3','aae119','aae136']"></wb-cols-panel>
 <el-table v-if="!legSwap('salary|tddae', 0)" :data="tddae.rows" size="small" border :height="tH(340)" @selection-change="r => tddae.sel = r">
           <el-table-column type="selection" width="42"/>
-          <el-table-column v-for="c in colShow('salary|tddae' + '#0', TDDAECOLS)" :key="c" :prop="c" min-width="90">
+          <el-table-column v-for="c in colShow('salary|tddae' + '#0', TDDAECOLS)" :key="c" :prop="c" min-width="90" :formatter="fmtCol">
             <template #header>
               <div style="line-height:1.15;padding:1px 0">
                 <div>{{ zh(c) }}</div>
@@ -2360,8 +2403,9 @@
       </el-tabs>
     </div>`,
     setup() {
-      onMounted(onMountedAll);
+      onMounted(() => { onMountedAll(); loadSalaryCodes(); });
       return { tab, salary, step, batchRows, onPick, run, checkExp, stl, settleUnits, settleRun,
+        fmtCol, SALARY_OPTS,
         fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
         vw, vwOpen, vwLoad, vwReset, V3_COLS, V4_COLS, // I028 P18/P19 只读明细双窗(单299 池②)
         sw, SW_COLS, SW_LABELS, V5_FIELDS, V2_COLS, // I028 结算工作窗族(单301 T3)

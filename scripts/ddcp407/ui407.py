@@ -183,7 +183,15 @@ try:
         pane = pane_tdaa()
         pane.get_by_role("button", name="清屏").click()
         pg.wait_for_timeout(300)
-        chk("U0 清屏预置 r=1", form_input(pane, "合同状态").input_value() == "1")
+        # b7 课: 批7 刀 atb90r el-input→el-select(TB90_SEL 接线)——EP select input 恒空·
+        # 回显=select inner_text label 形 '1-暂存'(diag_u402c1 同拍)→读形双兼容
+        fi_r = pane.locator(".el-form-item:has-text('合同状态')").first
+        if fi_r.locator(".el-select").count():
+            raw_r = fi_r.locator(".el-select").first.inner_text().strip()
+            v_r = raw_r.split("-", 1)[0].strip() if "-" in raw_r else raw_r
+        else:
+            v_r = form_input(pane, "合同状态").input_value().strip()
+        chk("U0 清屏预置 r=1", v_r == "1", f"got={raw_r!r}")
         today = time.strftime("%Y-%m-%d")
         chk("U0 清屏预置 签订日期=今日", form_input(pane, "协议签订日期").input_value() == today,
             f"got={form_input(pane, '协议签订日期').input_value()!r}")
@@ -266,8 +274,14 @@ try:
         # (TB92CHG 首输入=aab004_·zh 典值外码名不稳→按表单首输入定位)
         pane.locator(".el-table__body-wrapper tbody tr").nth(2).click()
         pg.wait_for_timeout(800)
-        v_aab004 = pane.locator(".el-form-item input").first.input_value()
-        chk("U3⑤ 正支行无门表单载入(变更表单首输入=aab004_ 行值)", v_aab004 != "", f"aab004_={v_aab004!r}")
+        # b7 课二: 批7 拆段后表单序=TB92_SEL 两 select 在前(input 恒空批B 课)·TB92_INP
+        # 在后——首输入定位失效→读 TB92_INP 区(单位名称 label aab004_ 起)首 input
+        fi_a4 = pane.locator(".el-form-item").filter(has=pg.locator(".el-form-item__label", has_text="单位名称"))
+        if fi_a4.count():
+            v_aab004 = fi_a4.first.locator("input").first.input_value()
+        else:
+            v_aab004 = pane.locator(".el-form-item input").first.input_value()
+        chk("U3⑤ 正支行无门表单载入(变更表单 aab004_ 行值回填)", v_aab004 != "", f"aab004_={v_aab004!r}")
 
         # U4 提交确认 @ tdaa(存行 r=1 在 tdaa 网格·4 行单页)
         pg.goto(f"{BASE}/?tab=unitagr&sub=tdaa", wait_until="networkidle", timeout=30000)

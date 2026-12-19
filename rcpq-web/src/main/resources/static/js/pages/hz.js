@@ -35,6 +35,30 @@
   const bjRows = ref([]); const bjLog = ref("");
   const dlg = reactive({ show: false, atc9w0: null, name: "", abp001: "", abp004: "", aaa001: "" });
 
+  // ── 码表接线(单468 批7·直查尺 hit: tc9w_bp ace10a 值域⊆ACE10A 键域→接线显名;
+  //    旧锚 grid tdcae_cont.jsp:299/:321 lemis_codelist_ace10a 亲读; PG+Oracle 备份库
+  //    aa10 双侧 5 行全同 2026-12-19; sm bj 桶 :594/hf 桶 :614 两 prop 列挂 formatter,
+  //    社医工结果网格校验列三分支 tag 承载形不触=该面无 tdcae 锚·对照表如实申报) ──
+  const HZ_CODEFMT = { ace10a: "ACE10A" };
+  const HZ_MAPS = {};
+  for (const f in HZ_CODEFMT) HZ_MAPS[f] = reactive({});
+  async function loadHzCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+    const _maps = HZ_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(r6 课·批7 同族自纠): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格
+    const cats = [...new Set(Object.values(HZ_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in HZ_CODEFMT) {
+            if (HZ_CODEFMT[f] !== cat) continue;
+            HZ_MAPS[f][String(r.aaa102)] = r.aaa103;
+          }
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+  }
+  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+
   async function loadUnits() {
     try { units.value = (await api.wb("/units")) || []; } catch (e) { /* 保底 */ }
   }
@@ -591,7 +615,8 @@
         <el-table-column prop="abp006" label="工伤单位缴" width="100"/>
         <el-table-column prop="abp007" label="生育单位缴" width="100"/>
         <el-table-column prop="abp008" label="合计" width="90"/>
-        <el-table-column prop="ace10a" label="状态" width="80"/>
+        <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
+        <el-table-column prop="ace10a" label="状态" width="80" :formatter="fmtCol"/>
         <el-table-column prop="ace10b" label="说明" min-width="120"/>
       </el-table>
       <el-table v-if="bpRows.length && isSm() && rp.bucket === 'gz'" :data="bpRows" size="small" border max-height="260">
@@ -611,7 +636,7 @@
         <el-table-column prop="aaa001" label="个人编号" width="100"/>
         <el-table-column prop="abp003" label="基数/内容" width="110"/>
         <el-table-column prop="abp004" label="启封判定" width="90"/>
-        <el-table-column prop="ace10a" label="校验/提交态" width="100"/>
+        <el-table-column prop="ace10a" label="校验/提交态" width="100" :formatter="fmtCol"/>
         <el-table-column prop="ace10b" label="说明" min-width="120"/>
       </el-table>
       <el-table v-if="bpRows.length && !isHf()" :data="bpRows" size="small" border max-height="260">
@@ -680,8 +705,8 @@
       </el-dialog>
     </div>`,
     setup() {
-      loadUnits(); loadHeads();  // 顶层 onMounted 无实例=永不触发, 放 setup 内直调
-      return { rp, rows, heads, units, bpRows, bpLog, dlg, selRows, bjRows, bjLog,
+      loadUnits(); loadHeads(); loadHzCodes();  // 顶层 onMounted 无实例=永不触发, 放 setup 内直调
+      return { rp, rows, heads, units, bpRows, bpLog, dlg, selRows, bjRows, bjLog, fmtCol,
         isMed, isHf, fileInput, pickFile, uploadBp, push, pushLocked,
         loadHeads, loadRoster, openOk, saveOk, confirmNo, nextMonth, pass, loadBp, check,
         commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit, gyHf, ckClear, ckReset };

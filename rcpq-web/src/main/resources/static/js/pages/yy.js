@@ -57,13 +57,39 @@
       const INS = { "0": "未转入", "1": "已转入" };
       const CBS = { "2": "未参保", "9": "离职作废" };
 
+      // ── 码表接线(单468 批7·直查尺 hit: tc90yy safesign/backsign/insign 值域⊆键域→接线;
+      //    旧锚 grid tdcf_cont.jsp:106 safesign/:108 insign/:119 backsign lemis_codelist
+      //    亲读; BACKSIGN/INSIGN/SAFESIGN 新类=PG+Oracle 备份库 aa10 双侧 2/2/4 行全同
+      //    2026-12-19; 险种/反馈/转入三插值列改 prop+formatter=扫描盲区脱盲(309 课);
+      //    cbsign 参保列 CBS 硬映射承载保留=无旧锚无码表类如实申报) ──
+      const YY_CODEFMT = { safesign: "SAFESIGN", backsign: "BACKSIGN", insign: "INSIGN" };
+      const YY_MAPS = {};
+      for (const f in YY_CODEFMT) YY_MAPS[f] = reactive({});
+      async function loadYyCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+        const _maps = YY_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(r6 课·批7 同族自纠): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格
+        const cats = [...new Set(Object.values(YY_CODEFMT))];
+        for (const cat of cats) {
+          try {
+            const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+            if (!rows || !rows.length) continue;
+            for (const r of rows)
+              for (const f in YY_CODEFMT) {
+                if (YY_CODEFMT[f] !== cat) continue;
+                YY_MAPS[f][String(r.aaa102)] = r.aaa103;
+              }
+          } catch (e) { /* 拉取失败: 原码直显 */ }
+        }
+      }
+      const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+
       onMounted(async () => {
+        loadYyCodes();
         try {
           rp.heads = (await api.wb("/aaa030s")) || [];
           rp.districts = (await api.wb("/districts")) || [];
         } catch (e) { /* 保底手输 */ }
       });
-      return { api, rp, load, deal, ybSync, show, SAFE, BS, INS, CBS };
+      return { api, rp, load, deal, ybSync, show, SAFE, BS, INS, CBS, fmtCol };
     },
     template: `
     <div class="page">
@@ -106,20 +132,15 @@
       <wb-cols-panel v-if="!legacyOn()" :k="'yy|#0'" :all="['tc90yyid','safesign','aae002','aac003','aac002','atb931','aaa310','backsign','insign','cbsign','aae013']"></wb-cols-panel>
       <el-table v-if="!legSwap('yy|', 0)" :data="rp.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="show">
         <el-table-column prop="tc90yyid" label="异议号" width="110"/>
-        <el-table-column label="险种" width="80">
-          <template #default="{ row }">{{ SAFE[row.safesign] || row.safesign }}</template>
-        </el-table-column>
+        <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
+        <el-table-column prop="safesign" label="险种" width="80" :formatter="fmtCol"/>
         <el-table-column prop="aae002" label="异动年月" width="95"/>
         <el-table-column prop="aac003" label="姓名" width="90"/>
         <el-table-column prop="aac002" label="身份证号" width="170"/>
         <el-table-column prop="atb931" label="结算单元" min-width="140"/>
         <el-table-column prop="aaa310" label="缴费基数" width="100"/>
-        <el-table-column label="反馈" width="90">
-          <template #default="{ row }">{{ BS[row.backsign] || row.backsign }}</template>
-        </el-table-column>
-        <el-table-column label="转入" width="90">
-          <template #default="{ row }">{{ INS[row.insign] || row.insign }}</template>
-        </el-table-column>
+        <el-table-column prop="backsign" label="反馈" width="90" :formatter="fmtCol"/>
+        <el-table-column prop="insign" label="转入" width="90" :formatter="fmtCol"/>
         <el-table-column label="参保" width="90">
           <template #default="{ row }">{{ CBS[row.cbsign] || row.cbsign }}</template>
         </el-table-column>

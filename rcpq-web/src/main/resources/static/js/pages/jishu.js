@@ -228,7 +228,32 @@
         wsb.detail = (await api.wb("/jishu/gr?fid=" + row.fid)) || [];
       }
 
+      // ── 码表接线(单468 批7·直查尺 hit: tc0a atc0a1 补缴值域⊆ATC0A1 键域→接线·旧锚 grid
+      //    tdcc_cont.jsp:93 lemis_codelist_atc0a1 亲读, tdcd:129@dstatus 错配锚不采;
+      //    aa97_gr bxzt⊆ATC90P 键域→接线·旧锚 4 view2@lemis_codelist_atc90p;
+      //    ATC0A1 新类=PG+Oracle 备份库 aa10 双侧 2 行全同 2026-12-19·ATC90P 已在册) ──
+      const JISHU_CODEFMT = { atc0a1: "ATC0A1", bxzt: "ATC90P" };
+      const JISHU_MAPS = {};
+      for (const f in JISHU_CODEFMT) JISHU_MAPS[f] = reactive({});
+      async function loadJishuCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+        const _maps = JISHU_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(r6 课·批7 同族自纠): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格
+        const cats = [...new Set(Object.values(JISHU_CODEFMT))];
+        for (const cat of cats) {
+          try {
+            const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+            if (!rows || !rows.length) continue;
+            for (const r of rows)
+              for (const f in JISHU_CODEFMT) {
+                if (JISHU_CODEFMT[f] !== cat) continue;
+                JISHU_MAPS[f][String(r.aaa102)] = r.aaa103;
+              }
+          } catch (e) { /* 拉取失败: 原码直显 */ }
+        }
+      }
+      const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+
       onMounted(async () => {
+        loadJishuCodes();
         loadBatches();
         try {
           rp.heads = (await api.wb("/aaa030s")) || [];
@@ -237,7 +262,7 @@
       });
 
       const stLabel = s => ST_LABEL[s] || (s || "未校验");
-      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, hdReset, stLabel,
+      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, hdReset, stLabel, fmtCol,
                imp, loadBp, impCheck, impCommit, loadBatches, impExp, impReset,
                sx, sxTemplate, loadSxBp, sxCheck, sxCommit, loadAudit, audit, sxBpExp, sxAuditExp, sxClear, sxReset,
                wsb, wsbGen, wsbLoad, wsbDetail };
@@ -394,7 +419,8 @@
             <el-table-column prop="aac003" label="姓名" width="90"/>
             <el-table-column prop="aaa303_1" label="原基数" width="90"/>
             <el-table-column prop="aaa303_2" label="调整后" width="90"/>
-            <el-table-column prop="atc0a1" label="补缴" width="70"/>
+            <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
+            <el-table-column prop="atc0a1" label="补缴" width="70" :formatter="fmtCol"/>
             <el-table-column prop="atc0a2" label="起" width="85"/>
             <el-table-column prop="atc0a3" label="止" width="85"/>
             <el-table-column prop="abp00d" label="单位月缴" width="90"/>
@@ -443,7 +469,7 @@
             <el-table-column prop="aac003" label="姓名" width="90"/>
             <el-table-column prop="aaa303" label="原基数" width="90"/>
             <el-table-column prop="aaa303_1" label="调整后" width="90"/>
-            <el-table-column prop="atc0a1" label="补缴" width="70"/>
+            <el-table-column prop="atc0a1" label="补缴" width="70" :formatter="fmtCol"/>
             <el-table-column prop="abp00d" label="单位月缴" width="90"/>
             <el-table-column prop="abp00e" label="个人月缴" width="90"/>
             <el-table-column label="审核" width="90">
@@ -483,7 +509,7 @@
             <el-table-column prop="aac003" label="姓名" width="100"/>
             <el-table-column prop="aac002" label="身份证号" width="180"/>
             <el-table-column prop="aac001" label="个人编号" width="110"/>
-            <el-table-column prop="bxzt" label="保险状态" width="100"/>
+            <el-table-column prop="bxzt" label="保险状态" width="100" :formatter="fmtCol"/>
             <el-table-column prop="aaa000" label="保险编号" width="150"/>
           </el-table>
         </el-tab-pane>

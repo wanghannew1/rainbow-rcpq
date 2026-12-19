@@ -11,6 +11,30 @@
   const PKG_TAX = "PKG_税务接口.";
   const PKG_IMP = "PKG_税务税收导入.";
 
+  // ── 码表接线(单468 批7·直查尺 hit: tc93_db isbt/aae214/bbb002 值域⊆键域→接线;
+  //    旧锚 grid tdcj_cont.jsp:98 isbt/:99 aae214/tdcm_cont.jsp:94 bbb002 lemis_codelist
+  //    亲读; ISBT 新类=PG+Oracle 备份库 aa10 双侧 2 行全同 2026-12-19·AAE214/BBB002 已在册;
+  //    j 面 aac003/aac002/aae002 与 m 面 aaa031 判留不注册=同名锚数据非码表形态) ──
+  const TAX_CODEFMT = { isbt: "ISBT", aae214: "AAE214", bbb002: "BBB002" };
+  const TAX_MAPS = {};
+  for (const f in TAX_CODEFMT) TAX_MAPS[f] = reactive({});
+  async function loadTaxCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+    const _maps = TAX_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(r6 课·批7 同族自纠): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格
+    const cats = [...new Set(Object.values(TAX_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in TAX_CODEFMT) {
+            if (TAX_CODEFMT[f] !== cat) continue;
+            TAX_MAPS[f][String(r.aaa102)] = r.aaa103;
+          }
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+  }
+  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+
   // ── 回盘/导入五路(与 special.js 同构: 上传→校验→批次预览→提交) ──
   const IMPORTS = [
     { key: "aq", id: "tc30_bp_a", label: "累计附加扣除回盘", sheet: "薪金所得回盘",
@@ -503,9 +527,10 @@
             <el-table-column prop="ssje" label="税收额" width="100"/>
             <el-table-column prop="atc93d" label="应税额" width="100"/>
             <el-table-column prop="bdce" label="差额" width="90"/>
-            <el-table-column prop="isbt" label="补贴" width="70"/>
-            <el-table-column prop="aae214" label="状态" width="70"/>
-            <el-table-column prop="bbb002" label="发放银行" width="90"/>
+            <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
+            <el-table-column prop="isbt" label="补贴" width="70" :formatter="fmtCol"/>
+            <el-table-column prop="aae214" label="状态" width="70" :formatter="fmtCol"/>
+            <el-table-column prop="bbb002" label="发放银行" width="90" :formatter="fmtCol"/>
             <el-table-column label="操作" width="150">
               <template #default="{ row }">
                 <el-button size="small" type="success" plain @click="confirmRow(row)">确认</el-button>
@@ -537,8 +562,8 @@
             <el-table-column prop="aae002" label="年度" width="70"/>
             <el-table-column prop="ssje" label="税收额" width="100"/>
             <el-table-column prop="bdce" label="补退差额" width="100"/>
-            <el-table-column prop="isbt" label="补贴标志" width="90"/>
-            <el-table-column prop="aae214" label="确认状态" width="90"/>
+            <el-table-column prop="isbt" label="补贴标志" width="90" :formatter="fmtCol"/>
+            <el-table-column prop="aae214" label="确认状态" width="90" :formatter="fmtCol"/>
             <el-table-column prop="aaa031" label="户头" min-width="160" show-overflow-tooltip/>
           </el-table>
           <wb-legacy-table v-if="legSwap('tax|m', 0)" :face="'tax|m'" :ti="0" :rows="st.dbRows" :height="tH(380)"></wb-legacy-table>
@@ -547,8 +572,8 @@
       </el-tabs>
     </div>`,
     setup() {
-      onMounted(loadBase);
-      return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads, mq,
+      onMounted(() => { loadBase(); loadTaxCodes(); });
+      return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads, mq, fmtCol,
         onFile, pickFile, upload, check, commit, downloadTemplate, mainQuery,
         clearImp, clearBp, clearYear,
         genBaopan, loadBpGrid, compare, loadDb, confirmRow, nobtRow, allConfirm, csv, api , zh: WB.zh };

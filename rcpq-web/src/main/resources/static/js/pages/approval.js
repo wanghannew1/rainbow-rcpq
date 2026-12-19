@@ -133,6 +133,30 @@
       ({ rows: [], allCols: [], busy: false, sel: null, form: {}, isNew: false, page: 1, total: 0,
         q: CONDQ[k] ? Object.fromEntries(CONDQ[k].map(c => [c, ""])) : null })); // 单411w3 12 查询条件域
   });
+
+  // ── 码表接线(单468 批7·直查尺 hit: aa92 aaa921 起征点/aa94 aaa941·aaa943/aa97_ghd
+  //    aaa981 值域⊆键域→接线; 旧锚 grid tdga:31/tdgb:104,109/tdgg:88 lemis_codelist
+  //    亲读; AAA921 新类=PG+Oracle 备份库 aa10 双侧 2 行全同 2026-12-19·AAA941/AAA943/
+  //    AAA981 已在册; st.cds 弹窗 select 拉取与本拉取同 AA10 正本=双拉等义零实害如实注) ──
+  const APPROVAL_CODEFMT = { aaa921: "AAA921", aaa941: "AAA941", aaa943: "AAA943", aaa981: "AAA981" };
+  const APPROVAL_MAPS = {};
+  for (const f in APPROVAL_CODEFMT) APPROVAL_MAPS[f] = reactive({});
+  async function loadApprovalCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+    const _maps = APPROVAL_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(r6 课·批7 同族自纠): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格
+    const cats = [...new Set(Object.values(APPROVAL_CODEFMT))];
+    for (const cat of cats) {
+      try {
+        const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+        if (!rows || !rows.length) continue;
+        for (const r of rows)
+          for (const f in APPROVAL_CODEFMT) {
+            if (APPROVAL_CODEFMT[f] !== cat) continue;
+            APPROVAL_MAPS[f][String(r.aaa102)] = r.aaa103;
+          }
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+  }
+  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
   function iquery(code, params) { return api.iquery(code, params); }
 
   // ── 单409w3 K族: 网格导出五面(63 tdga/64 tdgb/65 tdgc/67 tdgh/68 tdgi·旧 unieap toolbar
@@ -487,6 +511,7 @@
     d.busy = false;
   }
   function onMountedAll() {
+    loadApprovalCodes();
     Object.keys(st.cds).forEach(async c => { try { st.cds[c] = await api.codes(c); } catch (e) { /* 保底空表 */ } });
     const q = new URLSearchParams(location.search);
     const sub = q.get("sub");
@@ -540,8 +565,9 @@
             </el-form>
             <el-table :data="st.grids[k][p.idx].rows" size="small" border :height="tH(340)" highlight-current-row
                       @current-change="r=>pickG(k, r, p.gi, p.idx)">
-              <!-- 单397: 仿旧列序=colOrder(冻结旧列序∩GRIDS 可用)·表头 qcolZh 旧列名 verbatim -->
-              <el-table-column v-for="c in colOrder('approval|' + k, p.idx, p.g.cols)" :key="c" :prop="c" :label="qcolZh('approval|' + k, c)" min-width="90"/>
+              <!-- 单397: 仿旧列序=colOrder(冻结旧列序∩GRIDS 可用)·表头 qcolZh 旧列名 verbatim
+                   批7 码表接线: 列注置列外(批1 注释课) -->
+              <el-table-column v-for="c in colOrder('approval|' + k, p.idx, p.g.cols)" :key="c" :prop="c" :label="qcolZh('approval|' + k, c)" min-width="90" :formatter="fmtCol"/>
             </el-table>
             <wb-pager :page="st.grids[k][p.idx].page" :page-size="st.grids[k][p.idx].pageSize" :total="st.grids[k][p.idx].total" @change="(p2, s2) => loadG(k, p2, s2, p.idx)"/>
             <!-- 单397 双模式字段面板(分键 approval|<tab>#<idx>) -->
@@ -761,7 +787,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, CONDQ, condZh, DEL_FACES, DEL_NOSEL, RESET_FACES, delG, resetG, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api };
+      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, CONDQ, condZh, DEL_FACES, DEL_NOSEL, RESET_FACES, delG, resetG, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api, fmtCol };
     },
   };
 })();

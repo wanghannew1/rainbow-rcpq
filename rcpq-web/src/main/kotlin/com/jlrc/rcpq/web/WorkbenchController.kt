@@ -591,7 +591,21 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 追认令准)——PG+Oracle 备份库 aa10 双侧逐类实拍全同 ATB90AE 4/AAA802 2/AAA901
             // 12/ACB208 2/AAE214 3/ATC93W 2 行 2026-12-19 DbQ2·批6 红线①遵行: 只读白名单
             // 扩=零 DDL·零表结构·零同步链触碰
-            "ATB90AE", "AAA802", "AAA901", "ACB208", "AAE214", "ATC93W")
+            // 批7 多站 82 键 +9 类(直查尺恒行: 列数据域∩码表命中→接线显名·逐测点
+            // work/ddcp510/b7_hitrate_psql.txt)——AAA921 个税起征点标志(approval aa92
+            // 网格 aaa921 列 2/2=100%)+ATC0A1 是否补缴(jishu sx/审核台 atc0a1·tc0a
+            // 842/842=100%·批4 错配按锚注同族)+ATD049 是否发放(salary tddx·td04
+            // 219/219=100%·旧 tddx_cont.jsp:108 FilteringSelect)+ISBT 是否补退(tax
+            // j/m 面·tc93_db 6542 非空全中)+ACE10A 回盘结果(hz 社医工结果网格 ace10a
+            // ·tc9w_bp 17190/17190 非空全中·53 空值如实注)+ATB90W 单位性质(unitagr
+            // tdab xq select·tb90 全空列=旧 select 形复刻如实注)+BACKSIGN/INSIGN/
+            // SAFESIGN 反馈/转入/险种(yy·tc90_yy 6596/6596 全中)——PG+Oracle 备份库
+            // aa10 双侧逐行实拍全同 AAA921 2/ATC0A1 2/ATD049 2/ISBT 2/ACE10A 5/
+            // ATB90W 2/BACKSIGN 2/INSIGN 2/SAFESIGN 4 行 2026-12-19 DbQ2+psql·
+            // 批7 红线①遵行: 只读白名单扩=零 DDL·零表结构·零同步链触碰
+            "ATB90AE", "AAA802", "AAA901", "ACB208", "AAE214", "ATC93W",
+            "AAA921", "ATC0A1", "ATD049", "ISBT", "ACE10A", "ATB90W",
+            "BACKSIGN", "INSIGN", "SAFESIGN")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

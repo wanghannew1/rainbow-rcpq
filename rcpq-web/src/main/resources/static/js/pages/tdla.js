@@ -52,15 +52,31 @@
   const codeItems = reactive({ ATC8M3: [], ATC8M4: [], ATC937: [], BBB002: [], AAE119: [] });
   const zhMap = reactive({ ATC8M3: {}, ATC8M4: {}, ATC937: {}, BBB002: {}, AAE119: {} });
   async function tdlaLoadCodes() {
+    // 先注册后填(r6 课·批7 同族自纠): 首行注册 reactive 引用→首渲读 proxy 建 get 依赖,
+    // 键填触发重渲自动翻——逐族尾注形=自动载入早于拉取完成即 raw 定格; 循环内 zhMap[c]
+    // 原地清空不改引用(WB.codeFmt 持引用·换引用形=断链隐患同族)
+    for (const c of Object.keys(codeItems)) { const f = TDLA_WBF[c]; if (f) WB.codeFmt[f] = zhMap[c]; }
     for (const c of Object.keys(codeItems)) {
       try {
         codeItems[c] = await api.codes(c);
-        zhMap[c] = {};
+        for (const k of Object.keys(zhMap[c])) delete zhMap[c][k];
         codeItems[c].forEach(it => { const i = it.indexOf("-");
           if (i > 0) zhMap[c][it.slice(0, i)] = it.slice(i + 1); });
       } catch (e) { /* 保底空表 */ }
     }
   }
+  // ── 码表接线收尾(单468 批7·直查尺 hit: tc8m atc8m3/atc8m4/atc937/bbb002 值域⊆键域;
+  //    旧锚 grid tdla_cont.jsp:113 atc937/:114 atc8m4/:118 bbb002/:124 atc8m3 亲读,
+  //    ATC8M3/ATC8M4/ATC937/BBB002/AAE119 均 309 波已白名单; 309 波 zhOf 插值形=扫描
+  //    盲区(309 课), 本批列 v-for 换 colShow 字面池+formatter=脱盲脱插件双收;
+  //    aae219 列绑 AAE119=旧 verbatim 错配照搬, 不入 CODEFMT 注册表=判留如实注) ──
+  const TDLA_CODEFMT = { atc8m3: "ATC8M3", atc8m4: "ATC8M4", atc937: "ATC937", bbb002: "BBB002" };
+  const TDLA_FMT = { atc8m3: "ATC8M3", atc8m4: "ATC8M4", atc937: "ATC937", bbb002: "BBB002", aae219: "AAE119" }; // fmtCol 字段→类目
+  const TDLA_WBF = { ATC8M3: "atc8m3", ATC8M4: "atc8m4", ATC937: "atc937", BBB002: "bbb002", AAE119: "aae219" };
+  const fmtCol = (row, column, cellValue) => { // 本页 zhMap 源(309 已建)直查; 未注册字段原值直显
+    const cat = TDLA_FMT[column.property];
+    return cat ? zhOf(cat, cellValue) : (cellValue == null ? "" : String(cellValue));
+  };
   function zhOf(cat, v) { // 码表转译(v 串型化; 无映射回落原值=296 先例族)
     const s = v == null ? "" : String(v);
     return zhMap[cat][s] ?? s;
@@ -194,6 +210,7 @@
     { c: "atc8m3", w: 75, zh: "ATC8M3" }, { c: "aae219", w: 120, zh: "AAE119" }, // 列绑 AAE119=旧 verbatim 错配照搬
     { c: "aae236", w: 120 },
   ];
+  const CW = {}; COLS.forEach(x => { CW[x.c] = x.w; }); // 列宽映射(colShow 码数组形用)
 
   WB.pages.tdla = {
     template: `
@@ -256,10 +273,8 @@
         @selection-change="r => tdla.sel = r">
         <el-table-column type="selection" width="36"/>
         <el-table-column type="index" width="46" label="#"/>
-        <el-table-column v-for="c in colObjs('tdla|' + '#0', COLS)" :key="c.c" :prop="c.c" :width="c.w"
-          :label="zhLabel(c.c)">
-          <template v-if="c.zh" #default="{ row }">{{ zhOf(c.zh, row[c.c]) }}</template>
-        </el-table-column>
+        <el-table-column v-for="c in colShow('tdla|' + '#0', ['atb931','atc931','atc8g7','atc937','atc8m4','atc8m5','bbb002','atc8m1','atc8m2','aaa031','aae019','aae036','atc8m3','aae219','aae236'])" :key="c" :prop="c" :width="CW[c]"
+          :label="zhLabel(c)" :formatter="fmtCol"/>
       </el-table>                
                 <wb-legacy-table v-if="legSwap('tdla|', 0)" :face="'tdla|'" :ti="0" :rows="tdla.rows" :height="tH(380)" :busy="tdla.busy"></wb-legacy-table>
 
@@ -283,7 +298,7 @@
     `,
     setup() {
       onMounted(() => { tdlaLoadCodes(); loadHeads(); tdlaLoad(); }); // 旧 page_init :25 自动 doQuery(setup 内声明·顶层=静默 no-op 全站大坑)
-      return { tdla, COLS, zhOf, opts, zhLabel, tdlaLoad, tdlaReset,
+      return { tdla, COLS, CW, zhOf, opts, zhLabel, fmtCol, tdlaLoad, tdlaReset,
         tdlaExport, tdlaProc, tdlaExportPl, tdlaProcPl };
     },
   };

@@ -19,9 +19,33 @@
       }
       function pick(row) { rp.cur = row; rp.last = ""; }
       onMounted(async () => {
+        loadInsureCodes();
         try { rp.districts = (await api.wb("/districts")) || []; } catch (e) { /* 保底手输 */ }
       });
       const ok = r => r.appCode === 1;
+
+      // ── 码表接线(单468 批7·直查尺 hit: tc10 aac004 险种值域⊆AAC004 键域→接线; 旧锚 grid
+      //    tdiv_cont.jsp:72 lemis_codelist_aac004 亲读; AAC004 已在册白名单; 社保池/医保池
+      //    两 v-for 字面量列挂 formatter) ──
+      const INSURE_CODEFMT = { aac004: "AAC004" };
+      const INSURE_MAPS = {};
+      for (const f in INSURE_CODEFMT) INSURE_MAPS[f] = reactive({});
+      async function loadInsureCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
+        const _maps = INSURE_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f]; // 先注册后填(r6 课·批7 同族自纠): 首渲读 reactive proxy 建 get 依赖, 键填触发重渲自动翻——尾行注册形=自动载入早于拉取完成即 raw 定格
+        const cats = [...new Set(Object.values(INSURE_CODEFMT))];
+        for (const cat of cats) {
+          try {
+            const rows = await api.wb("/codes?category=" + encodeURIComponent(cat));
+            if (!rows || !rows.length) continue;
+            for (const r of rows)
+              for (const f in INSURE_CODEFMT) {
+                if (INSURE_CODEFMT[f] !== cat) continue;
+                INSURE_MAPS[f][String(r.aaa102)] = r.aaa103;
+              }
+          } catch (e) { /* 拉取失败: 原码直显 */ }
+        }
+      }
+      const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
 
       async function sbStop() {
         if (!rp.cur) return;
@@ -164,7 +188,7 @@
         tc.busy = false;
       }
 
-      return { api, rp, tc, search, pick, sbStop, ybStop, bushou, biangeng,
+      return { api, rp, tc, search, pick, sbStop, ybStop, bushou, biangeng, fmtCol,
         tcLoad, sbLeader, medLeader, sbPass, medPass, zh: WB.zh };
     },
     template: `
@@ -264,8 +288,9 @@
         <el-table :data="tc.sbRows" size="small" border :height="tH(200)" highlight-current-row
           @current-change="r => tc.sbSel = r" @selection-change="rows => tc.sbSelRows = rows">
           <el-table-column type="selection" width="36"/>
+          <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
           <el-table-column v-for="c in ['atc100','aac003','aac002','aac004','aab004','aaa031','atc101','atc107','atc102','atc103','atc104','aaa204','aae013','aae019','aae020','aae036','aae119','aae120','aae136']"
-            :key="c" :prop="c" min-width="90" show-overflow-tooltip>
+            :key="c" :prop="c" min-width="90" show-overflow-tooltip :formatter="fmtCol">
             <template #header>
               <div style="line-height:1.15;padding:1px 0">
                 <div>{{ zh(c) }}</div>
@@ -298,7 +323,7 @@
           @current-change="r => tc.medSel = r" @selection-change="rows => tc.medSelRows = rows">
           <el-table-column type="selection" width="36"/>
           <el-table-column v-for="c in ['atc100','aac003','aac002','aac004','aab004','aaa031','aaa604','aae013','atb931']"
-            :key="c" :prop="c" min-width="90" show-overflow-tooltip>
+            :key="c" :prop="c" min-width="90" show-overflow-tooltip :formatter="fmtCol">
             <template #header>
               <div style="line-height:1.15;padding:1px 0">
                 <div>{{ zh(c) }}</div>
