@@ -182,10 +182,17 @@
   // need_purify aae336·默认列集仅 aae036 显示·余 colShow 可选列勾选即罩)·可逆=还原本
   // 函数为 WB.fmtCell 直通即回批1 普查态。
   const QUERY_DATE_COLS = ["aae036", "aae136", "aae236", "aae336"];
+  // 单470 批3: hm 面日期纯化分流(同 tdhaa 形·518 裁定显示层截 yyyy-MM-dd 复刻旧 91 契约)
+  // ·面级分流=column.className==="hm"(网格 :class-name=t.key 现成)·HM_DATE_COLS=
+  // col_ledger query|hm 面 46 名(need_purify_t 41+面内 cand 5·BEFORE 复拍 aae036
+  // iso_t×10 双端=wire 实证)·可逆=删本臂即回批2 态。
+  const HM_DATE_COLS = ["aaa801", "aac006", "aac007", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atb905", "atb906", "atb907", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90au", "atc90ax", "atc90b", "atc90c", "atc90d", "atc90e", "atc90i", "atc90j", "atc90q", "atc915", "atc972", "atc975", "atc982", "atc983", "atc9f2", "atc9f5", "atc9f6", "atc9f7", "atc9f9", "atc9fa", "atc9fc", "atc9fd", "atc9ff", "atc9fg", "atc9fj", "atc9fn", "atc9fp", "bae036"];
   const fmtCol = (row, column, cellValue) =>
     column.className === "tdhaa" && QUERY_DATE_COLS.includes(column.property)
       ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
-      : WB.fmtCell(column.property, cellValue);
+      : column.className === "hm" && HM_DATE_COLS.includes(column.property)
+        ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+        : WB.fmtCell(column.property, cellValue);
 
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·

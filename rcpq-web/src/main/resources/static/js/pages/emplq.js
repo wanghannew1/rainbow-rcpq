@@ -55,7 +55,18 @@
   const fmtCol = (row, column, cellValue) =>
     column.className === "bc" && BC_DATE_COLS.includes(column.property)
       ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
-      : WB.fmtCol(row, column, cellValue);
+      : column.className === "bb" && BB_DATE_COLS.includes(column.property)
+        ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+        : column.className === "bl" && BL_DATE_COLS.includes(column.property)
+          ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+          : WB.fmtCol(row, column, cellValue);
+  // 单470 批3: bb/bl 面日期纯化分流(同 bc 形·518 裁定显示层截 yyyy-MM-dd)·BB=col_ledger
+  // emplq|bb 面 22 名·BL=emplq|bl 面 17 名·面级分流=className("bb"主网格 :class-name=t.key
+  // 现成·"bl"主网格现成+穿梭目标网格随刀补 :class-name="'bl'" 载体=三处注意①选形申报)
+  // ·BEFORE 复拍 bb aae036 iso_t×10/bl aae036 iso_t×2 双端=wire 实证·bt/bo 面同名列
+  // 走类名不命中=原形零变·可逆=删两臂+穿梭载体即回批2 态。
+  const BB_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atb905", "atb906", "atb907", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "atc9x2", "atc9x3", "atc9y2", "atc9y3"];
+  const BL_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "atb905", "atb906", "atb907", "atb90u", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "bae036"];
 
   const TABS = [
     { key: "bt", label: "应发工资花名册核对", page: "派遣工资 tdbt_cont", sort: "aae036",
@@ -947,7 +958,7 @@
               <el-table-column type="selection" width="42"/>
               <!-- 单468 batch2: bl 穿梭目标网格同收割(调转面 atc909/atc90a 旧锚 tdbl :142/:88
                    codelist 同源)·formatter 前置 prop=扫描器形·注释置列外(批2 注释课同款)。 -->
-              <el-table-column v-for="c in st.grids.bl.show" :key="c" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip>
+              <el-table-column v-for="c in st.grids.bl.show" :key="c" :class-name="'bl'" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip>
                 <template #header>
                   <div style="line-height:1.15;padding:1px 0">
                     <div>{{ zh(c) }}<span v-if="zh(c) !== c" style="font-size:11px;color:#909399;font-weight:400">{{ c }}</span></div>

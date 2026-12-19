@@ -58,7 +58,26 @@
       } catch (e) { /* 拉取失败: 原码直显 */ }
     }
   }
-  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+  // 单470 批3: tddb 面日期纯化分流(518 裁定=显示层截 yyyy-MM-dd 复刻旧 91 显示契约
+  // DateDisplayFormatter 默认)·条件白名单形(批2 恒行=整面接管禁用)·面级分流=column
+  // .className==="tddb"(主网格随刀补 :class-name="'tddb'" 载体)·TDDB_DATE_COLS=
+  // col_ledger salary|tddb 面 19 名(need_purify_t 16+面内 cand 3·BEFORE 复拍 鼎吉单元
+  // 筛 atb905/atb907 iso_t×2 双端=wire 实证)·tddg/tddb 弹窗 tc90 列表等共用 fmtCol 他
+  // 网格类名不命中=WB.fmtCell 原形零变·可逆=还原本函数直通+删载体即回批2 态。
+  const TDDB_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atb905", "atb906", "atb90u", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "bae036"];
+  const fmtCol = (row, column, cellValue) =>
+    column.className === "tddb" && TDDB_DATE_COLS.includes(column.property)
+      ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
+      : WB.fmtCell(column.property, cellValue);
+  // 单470 批3: check 面结算工作窗只读日期件纯化(sw.form atb905/atb906=disabled 展示件·
+  // 436 boDate/ipdShow 先例同律 :model-value 单向形·v-model 写路径零动=swSave 载荷不涉·
+  // atb907 非白名单勿动·CHECK_DATE_COLS=col_ledger salary|check 面 in_newjs 渲染 2 名)
+  // ·BEFORE 复拍 sw.form 三件 iso_t 双端·可逆=还原 v-model 即回批2 态。
+  const CHECK_DATE_COLS = ["atb905", "atb906"];
+  function swShow(k) {
+    const v = sw.form[k];
+    return CHECK_DATE_COLS.includes(k) && v != null && v !== "" ? String(v).slice(0, 10) : (v == null ? "" : v);
+  }
 
   function iquery(code, params) { return api.iquery(code, params); }
 
@@ -1634,8 +1653,8 @@
             <el-form-item label="单位名称"><el-input v-model="sw.form.aab004" disabled style="width:180px"/></el-form-item>
             <el-form-item label="单位编号"><el-input v-model="sw.form.aab00a" disabled style="width:120px"/></el-form-item>
             <el-form-item label="协议类别"><el-input v-model="sw.form.atb904" disabled style="width:90px"/></el-form-item>
-            <el-form-item label="协议签订日期"><el-input v-model="sw.form.atb905" disabled style="width:110px"/></el-form-item>
-            <el-form-item label="协议开始日期"><el-input v-model="sw.form.atb906" disabled style="width:110px"/></el-form-item>
+            <el-form-item label="协议签订日期"><el-input :model-value="swShow('atb905')" disabled style="width:110px"/></el-form-item>
+            <el-form-item label="协议开始日期"><el-input :model-value="swShow('atb906')" disabled style="width:110px"/></el-form-item>
             <el-form-item label="协议终止日期"><el-input v-model="sw.form.atb907" disabled style="width:110px"/></el-form-item>
             <el-form-item label="是否提前开票"><el-input v-model="sw.form.atb934" disabled style="width:90px"/></el-form-item>
             <el-form-item label="开票类别"><el-input v-model="sw.form.atb935" disabled style="width:90px"/></el-form-item>
@@ -2129,7 +2148,7 @@
                           <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddb' + '#0'" :all="['atb900','atb903','atb904','atb905','atb907','atb90r','aae100']"></wb-cols-panel>
 <el-table v-if="!legSwap('salary|tddb', 0)" :data="tddb.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="r=>{tddb.sel=r; tddbCheckSel(r);}">
           <!-- I025 P13: 行点击带出(旧 doCheckSelect onAfterSelect :30-31)·视图行自带 atb90aa/atb90ae(P12) -->
-          <el-table-column v-for="c in colShow('salary|tddb' + '#0', ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :prop="c" min-width="90" :formatter="fmtCol">
+          <el-table-column v-for="c in colShow('salary|tddb' + '#0', ['atb900','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :class-name="'tddb'" :prop="c" min-width="90" :formatter="fmtCol">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -2408,7 +2427,7 @@
         fmtCol, SALARY_OPTS,
         fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
         vw, vwOpen, vwLoad, vwReset, V3_COLS, V4_COLS, // I028 P18/P19 只读明细双窗(单299 池②)
-        sw, SW_COLS, SW_LABELS, V5_FIELDS, V2_COLS, // I028 结算工作窗族(单301 T3)
+        sw, SW_COLS, SW_LABELS, V5_FIELDS, V2_COLS, swShow, // I028 结算工作窗族(单301 T3·批3 swShow 只读日期件)
         swOpen, swLoad, swSave, swGet, swFee, swView, v5Save,
         bzLoad, bzAdd, bzSave, bzDel, v2Load, v2Reset, v2Flag, v2Set,
         smOpen, smLoadCommon, smSaveCommon, smPickUnit, smSaveUnit,
