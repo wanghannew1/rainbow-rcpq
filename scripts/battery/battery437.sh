@@ -50,6 +50,7 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
 )
 fi
+echo "BATTERY BASE=$BASE TAG=$TAG start=$(date '+%F %T')"  # 532 恒行: log 首行必带 BASE/端口解析回显
 for row in "${SUITES[@]}"; do
   script="${row%%|*}"; rest="${row#*|}"; name="${rest%%|*}"; args_spec="${rest#*|}"
   run="$RUNPFX-$((SERIES++))"
@@ -60,7 +61,8 @@ for row in "${SUITES[@]}"; do
     "BASE")        args="$BASE" ;;
     *)             args="" ;;
   esac
-  timeout 900 python3 -u "$script" $args 2>&1 | tee "$log" | tail -1 > /tmp/bat_last_$$
+  { echo "# BASE=$BASE run=$run script=$script"  # 532 恒行: 每套 log 首行 BASE 回显(无回显不得为验收证据)
+    timeout 900 python3 -u "$script" $args; } 2>&1 | tee "$log" | tail -1 > /tmp/bat_last_$$
   rc=${PIPESTATUS[0]}
   last=$(cat /tmp/bat_last_$$)
   echo "BATTERY ${name} ${run} rc=${rc} :: ${last}"
