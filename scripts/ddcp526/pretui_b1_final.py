@@ -46,7 +46,7 @@ WIRE = {  # face-prefix -> (table, 渲染槽形态)
     "tax|at":           ("tc30_bp03",  "dyn"),
     "tax|br":           ("tc31",       "pool"),             # main.cols 含 aae036+colShow :449
     "tax|bk":           ("tc32_bp",    "nopanel-bear"),     # 已申报回盘 census 0/0
-    "tax|i":            ("tc93_ssbp01","nopanel-bear"),     # 实际税收导入 census 无行
+    "tax|i":            ("tc93_ssbp",  "nopanel-bear"),     # 实际税收导入(529勘微④: 真表=tc93_ssbp 无 aae036/aae236 列·tc93_ssbp01 系面 id 混入)
     "tax|j":            ("tc9w_bp01",  "dyn"),              # /tax/db WorkbenchController:649
     "tax|m":            ("tc9w_bp01",  "nopanel"),          # panel :567 8名无候选
     "tdla":             ("tc8m",       "pool"),             # REQ-1b677bd8 stores=tc8mStore/_1→TC8M(三列全承载)·colShow :282

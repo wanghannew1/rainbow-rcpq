@@ -1,0 +1,20 @@
+  PASS D1 report-TC9W 默认态无 __ts
+  PASS D2 salary-tddg 默认态无 __ts(边例面)
+  PASS D3 yue 默认态无 __ts(边例面)
+  PASS D4 yy 默认态无 __ts(边例面)
+  PASS D5 special-tc07 默认态无 __ts
+  PASS D6 audit-tdae 默认态无 __ts
+  PASS C1 report-TC9W 勾选态表头现(时分秒) | 主键
+atc9w0 姓名
+aac003 异动类型
+atc9w1 业务年月
+aae002 业务状态
+atc9w2 审核状态
+atc9w8 经办日期(时分秒)
+  PASS C3 salary-tddg 勾选态表头现(时分秒·边例面)
+  PASS C2 salary-tddg 数据行含 HH:mm:ss 形 |  5221420 李游 202612 第一次 0 0 0 0 2026-12-08 08:24:06  5221421 郝明月 202612 第一次 0 0 0 0 2026-12-08 08:24:06  5221422 韩冰 202612 第一次 0 0 0 0 2026-12-08 08:24:06  52214
+  PASS C4 special-tc07 勾选态表头现(时分秒)
+  PASS C5 audit-tdae 勾选态表头现(时分秒·bae036 真二槽)
+  PASS Z1 页面零 pageerror
+
+═══ ui475_b1 AFTER: PASS=12 FAIL=0

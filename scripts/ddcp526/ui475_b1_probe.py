@@ -80,8 +80,15 @@ with sync_playwright() as p:
     pg.goto(BASE + "/?tab=salary&sub=tddg", wait_until="networkidle", timeout=45000); pg.wait_for_timeout(1200)
     pt = pane(pg, "tddg"); toggle_ts(pg, pt)
     ok("C3 salary-tddg 勾选态表头现(时分秒·边例面)", "时分秒" in headers(pg, pt))
-    pt.locator("button", has_text="查询").first.click(); pg.wait_for_timeout(3000)
-    cells = " ".join(pt.locator(".el-table__body td .cell").all_inner_texts()[:60])
+    # C2 查询键考据(529 令)两根因: ①tddg 面无「查询」钮(载入钮=「刷新工资行」salary.js:2044·r5 zero-match)
+    # ②tddgLoad 门1 if(!tddg.atb930) return(:660)——未选结算单元不发查询=0 行(r6 根因)。
+    # 查询映射 aae002→载荷 atc931(:663)·真值域(20261220 PG 实拍)=40518×202611 2911 行 aae036 非空。
+    pt.locator(".el-select").first.click(); pg.wait_for_timeout(700)
+    pg.locator(".el-select-dropdown:visible .el-select-dropdown__item", has_text="40518").first.click()
+    pg.wait_for_timeout(500)
+    pt.locator(".el-date-editor input").first.fill("202611"); pg.keyboard.press("Enter"); pg.wait_for_timeout(500)
+    pt.locator("button", has_text="刷新工资行").first.click(); pg.wait_for_timeout(3500)
+    cells = " ".join(pt.locator(".el-table__body td .cell").all_inner_texts()[:160])
     ok("C2 salary-tddg 数据行含 HH:mm:ss 形", re.search(r"\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}", cells) is not None, cells[:160])
 
     pg.goto(BASE + "/?tab=special", wait_until="networkidle", timeout=45000); pg.wait_for_timeout(1000)

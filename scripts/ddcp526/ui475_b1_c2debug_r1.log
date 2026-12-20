@@ -1,0 +1,6 @@
+rows visible: 0
+HEAD: ['', '流水号\natc930', '姓名\naac003', '工资所属年月\natc931', '工资发放次数\natc937', '本次工资总额\natc93aa', '本次年终奖\natc93k', '是否需审核\natc93p', '是否结算\natc93g']
+checkbox count: 2
+HEAD2: ['经办日期(时分秒)']
+ts-form cells: 0 []
+empty rows: 0

@@ -285,7 +285,7 @@
   "col": "aae036",
   "wire": "tc93_ssbp01",
   "form": "nopanel-bear",
-  "bearing": "tc93_ssbp01 无 aae036 行(census)",
+  "bearing": "tc93_ssbp 无 aae036/aae236 列(col-not-in-table·勘微④ 529: tc93_ssbp01 系面 id 混入勘正)",
   "verdict": "DROP-wire无列"
  },
  {
@@ -315,7 +315,7 @@
  {
   "face": "tax|j",
   "col": "aae036",
-  "wire": "tc9w_bp01",
+  "wire": "tc93_ssbp",
   "form": "dyn",
   "bearing": "tc9w_bp01 nonzero=2827/2827非空/2827总",
   "verdict": "B2-动态面"
@@ -323,7 +323,7 @@
  {
   "face": "tax|m",
   "col": "aae036",
-  "wire": "tc9w_bp01",
+  "wire": "tc93_ssbp",
   "form": "nopanel",
   "bearing": "tc9w_bp01 nonzero=2827/2827非空/2827总",
   "verdict": "B2-无面板"
@@ -625,7 +625,7 @@
   "col": "aae236",
   "wire": "tc93_ssbp01",
   "form": "nopanel-bear",
-  "bearing": "tc93_ssbp01 无 aae236 行(census)",
+  "bearing": "tc93_ssbp 无 aae036/aae236 列(col-not-in-table·勘微④ 529: tc93_ssbp01 系面 id 混入勘正)",
   "verdict": "DROP-wire无列"
  },
  {
@@ -655,7 +655,7 @@
  {
   "face": "tax|j",
   "col": "aae236",
-  "wire": "tc9w_bp01",
+  "wire": "tc93_ssbp",
   "form": "dyn",
   "bearing": "tc9w_bp01 nonzero=2824/2824非空/2827总",
   "verdict": "B2-动态面"
@@ -663,7 +663,7 @@
  {
   "face": "tax|m",
   "col": "aae236",
-  "wire": "tc9w_bp01",
+  "wire": "tc93_ssbp",
   "form": "nopanel",
   "bearing": "tc9w_bp01 nonzero=2824/2824非空/2827总",
   "verdict": "B2-无面板"
