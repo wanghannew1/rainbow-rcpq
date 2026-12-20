@@ -612,9 +612,9 @@
 
           <wb-pager :page="st.tc90page" :page-size="st.tc90size" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
-                              <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8']"></wb-cols-panel>
+                              <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="tsAll('report|' + K.key + '#0', RPT_COLS)" :def="RPT_COLS"></wb-cols-panel>
 <el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)" :highlight-current-row="K.key === 'af'" @current-change="r => { if (K.key === 'af') st.grids[K.key].sel = r }">
-            <el-table-column v-for="c in colShow('report|' + K.key + '#0', ['atc9w0','aac003','atc9w1','aae002','atc9w2','atc9w8'])" :key="c" :formatter="fmtCol" :prop="c" min-width="90"><!-- 单468 批3: fmtCol 前置形(493 课·:formatter 先于 :prop)=atc9w1/2/8 码表翻译·未登记列原值直显零触碰 -->
+            <el-table-column v-for="c in colShow('report|' + K.key + '#0', RPT_COLS)" :key="c" :formatter="fmtCol" :prop="c" min-width="90"><!-- 单468 批3: fmtCol 前置形(493 课·:formatter 先于 :prop)=atc9w1/2/8 码表翻译·未登记列原值直显零触碰 -->
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -622,7 +622,8 @@
                 </div>
               </template>
             </el-table-column>
-          </el-table>                    
+            <el-table-column v-for="c in tsCols('report|' + K.key + '#0', RPT_COLS)" :key="c" :formatter="tsFmt" :prop="c" min-width="150" :label="zh(c)"/>
+          </el-table>
                     <wb-legacy-table v-if="legSwap('report|' + K.key, 0)" :face="'report|' + K.key" :ti="0" :rows="st.grids[K.key].rows" :height="tH(400)"></wb-legacy-table>
 
           <wb-pager :page="st.grids[K.key].page" :page-size="st.grids[K.key].pageSize" :total="st.grids[K.key].total" @change="(p, s) => loadGrid(K.key, p, s)"/>
@@ -682,7 +683,15 @@
     </div>`,
     setup() {
       onMounted(onMountedAll);
-      return { fmtCol: WB.fmtCol, st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, afJyExp, afJybg, axXcbExp, gzbPrint, api, zh: WB.zh };
+      // 单475 可选时刻列(T3 批1·回执 527 裁③): {col}__ts=同 wire 值第二显示槽, 默认隐藏面板勾选即显。
+      // 候选面×列经前置腿 pretui_b1_final 定谳(tc9w/9w1/9w2 aae036 承载 35145/26769/4999 全非零;
+      // aae136/aae236 三表 wire 无列=剔除)。原列截纯刀(批3 fmtCol 前置形)零触碰。
+      const RPT_COLS = ["atc9w0", "aac003", "atc9w1", "aae002", "atc9w2", "atc9w8"];
+      const TS_POOL = { "report|a#0": ["aae036__ts"], "report|b#0": ["aae036__ts"], "report|af#0": ["aae036__ts"], "report|ag#0": ["aae036__ts"], "report|ax#0": ["aae036__ts"], "report|be#0": ["aae036__ts"], "report|bo#0": ["aae036__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []); // 面板全集=原池+__ts 候选
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base)); // 勾选过滤(默认隐藏)
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; }; // iso_t→yyyy-MM-dd HH:mm:ss 空值安全
+      return { fmtCol: WB.fmtCol, st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, afJyExp, afJybg, axXcbExp, gzbPrint, api, zh: WB.zh, RPT_COLS, tsAll, tsCols, tsFmt };
     },
   };
 })();

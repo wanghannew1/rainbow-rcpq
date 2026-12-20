@@ -745,11 +745,13 @@
               <el-button @click="resetTdaq">清空条件</el-button>
             </wb-dsf-tip>
           </el-form>
-                              <wb-cols-panel v-if="!legacyOn()" :k="'unitagr|tdab' + '#0'" :all="['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100']"></wb-cols-panel>
+                              <wb-cols-panel v-if="!legacyOn()" :k="'unitagr|tdab' + '#0'" :all="tsAll('unitagr|tdab' + '#0', TDAB_COLS)" :def="TDAB_COLS"></wb-cols-panel>
 <el-table v-if="!legSwap('unitagr|tdab', 0)" :data="st.tdab.rows" size="small" border :height="tH(340)" highlight-current-row @cell-click="onCellDet">
             <!-- 批7 码表接线: 列注置列外(批1 注释课)·#default span 点击承载改 @cell-click=
                  EP 列 #default 优先于 formatter(装饰性假翻防线)·热区 span 文字→整格=承载形变申报 -->
-            <el-table-column v-for="c in colShow('unitagr|tdab' + '#0', ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r','aae100'])" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
+            <el-table-column v-for="c in colShow('unitagr|tdab' + '#0', TDAB_COLS)" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
+            <!-- 单475 可选时刻列: v_ab01_tb90.aae036 承载 930/930 非零(pretui_b1_final)·默认隐藏勾选即显 -->
+            <el-table-column v-for="c in tsCols('unitagr|tdab' + '#0', TDAB_COLS)" :key="c" :prop="c" :label="zh(c)" min-width="150" :formatter="tsFmt"/>
             <el-table-column label="操作" width="170">
               <template #default="{row}">
                 <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议续签终/中止申请" page="td/a/b tdab_cont" area="单位派遣协议信息" btn="续签申请"
@@ -853,7 +855,14 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, TB90_SEL, TB90_INP, TB92_SEL, TB92_INP, tdabCodeOpts, UOPTS, fmtCol, detVal, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onCellDet, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdaaDel, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api };
+      // 单475 可选时刻列(T3 批1): tdab wire=v_ab01_tb90Store_1→V_AB01_TB90 aae036 承载 930/930 非零
+      // (bae036 面行零承载剔除·pretui_b1_final)。默认隐藏面板勾选即显·原列截纯刀零触碰。
+      const TDAB_COLS = ["atb900", "aab004", "atb903", "atb904", "atb905", "atb907", "atb90r", "aae100"];
+      const TS_POOL = { "unitagr|tdab#0": ["aae036__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
+      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, TB90_SEL, TB90_INP, TB92_SEL, TB92_INP, tdabCodeOpts, UOPTS, fmtCol, detVal, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onCellDet, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdaaDel, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api, TDAB_COLS, tsAll, tsCols, tsFmt };
     },
   };
 })();

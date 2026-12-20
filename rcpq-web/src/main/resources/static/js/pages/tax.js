@@ -444,7 +444,7 @@
                 <el-button type="primary" size="small" :loading="mq[t.key].busy" @click="mainQuery(t.key, 1)">查询</el-button>
               </wb-dsf-tip>
             </el-form>
-                                  <wb-cols-panel v-if="!legacyOn()" :k="'tax|' + t.key + '#0'" :all="t.main.cols"></wb-cols-panel>
+                                  <wb-cols-panel v-if="!legacyOn()" :k="'tax|' + t.key + '#0'" :all="tsAll('tax|' + t.key + '#0', t.main.cols)" :def="t.main.cols"></wb-cols-panel>
 <el-table v-if="!legSwap('tax|' + t.key, 0)" :data="mq[t.key].rows" size="small" border :height="tH(300)" style="margin-top:4px">
               <el-table-column v-for="c in colShow('tax|' + t.key + '#0', t.main.cols)" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="dateFmt">
                 <template #header>
@@ -454,6 +454,7 @@
                   </div>
                 </template>
               </el-table-column>
+              <el-table-column v-for="c in tsCols('tax|' + t.key + '#0', t.main.cols)" :key="c" :prop="c" min-width="150" show-overflow-tooltip :label="zh(c)" :formatter="tsFmt"/>
             </el-table>                      
                       <wb-legacy-table v-if="legSwap('tax|' + t.key, 0)" :face="'tax|' + t.key" :ti="0" :rows="mq[t.key].rows" :height="tH(300)"></wb-legacy-table>
 
@@ -582,10 +583,16 @@
     </div>`,
     setup() {
       onMounted(() => { loadBase(); loadTaxCodes(); });
+      // 单475 可选时刻列(T3 批1): br 面 wire=tc31Store_1→TC31 aae036 承载 5705/11788 非零(br main.cols
+      // :83 已含 aae036=真第二显示槽; aq/ap tc30 无列剔除·at bp03 零承载剔除·pretui_b1_final)。
+      const TS_POOL = { "tax|br#0": ["aae036__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
       return { st, runs, imports: IMPORTS, baopan: BAOPAN, heads, mq, fmtCol, dateFmt,
         onFile, pickFile, upload, check, commit, downloadTemplate, mainQuery,
         clearImp, clearBp, clearYear,
-        genBaopan, loadBpGrid, compare, loadDb, confirmRow, nobtRow, allConfirm, csv, api , zh: WB.zh };
+        genBaopan, loadBpGrid, compare, loadDb, confirmRow, nobtRow, allConfirm, csv, api , zh: WB.zh, tsAll, tsCols, tsFmt };
     },
   };
 })();

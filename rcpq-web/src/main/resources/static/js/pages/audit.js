@@ -300,8 +300,12 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
   //   勾选即存 localStorage wb.qcols.tdbd, 下次进入保持; 默认列=既有网格列序 verbatim) ──
   const TDQC_DEF = ["atb910", "atc900", "aac003", "aac002", "atb911", "atb912",
     "aab004", "atb931", "aae00a", "aae019", "atb913"];
+  // 单475 可选时刻列(T3 批1·回执 527 补腿): v_tc90_tb91 aae036 98400/bae036 46062 非零承载·
+  // 追加候选不入默认集(TDQC_DEF 不含=默认隐藏勾选即显)·aae136/aae236/atc921 wire 无列已剔除。
+  const TDQC_TS = ["aae036__ts", "bae036__ts"];
   function qLoadCols(rows) {
     if (rows.length) st.qc.allCols = Object.keys(rows[0]);
+    if (st.qc.allCols && st.qc.allCols.length) st.qc.allCols = st.qc.allCols.concat(TDQC_TS); // 单475 候选列追加(仅勾选面板可见·默认态不渲)
     // 单397 双模式(案B): 仿旧预设=WB.LAYOUT 冻结旧列序(供数硬门过对面)∩可用列, 未冻结回落 TDQC_DEF
     const lg397 = WB.layoutState.mode === "legacy";
     const def397 = lg397 ? (WB.layoutKit.preset("tdbd", st.qc.allCols) || TDQC_DEF.slice()) : TDQC_DEF.slice();
@@ -327,6 +331,10 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
   // 误判·atc90j 系旧渲染模板名 wire 不在册=includes 恒 false 无害保留)·可逆=删本分支即回批2 态。
   const TDBD_DATE_COLS = ["aaa801", "aac006_", "aac181", "aac184", "aac185", "aae036", "aae136", "aae236", "aae336", "atc90ab", "atc90ab_", "atc90ac", "atc90ac_", "atc90ae", "atc90ae_", "atc90ak", "atc90ak_", "atc90al", "atc90al_", "atc90b_", "atc90c_", "atc90d_", "atc90j", "atc90q", "atc921", "atc9x2", "atc9x3", "atc9y2", "atc9y3", "bae036"];
   function qcFmt(row, c) { // 码值翻译列(清单/动态列共用)
+    if (c && String(c).endsWith("__ts")) { // 单475 可选时刻列: 第二显示槽 iso_t→yyyy-MM-dd HH:mm:ss(空值安全·原列截纯臂不动)
+      const v = row[String(c).slice(0, -4)];
+      return v ? String(v).replace("T", " ").slice(0, 19) : "";
+    }
     if (TDBD_DATE_COLS.includes(c)) { // 批3: 白名单日期列截 yyyy-MM-dd(空→""·原收割器形等值)
       const v = row[c];
       return v == null || v === "" ? "" : String(v).slice(0, 10);
@@ -1227,7 +1235,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
             <el-button type="warning" plain @click="tdadExp">网格导出</el-button>
           </wb-dsf-tip>
         </el-form>
-                          <wb-cols-panel v-if="!legacyOn()" :k="'audit|tdad' + '#0'" :all="['atb910','atb91z','aab004','atb931','aae019','bae019','atb900','atb913']"></wb-cols-panel>
+                          <wb-cols-panel v-if="!legacyOn()" :k="'audit|tdad' + '#0'" :all="tsAll('audit|tdad' + '#0', TDAUD_COLS)" :def="TDAUD_COLS"></wb-cols-panel>
 <el-table v-if="!legSwap('audit|tdad', 0)" :data="st.rows2" size="small" border :height="tH(330)" @selection-change="r=>st.sel2=r"
                   @row-dblclick="openDlg2">
           <el-table-column type="selection" width="36"/>
@@ -1245,6 +1253,8 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
           <el-table-column v-if="colOn('audit|tdad' + '#0', 'bae019')" prop="bae019" label="审核经办人" width="90"/>
           <el-table-column v-if="colOn('audit|tdad' + '#0', 'atb900')" prop="atb900" label="前置业务主键" width="110"/>
           <el-table-column v-if="colOn('audit|tdad' + '#0', 'atb913')" prop="atb913" label="审核内容" min-width="130" show-overflow-tooltip/>
+          <!-- 单475 可选时刻列: tb91 aae036/bae036 承载 104001/48372 非零(pretui_b1_final)·第二显示槽默认隐藏勾选即显 -->
+          <el-table-column v-for="c in tsCols('audit|tdad' + '#0', TDAUD_COLS)" :key="c" :prop="c" min-width="150" :label="zh(c)" :formatter="tsFmt"/>
           <el-table-column label="操作" width="110">
             <template #default="{row}">
               <wb-dsf-tip menu="人才派遣管理›单位协议管理›协议信息审核" page="td/a/d tdad_cont" area="审核信息查询" btn="单笔审核"
@@ -1296,7 +1306,7 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
             <el-button type="success" :loading="st.busy3" @click="tdaeExp3()" style="margin-left:8px">网格导出</el-button>
           </wb-dsf-tip>
         </el-form>
-                          <wb-cols-panel v-if="!legacyOn()" :k="'audit|tdae' + '#0'" :all="['atb910','atb91z','aab004','aab00e','atb913','aae013','aae019','aae020','bae019','bae036']"></wb-cols-panel>
+                          <wb-cols-panel v-if="!legacyOn()" :k="'audit|tdae' + '#0'" :all="tsAll('audit|tdae' + '#0', TDAE_COLS)" :def="TDAE_COLS"></wb-cols-panel>
 <el-table v-if="!legSwap('audit|tdae', 0)" :data="st.rows3" size="small" border :height="tH(330)" @row-dblclick="openDlg3">
           <el-table-column v-if="colOn('audit|tdae' + '#0', 'atb910')" prop="atb910" label="流水号" width="90"/>
           <el-table-column v-if="colOn('audit|tdae' + '#0', 'atb91z')" prop="atb91z" label="关联外键" width="100"/>
@@ -1318,6 +1328,8 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
           <el-table-column v-if="colOn('audit|tdae' + '#0', 'bae036')" prop="bae036" label="审核日期" width="150">
             <template #default="{row}">{{ api.fmtD(row.bae036) }}</template>
           </el-table-column>
+          <!-- 单475 可选时刻列: bae036 真第二显示槽(池含原列)+aae036 新增候选·tb91 承载双非零·默认隐藏勾选即显 -->
+          <el-table-column v-for="c in tsCols('audit|tdae' + '#0', TDAE_COLS)" :key="c" :prop="c" min-width="150" :label="zh(c)" :formatter="tsFmt"/>
           <el-table-column label="操作" width="90">
             <template #default="{row}">
               <wb-dsf-tip menu="人才派遣管理›单位协议管理›审核信息处理" page="td/a/e tdae_cont" area="已审核信息列表" btn="处理"
@@ -1624,7 +1636,15 @@ const AUDLG_CODES = ["AAA401","AAA402","AAA403","AAA404","AAA405","AAA406","AAA4
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算
-      return { st, T911, T912, T911D6, T911D4, T912D2,
+      // 单475 可选时刻列(T3 批1): tdad/tdae wire=tb91Store_grid→TB91 aae036 承载 104001/bae036 48372 非零
+      // (tdbd 面行 aae136/aae236/atc921=v_tc90_tb91 wire 无列剔除·pretui_b1_final)。默认隐藏勾选即显。
+      const TDAUD_COLS = ["atb910", "atb91z", "aab004", "atb931", "aae019", "bae019", "atb900", "atb913"];
+      const TDAE_COLS = ["atb910", "atb91z", "aab004", "aab00e", "atb913", "aae013", "aae019", "aae020", "bae019", "bae036"];
+      const TS_POOL = { "audit|tdad#0": ["aae036__ts", "bae036__ts"], "audit|tdae#0": ["aae036__ts", "bae036__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
+      return { st, T911, T912, T911D6, T911D4, T912D2, TDAUD_COLS, TDAE_COLS, tsAll, tsCols, tsFmt,
         TAB019, T904, T90AC, T90Y, T90AA, T90C, T90AD, T90R, T90T, TAB00E,
         load, clearF, batchPass, batchNoPass, delError, expbz, terminateCancle, openDlg, saveDlg,
         load2, clearF2, batchPass2, openDlg2, saveDlg2, load3, clearF3, openDlg3, saveDlg3, api, passJs, tdadExp, tdaeExp3,

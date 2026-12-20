@@ -574,7 +574,7 @@
               </wb-dsf-tip>
               <el-button size="small" @click="q06Reset()">重置</el-button>
             </el-form>
-                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc06' + '#0'" :all="['aac002','aac003','atc061','aae002','atc062','atc063','atc064','atc065','atc066','atc067','atc06a','atc06b','atc06c','atc06d','atc06e','atc06f','aaa301','aaa302','aaa303','aaa304','aaa305','aaa306','aae013']"></wb-cols-panel>
+                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc06' + '#0'" :all="tsAll('special|tc06' + '#0', TC06P)" :def="TC06P"></wb-cols-panel>
 <el-table v-if="!legSwap('special|tc06', 0)" :data="q.tc06.rows" size="small" border :height="tH(260)" style="margin-top:4px">
               <el-table-column v-for="c in colShow('special|tc06' + '#0', QCOLS.tc06)" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="fmtCol">
                 <template #header>
@@ -584,7 +584,8 @@
                   </div>
                 </template>
               </el-table-column>
-            </el-table>                      
+              <el-table-column v-for="c in tsCols('special|tc06' + '#0', TC06P)" :key="c" :prop="c" min-width="150" show-overflow-tooltip :label="zh(c)" :formatter="tsFmt"/>
+            </el-table>
                       <wb-legacy-table v-if="legSwap('special|tc06', 0)" :face="'special|tc06'" :ti="0" :rows="q.tc06.rows" :height="tH(260)"></wb-legacy-table>
 
             <wb-pager :page="q.tc06.page" :page-size="q.tc06.pageSize" :total="q.tc06.total"
@@ -807,7 +808,7 @@
               </wb-dsf-tip>
               <el-button size="small" @click="q05Reset()">清空</el-button>
             </el-form>
-                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc05' + '#0'" :all="['aac003','aac002','atc051','atc052','atc053','atc05z','aaa031','atb931','aab004','aae019','aae020','aae036']"></wb-cols-panel>
+                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc05' + '#0'" :all="tsAll('special|tc05' + '#0', TC05P)" :def="TC05P"></wb-cols-panel>
 <el-table v-if="!legSwap('special|tc05', 0)" :data="q.tc05.rows" size="small" border :height="tH(260)" style="margin-top:4px">
               <!-- 单470 批4: tc05 面日期纯化(tc05Fmt 本地包装·P2 域翻案落刀: ledger 静态 in_newjs=False 误=QCOLS.tc05 在显 atc051/atc052/aae036 三列+v2 wire REQ-2b927311 三列 iso_t×10 实证·518 裁定截 yyyy-MM-dd·共享 fmtCol 禁改恒律遵行·可逆=还原 fmtCol+删函数即回批3 态) -->
               <el-table-column v-for="c in colShow('special|tc05' + '#0', QCOLS.tc05)" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="tc05Fmt">
@@ -818,7 +819,8 @@
                   </div>
                 </template>
               </el-table-column>
-            </el-table>                      
+              <el-table-column v-for="c in tsCols('special|tc05' + '#0', TC05P)" :key="c" :prop="c" min-width="150" show-overflow-tooltip :label="zh(c)" :formatter="tsFmt"/>
+            </el-table>
                       <wb-legacy-table v-if="legSwap('special|tc05', 0)" :face="'special|tc05'" :ti="0" :rows="q.tc05.rows" :height="tH(260)"></wb-legacy-table>
 
             <wb-pager :page="q.tc05.page" :page-size="q.tc05.pageSize" :total="q.tc05.total"
@@ -848,7 +850,7 @@
                 <el-button type="primary" size="small" :loading="q.tc07.busy" @click="q07Load(1)">查询</el-button>
               </wb-dsf-tip>
             </el-form>
-                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc07' + '#0'" :all="['aae002','aac003','aac002','bba200','baa200','aae019','aae020','aae036']"></wb-cols-panel>
+                                  <wb-cols-panel v-if="!legacyOn()" :k="'special|tc07' + '#0'" :all="tsAll('special|tc07' + '#0', TC07P)" :def="TC07P"></wb-cols-panel>
 <el-table v-if="!legSwap('special|tc07', 0)" :data="q.tc07.rows" size="small" border :height="tH(260)" style="margin-top:4px">
               <el-table-column v-for="c in colShow('special|tc07' + '#0', QCOLS.tc07)" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="tc07Fmt">
                 <template #header>
@@ -858,7 +860,8 @@
                   </div>
                 </template>
               </el-table-column>
-            </el-table>                      
+              <el-table-column v-for="c in tsCols('special|tc07' + '#0', TC07P)" :key="c" :prop="c" min-width="150" show-overflow-tooltip :label="zh(c)" :formatter="tsFmt"/>
+            </el-table>
                       <wb-legacy-table v-if="legSwap('special|tc07', 0)" :face="'special|tc07'" :ti="0" :rows="q.tc07.rows" :height="tH(260)"></wb-legacy-table>
 
             <wb-pager :page="q.tc07.page" :page-size="q.tc07.pageSize" :total="q.tc07.total"
@@ -970,7 +973,16 @@
     </div>`,
     setup() {
       onMounted(() => { loadBase(); loadSpecialCodes(); }); // 单468: 码表注册表随页载拉取
-      return { st, runs, tabs: TABS, cur, settleUnits,
+      // 单475 可选时刻列(T3 批1): tc05.aae036 17027/tc06.aae036 322/tc07.aae036 384103 全非零承载
+      // (tc05/tc07 aae236 剔除=wire 无列/全零·pretui_b1_final)。面板 :def=原 23/12/8 名全集默认全显。
+      const TS_POOL = { "special|tc05#0": ["aae036__ts"], "special|tc06#0": ["aae036__ts"], "special|tc07#0": ["aae036__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
+      const TC05P = ["aac003", "aac002", "atc051", "atc052", "atc053", "atc05z", "aaa031", "atb931", "aab004", "aae019", "aae020", "aae036"];
+      const TC06P = ["aac002", "aac003", "atc061", "aae002", "atc062", "atc063", "atc064", "atc065", "atc066", "atc067", "atc06a", "atc06b", "atc06c", "atc06d", "atc06e", "atc06f", "aaa301", "aaa302", "aaa303", "aaa304", "aaa305", "aaa306", "aae013"];
+      const TC07P = ["aae002", "aac003", "aac002", "bba200", "baa200", "aae019", "aae020", "aae036"];
+      return { st, runs, tabs: TABS, cur, settleUnits, tsAll, tsCols, tsFmt, TC05P, TC06P, TC07P,
         onFile, pickFile, upload, check, commit, downloadTemplate, batchExport, exportTd04, api,
         q, QCOLS, TDX_COLS, tdx, headsQ, tdxOpen, tdxLoad, tdxReset,
         q06Load, q06Reset, q05Load, q05Reset, q07Load, zh: WB.zh,

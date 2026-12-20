@@ -74,6 +74,14 @@
     "aaa988_1": "生效时间止至", aaa981: "类别", aac003: "姓名", aac002: "公民身份号码", atb903: "协议编号",
     aab004: "结算单元名称", aae100: "有效标记", atc90e: "员工登记日期从", "atc90e_1": "员工登记日期至" }; // 旧 jsp desc verbatim(至端=旧组内裸「至」·承载合成 label 申报)
   function condZh(c) { return COND_ZH[c] || c; }
+  // ═══ 单475 可选时刻列(A 层·增强项不进 91 账不进 census): 面×{col}__ts 旁路池——GRIDS cols 池
+  // 保持纯列码(g.cols 另有编辑表单 :580 v-for/form 构造与导出兜底消费·直追加 __ts 会污染表单),
+  // 仅网格 colOrder 显示池(:570 第 3 参)与新模 cols-panel :all(:574)两点经 tsPool() 组合。
+  // 前置腿(f9 补腿·真表承载核验, t1_475_nonzero_census_r6.txt): tdgb aa94 185/185·tdgc aa95 3/4·
+  // tdgg aa98 72/72·tdgf tc90 53082/53083 = 有承载落刀; tdga aa92+aa93 非空 0·tdgh/tdgi aa99
+  // 非空 0 = 零承载剔除如实注; tdgj aa03 无候选行本不在 T1 清单。勾选即显+默认隐藏(def=:def 传纯池)。
+  const TS_POOL = { tdgb: ["aae036__ts"], tdgc: ["aae036__ts"], tdgg: ["aae036__ts"], tdgf: ["aae036__ts"] };
+  const tsPool = (k, p) => (p.g && p.g.cols ? p.g.cols : []).concat(TS_POOL[k] || []);
   function condQ(k, cfg) {
     const q = cfg.q || {}; const p = {}; let fi = 0;
     const putF = (c, o, v) => { if (v != null && v !== "") { p["__f" + fi + "c"] = c; p["__f" + fi + "o"] = o; p["__f" + fi + "v"] = v; fi++; } };
@@ -156,7 +164,14 @@
       } catch (e) { /* 拉取失败: 原码直显 */ }
     }
   }
-  const fmtCol = (row, column, cellValue) => WB.fmtCell(column.property, cellValue);
+  const fmtCol = (row, column, cellValue) => { // 本地包装(共享 WB.fmtCell 禁改恒形·:570 网格唯一收割口)
+    const p = column.property;
+    if (p && p.endsWith("__ts")) { // 单475 可选时刻列: 同 wire 值第二显示槽 iso_t→'yyyy-MM-dd HH:mm:ss'(空值安全·原列截纯刀不动)
+      const v = row[p.slice(0, -4)];
+      return v ? String(v).replace("T", " ").slice(0, 19) : "";
+    }
+    return WB.fmtCell(p, cellValue);
+  };
   function iquery(code, params) { return api.iquery(code, params); }
 
   // ── 单409w3 K族: 网格导出五面(63 tdga/64 tdgb/65 tdgc/67 tdgh/68 tdgi·旧 unieap toolbar
@@ -567,11 +582,11 @@
                       @current-change="r=>pickG(k, r, p.gi, p.idx)">
               <!-- 单397: 仿旧列序=colOrder(冻结旧列序∩GRIDS 可用)·表头 qcolZh 旧列名 verbatim
                    批7 码表接线: 列注置列外(批1 注释课) -->
-              <el-table-column v-for="c in colOrder('approval|' + k, p.idx, p.g.cols)" :key="c" :prop="c" :label="qcolZh('approval|' + k, c)" min-width="90" :formatter="fmtCol"/>
+              <el-table-column v-for="c in colOrder('approval|' + k, p.idx, tsPool(k, p), p.g.cols)" :key="c" :prop="c" :label="qcolZh('approval|' + k, c)" min-width="90" :formatter="fmtCol"/>
             </el-table>
             <wb-pager :page="st.grids[k][p.idx].page" :page-size="st.grids[k][p.idx].pageSize" :total="st.grids[k][p.idx].total" @change="(p2, s2) => loadG(k, p2, s2, p.idx)"/>
-            <!-- 单397 双模式字段面板(分键 approval|<tab>#<idx>) -->
-            <wb-cols-panel v-if="!legacyOn()" :k="'approval|' + k + '#' + p.idx" :all="p.g.cols"></wb-cols-panel>
+            <!-- 单397 双模式字段面板(分键 approval|<tab>#<idx>); 单475: 新模 :all 含 __ts 候选+:def 默认隐藏·仿旧模式保持旧契约原样(不供 __ts) -->
+            <wb-cols-panel v-if="!legacyOn()" :k="'approval|' + k + '#' + p.idx" :all="tsPool(k, p)" :def="p.g.cols"></wb-cols-panel>
             <wb-cols-panel v-if="legacyOn()" :k="'approval|' + k + '#' + p.idx" :all="p.g.cols" :legacy="true"></wb-cols-panel>
             <el-form inline size="small" v-if="!cfg.readOnly" style="margin-top:6px" @submit.prevent>
               <el-form-item v-for="c in p.g.cols" :key="c" :label="zh(c)">
@@ -787,7 +802,7 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, CONDQ, condZh, DEL_FACES, DEL_NOSEL, RESET_FACES, delG, resetG, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api, fmtCol };
+      return { st, zh: WB.zh, GB_REQ, GG_TEXT, GG_TITLES, GRIDS, EXPORT_FACES, CONDQ, condZh, DEL_FACES, DEL_NOSEL, RESET_FACES, delG, resetG, dlgReqMiss, expG, gAt, gbDlgOpen, gbDlgSave, gbXmChange, gcDlgOpen, gcDlgSave, ggDlgOpen, ggDlgSave, ggDoCheck1, ghDlgOpen, ghDlgSave, gridPane, iquery, loadG, newG, onMountedAll, onTab, opts, pickG, regionOpts, regionPick, saveG, tdgfExp, api, fmtCol, tsPool };
     },
   };
 })();

@@ -291,7 +291,7 @@
         <el-button size="small" @click="dfLoad">查询垫付台账</el-button>
       </div>
       <div v-if="rp.dfLog" class="kv">{{ rp.dfLog }}</div>
-                      <wb-cols-panel v-if="!legacyOn()" :k="'yue|' + '#0'" :all="['atb931','aab004','pnum_z','mnum_sum_z','pnum_b','mnum_sum_b','mnum_sum','dfmoney','zzz019','aae036']"></wb-cols-panel>
+                      <wb-cols-panel v-if="!legacyOn()" :k="'yue|' + '#0'" :all="tsAll('yue|' + '#0', YUE_COLS)" :def="YUE_COLS"></wb-cols-panel>
 <el-table v-if="(rp.dfRows.length) && !legSwap('yue|', 0)" :data="rp.dfRows" size="small" border max-height="300">
         <el-table-column label="险种" width="90"><template #default="{row}">{{ ttypeLabel(row.ttype) }}</template></el-table-column>
         <el-table-column v-if="colOn('yue|' + '#0', 'atb931')" prop="atb931" label="结算单元" min-width="130" show-overflow-tooltip/>
@@ -309,7 +309,9 @@
         <el-table-column v-if="colOn('yue|' + '#0', 'aae036')" prop="aae036" label="经办时间" width="150">
           <template #default="{row}">{{ row.aae036 ? String(row.aae036).slice(0, 10) : "" }}</template>
         </el-table-column>
-      </el-table>                
+        <!-- 单475 可选时刻列: 同 aae036 wire 值第二显示槽+aae136 新增候选(默认隐藏勾选即显) -->
+        <el-table-column v-for="c in tsCols('yue|' + '#0', YUE_COLS)" :key="c" :prop="c" min-width="150" :label="zh(c)" :formatter="tsFmt"/>
+      </el-table>
                 <wb-legacy-table v-if="legSwap('yue|', 0)" :face="'yue|'" :ti="0" :rows="rp.dfRows" :height="300"></wb-legacy-table>
 
 
@@ -343,11 +345,19 @@
       // 顶层 onMounted 无组件实例=永不触发(Vue 生产版静默 no-op), 加载放 setup 内直调
       api.wb("/units").then(u => { units.value = u || []; }).catch(() => {});
       loadHeads();
+      // 单475 可选时刻列(T3 批1): yue 主网格 wire=tc90_yy aae036 承载 4645/aae136 3558 非零
+      // (aae136 原列不在面板=新增候选边例如实注·pretui_b1_final)。默认隐藏勾选即显·
+      // :255 汇总网格 aae036 固定列不动(非本面板域)。
+      const YUE_COLS = ["atb931", "aab004", "pnum_z", "mnum_sum_z", "pnum_b", "mnum_sum_b", "mnum_sum", "dfmoney", "zzz019", "aae036"];
+      const TS_POOL = { "yue|#0": ["aae036__ts", "aae136__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
       return { rp, LINES, units, heads, districts, rows, detailRows, cur,
         loadHeads, rebuild, load, loadDetail, confirm, stTag,
         bqNum, bqSum, bqRows, dfCreate, dfLoad,
         sb, SB_COLS, sbQuery, sbReset,
-        ttypeLabel: (t) => TTYPE_LABEL[t] || (t || "-") , zh: WB.zh };
+        ttypeLabel: (t) => TTYPE_LABEL[t] || (t || "-") , zh: WB.zh, YUE_COLS, tsAll, tsCols, tsFmt };
     },
   };
 })();

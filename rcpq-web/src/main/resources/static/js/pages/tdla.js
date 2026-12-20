@@ -274,13 +274,15 @@
           <el-button type="success" size="small" @click="tdlaExportPl">银行批量报盘</el-button>
         </wb-dsf-tip>
       </div>
-                      <wb-cols-panel v-if="!legacyOn()" :k="'tdla|' + '#0'" :all="['atb931','atc931','atc8g7','atc937','atc8m4','atc8m5','bbb002','atc8m1','atc8m2','aaa031','aae019','aae036','atc8m3','aae219','aae236']"></wb-cols-panel>
+                      <wb-cols-panel v-if="!legacyOn()" :k="'tdla|' + '#0'" :all="tsAll('tdla|' + '#0', TDLA_COLS)" :def="TDLA_COLS"></wb-cols-panel>
 <el-table v-if="!legSwap('tdla|', 0)" :data="tdla.rows" size="small" border :height="tH(380)" v-loading="tdla.busy"
         @selection-change="r => tdla.sel = r">
         <el-table-column type="selection" width="36"/>
         <el-table-column type="index" width="46" label="#"/>
-        <el-table-column v-for="c in colShow('tdla|' + '#0', ['atb931','atc931','atc8g7','atc937','atc8m4','atc8m5','bbb002','atc8m1','atc8m2','aaa031','aae019','aae036','atc8m3','aae219','aae236'])" :key="c" :prop="c" :width="CW[c]"
+        <el-table-column v-for="c in colShow('tdla|' + '#0', TDLA_COLS)" :key="c" :prop="c" :width="CW[c]"
           :label="zhLabel(c)" :formatter="fmtCol"/>
+        <el-table-column v-for="c in tsCols('tdla|' + '#0', TDLA_COLS)" :key="c" :prop="c" min-width="150"
+          :label="zhLabel(c)" :formatter="tsFmt"/>
       </el-table>                
                 <wb-legacy-table v-if="legSwap('tdla|', 0)" :face="'tdla|'" :ti="0" :rows="tdla.rows" :height="tH(380)" :busy="tdla.busy"></wb-legacy-table>
 
@@ -304,8 +306,16 @@
     `,
     setup() {
       onMounted(() => { tdlaLoadCodes(); loadHeads(); tdlaLoad(); }); // 旧 page_init :25 自动 doQuery(setup 内声明·顶层=静默 no-op 全站大坑)
+      // 单475 可选时刻列(T3 批1·回执 527 裁③): tc8mStore_1→TC8M(REQ-1b677bd8 stores 首中)三列全承载
+      // (aae036 36144/aae136 33775/aae236 23909 非零·pretui_b1_final)。原池 15 名含 aae036/aae236
+      // (aae136=新增候选列·原列不在面板=边例如实注)。原列截纯刀零触碰。
+      const TDLA_COLS = ["atb931", "atc931", "atc8g7", "atc937", "atc8m4", "atc8m5", "bbb002", "atc8m1", "atc8m2", "aaa031", "aae019", "aae036", "atc8m3", "aae219", "aae236"];
+      const TS_POOL = { "tdla|#0": ["aae036__ts", "aae136__ts", "aae236__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
       return { tdla, COLS, CW, zhOf, opts, zhLabel, fmtCol, tdlaLoad, tdlaReset,
-        tdlaExport, tdlaProc, tdlaExportPl, tdlaProcPl };
+        tdlaExport, tdlaProc, tdlaExportPl, tdlaProcPl, TDLA_COLS, tsAll, tsCols, tsFmt };
     },
   };
 })();

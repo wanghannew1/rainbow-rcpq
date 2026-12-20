@@ -2058,4 +2058,6 @@ WB.FIELD_ZH = {
   zzz011: "业务员账号",
   zzz019: "业务员名称"
 };
-WB.zh = (c) => WB.FIELD_ZH[c] || c;
+// 单475 可选时刻列: {col}__ts 键=同 wire 值第二显示槽的标签特化(原列名+(时分秒))——集中一处,
+// 面板勾选项/网格表头(qcolZh→showZh 兜底链)共用; __ts 后缀为本单新立键域, 既有键零影响。
+WB.zh = (c) => String(c).endsWith("__ts") ? WB.zh(String(c).slice(0, -4)) + "(时分秒)" : (WB.FIELD_ZH[c] || c);

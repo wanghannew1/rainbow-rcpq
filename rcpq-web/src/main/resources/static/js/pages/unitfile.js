@@ -1019,9 +1019,11 @@
             <wb-pager :page="st.azad.page" :page-size="st.azad.pageSize" :total="st.azad.total" @change="(p, s) => loadAzad(p, s)"/>
             </el-tab-pane>
             <el-tab-pane label="变更历史" name="2">
-              <wb-cols-panel v-if="!legacyOn()" :k="'unitfile|azad/i1#0'" :all="AZAD_AB06_COLS.map(c => c[0])"></wb-cols-panel>
+              <wb-cols-panel v-if="!legacyOn()" :k="'unitfile|azad/i1#0'" :all="tsAll('unitfile|azad/i1#0', AZAD_AB06_COLS.map(c => c[0]))" :def="AZAD_AB06_COLS.map(c => c[0])"></wb-cols-panel>
               <el-table v-if="!legSwap('unitfile|azad/i1', 0)" :data="st.azad.ab06" size="small" border height="300">
                 <el-table-column v-for="c in AZAD_AB06_COLS" :key="c[0]" :prop="c[0]" :label="c[1]" min-width="110" show-overflow-tooltip/>
+                <!-- 单475 可选时刻列: ab06.aae036 承载 2892/2892 非零(pretui_b1_final)·第二显示槽默认隐藏勾选即显 -->
+                <el-table-column v-for="c in tsCols('unitfile|azad/i1#0', AZAD_AB06_COLS.map(c => c[0]))" :key="c" :prop="c" :label="zh(c)" min-width="150" show-overflow-tooltip :formatter="tsFmt"/>
               </el-table>
               <wb-legacy-table v-if="legSwap('unitfile|azad/i1', 0)" :face="'unitfile|azad/i1'" :ti="0" :rows="st.azad.ab06" :height="300"></wb-legacy-table>
             </el-tab-pane>
@@ -1314,7 +1316,13 @@
     `,
     setup() {
       onMounted(onMountedAll);
-      return { st, zh: WB.zh, AB_REQUIRED, AB_ZH, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS, AZBC_AC06_COLS, AZBC_COLS, AZBC_DET, AZAA_FORM, AZAB_FORM, AZBA_B0_COLS, AZBA_CODE_CATS, AZBA_D0_COLS, AZBA_DLG_DATES, AZBA_DLG_GZJL, AZBA_DLG_JYBJ, AZBA_REQUIRED, AZBA_ZH, abRequiredCheck, azaaAab00aGates, azadCd, azadDetOpen, azadGate, azadLoadAb06, azadLoadAb07, azadLoadCodes, azadSel, azadTab, azba, azbaLoadFormCodes, azbcAdv, azbcDetOpen, azbcGate, azbcSel, azbcTab, azabClear, azbaDel, azbaDlgAdd, azbaDlgOpen, azbaDlgSave, azbaFmt, azbaGate, azbaImport, azbaLoad0, azbaLoadB, azbaLoadCodes, azbaNow, azbaSave, azbaSearch, azbaTab, azbaTabDel, azbaTemplate, detVal, fmtCol, loadAz, loadAzab, loadAzad, loadAzbc, loadAzbcAc06, loadContacts, loadRegion, loadRegionOnce, lxOpts, newAz, onMountedAll, onTab, pickAz, pickAzab, regionPick, regionSt, resetAzad, resetAzbc, saveAz, saveAzab, saveContact, unitCd, unitLoadCodes, UCOPTS, api };
+      // 单475 可选时刻列(T3 批1): azad/i1 wire=ab06→AB06 aae036 承载 2892/2892 非零(azaa/azab 主网格
+      // literal 无面板=批2·bae036 族全零承载剔除·pretui_b1_final)。默认隐藏勾选即显。
+      const TS_POOL = { "unitfile|azad/i1#0": ["aae036__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
+      return { st, zh: WB.zh, AB_REQUIRED, AB_ZH, AZAD_AB06_COLS, AZAD_AB07_COLS, AZAD_DET_COLS, AZBC_AC06_COLS, AZBC_COLS, AZBC_DET, AZAA_FORM, AZAB_FORM, AZBA_B0_COLS, AZBA_CODE_CATS, AZBA_D0_COLS, tsAll, tsCols, tsFmt,AZBA_DLG_DATES, AZBA_DLG_GZJL, AZBA_DLG_JYBJ, AZBA_REQUIRED, AZBA_ZH, abRequiredCheck, azaaAab00aGates, azadCd, azadDetOpen, azadGate, azadLoadAb06, azadLoadAb07, azadLoadCodes, azadSel, azadTab, azba, azbaLoadFormCodes, azbcAdv, azbcDetOpen, azbcGate, azbcSel, azbcTab, azabClear, azbaDel, azbaDlgAdd, azbaDlgOpen, azbaDlgSave, azbaFmt, azbaGate, azbaImport, azbaLoad0, azbaLoadB, azbaLoadCodes, azbaNow, azbaSave, azbaSearch, azbaTab, azbaTabDel, azbaTemplate, detVal, fmtCol, loadAz, loadAzab, loadAzad, loadAzbc, loadAzbcAc06, loadContacts, loadRegion, loadRegionOnce, lxOpts, newAz, onMountedAll, onTab, pickAz, pickAzab, regionPick, regionSt, resetAzad, resetAzbc, saveAz, saveAzab, saveContact, unitCd, unitLoadCodes, UCOPTS, api };
     },
   };
 })();

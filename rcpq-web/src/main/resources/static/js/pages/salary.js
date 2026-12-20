@@ -1991,7 +1991,7 @@
             <el-button size="small" type="success" @click="tddgBpExp">网格导出</el-button>
           </wb-dsf-tip>
         </template>
-        <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddg#0'" :all="['atc930','aac003','atc931','atc937','atc93aa','atc93k','atc93p','atc93g']"></wb-cols-panel>
+        <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddg#0'" :all="tsAll('salary|tddg#0', TDDG_COLS)" :def="TDDG_COLS"></wb-cols-panel>
         <el-table v-if="!legSwap('salary|tddg', 0)" :data="tddg.rows" size="small" border :height="tH(400)" @selection-change="r=>tddg.sel=r">
           <el-table-column type="selection" width="36"/>
           <!-- 批7 码表接线: 列注置列外(批1 注释课)·共享 v-for 成员门=非注册列 varr 零变 -->
@@ -2003,6 +2003,8 @@
                 </div>
               </template>
             </el-table-column>
+        <!-- 单475 可选时刻列: tc93 aae036/aae236 第二显示槽候选(默认隐藏勾选即显·原列截纯刀零触碰) -->
+        <el-table-column v-for="c in tsCols('salary|tddg#0', TDDG_COLS)" :key="c" :prop="c" min-width="150" :label="zh(c)" :formatter="tsFmt"/>
         </el-table>
         <wb-legacy-table v-if="legSwap('salary|tddg', 0)" :face="'salary|tddg'" :ti="0" :rows="tddg.rows" :height="tH(400)"></wb-legacy-table>
         <wb-pager :page="tddg.page" :page-size="tddg.pageSize" :total="tddg.total" @change="(p, s) => tddgLoad(p, s)"/>
@@ -2318,7 +2320,7 @@
           </wb-dsf-tip>
         </el-form>
         <pre class="log" v-if="tddx.log">{{ tddx.log }}</pre>
-                          <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddx' + '#0'" :all="['atc900','aac003','aac002','atd041','atd045','atd046','atd042','atd043','atd044','aae002']"></wb-cols-panel>
+                          <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddx' + '#0'" :all="tsAll('salary|tddx' + '#0', TDDX_COLS)" :def="TDDX_COLS"></wb-cols-panel>
 <el-table v-if="!legSwap('salary|tddx', 0)" :data="tddx.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="tddxPick">
           <el-table-column v-for="c in colShow('salary|tddx' + '#0', TD04COLS)" :key="c" :prop="c" min-width="90">
               <template #header>
@@ -2328,7 +2330,9 @@
                 </div>
               </template>
             </el-table-column>
-        </el-table>                  
+        <!-- 单475 可选时刻列: td04 aae036 第二显示槽候选(默认隐藏勾选即显) -->
+        <el-table-column v-for="c in tsCols('salary|tddx' + '#0', TDDX_COLS)" :key="c" :prop="c" min-width="150" :label="zh(c)" :formatter="tsFmt"/>
+        </el-table>
                   <wb-legacy-table v-if="legSwap('salary|tddx', 0)" :face="'salary|tddx'" :ti="0" :rows="tddx.rows" :height="tH(340)"></wb-legacy-table>
 
         <wb-pager :page="tddx.page" :page-size="tddx.pageSize" :total="tddx.total" @change="(p, s) => tddxLoad(p, s)"/>
@@ -2393,7 +2397,7 @@
             <el-button @click="tddaeReset">重置</el-button>
           </wb-dsf-tip>
         </el-form>
-                          <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddae' + '#0'" :all="['atb931','atc931','atc8g7','atc937','bbb002','atc8m1','atc8m2','isempty','aaa031','atc8m3','aae119','aae136']"></wb-cols-panel>
+                          <wb-cols-panel v-if="!legacyOn()" :k="'salary|tddae' + '#0'" :all="tsAll('salary|tddae' + '#0', TDDAE_PANEL)" :def="TDDAE_PANEL"></wb-cols-panel>
 <el-table v-if="!legSwap('salary|tddae', 0)" :data="tddae.rows" size="small" border :height="tH(340)" @selection-change="r => tddae.sel = r">
           <el-table-column type="selection" width="42"/>
           <el-table-column v-for="c in colShow('salary|tddae' + '#0', TDDAECOLS)" :key="c" :prop="c" min-width="90" :formatter="fmtCol" :class-name="'tddae'">
@@ -2405,6 +2409,8 @@
             </template>
             <template v-if="c === 'atc8m3'" #default="{ row }">{{ ATC8M3ZH[row.atc8m3] ?? row.atc8m3 }}</template>
           </el-table-column>
+          <!-- 单475 可选时刻列: tc8m aae036/aae136/aae236 第二显示槽候选(aae136 真第二槽·池含原列; 默认隐藏勾选即显) -->
+          <el-table-column v-for="c in tsCols('salary|tddae' + '#0', TDDAE_PANEL)" :key="c" :prop="c" min-width="150" :label="zh(c)" :formatter="tsFmt"/>
         </el-table>                  
                   <wb-legacy-table v-if="legSwap('salary|tddae', 0)" :face="'salary|tddae'" :ti="0" :rows="tddae.rows" :height="tH(340)"></wb-legacy-table>
 
@@ -2437,7 +2443,19 @@
     </div>`,
     setup() {
       onMounted(() => { onMountedAll(); loadSalaryCodes(); });
+      // 单475 可选时刻列(T3 批1·回执 527 裁③+补腿): 前置腿 pretui_b1_final 定谳——
+      // tddg→tc93(aae036/aae236 承载 1234063/1189615 非零·aae136 全零剔除)·tddx→td04(aae036 373 非零
+      // ·aae136/atc90i 全零剔除)·tddae→tc8m(三列 36144/33775/23909 全非零)·tddb→V_AB01_TB90_TB93
+      // wire 无候选列=剔除·check 面无面板=批2。aae036/aae236 原列不在 tddg/tddx 面板池=新增候选边例如实注。
+      const TDDG_COLS = ["atc930", "aac003", "atc931", "atc937", "atc93aa", "atc93k", "atc93p", "atc93g"];
+      const TDDX_COLS = ["atc900", "aac003", "aac002", "atd041", "atd045", "atd046", "atd042", "atd043", "atd044", "aae002"];
+      const TDDAE_PANEL = ["atb931", "atc931", "atc8g7", "atc937", "bbb002", "atc8m1", "atc8m2", "isempty", "aaa031", "atc8m3", "aae119", "aae136"];
+      const TS_POOL = { "salary|tddg#0": ["aae036__ts", "aae236__ts"], "salary|tddx#0": ["aae036__ts"], "salary|tddae#0": ["aae036__ts", "aae136__ts", "aae236__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
       return { tab, salary, step, batchRows, onPick, run, checkExp, stl, settleUnits, settleRun,
+        TDDG_COLS, TDDX_COLS, TDDAE_PANEL, tsAll, tsCols, tsFmt,
         fmtCol, SALARY_OPTS,
         fl, flSm, feelistOpen, feelistChannel, feelistConfirm, feelistCancel,
         vw, vwOpen, vwLoad, vwReset, V3_COLS, V4_COLS, // I028 P18/P19 只读明细双窗(单299 池②)

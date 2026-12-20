@@ -162,7 +162,7 @@
     const show = WB.layoutKit.savedShow(k, codes, false, codes);
     return arr.filter(x => show.includes(x.c));
   };
-  WB.colsOrder = (face, ti, defCols) => { // approval 特形: 仿旧=冻结旧列序∩GRIDS 可用列(无冻结维持新列)·两模式均可自定义
+  WB.colsOrder = (face, ti, defCols, def) => { // approval 特形: 仿旧=冻结旧列序∩GRIDS 可用列(无冻结维持新列)·两模式均可自定义; def=默认集(单475 可选时刻列默认隐藏·缺省=defCols 原行为不变)
     const lg = WB.layoutState.mode === "legacy";
     let base = defCols;
     if (lg) {
@@ -171,7 +171,7 @@
       const t = fs && (fs.find(x => x.ti === ti) || fs[0]);
       if (t) base = t.cols.map(x => x.c).filter(c => defCols.includes(c));
     }
-    return WB.layoutKit.savedShow(face + "#" + ti, base, lg, base);
+    return WB.layoutKit.savedShow(face + "#" + ti, base, lg, def || base);
   };
   WB.setLayout = (m) => {
     if (m !== "new" && m !== "legacy") m = "new";
@@ -181,7 +181,7 @@
   };
   // 静态面列面板/colOn 状态族(k="face|tab#ti" 形; 查询族 k=tab 键, 两族键域天然不相交)
   WB.colsAll = {}; // k → 可选列码数组(wb-cols-panel 挂载时登记; colOn 全局可查)
-  WB.colsOn = (k, c) => {
+  WB.colsOn = (k, c, def) => {
     WB.colsTick.v; // 依赖触达(render 追踪)
     let all = WB.colsAll[k];
     if (!all) { // 挂载序竞争兜底(单397 实测课): 模式切换重挂窗口面板未登记, 直查静态注册表
@@ -190,22 +190,22 @@
       if (t) all = t.cols;
     }
     if (!all) return true; // 未登记且无注册表=不裁(保守全显)
-    return WB.layoutKit.savedShow(k, all, false, all).includes(c);
+    return WB.layoutKit.savedShow(k, all, false, def || all).includes(c); // def=默认集(单475·缺省=all 原行为不变)
   };
 
   /* 字段面板(静态面铺开标准件·两模式同件分键): :k 面键·:all 可选列(码串或 {c,z})·legacy 分键。
      勾选即存(查询族同 UX)·恢复默认=复位本模式键。 */
   WB.ui.colsPanel = {
     name: "WbColsPanel",
-    props: { k: String, all: Array, legacy: { type: Boolean, default: false } },
+    props: { k: String, all: Array, legacy: { type: Boolean, default: false }, def: { type: Array, default: null } }, // def=默认勾选集(单475 可选时刻列默认隐藏·缺省 null=全集原行为不变)
     computed: {
       items() { return (this.all || []).map(x => typeof x === "string" ? { c: x, z: WB.zh(x) } : x); },
       codes() { WB.colsTick.v; return this.items.map(x => x.c); },
-      sel() { return WB.layoutKit.savedShow(this.k, this.codes, this.legacy, this.codes); },
+      sel() { return WB.layoutKit.savedShow(this.k, this.codes, this.legacy, this.def || this.codes); },
     },
     methods: {
       tg(c, v) { // 勾选即存; 全不勾=按空选拒绝(至少留一列, 面板语义与查询族一致)
-        let cur = WB.layoutKit.savedShow(this.k, this.codes, this.legacy, this.codes).slice();
+        let cur = WB.layoutKit.savedShow(this.k, this.codes, this.legacy, this.def || this.codes).slice();
         if (v && !cur.includes(c)) cur.push(c);
         if (!v) { cur = cur.filter(x => x !== c); if (!cur.length) return; }
         WB.colsSave(this.k, cur, this.legacy);

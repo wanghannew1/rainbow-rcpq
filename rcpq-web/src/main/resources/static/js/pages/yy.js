@@ -89,7 +89,14 @@
           rp.districts = (await api.wb("/districts")) || [];
         } catch (e) { /* 保底手输 */ }
       });
-      return { api, rp, load, deal, ybSync, show, SAFE, BS, INS, CBS, fmtCol };
+      // 单475 可选时刻列(T3 批1): yy wire=/wb/yy/list→tc90_yy aae036 承载 4645/aae136 3558 非零
+      // (面板原 11 名无候选列=两者均新增候选边例如实注·pretui_b1_final)。默认隐藏勾选即显。
+      const YY_COLS = ["tc90yyid", "safesign", "aae002", "aac003", "aac002", "atb931", "aaa310", "backsign", "insign", "cbsign", "aae013"];
+      const TS_POOL = { "yy|#0": ["aae036__ts", "aae136__ts"] };
+      const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
+      const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
+      return { api, rp, load, deal, ybSync, show, SAFE, BS, INS, CBS, fmtCol, zh: WB.zh, YY_COLS, tsAll, tsCols, tsFmt };
     },
     template: `
     <div class="page">
@@ -129,7 +136,7 @@
       </el-form>
       <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
 
-      <wb-cols-panel v-if="!legacyOn()" :k="'yy|#0'" :all="['tc90yyid','safesign','aae002','aac003','aac002','atb931','aaa310','backsign','insign','cbsign','aae013']"></wb-cols-panel>
+      <wb-cols-panel v-if="!legacyOn()" :k="'yy|#0'" :all="tsAll('yy|#0', YY_COLS)" :def="YY_COLS"></wb-cols-panel>
       <el-table v-if="!legSwap('yy|', 0)" :data="rp.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="show">
         <el-table-column prop="tc90yyid" label="异议号" width="110"/>
         <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
@@ -145,6 +152,7 @@
           <template #default="{ row }">{{ CBS[row.cbsign] || row.cbsign }}</template>
         </el-table-column>
         <el-table-column prop="aae013" label="异议原因" min-width="140"/>
+        <el-table-column v-for="c in tsCols('yy|#0', YY_COLS)" :key="c" :prop="c" min-width="150" :label="zh(c)" :formatter="tsFmt"/>
       </el-table>
       <wb-legacy-table v-if="legSwap('yy|', 0)" :face="'yy|'" :ti="0" :rows="rp.rows" :height="tH(340)"></wb-legacy-table>
 
