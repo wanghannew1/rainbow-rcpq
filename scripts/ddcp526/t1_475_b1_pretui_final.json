@@ -315,7 +315,7 @@
  {
   "face": "tax|j",
   "col": "aae036",
-  "wire": "tc93_ssbp",
+  "wire": "tc9w_bp01",
   "form": "dyn",
   "bearing": "tc9w_bp01 nonzero=2827/2827非空/2827总",
   "verdict": "B2-动态面"
@@ -323,7 +323,7 @@
  {
   "face": "tax|m",
   "col": "aae036",
-  "wire": "tc93_ssbp",
+  "wire": "tc9w_bp01",
   "form": "nopanel",
   "bearing": "tc9w_bp01 nonzero=2827/2827非空/2827总",
   "verdict": "B2-无面板"
@@ -655,7 +655,7 @@
  {
   "face": "tax|j",
   "col": "aae236",
-  "wire": "tc93_ssbp",
+  "wire": "tc9w_bp01",
   "form": "dyn",
   "bearing": "tc9w_bp01 nonzero=2824/2824非空/2827总",
   "verdict": "B2-动态面"
@@ -663,7 +663,7 @@
  {
   "face": "tax|m",
   "col": "aae236",
-  "wire": "tc93_ssbp",
+  "wire": "tc9w_bp01",
   "form": "nopanel",
   "bearing": "tc9w_bp01 nonzero=2824/2824非空/2827总",
   "verdict": "B2-无面板"
