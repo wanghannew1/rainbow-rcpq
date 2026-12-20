@@ -1,0 +1,895 @@
+[
+ {
+  "face": "approval|tdga",
+  "col": "aae036",
+  "wire": "aa92",
+  "form": "nopanel-bear",
+  "bearing": "aa92 nonzero=0/0非空/2总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "approval|tdgb",
+  "col": "aae036",
+  "verdict": "CUT-DONE"
+ },
+ {
+  "face": "approval|tdgc",
+  "col": "aae036",
+  "verdict": "CUT-DONE"
+ },
+ {
+  "face": "approval|tdgg",
+  "col": "aae036",
+  "verdict": "CUT-DONE"
+ },
+ {
+  "face": "approval|tdgh",
+  "col": "aae036",
+  "wire": "aa99",
+  "form": "nopanel-bear",
+  "bearing": "aa99 nonzero=0/0非空/2总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "approval|tdgi",
+  "col": "aae036",
+  "wire": "aa99",
+  "form": "nopanel-bear",
+  "bearing": "aa99 nonzero=0/0非空/2总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "approval|tdgf",
+  "col": "aae036",
+  "verdict": "CUT-DONE"
+ },
+ {
+  "face": "audit|tdbd",
+  "col": "aae036",
+  "wire": "v_tc90_tb91",
+  "form": "pool",
+  "bearing": "v_tc90_tb91 nonzero=98400/98400非空/98456总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "audit|tdad",
+  "col": "aae036",
+  "wire": "tb91",
+  "form": "pool-append",
+  "bearing": "tb91 nonzero=104001/104001非空/104070总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "audit|tdae",
+  "col": "aae036",
+  "wire": "tb91",
+  "form": "pool-append",
+  "bearing": "tb91 nonzero=104001/104001非空/104070总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "jishu|hd",
+  "col": "aae036",
+  "wire": "aa97",
+  "form": "wire-cols",
+  "bearing": "aa97 nonzero=77833/77833非空/77833总",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "jishu|imp",
+  "col": "aae036",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=77833/77833非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|sx",
+  "col": "aae036",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=77833/77833非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|wsb",
+  "col": "aae036",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=77833/77833非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "money|",
+  "col": "aae036",
+  "wire": "tb97",
+  "form": "nopanel",
+  "bearing": "tb97 nonzero=34031/34031非空/34031总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "report|a",
+  "col": "aae036",
+  "wire": "tc9w",
+  "form": "pool",
+  "bearing": "tc9w nonzero=35145/35145非空/35145总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "report|b",
+  "col": "aae036",
+  "wire": "tc9w",
+  "form": "pool",
+  "bearing": "tc9w nonzero=35145/35145非空/35145总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "report|af",
+  "col": "aae036",
+  "wire": "tc9w1",
+  "form": "pool",
+  "bearing": "tc9w1 nonzero=26769/26934非空/27379总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "report|ag",
+  "col": "aae036",
+  "wire": "tc9w",
+  "form": "pool",
+  "bearing": "tc9w nonzero=35145/35145非空/35145总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "report|ax",
+  "col": "aae036",
+  "wire": "tc9w2",
+  "form": "pool",
+  "bearing": "tc9w2 nonzero=4999/4999非空/5000总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "report|be",
+  "col": "aae036",
+  "wire": "tc9w2",
+  "form": "pool",
+  "bearing": "tc9w2 nonzero=4999/4999非空/5000总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "report|bo",
+  "col": "aae036",
+  "wire": "tc9w",
+  "form": "pool",
+  "bearing": "tc9w nonzero=35145/35145非空/35145总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "report|yy",
+  "col": "aae036",
+  "wire": "tc9w",
+  "form": "fixed",
+  "bearing": "tc9w nonzero=35145/35145非空/35145总",
+  "verdict": "B2-固定网格"
+ },
+ {
+  "face": "salary|check",
+  "col": "aae036",
+  "wire": "tc93",
+  "form": "nopanel",
+  "bearing": "tc93 nonzero=1234063/1237274非空/1237299总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "salary|tddg",
+  "col": "aae036",
+  "wire": "tc93",
+  "form": "panel-literal",
+  "bearing": "tc93 nonzero=1234063/1237274非空/1237299总",
+  "verdict": "CUT-修面板失效"
+ },
+ {
+  "face": "salary|tddb",
+  "col": "aae036",
+  "wire": "v_ab01_tb90_tb93",
+  "form": "wire-cols",
+  "bearing": "v_ab01_tb90_tb93 无 aae036 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "salary|tddx",
+  "col": "aae036",
+  "wire": "td04",
+  "form": "pool",
+  "bearing": "td04 nonzero=373/373非空/374总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "salary|tddae",
+  "col": "aae036",
+  "wire": "tc8m",
+  "form": "pool",
+  "bearing": "tc8m nonzero=36144/36144非空/36144总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "special|tc04",
+  "col": "aae036",
+  "verdict": "SKIP-无网格"
+ },
+ {
+  "face": "special|tc05",
+  "col": "aae036",
+  "wire": "tc05",
+  "form": "pool",
+  "bearing": "tc05 nonzero=17027/17027非空/17027总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "special|tc06",
+  "col": "aae036",
+  "wire": "tc06",
+  "form": "pool",
+  "bearing": "tc06 nonzero=322/322非空/322总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "special|tc07",
+  "col": "aae036",
+  "wire": "tc07",
+  "form": "pool",
+  "bearing": "tc07 nonzero=384103/384104非空/384104总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "special|td04",
+  "col": "aae036",
+  "wire": "td04",
+  "form": "nopanel",
+  "bearing": "td04 nonzero=373/373非空/374总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "tax|aq",
+  "col": "aae036",
+  "wire": "tc30",
+  "form": "wire-cols",
+  "bearing": "tc30 无 aae036 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|ap",
+  "col": "aae036",
+  "wire": "tc30",
+  "form": "wire-cols",
+  "bearing": "tc30 无 aae036 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|bk",
+  "col": "aae036",
+  "wire": "tc32_bp",
+  "form": "nopanel-bear",
+  "bearing": "tc32_bp nonzero=0/0非空/0总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "tax|br",
+  "col": "aae036",
+  "wire": "tc31",
+  "form": "pool",
+  "bearing": "tc31 nonzero=5705/5705非空/11788总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "tax|i",
+  "col": "aae036",
+  "wire": "tc93_ssbp01",
+  "form": "nopanel-bear",
+  "bearing": "tc93_ssbp01 无 aae036 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|ar",
+  "col": "aae036",
+  "wire": "tc30_bp01",
+  "form": "dyn",
+  "bearing": "tc30_bp01 nonzero=196166/196166非空/196166总",
+  "verdict": "B2-动态面"
+ },
+ {
+  "face": "tax|as",
+  "col": "aae036",
+  "wire": "tc30_bp02",
+  "form": "dyn",
+  "bearing": "tc30_bp02 nonzero=29042/29042非空/29042总",
+  "verdict": "B2-动态面"
+ },
+ {
+  "face": "tax|at",
+  "col": "aae036",
+  "wire": "tc30_bp03",
+  "form": "dyn",
+  "bearing": "tc30_bp03 nonzero=0/0非空/0总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "tax|j",
+  "col": "aae036",
+  "wire": "tc9w_bp01",
+  "form": "dyn",
+  "bearing": "tc9w_bp01 nonzero=2827/2827非空/2827总",
+  "verdict": "B2-动态面"
+ },
+ {
+  "face": "tax|m",
+  "col": "aae036",
+  "wire": "tc9w_bp01",
+  "form": "nopanel",
+  "bearing": "tc9w_bp01 nonzero=2827/2827非空/2827总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "tdla|",
+  "col": "aae036",
+  "wire": "tc8m",
+  "form": "pool",
+  "bearing": "tc8m nonzero=36144/36144非空/36144总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "unitagr|tdaa",
+  "col": "aae036",
+  "wire": "tb90",
+  "form": "fixed",
+  "bearing": "tb90 nonzero=930/930非空/930总",
+  "verdict": "B2-固定网格"
+ },
+ {
+  "face": "unitagr|tdab",
+  "col": "aae036",
+  "wire": "v_ab01_tb90",
+  "form": "pool",
+  "bearing": "v_ab01_tb90 nonzero=930/930非空/930总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "unitagr|tdac",
+  "col": "aae036",
+  "wire": "tb90",
+  "form": "fixed",
+  "bearing": "tb90 nonzero=930/930非空/930总",
+  "verdict": "B2-固定网格"
+ },
+ {
+  "face": "unitfile|azab",
+  "col": "aae036",
+  "wire": "ab01",
+  "form": "literal",
+  "bearing": "ab01 nonzero=977/977非空/992总",
+  "verdict": "B2-固定网格"
+ },
+ {
+  "face": "unitfile|azad",
+  "col": "aae036",
+  "wire": "ab01",
+  "form": "pool-nocand",
+  "bearing": "ab01 nonzero=977/977非空/992总",
+  "verdict": "SKIP-池无候选"
+ },
+ {
+  "face": "unitfile|azad/i0",
+  "col": "aae036",
+  "wire": "ab01",
+  "form": "pool-nocand",
+  "bearing": "ab01 nonzero=977/977非空/992总",
+  "verdict": "SKIP-池无候选"
+ },
+ {
+  "face": "unitfile|azad/i1",
+  "col": "aae036",
+  "wire": "ab01",
+  "form": "pool-nocand",
+  "bearing": "ab01 nonzero=977/977非空/992总",
+  "verdict": "SKIP-池无候选"
+ },
+ {
+  "face": "unitfile|azad/i2",
+  "col": "aae036",
+  "wire": "ab01",
+  "form": "pool-nocand",
+  "bearing": "ab01 nonzero=977/977非空/992总",
+  "verdict": "SKIP-池无候选"
+ },
+ {
+  "face": "unitfile|azba",
+  "col": "aae036",
+  "verdict": "SKIP-表单面"
+ },
+ {
+  "face": "unitfile|azba/i0",
+  "col": "aae036",
+  "verdict": "SKIP-表单面"
+ },
+ {
+  "face": "yue|",
+  "col": "aae036",
+  "wire": "tc90_yy",
+  "form": "pool",
+  "bearing": "tc90_yy nonzero=4645/4645非空/6596总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "yy|",
+  "col": "aae036",
+  "wire": "tc90_yy",
+  "form": "pool",
+  "bearing": "tc90_yy nonzero=4645/4645非空/6596总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "unitfile|azaa",
+  "col": "aae036",
+  "wire": "ab01",
+  "form": "literal",
+  "bearing": "ab01 nonzero=977/977非空/992总",
+  "verdict": "B2-固定网格"
+ },
+ {
+  "face": "audit|tdbd",
+  "col": "aae136",
+  "wire": "v_tc90_tb91",
+  "form": "pool",
+  "bearing": "v_tc90_tb91 无 aae136 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "jishu|sx",
+  "col": "aae136",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 无 aae136 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "jishu|wsb",
+  "col": "aae136",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 无 aae136 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "money|",
+  "col": "aae136",
+  "wire": "tb97",
+  "form": "nopanel",
+  "bearing": "tb97 nonzero=33109/34026非空/34031总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "salary|check",
+  "col": "aae136",
+  "wire": "tc93",
+  "form": "nopanel",
+  "bearing": "tc93 nonzero=0/0非空/1237299总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "salary|tddg",
+  "col": "aae136",
+  "wire": "tc93",
+  "form": "panel-literal",
+  "bearing": "tc93 nonzero=0/0非空/1237299总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "salary|tddb",
+  "col": "aae136",
+  "wire": "v_ab01_tb90_tb93",
+  "form": "wire-cols",
+  "bearing": "v_ab01_tb90_tb93 无 aae136 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "salary|tddx",
+  "col": "aae136",
+  "wire": "td04",
+  "form": "pool",
+  "bearing": "td04 nonzero=0/214非空/374总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "salary|tddae",
+  "col": "aae136",
+  "wire": "tc8m",
+  "form": "pool",
+  "bearing": "tc8m nonzero=33775/33775非空/36144总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "special|tc04",
+  "col": "aae136",
+  "verdict": "SKIP-无网格"
+ },
+ {
+  "face": "tdla|",
+  "col": "aae136",
+  "wire": "tc8m",
+  "form": "pool",
+  "bearing": "tc8m nonzero=33775/33775非空/36144总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "yue|",
+  "col": "aae136",
+  "wire": "tc90_yy",
+  "form": "pool",
+  "bearing": "tc90_yy nonzero=3558/3558非空/6596总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "yy|",
+  "col": "aae136",
+  "wire": "tc90_yy",
+  "form": "pool",
+  "bearing": "tc90_yy nonzero=3558/3558非空/6596总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "audit|tdbd",
+  "col": "aae236",
+  "wire": "v_tc90_tb91",
+  "form": "pool",
+  "bearing": "v_tc90_tb91 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "money|",
+  "col": "aae236",
+  "wire": "tb97",
+  "form": "nopanel",
+  "bearing": "tb97 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "salary|check",
+  "col": "aae236",
+  "wire": "tc93",
+  "form": "nopanel",
+  "bearing": "tc93 nonzero=1189615/1189970非空/1237299总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "salary|tddg",
+  "col": "aae236",
+  "wire": "tc93",
+  "form": "panel-literal",
+  "bearing": "tc93 nonzero=1189615/1189970非空/1237299总",
+  "verdict": "CUT-修面板失效"
+ },
+ {
+  "face": "salary|tddb",
+  "col": "aae236",
+  "wire": "v_ab01_tb90_tb93",
+  "form": "wire-cols",
+  "bearing": "v_ab01_tb90_tb93 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "salary|tddae",
+  "col": "aae236",
+  "wire": "tc8m",
+  "form": "pool",
+  "bearing": "tc8m nonzero=23909/23909非空/36144总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "special|tc04",
+  "col": "aae236",
+  "verdict": "SKIP-无网格"
+ },
+ {
+  "face": "special|tc05",
+  "col": "aae236",
+  "wire": "tc05",
+  "form": "pool",
+  "bearing": "tc05 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "special|tc07",
+  "col": "aae236",
+  "wire": "tc07",
+  "form": "pool",
+  "bearing": "tc07 nonzero=0/0非空/384104总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "special|td04",
+  "col": "aae236",
+  "wire": "td04",
+  "form": "nopanel",
+  "bearing": "td04 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|bk",
+  "col": "aae236",
+  "wire": "tc32_bp",
+  "form": "nopanel-bear",
+  "bearing": "tc32_bp 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|i",
+  "col": "aae236",
+  "wire": "tc93_ssbp01",
+  "form": "nopanel-bear",
+  "bearing": "tc93_ssbp01 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|ar",
+  "col": "aae236",
+  "wire": "tc30_bp01",
+  "form": "dyn",
+  "bearing": "tc30_bp01 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|as",
+  "col": "aae236",
+  "wire": "tc30_bp02",
+  "form": "dyn",
+  "bearing": "tc30_bp02 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|at",
+  "col": "aae236",
+  "wire": "tc30_bp03",
+  "form": "dyn",
+  "bearing": "tc30_bp03 无 aae236 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "tax|j",
+  "col": "aae236",
+  "wire": "tc9w_bp01",
+  "form": "dyn",
+  "bearing": "tc9w_bp01 nonzero=2824/2824非空/2827总",
+  "verdict": "B2-动态面"
+ },
+ {
+  "face": "tax|m",
+  "col": "aae236",
+  "wire": "tc9w_bp01",
+  "form": "nopanel",
+  "bearing": "tc9w_bp01 nonzero=2824/2824非空/2827总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "tdla|",
+  "col": "aae236",
+  "wire": "tc8m",
+  "form": "pool",
+  "bearing": "tc8m nonzero=23909/23909非空/36144总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "jishu|hd",
+  "col": "aae236_1",
+  "wire": "aa97",
+  "form": "wire-cols",
+  "bearing": "aa97 nonzero=67875/67875非空/77833总",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "jishu|imp",
+  "col": "aae236_1",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=67875/67875非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|wsb",
+  "col": "aae236_1",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=67875/67875非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|hd",
+  "col": "aae236_2",
+  "wire": "aa97",
+  "form": "wire-cols",
+  "bearing": "aa97 nonzero=68640/68640非空/77833总",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "jishu|imp",
+  "col": "aae236_2",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=68640/68640非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|wsb",
+  "col": "aae236_2",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=68640/68640非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|hd",
+  "col": "aae236_3",
+  "wire": "aa97",
+  "form": "wire-cols",
+  "bearing": "aa97 nonzero=40935/40935非空/77833总",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "jishu|imp",
+  "col": "aae236_3",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=40935/40935非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|wsb",
+  "col": "aae236_3",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=40935/40935非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|hd",
+  "col": "aae236_4",
+  "wire": "aa97",
+  "form": "wire-cols",
+  "bearing": "aa97 nonzero=48520/48520非空/77833总",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "jishu|imp",
+  "col": "aae236_4",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=48520/48520非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "jishu|wsb",
+  "col": "aae236_4",
+  "wire": "aa97",
+  "form": "nopanel",
+  "bearing": "aa97 nonzero=48520/48520非空/77833总",
+  "verdict": "B2-无面板"
+ },
+ {
+  "face": "salary|tddx",
+  "col": "atc90i",
+  "wire": "td04",
+  "form": "pool",
+  "bearing": "td04 nonzero=0/219非空/374总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "audit|tdbd",
+  "col": "atc921",
+  "wire": "v_tc90_tb91",
+  "form": "pool",
+  "bearing": "v_tc90_tb91 无 atc921 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "audit|tdbd",
+  "col": "bae036",
+  "wire": "v_tc90_tb91",
+  "form": "pool",
+  "bearing": "v_tc90_tb91 nonzero=46062/52949非空/98456总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "audit|tdad",
+  "col": "bae036",
+  "wire": "tb91",
+  "form": "pool-append",
+  "bearing": "tb91 nonzero=48372/55337非空/104070总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "audit|tdae",
+  "col": "bae036",
+  "wire": "tb91",
+  "form": "pool-append",
+  "bearing": "tb91 nonzero=48372/55337非空/104070总",
+  "verdict": "CUT"
+ },
+ {
+  "face": "salary|tddb",
+  "col": "bae036",
+  "wire": "v_ab01_tb90_tb93",
+  "form": "wire-cols",
+  "bearing": "v_ab01_tb90_tb93 无 bae036 行(census)",
+  "verdict": "DROP-wire无列"
+ },
+ {
+  "face": "unitagr|tdaa",
+  "col": "bae036",
+  "wire": "tb90",
+  "form": "fixed",
+  "bearing": "tb90 nonzero=0/16非空/930总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "unitagr|tdab",
+  "col": "bae036",
+  "wire": "v_ab01_tb90",
+  "form": "pool",
+  "bearing": "v_ab01_tb90 nonzero=0/16非空/930总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "unitagr|tdac",
+  "col": "bae036",
+  "wire": "tb90",
+  "form": "fixed",
+  "bearing": "tb90 nonzero=0/16非空/930总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "unitfile|azab",
+  "col": "bae036",
+  "wire": "ab01",
+  "form": "literal",
+  "bearing": "ab01 nonzero=0/0非空/992总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "unitfile|azad",
+  "col": "bae036",
+  "wire": "ab01",
+  "form": "pool-nocand",
+  "bearing": "ab01 nonzero=0/0非空/992总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "unitfile|azad/i0",
+  "col": "bae036",
+  "wire": "ab01",
+  "form": "pool-nocand",
+  "bearing": "ab01 nonzero=0/0非空/992总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "unitfile|azad/i1",
+  "col": "bae036",
+  "wire": "ab01",
+  "form": "pool-nocand",
+  "bearing": "ab01 nonzero=0/0非空/992总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "unitfile|azad/i2",
+  "col": "bae036",
+  "wire": "ab01",
+  "form": "pool-nocand",
+  "bearing": "ab01 nonzero=0/0非空/992总",
+  "verdict": "DROP-零承载"
+ },
+ {
+  "face": "unitfile|azaa",
+  "col": "bae036",
+  "wire": "ab01",
+  "form": "literal",
+  "bearing": "ab01 nonzero=0/0非空/992总",
+  "verdict": "DROP-零承载"
+ }
+]
