@@ -1,0 +1,51 @@
+✅ A1 默认=new
+✅ A2 主区布局 radio 在
+✅ A3 rcpq_layout_mode 空
+✅ B1 新版=新列集(发票号表在)
+✅ B2 仿旧 ti0 发票=冻结旧列序
+✅ B3 仿旧 ti1 到账=冻结旧列序
+✅ B4 切回新版=新列集复原
+✅ C1 仿旧=冻结旧列序(old_seq verbatim)
+✅ C2 切回=原新列序复原
+✅ C3 hook 即时重算零重查
+✅ D1 新模式取消列=wb.qcols.<k> 存
+✅ D2 切仿旧=冻结全列(legacy 键未设)
+✅ D3 legacy 取消列=wb.qcols.legacy.<k> 存
+✅ D4 仿旧表=冻结序去尾列
+✅ D5b 新表 arrivals 无合计列(colOn 生效)
+✅ D6 仿旧自定义保持(尾列仍隐)
+✅ E1 仿旧恢复默认=尾列回
+✅ E2 legacy 键已复位
+✅ E3 新版恢复默认=合计回
+✅ E4 新版键已复位
+✅ F1 tdga 仿旧=冻结2列旧名序
+✅ F2 tdga 新模式=GRIDS 4列(aaa921族)
+✅ G1 report|a 主网格仿旧换表
+✅ G2 report|a 合同列表维持新版(a ti1 未冻结)
+✅ G3 report|b 主网格换表
+✅ G4 report|b 合同列表也换(b ti1 冻结)
+✅ H1 audit tdad 仿旧首列=审核类型(冻结首列)
+✅ H2 special tc06 仿旧首列=公民身份号码(旧名)
+✅ H3 tax ap 仿旧=17列冻结序(首=身份证号码)
+✅ I1 hz(未冻结)仿旧=零换表
+✅ I2 report yy(未冻结)仿旧=零换表
+✅ K emplq|bl 仿旧=冻结旧列序∩可用列
+✅ K query|tdhaa2 仿旧=冻结旧列序∩可用列
+✅ L1 tdga aa93(ti1) 仿旧=冻结5列旧名序
+✅ M1 tax m 仿旧=冻结全列 verbatim
+✅ M2 azad 变更历史 仿旧=冻结全列
+✅ M3 azad 联系人列表 仿旧=冻结全列
+✅ N1 yy 页 仿旧=冻结全列 verbatim
+✅ N2 jishu hd 仿旧=冻结全列
+✅ N3 jishu sx 审核网格(ti1) 仿旧=冻结全列
+✅ O1 insure(不可补)仿旧=零换表
+✅ O2 salary check(不可补)仿旧=零换表
+✅ O3 jishu imp 预览(不可补)仿旧=零换表
+✅ J1 仿旧态 F5 保持
+✅ J2 非法值回落 new
+✅ Z1 零 pageerror/渲染错
+✅ Z2 零 ≥400
+✅ Z3 零缺陷 toast
+引导类 toast(申报不判败): []
+
+UI397 run1: ALL-PASS — 

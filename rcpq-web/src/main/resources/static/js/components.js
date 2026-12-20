@@ -210,7 +210,7 @@
         if (!v) { cur = cur.filter(x => x !== c); if (!cur.length) return; }
         WB.colsSave(this.k, cur, this.legacy);
       },
-      def() { WB.colsReset(this.k, this.legacy); },
+      resetDef() { WB.colsReset(this.k, this.legacy); }, // 单476: methods.def 改名避批1 props.def 撞名(@click="def" 曾解析到 prop 静默失效·候裁)
     },
     mounted() { // 登记+tick 自 bump: 模式切换重挂窗口 colOn 重渲立即有据可查(否则全显卡死到下次数据刷新)
       const a = this.codes.slice();
@@ -225,7 +225,7 @@
         <el-button size="small">字段({{ sel.length }}/{{ items.length || "?" }})</el-button>
       </template>
       <div style="margin-bottom:6px;display:flex;align-items:center;gap:8px">
-        <el-button size="small" @click="def">恢复默认</el-button>
+        <el-button size="small" @click="resetDef">恢复默认</el-button>
         <span style="color:#909399;font-size:12px">勾选即存, 按模式分别记忆</span>
       </div>
       <div style="max-height:300px;overflow:auto;display:flex;flex-direction:column;gap:2px">

@@ -1,0 +1,5 @@
+last_code: 
+after uncheck ls: wb.qcols.legacy.money|#1=["atb974","atb971","aae013","atb973","atb972","aae114","aae019","aae036","aae020"]
+reset btn count: 1
+after reset ls: wb.qcols.legacy.money|#1=["atb974","atb971","aae013","atb973","atb972","aae114","aae019","aae036","aae020"] | pageerrors: []
+leg tbl after reset: None

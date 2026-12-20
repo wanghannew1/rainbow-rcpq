@@ -1,0 +1,4 @@
+before: [{'i': 0, 'cbs': 6, 'display': 'none', 'vis': False, 'id': 'el-id-555-38', 'cls': 'el-popper is-light el-popover'}, {'i': 1, 'cbs': 5, 'display': 'none', 'vis': False, 'id': 'el-id-555-40', 'cls': 'el-popper is-light el-popover'}]
+字段 buttons: 2 ['字段(6/6)', '字段(5/5)']
+after-click1: [{'i': 0, 'cbs': 6, 'display': 'block', 'vis': True, 'id': 'el-id-555-38', 'cls': 'el-popper is-light el-popover'}, {'i': 1, 'cbs': 5, 'display': 'none', 'vis': False, 'id': 'el-id-555-40', 'cls': 'el-popper is-light el-popover'}]
+after-click2: [{'i': 0, 'cbs': 6, 'display': 'none', 'vis': False, 'id': 'el-id-555-38', 'cls': 'el-popper is-light el-popover'}, {'i': 1, 'cbs': 5, 'display': 'block', 'vis': True, 'id': 'el-id-555-40', 'cls': 'el-popper is-light el-popover'}]

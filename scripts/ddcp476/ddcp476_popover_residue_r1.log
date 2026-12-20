@@ -1,0 +1,9 @@
+D1-uncheck(不Escape): [{'vis': True, 'cbs': 6, 'hasReset': '恢复默认'}, {'vis': False, 'cbs': 5, 'hasReset': '恢复默认'}]
+set-legacy: [{'vis': False, 'cbs': 10, 'hasReset': '恢复默认'}, {'vis': False, 'cbs': 17, 'hasReset': '恢复默认'}]
+D3-open: [{'vis': True, 'cbs': 10, 'hasReset': '恢复默认'}, {'vis': False, 'cbs': 17, 'hasReset': '恢复默认'}]
+D3-uncheck(不Escape): [{'vis': True, 'cbs': 10, 'hasReset': '恢复默认'}, {'vis': False, 'cbs': 17, 'hasReset': '恢复默认'}]
+set-new(D6后→E1前中间态模拟): [{'vis': False, 'cbs': 6, 'hasReset': '恢复默认'}, {'vis': False, 'cbs': 5, 'hasReset': '恢复默认'}]
+set-legacy-again(D6): [{'vis': False, 'cbs': 10, 'hasReset': '恢复默认'}, {'vis': False, 'cbs': 17, 'hasReset': '恢复默认'}]
+E1-open: [{'vis': True, 'cbs': 10, 'hasReset': '恢复默认'}, {'vis': False, 'cbs': 17, 'hasReset': '恢复默认'}]
+E1 reset btn count: 1
+after E1 reset: GONE
