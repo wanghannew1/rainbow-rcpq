@@ -77,6 +77,14 @@
   const BL_DATE_COLS = ["aaa801", "aac181", "aac184", "aac185", "aae036", "atb905", "atb906", "atb907", "atb90u", "atc90ab", "atc90ac", "atc90ae", "atc90ak", "atc90al", "atc90j", "atc90q", "bae036"];
   const BO_DATE_COLS = ["aae036"];
   const BT_DATE_COLS = ["aae036"];
+  // 单475 批2(B 层恒形·普查件 9af87a7/f9 五裁照准): 可选时刻列={col}__ts 虚拟键=同 wire 值
+  // 第二显示槽(用户裁定「有些经办时间的时分秒有用」·桥 claimed 20261220-475)。TS_ADD=本页
+  // CUT 面→__ts 键集(pretui_b2_final.json 34 行 B 层 CUT 为准·bt 双列含 atc90i 低承载
+  // 23/2365 批复②披露)·基列在才入池=wire 漂移防御; 默认隐藏勾选即显(savedShow 交集形·
+  // 面板/表头标签走 WB.zh __ts 特化 field-zh.js:2061 零动); fmtDT=api.fmtDT 包装(批1 共享件
+  // api.js:119)·fmtCol/默认集/pickDef 零动·expCols 过滤虚键(allCols 直出会带虚键空值)。
+  const TS_ADD = { bt: ["aae036__ts", "atc90i__ts"], bc: ["aae036__ts"], bb: ["aae036__ts"], bl: ["aae036__ts"], bo: ["aae036__ts"] };
+  const fmtDT = (row, column, cellValue) => api.fmtDT(cellValue);
 
   const TABS = [
     { key: "bt", label: "应发工资花名册核对", page: "派遣工资 tdbt_cont", sort: "aae036",
@@ -197,6 +205,7 @@
       // 字段可配置(用户口径'员工信息查询缺太多字段'): 行数据本就全字段(SELECT *), 只裁显示面
       if (g.rows.length) g.allCols = Object.keys(g.rows[0]);
       g.filterable = (r.cols && r.cols.length ? r.cols : g.allCols); // 元数据白名单(响应 cols)
+      g.allCols = g.allCols.concat((TS_ADD[t.key] || []).filter(s => g.allCols.includes(s.slice(0, -4)))); // 单475 批2: 可选时刻列虚键入池(基列在才加·后置防污 filterable·默认不在 saved/def=隐藏)
       // 单397 双模式(案B 分模式记忆): 分键 wb.qcols.<k>/wb.qcols.legacy.<k> 互不覆盖;
       // 仿旧预设=WB.LAYOUT 冻结旧列序(供数硬门过对面)∩可用列, 未冻结面回落 defCols(TABS cols→前12)如实申报
       const lg397 = WB.layoutState.mode === "legacy";
@@ -244,7 +253,7 @@
   // →lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV) ──
   // 空数据门前端拦(lemis/rpc.js:767-773 文案逐字); 服务端=后端分页拉全, 客户端=当前页已载行
   const EXPORT_EMPTY = "无可导出数据，请重新设置查询条件后再导出";
-  function expCols(k) { return st.grids[k].allCols.slice(); }
+  function expCols(k) { return st.grids[k].allCols.filter(c => !c.endsWith("__ts")); } // 单475 批2: __ts 虚键不导出(基列全值本就在导出列·零信息损失)
   function expServer(k) {
     const t = TABS.find(x => x.key === k), g = st.grids[k];
     if (!g.total) { ElementPlus.ElMessage.warning(EXPORT_EMPTY); return; }
@@ -913,7 +922,7 @@
                  删后五面恒 fmtCol=live 语义等价+未登记字段零触碰。formatter 前置 prop=scan401
                  扫描器 group(0) 形(493 恒行)。批1 注释课: 注勿入 el-table-column 内(有 slot 即
                  走自定义渲染=全列空白险)·置列外 el-table 内(列遍历按组件名过滤)。 -->
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :class-name="t.key" :formatter="fmtCol" :prop="c" min-width="110" show-overflow-tooltip">
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :class-name="t.key" :formatter="c.endsWith('__ts') ? fmtDT : fmtCol" :prop="c.endsWith('__ts') ? c.slice(0, -4) : c" min-width="110" show-overflow-tooltip">
               <!-- 单409w4 批1③: bc 姓名蓝链(旧 tdbc aac003 dataFormat=doFormatter 蓝字 onclick
                    openDialog·tdbc_cont.js:183-185 verbatim 形)→单击开员工详细信息弹窗 -->
               <template v-if="t.key === 'bc' && c === 'aac003'" #default="s">
@@ -1524,7 +1533,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, fmtDT, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
     },
   };
 })();

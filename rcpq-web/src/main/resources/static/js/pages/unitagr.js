@@ -29,7 +29,7 @@
     azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {} },
     azad: { q: { aab004: "" }, rows: [], busy: false,
             tab: "1", sel: null, ab06: [], ab07: [], det: { open: false, row: {} } },
-    tdaa: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "11", atb912: "2", atb913: "" },
+    tdaa: { rows: [], busy: false, sel: null, form: {}, ts: false, au: { atb911: "11", atb912: "2", atb913: "" }, // ts=单475 批2 可选时刻列开关(会话级·固定栅无面板)
             // 单407 件1: 单位绑定(旧 qs_aab004 quicksearch→doSelectAb01 载 ab01Store·lv=1 一级单位)
             ab: { q: "", rows: [], busy: false, sel: null, open: false },
             atb904Opts: [], // atb904 表单下拉候选(AA10 ATB904·01-05·旧 FilteringSelect 同义)
@@ -42,7 +42,7 @@
             xq: { open: false, row: null, form: {}, newForm: {}, busy: false },
             zz: { open: false, row: null, form: {}, busy: false },
             det: { open: false, row: null } },
-    tdac: { rows: [], busy: false, sel: null, form: {}, au: { atb911: "13", atb912: "2", atb913: "" },
+    tdac: { rows: [], busy: false, sel: null, form: {}, ts: false, au: { atb911: "13", atb912: "2", atb913: "" }, // ts=单475 批2 同上
             qq: { open: false, rows: [], q: { aab004: "" }, busy: false } },
     // ═══ 单313 弹窗域族四页签弹窗 state(I016 tdgb/I017 tdgc/I018 tdgg/I019 tdgh) ═══
     gbd: { open: false, flag: "", aaa940: null, form: {}, req: {}, regions: [], kw: "", busy: false },
@@ -632,8 +632,11 @@
                  (tb90Store.ds.js :388 同载), 端点 SELECT * 实测全返回, 纯前端补显 -->
             <!-- 批7 码表接线: 列注置列外(批1 注释课)·共享 v-for 成员门=非注册列 varr 零变 -->
             <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb906','atb907','atb90a','atb90b','atb90r','aae100','aae013','aae019','aae036']" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
+            <!-- 单475 批2 可选时刻列: 行源=iquery tb90Store 全行(tb90 aae036 930/930 全非空·ISO T 串; 基列 aae036 fmtCol 截 yyyy-MM-dd=批1 518 裁定维持)·固定栅最小开关形 -->
+            <el-table-column v-if="st.tdaa.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
           </el-table>
             <wb-pager :page="st.tdaa.page" :page-size="st.tdaa.pageSize" :total="st.tdaa.total" @change="(p, s) => loadTdaa(p, s)"/>
+            <el-checkbox v-model="st.tdaa.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(会话级) -->
           <!-- 单407 件1: 单位绑定恢复(旧 qs_aab004 QuickSearch 单位检索→doSelectAb01) -->
           <el-form inline size="small" @submit.prevent>
             <el-form-item label="单位">
@@ -825,8 +828,11 @@
           <el-table :data="st.tdac.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickTdac">
             <!-- 批7 码表接线: 列注置列外(批1 注释课) -->
             <el-table-column v-for="c in ['atb900','aab004','atb903','atb904','atb905','atb907','atb90r']" :key="c" :prop="c" :label="zh(c)" min-width="90" :formatter="fmtCol"/>
+            <!-- 单475 批2 可选时刻列: 同 store tb90Store 全行(基列栅无 aae036=尾列为唯一显示位)·固定栅最小开关形 -->
+            <el-table-column v-if="st.tdac.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
           </el-table>
             <wb-pager :page="st.tdac.page" :page-size="st.tdac.pageSize" :total="st.tdac.total" @change="(p, s) => loadTdac(p, s)"/>
+            <el-checkbox v-model="st.tdac.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(会话级) -->
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <!-- 批7 码表接线: TB92CHG 拆段=批5 取严律(同 v-for select/input 双臂互斥形会被 input 槽压回缺翻译); select 段锚=旧 tdac_cont.jsp:135/:141 FilteringSelect; 字段序承载形变如实申报 -->
             <el-form-item v-for="c in TB92_SEL" :key="c" :label="zh(c)">

@@ -51,8 +51,9 @@ class JishuViewController(private val jdbc: JdbcTemplate) {
     fun bp(@RequestParam ace100: Long): List<Map<String, Any?>> = jdbc.queryForList(
         """SELECT id, ace100, aac002, aac003, atb930, atb931, aae001,
                   aaa301_1, aaa302_1, aaa302_2, aaa303_1, aaa303_2, aaa305_1, aaa305_2,
-                  atb90s_dw, atb90s_gr, ace10a, ace10b
+                  atb90s_dw, atb90s_gr, aae036, ace10a, ace10b
            FROM aa97_bp WHERE ace100=? ORDER BY id LIMIT 500""", ace100)
+        // 单475 批2 只读扩列 aae036(单399 形: 响应只增键不改键·零 DDL/零写路径; aa97_bp 146378/146378 全非空·imp 栅可选时刻列供数)
 
     /** 基数导入: 最近批次列表(按批次聚合行数/状态) */
     @GetMapping("/batches")
@@ -70,8 +71,9 @@ class JishuViewController(private val jdbc: JdbcTemplate) {
     fun tc0aBp(@RequestParam ace100: Long): List<Map<String, Any?>> = jdbc.queryForList(
         """SELECT id, ace100, aac002, aac003, atb930, aae002, atc905, aaa303_1, aaa303_2,
                   atc0a1, atc0a2, atc0a3, atb90s_dw, atb90s_gr, abp00c, abp00d, abp00e,
-                  ace10a, ace10b
+                  aae036, ace10a, ace10b
            FROM tc0a_bp WHERE ace100=? ORDER BY id LIMIT 500""", ace100)
+        // 单475 批2 只读扩列 aae036(单399 形; tc0a_bp 29/29 全非空·sx 栅可选时刻列供数)
 
     /** 上下限审核: TC0A 列表(可按审核标识过滤; aae002=基数调整年月) */
     @GetMapping("/tc0a")

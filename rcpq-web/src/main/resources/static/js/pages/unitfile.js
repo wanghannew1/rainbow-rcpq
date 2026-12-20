@@ -13,7 +13,7 @@
   const st = reactive({
     tab: "azab",
     grids: {}, // key -> {rows, busy, sel, form, isNew}
-    az: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {},
+    az: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {}, ts: false, // ts=单475 批2 可选时刻列开关(会话级·固定栅无面板)
           // 347 批 I065 P3 新增腿: isNew=新增模式(父=选中行)·newRoot=父为 45 零根行(一级单位
           // aaa030='1'+aaa031 默认只读展示)·extra=隐藏列(经办三件套 aae019/020/036)
           isNew: false, newRoot: false, extra: {},
@@ -33,7 +33,7 @@
           // c.src(单455 批A1): 联系人弹窗来源分流域 azaa|azab——旧 azab doContact(azab_cont.js
           // :43-70)复用 azaa_dialog_contact 同弹窗=新侧同构共用 st.az.c 状态
           c: { rows: [], sel: null, form: {}, open: false, src: "" } },
-    azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {} },
+    azab: { q: { aab004: "" }, rows: [], busy: false, sel: null, form: {}, ts: false }, // ts=单475 批2 同上
     // 单455 批A1: azad 查询条件 16 键全量(旧 azad_cont.jsp :42-:145 域序; aab004__like 在页
     // 保持·like 三键走 __like 后缀·码表 7 键 eq·地区 eq·日期区间 _b/_e 走 __f{i} 区间组
     // ·aaa030/bae011 QS 承载 plain eq)
@@ -840,8 +840,11 @@
           <el-table :data="st.az.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickAz">
             <!-- 单468 批5: aab019 注册 fmtCol(旧 azaa=树+表单面无网格列·一致向收益=批2 bb|aab00e 先例形) -->
             <el-table-column v-for="c in ['aab001','aab004','aab00a','aab019','aae005','aab998']" :key="c" :formatter="fmtCol" :prop="c" :label="zh(c)" min-width="100"/>
+            <!-- 单475 批2 可选时刻列: 行源=iquery ab01Store 全行(ab01 aae036 977/992·ISO T 串)·固定栅最小开关形 -->
+            <el-table-column v-if="st.az.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
           </el-table>
             <wb-pager :page="st.az.page" :page-size="st.az.pageSize" :total="st.az.total" @change="(p, s) => loadAz(p, s)"/>
+            <el-checkbox v-model="st.az.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(会话级) -->
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <!-- 单455 批A1: AZCOLS 十域→AZAA_FORM 27 行域序(旧 azaa_cont.jsp :59-:312 verbatim;
                  newRoot aaa031 条件只读块删除=aaa031 升全表单 qs 域承载——kanA D5 条件展示被域补齐
@@ -920,8 +923,11 @@
           </el-form>
           <el-table :data="st.azab.rows" size="small" border :height="tH(340)" highlight-current-row @current-change="pickAzab">
             <el-table-column v-for="c in ['aab001','aab004','aab00a','aab998','aae005']" :key="c" :prop="c" :label="zh(c)" min-width="100"/>
+            <!-- 单475 批2 可选时刻列: 同 store ab01Store 全行·固定栅最小开关形 -->
+            <el-table-column v-if="st.azab.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
           </el-table>
             <wb-pager :page="st.azab.page" :page-size="st.azab.pageSize" :total="st.azab.total" @change="(p, s) => loadAzab(p, s)"/>
+            <el-checkbox v-model="st.azab.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(会话级) -->
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
             <!-- 单455 批A1: AZCOLS 十域→AZAB_FORM 27 行域序(旧 azab_cont.jsp :49-:216 verbatim;
                  aab014 label=法定代表人身份证号 azab 版·qs=plain 承载申报/ro=readonly 回显) -->

@@ -392,7 +392,7 @@
     "bba001", "baa001", "bba003", "baa003", "bba002", "baa002", "bba004", "bba005", "atb90t",
     "daa001", "daa002", "caa001", "caa002"]; // view2.jsp grid 21 cell verbatim
   const sw = reactive({ dlg: false, form: {}, q: { aac002: "" }, rows: [], sel: [], busy: false,
-    page: 1, total: 0, pageSize: 10, sum: { bf: null, z1: null },
+    page: 1, total: 0, pageSize: 10, sum: { bf: null, z1: null }, ts: false, // ts=单475 批2 可选时刻列开关(会话级·固定栅无面板)
     orig: {}, v5: { dlg: false, row: null, orig: {}, busy: false },
     bz: { dlg: false, rows: [], sel: [], orig: {}, busy: false },
     v2: { dlg: false, rows: [], sel: [], busy: false, page: 1, total: 0, pageSize: 10,
@@ -1713,6 +1713,7 @@
               note="旧 jsid_ksmx doView6→tddd_dialog_view4 只读窗(I028 P19·单299 已实施)=vwOpen('v4') 同件承接; 保险差异说明键旧侧 js:36 display='none' 隐藏(P21 ⑥死面结案)不渲染">
               <el-button plain @click="vwOpen('v4')">扣税明细</el-button>
             </wb-dsf-tip>
+            <el-checkbox v-model="sw.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(固定栅无面板·会话级) -->
           </div>
           <el-table :data="sw.rows" size="small" border :height="tH(380)" v-loading="sw.busy"
             highlight-current-row @current-change="r => sw.sel = r ? [r] : []">
@@ -1728,6 +1729,9 @@
                 <span v-else>{{ row[c] }}</span>
               </template>
             </el-table-column>
+            <!-- 单475 批2 可选时刻列: 行源=iquery tc93Store_grid 全行(tc93 aae036 1237274/1237299·aae236 1189970/1237299·ISO T 串)·固定栅最小开关形 -->
+            <el-table-column v-if="sw.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
+            <el-table-column v-if="sw.ts" prop="aae236__ts" min-width="150" show-overflow-tooltip :label="zh('aae236__ts')" :formatter="tsFmt"/>
           </el-table>
           <wb-pager :page="sw.page" :page-size="sw.pageSize" :total="sw.total" @change="(p, s) => swLoad(p, s)"/>
           <div style="text-align:center;color:#409eff;font-size:13px">本次转款合计：{{ sw.sum.bf }};本次实发工资总额：{{ sw.sum.z1 }}</div>

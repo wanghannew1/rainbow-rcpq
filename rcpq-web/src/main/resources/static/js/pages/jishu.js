@@ -98,7 +98,7 @@
       }
 
       // ---- 导入校验/提交 ----
-      const imp = reactive({ ace100: null, rows: [] });
+      const imp = reactive({ ace100: null, rows: [], ts: false }); // ts=单475 批2 可选时刻列开关(会话级·固定栅无面板)
       async function loadBp() {
         if (!imp.ace100) { ElementPlus.ElMessage.warning("先选/输入批次号"); return; }
         imp.rows = (await api.wb("/jishu/bp?ace100=" + imp.ace100)) || [];
@@ -138,7 +138,7 @@
       }
 
       // ---- 上下限 ----
-      const sx = reactive({ atb930: null, ace100: null, rows: [], audits: [], aae114: "", rejectReason: "", sel: [] });
+      const sx = reactive({ atb930: null, ace100: null, rows: [], audits: [], aae114: "", rejectReason: "", sel: [], ts: false }); // ts=单475 批2 同上
       async function sxTemplate() {
         rp.busy = true;
         try {
@@ -262,7 +262,9 @@
       });
 
       const stLabel = s => ST_LABEL[s] || (s || "未校验");
-      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, hdReset, stLabel, fmtCol,
+      // 单475 批2 可选时刻列: 行源批次表全行 ISO T 串→tsFmt 剥 T 取 19 位(批1 同形)
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
+      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, hdReset, stLabel, fmtCol, tsFmt, zh: WB.zh,
                imp, loadBp, impCheck, impCommit, loadBatches, impExp, impReset,
                sx, sxTemplate, loadSxBp, sxCheck, sxCommit, loadAudit, audit, sxBpExp, sxAuditExp, sxClear, sxReset,
                wsb, wsbGen, wsbLoad, wsbDetail };
@@ -365,6 +367,7 @@
                 <el-button @click="impReset">重置</el-button>
               </wb-dsf-tip>
             </el-form-item>
+            <el-checkbox v-model="imp.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(固定栅无面板·会话级) -->
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
           <el-table :data="imp.rows" size="small" border :height="tH(340)">
@@ -383,6 +386,9 @@
               <template #default="{ row }">{{ { '3': '校验过', '2': '校验失败', '1': '已提交', '0': '提交失败' }[row.ace10a] || '未校验' }}</template>
             </el-table-column>
             <el-table-column prop="ace10b" label="原因" min-width="220"/>
+            <!-- 单475 批2 可选时刻列: 行源=/jishu/bp 只读扩列后行带 aae036(aa97_bp 146378/146378 全非空·ISO T 串)·固定栅最小开关形;
+                 aae236_1-4 不落(aa97_bp 无 aae236_% 列=information_schema 实拍·b1 账 wire=aa97 主表非 UI 真通路=勘正候裁) -->
+            <el-table-column v-if="imp.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
           </el-table>
         </el-tab-pane>
 
@@ -412,6 +418,7 @@
                 <el-button @click="sxClear">清空</el-button>
               </wb-dsf-tip>
             </el-form-item>
+            <el-checkbox v-model="sx.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(固定栅无面板·会话级) -->
           </el-form>
           <div v-if="rp.msg" class="kv">{{ rp.msg }}</div>
           <el-table :data="sx.rows" size="small" border :height="tH(340)">
@@ -429,6 +436,8 @@
               <template #default="{ row }">{{ { '3': '校验过', '2': '失败', '1': '已提交' }[row.ace10a] || '未校验' }}</template>
             </el-table-column>
             <el-table-column prop="ace10b" label="原因" min-width="200"/>
+            <!-- 单475 批2 可选时刻列: 行源=/jishu/tc0a_bp 只读扩列后行带 aae036(tc0a_bp 29/29 全非空·ISO T 串)·固定栅最小开关形 -->
+            <el-table-column v-if="sx.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
           </el-table>
 
           <h4>审核台(TC0A)</h4>

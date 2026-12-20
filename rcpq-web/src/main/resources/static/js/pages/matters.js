@@ -110,6 +110,14 @@
       return (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10));
     return WB.fmtCell(column.property, cellValue);
   };
+  // 单475 批2(B 层恒形·普查件 9af87a7/f9 五裁照准): 可选时刻列={col}__ts 虚拟键=同 wire 值
+  // 第二显示槽(用户裁定·桥 claimed 20261220-475)。TS_ADD=本页 CUT 面→__ts 键集(pretui_b2
+  // _final.json: ip/iw/tdil/tdim/tdiq/tdis/tdiu 各 aae036; tdic wire 无候选列·nb/na 钻取
+  // verbatim 无候选列=DROP 不入)·基列在才入池=wire 漂移防御; 默认隐藏勾选即显(savedShow
+  // 交集形·标签走 WB.zh 特化 field-zh.js:2061 零动); fmtDT=api.fmtDT 包装(批1 共享件
+  // api.js:119)·fmtCol 518 臂零动·expCols 过滤虚键(allCols 直出会带虚键空值)。
+  const TS_ADD = { ip: ["aae036__ts"], iw: ["aae036__ts"], tdil: ["aae036__ts"], tdim: ["aae036__ts"], tdiq: ["aae036__ts"], tdis: ["aae036__ts"], tdiu: ["aae036__ts"] };
+  const fmtDT = (row, column, cellValue) => api.fmtDT(cellValue);
 
   const st = reactive({ tab: "ip", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
@@ -214,6 +222,7 @@
       // 字段可配置(用户口径'员工信息查询缺太多字段'): 行数据本就全字段(SELECT *), 只裁显示面
       if (g.rows.length) g.allCols = Object.keys(g.rows[0]);
       g.filterable = (r.cols && r.cols.length ? r.cols : g.allCols); // 元数据白名单(响应 cols)
+      g.allCols = g.allCols.concat((TS_ADD[t.key] || []).filter(s => g.allCols.includes(s.slice(0, -4)))); // 单475 批2: 可选时刻列虚键入池(基列在才加·后置防污 filterable·默认不在 saved/def=隐藏)
       // 单397 双模式(案B 分模式记忆): 分键 wb.qcols.<k>/wb.qcols.legacy.<k> 互不覆盖;
       // 仿旧预设=WB.LAYOUT 冻结旧列序(供数硬门过对面)∩可用列, 未冻结面回落 defCols(TABS cols→前12)如实申报
       const lg397 = WB.layoutState.mode === "legacy";
@@ -239,7 +248,7 @@
   // →lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV) ──
   // 空数据门前端拦(lemis/rpc.js:767-773 文案逐字); 服务端=后端分页拉全, 客户端=当前页已载行
   const EXPORT_EMPTY = "无可导出数据，请重新设置查询条件后再导出";
-  function expCols(k) { return st.grids[k].allCols.slice(); }
+  function expCols(k) { return st.grids[k].allCols.filter(c => !c.endsWith("__ts")); } // 单475 批2: __ts 虚键不导出(基列全值本就在导出列·零信息损失)
   function expServer(k) {
     const t = TABS.find(x => x.key === k), g = st.grids[k];
     if (!g.total) { ElementPlus.ElMessage.warning(EXPORT_EMPTY); return; }
@@ -1250,7 +1259,7 @@
             @row-dblclick="(row) => onDbl(t.key, row)"
             @selection-change="rows => onGridSelAll(t.key, rows)">
             <el-table-column v-if="t.key === 'bl' || t.key === 'tdiu'" type="selection" width="42"/>
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c" min-width="110" show-overflow-tooltip :formatter="fmtCol" :class-name="t.key">
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :prop="c.endsWith('__ts') ? c.slice(0, -4) : c" min-width="110" show-overflow-tooltip :formatter="c.endsWith('__ts') ? fmtDT : fmtCol" :class-name="t.key">
               <!-- 单468 批6: fmtCol=页内本地收割器(MATTERS_CODEFMT 6 键·iw/tdil/tdim 函数内分流
                    既有转译器·tdir|aac004 新裁⑤接线 hit 1/1=100%)·:class-name=t.key 携面键(批4
                    query.js 同形)。原三元 t.key==='iw'?iwFmt:((tdil||tdim)?mmFmt:undefined) 收编
@@ -2067,7 +2076,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boDate, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, fmtCol, icAdd, icDel, icMod, icPick, icQSearch, icSave, tlAdd, tlDel, tlMod, tlPick, tlQSearch, tlSave, tmAdd, tmDel, mmFmt, tmMod, tmSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, EXPORT_EMPTY, IW_EDIT, IW_FIELDS, IW_MONEY, IW_ZH, NA_CODE_OF, NA_DLGS, NA_DLG_COLS, NA_STATS, NA_TC90_COLS, NB_DLGS, NB_DLG_COLS, NB_STATS, OPS, advAdd, advClear, advCount, advDel, blZh, boDate, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, fmtCol, fmtDT, icAdd, icDel, icMod, icPick, icQSearch, icSave, tlAdd, tlDel, tlMod, tlPick, tlQSearch, tlSave, tmAdd, tmDel, mmFmt, tmMod, tmSave, expCols, expServer, ipCommClosed, ipCommOpen, ipCommSave, ipdShow, IPD_RO, IPD_ZH, iwAdd, iwClosed, iwCodeLoad, iwCodes, iwDel, iwDirty, iwFmt, iwFp, iwMod, iwNum, iwPick, iwQSearch, iwSave, iwShow, iwSum, iwTpl, iwZhCode, load, loadUnits, lxOpts, na, naCell, naOpenDlg, naQuery, naTj, nb, nbOpenDlg, nbQuery, nbReset, nbTj, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdiuLeader, tdiuLeaderSave, tdiuPass, api };
     },
   };
 })();

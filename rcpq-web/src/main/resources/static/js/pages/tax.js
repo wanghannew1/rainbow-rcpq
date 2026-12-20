@@ -104,10 +104,11 @@
   ];
 
   const st = reactive({ tab: "aq", ym: "", year: "", head: null, showAll: false, genBusy: false,
-    genLog: "", cmpBusy: false, cmpLog: "", cmpResp: null, dbRows: [], codes: {}, allConfirm: false });
+    genLog: "", cmpBusy: false, cmpLog: "", cmpResp: null, dbRows: [], codes: {}, allConfirm: false,
+    tsj: false, tsm: false }); // tsj/tsm=单475 批2 可选时刻列开关(会话级·固定栅无面板)
   const runs = reactive({});
   IMPORTS.forEach(t => { runs[t.key] = reactive({ file: null, ace: null, log: "", rows: [], table: "", agg: "", busy: false }); });
-  BAOPAN.forEach(t => { runs[t.key] = reactive({ rows: [], busy: false }); });
+  BAOPAN.forEach(t => { runs[t.key] = reactive({ rows: [], busy: false, ts: false }); }); // ts=单475 批2 同上(ar/as 动态栅)
   const curImp = () => IMPORTS.find(x => x.key === st.tab);
   const curBp = () => BAOPAN.find(x => x.key === st.tab);
   const heads = ref([]);
@@ -489,15 +490,18 @@
             </wb-dsf-tip>
             <el-button size="small" plain @click="loadBpGrid(t.key)">刷新预览</el-button>
             <el-button size="small" plain @click="csv(runs[t.key].rows, t.exportName)">导出 CSV</el-button>
+            <el-checkbox v-model="runs[t.key].ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(动态栅·会话级) -->
           </el-form>
           <div class="kv">{{ t.note }}</div>
           <pre class="log" v-if="st.genLog">{{ st.genLog }}</pre>
+          <!-- 单475 批2: 行源=/tax/bp01|bp02 只读扩列后行带 aae036(ISO T 串·无 formatter 动态栅裸显会挂 T 串)
+               →基键过滤 aae036+开关合 aae036__ts 尾列(tsFmt 剥 T); 原显示集零动(aae036 扩列前本不在行) -->
           <el-table v-if="runs[t.key].rows.length" :data="runs[t.key].rows" size="small" border :height="tH(380)">
             <el-table-column prop="aac003" label="姓名" width="100"/>
             <el-table-column prop="aac002" label="身份证" width="170"/>
             <el-table-column v-for="c in Object.keys(runs[t.key].rows[0] || {}).filter(x =>
-              !['id','aac003','aac002'].includes(x))" :key="c" :prop="c"
-              min-width="110" show-overflow-tooltip>
+              !['id','aac003','aac002','aae036'].includes(x)).concat(runs[t.key].ts && 'aae036' in runs[t.key].rows[0] ? ['aae036__ts'] : [])" :key="c" :prop="c"
+              min-width="110" show-overflow-tooltip :formatter="c === 'aae036__ts' ? tsFmt : undefined">
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -527,6 +531,7 @@
             </wb-dsf-tip>
             <el-button size="small" plain @click="loadDb">刷新</el-button>
             <el-button size="small" plain @click="csv(st.dbRows, '税收比对确认')">导出 CSV</el-button>
+            <el-checkbox v-model="st.tsj" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(固定栅无面板·会话级) -->
           </el-form>
           <div class="kv">确认=逐行 aae214='1'+经办章并同步 TC93_SS; 不予补退=ISBT 置'0'; 审计列走 DC 框架身份源。</div>
           <pre class="log" v-if="st.cmpLog">{{ st.cmpLog }}</pre>
@@ -541,6 +546,9 @@
             <el-table-column prop="isbt" label="补贴" width="70" :formatter="fmtCol"/>
             <el-table-column prop="aae214" label="状态" width="70" :formatter="fmtCol"/>
             <el-table-column prop="bbb002" label="发放银行" width="90" :formatter="fmtCol"/>
+            <!-- 单475 批2 可选时刻列: 行源=/tax/db 只读扩列后行带 aae036(tc93_db 8696/8696 全非空·ISO T 串)·固定栅最小开关形;
+                 aae236 不落(tc93_db 全空 0/8696·b1 账 wire=tc9w_bp01 系上游批次表非 UI 真通路=勘正候裁) -->
+            <el-table-column v-if="st.tsj" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
             <el-table-column label="操作" width="150">
               <template #default="{ row }">
                 <el-button size="small" type="success" plain @click="confirmRow(row)">确认</el-button>
@@ -560,6 +568,7 @@
               <el-button size="small" type="primary" plain @click="loadDb">查询</el-button>
             </wb-dsf-tip>
             <el-button size="small" plain @click="csv(st.dbRows, '补退费查询')">导出 CSV</el-button>
+            <el-checkbox v-model="st.tsm" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(原面板系装饰[栅列字面无 colOn 门]不动旧账·会话级) -->
             <wb-dsf-tip :menu="'税务组'" :page="'td/c/m 补退费查询(07 §10)'" area="主页面板" btn="清空"
               note="东软 btn_reset→tdcm_cont.jsp:78 resetForm(tc93_dbStore reset+addRow+rebind·网格不动); 新承载=年度条件清空(新侧条件域收敛为一件)">
               <el-button size="small" plain @click="clearYear">清空</el-button>
@@ -575,6 +584,8 @@
             <el-table-column prop="isbt" label="补贴标志" width="90" :formatter="fmtCol"/>
             <el-table-column prop="aae214" label="确认状态" width="90" :formatter="fmtCol"/>
             <el-table-column prop="aaa031" label="户头" min-width="160" show-overflow-tooltip/>
+            <!-- 单475 批2 可选时刻列: 行源同 j(=/tax/db tc93_db 全行)·aae236 不落(全空·勘正候裁) -->
+            <el-table-column v-if="st.tsm" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
           </el-table>
           <wb-legacy-table v-if="legSwap('tax|m', 0)" :face="'tax|m'" :ti="0" :rows="st.dbRows" :height="tH(380)"></wb-legacy-table>
         </el-tab-pane>

@@ -302,7 +302,7 @@
     }
   }
   const tdx = reactive({ open: false, busy: false, atb931: "", aab004: "", aac003: "", aac002: "",
-    aae114: "", d1: "", d2: "", rows: [], page: 1, total: 0, pageSize: 10 });
+    aae114: "", d1: "", d2: "", rows: [], page: 1, total: 0, pageSize: 10, ts: false }); // ts=单475 批2 可选时刻列开关(会话级·固定栅无面板)
   function tdxToday() { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
   function tdxPlus1(s) { const d = new Date(s + "T00:00:00"); d.setDate(d.getDate() + 1);
     return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
@@ -919,6 +919,7 @@
           <el-button size="small" disabled>打印确认单</el-button>
           <el-button size="small" disabled>打印协议书</el-button>
           <span class="kv">删除(旧=TD04 物理 DELETE 铁律8 §五池)/打印两键(reportId 10fdedb7·0d265e32 宿主键面)=299 挂账不硬做, 候宿主批</span>
+          <el-checkbox v-model="tdx.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(固定栅无面板·会话级) -->
         </el-form>
         <el-table :data="tdx.rows" size="small" border :height="tH(400)">
           <el-table-column v-for="c in TDX_COLS" :key="c" :prop="c" min-width="105" show-overflow-tooltip :formatter="fmtCol">
@@ -929,6 +930,8 @@
               </div>
             </template>
           </el-table-column>
+          <!-- 单475 批2 可选时刻列: 行源=_fxLoad iquery td04Store_L 全行(td04 aae036 373/374·ISO T 串)·固定栅最小开关形(k=special|td04=账面键) -->
+          <el-table-column v-if="tdx.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
         </el-table>
         <wb-pager :page="tdx.page" :page-size="tdx.pageSize" :total="tdx.total"
           hint="码表转译列(aac004/aae114/atd04c/aae119)已接 WB.codeFmt 渲染层翻译(单468 首批); 旧 setPageSize(-1) 全量→分页=形制差异申报" @change="(p, s) => tdxLoad(p, s)"/>

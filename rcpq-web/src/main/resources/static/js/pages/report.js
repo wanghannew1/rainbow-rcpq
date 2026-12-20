@@ -215,7 +215,7 @@
   }
 
   // ── 参保异议查询 (tdcan) ──
-  const yy = reactive({ rows: [], busy: false, page: 1, total: 0, pageSize: 10 });
+  const yy = reactive({ rows: [], busy: false, page: 1, total: 0, pageSize: 10, ts: false }); // ts=单475 批2 可选时刻列开关(会话级)
   async function yyLoad(page, size) {
     yy.busy = true; yy.page = page || 1;
     yy.pageSize = size || yy.pageSize || 10;
@@ -640,6 +640,7 @@
               note="东软 jsid_reset_sb→tdcan_cont.jsp:83 doResetSb: form_1.reset+tc9wStore_query reset+rebind+tab.selectChild(tab1) 回第一页签; 新 yy 无条件域(37 账② 缺域 5 候用户)→等义=回页 1 重查">
               <el-button @click="rstYy()">重置</el-button>
             </wb-dsf-tip>
+            <el-checkbox v-model="yy.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(固定栅无面板·会话级) -->
           </el-form>
           <el-table :data="yy.rows" size="small" border :height="tH(340)">
             <el-table-column v-for="c in ['atc9w0','aac003','aae002','atc9w1','atc9w2','atc9w8','aaa050']" :key="c" :formatter="fmtCol" :prop="c" min-width="90"><!-- 单468 批3: yy 参保异议网格同形 fmtCol 前置形(493 课)=atc9w1 码表翻译(aae002 零行不改码 f9 裁③·原值直显) -->
@@ -650,6 +651,8 @@
                 </div>
               </template>
             </el-table-column>
+            <!-- 单475 批2 可选时刻列: 行源=iquery tc9wStore_grid 全行(tc9w aae036 35145/35145 全非空·ISO T 串)·固定栅最小开关形 -->
+            <el-table-column v-if="yy.ts" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
           </el-table>
           <wb-pager :page="yy.page" :page-size="yy.pageSize" :total="yy.total" @change="(p, s) => yyLoad(p, s)"/>
           <div class="kv">异议处理=PRC_异议处理/医保异议同步(在册)——处理键随 hz.js 成果确认面, 此处只读</div>

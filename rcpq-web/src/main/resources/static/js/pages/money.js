@@ -490,7 +490,7 @@
           </wb-dsf-tip>
         </el-form-item>
       </el-form>
-                      <wb-cols-panel v-if="!legacyOn()" :k="'money|' + '#1'" :all="['atb970','aab004','atb931','atb971','atb972','atb973']"></wb-cols-panel>
+                      <wb-cols-panel v-if="!legacyOn()" :k="'money|' + '#1'" :all="['atb970','aab004','atb931','atb971','atb972','atb973','aae036__ts','aae136__ts']" :def="['atb970','aab004','atb931','atb971','atb972','atb973']"></wb-cols-panel>
 <el-table v-if="!legSwap('money|', 1)" :data="arrivals" size="small" border :height="tH(300)" @selection-change="onArrivalSel" v-loading="aq.busy">
         <el-table-column type="selection" width="42"/>
         <el-table-column v-if="colOn('money|' + '#1', 'atb970')" prop="atb970" label="到账号" width="90"/>
@@ -502,7 +502,12 @@
         <el-table-column v-if="colOn('money|' + '#1', 'atb971')" prop="atb971" label="单位缴" width="90"/>
         <el-table-column v-if="colOn('money|' + '#1', 'atb972')" prop="atb972" label="个人缴" width="90"/>
         <el-table-column v-if="colOn('money|' + '#1', 'atb973')" prop="atb973" label="合计" width="90"/>
-      </el-table>                
+        <!-- 单475 批2 可选时刻列: money|#1 行源=arrLoad iquery tb97Store_1 全行(tb97 aae036 34031/34031·aae136 34026/34031;
+             进页 /arrivals 预取行仅 7 列无此键=查询后显值如实注)·面板勾选即显(默认隐藏 :def=原六列·colOn 第三参同集:
+             缺省=保守全显 components.js:193 def||all,r7 探针清残留后实拍漏传即默认态直显=R9a 缺陷定谳) -->
+        <el-table-column v-if="colOn('money|' + '#1', 'aae036__ts', ['atb970','aab004','atb931','atb971','atb972','atb973'])" prop="aae036__ts" min-width="150" show-overflow-tooltip :label="zh('aae036__ts')" :formatter="tsFmt"/>
+        <el-table-column v-if="colOn('money|' + '#1', 'aae136__ts', ['atb970','aab004','atb931','atb971','atb972','atb973'])" prop="aae136__ts" min-width="150" show-overflow-tooltip :label="zh('aae136__ts')" :formatter="tsFmt"/>
+      </el-table>
                 <wb-legacy-table v-if="legSwap('money|', 1)" :face="'money|'" :ti="1" :rows="arrivals" :height="tH(300)" :busy="aq.busy"></wb-legacy-table>
 
       <wb-pager :page="aq.page" :page-size="aq.pageSize" :total="aq.total" @change="(p, s) => arrLoad(p, s)"/>
@@ -526,7 +531,9 @@
     </div>`,
     setup() {
       onMounted(() => { loadLists(); loadClaim(); });
-      return { arr, inv, arrRows, invRows, arrivals, invoices, arriveRun, invoiceRun,
+      // 单475 批2 可选时刻列: 行源 tb97 全行(ISO T 串)→tsFmt 剥 T 取 19 位(批1 tax br 同形)
+      const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
+      return { arr, inv, arrRows, invRows, arrivals, invoices, arriveRun, invoiceRun, tsFmt, zh: WB.zh,
         aq, arrLoad, arrReset, arrExp, // I139 P20 tdly 主面查询条件件(单299 池②)+409w3 主列表导出
         bk, banks: BANKS, curBank, onBankFile, pickBankFile,
         uploadBank, checkBank, commitBank, downloadBankTemplate, bankExport, api,

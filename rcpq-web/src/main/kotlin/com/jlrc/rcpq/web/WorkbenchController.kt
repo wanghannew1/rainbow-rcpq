@@ -627,16 +627,18 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
     fun taxBp01(@RequestParam aaa030: String, @RequestParam aae002: String): List<Map<String, Any?>> =
         jdbcTemplate.queryForList(
             """SELECT id, aac003, aac002, abp002, abp003, abp004, abp005, abp007, abp008, abp009,
-               abp00a, atc30z, abp006, aaa030, aaa031, aac001, atc900, aae002, aae011
+               abp00a, atc30z, abp006, aaa030, aaa031, aac001, atc900, aae002, aae011, aae036
                FROM tc30_bp01 WHERE aaa030=? AND aae002=? ORDER BY id""", aaa030.toLong(), aae002.toLong())
+        // 单475 批2 只读扩列 aae036(单399 形; tc30_bp01 196166/196166 全非空·ar 栅可选时刻列供数)
 
     /** TC30_BP02 薪金报盘行 */
     @GetMapping("/tax/bp02")
     fun taxBp02(@RequestParam aaa030: String, @RequestParam aae002: String): List<Map<String, Any?>> =
         jdbcTemplate.queryForList(
             """SELECT id, aac003, aac002, abp000, abp00r, abp003, abp004, abp005, abp006, abp007,
-               abp008, aae013, aaa030, aaa031, atc900, aae002, aae011
+               abp008, aae013, aaa030, aaa031, atc900, aae002, aae011, aae036
                FROM tc30_bp02 WHERE aaa030=? AND aae002=? ORDER BY id""", aaa030.toLong(), aae002.toLong())
+        // 单475 批2 只读扩列 aae036(单399 形; tc30_bp02 29042/29042 全非空·as 栅可选时刻列供数)
 
     /** TC30_BP03 一次性奖金报盘行 */
     @GetMapping("/tax/bp03")
@@ -649,8 +651,10 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
     @GetMapping("/tax/db")
     fun taxDb(@RequestParam year: String): List<Map<String, Any?>> = jdbcTemplate.queryForList(
         """SELECT id, aac003, aac002, aac001, aae002, atb900, atb930, atb931, bbb001, bbb002,
-           aaa030, aaa031, atc93d, ssje, bdce, isbt, aae214, aae011
+           aaa030, aaa031, atc93d, ssje, bdce, isbt, aae214, aae011, aae036
            FROM tc93_db WHERE aae002=? ORDER BY id""", year.toLong())
+        // 单475 批2 只读扩列 aae036(单399 形; tc93_db 8696/8696 全非空·j/m 栅可选时刻列供数;
+        // 注意 tc93_db.aae236 全空 0/8696 → j/m aae236__ts 不落·b1 账 wire=tc9w_bp01 系上游批次表非 UI 真通路)
 
     /** 最近到账(TB97) */
     /** 最近到账(TB97)——桥单136 T4 收敛旧端: aae011=会话经办人过滤(旧锚 tdly_cont.js:23 硬过滤; 125 T3 查询域收敛条款)。

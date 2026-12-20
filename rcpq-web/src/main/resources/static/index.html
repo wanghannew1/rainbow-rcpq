@@ -227,7 +227,7 @@
   // 单397 模板助手: qcolZh(仿旧表头=旧列名 verbatim)·colOn(新模式列开关·面板登记驱动)·legacyOn(仿旧?)
   // ·colShow/colObjs(v-for 列数组过滤)·colOrder(approval GRIDS 面仿旧列序)·legSwap(仿旧换表守卫)
   app.config.globalProperties.qcolZh = (k, c) => WB.layoutKit.showZh(k, c);
-  app.config.globalProperties.colOn = (k, c) => WB.colsOn(k, c);
+  app.config.globalProperties.colOn = (k, c, def) => WB.colsOn(k, c, def); // 单475 批2: def 透传(原两参包装吞第三参=r7 探针 R9a 实拍缺省保守全显·默认隐藏列失效定谳)
   app.config.globalProperties.legacyOn = () => WB.layoutState.mode === "legacy";
   app.config.globalProperties.colShow = WB.colsShow;
   app.config.globalProperties.colObjs = WB.colsObjs;

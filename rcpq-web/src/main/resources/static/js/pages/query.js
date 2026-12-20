@@ -209,6 +209,15 @@
           : (QYB_DATE_COLS[column.className] || []).includes(column.property)
             ? (cellValue == null || cellValue === "" ? "" : String(cellValue).slice(0, 10))
             : WB.fmtCell(column.property, cellValue);
+  // 单475 批2(B 层恒形·普查件 9af87a7/f9 五裁照准): 可选时刻列={col}__ts 虚拟键=同 wire 值
+  // 第二显示槽(用户裁定·桥 claimed 20261220-475)。TS_ADD=本页 CUT 面→__ts 键集(pretui_b2
+  // _final.json: hb 双列/hc aae036+aae236/hcc 三列复合键/hdd·hm·tdhaa·tdhz 单列/hff 双列
+  // /tdhaa2 双列; hc.aae136 全空·hm atc90au/e/i+bae036 date 型·hdd.aae236_1 wire 无列
+  // =DROP 不入)·基列在才入池=wire 漂移防御; 默认隐藏勾选即显(savedShow 交集形·标签走
+  // WB.zh 特化 field-zh.js:2061 零动); fmtDT=api.fmtDT 包装(批1 共享件 api.js:119)·
+  // fmtCol 518/P1 臂零动·expCols 过滤虚键(allCols 直出会带虚键空值)·hac 无网格不适用。
+  const TS_ADD = { hb: ["aae036__ts", "aae136__ts"], hc: ["aae036__ts", "aae236__ts"], hcc: ["aae136__ts", "tb96_aae036__ts", "tb98_aae036__ts"], hdd: ["aae036__ts"], hff: ["aae036__ts", "bae036__ts"], hm: ["aae036__ts"], tdhaa: ["aae036__ts"], tdhaa2: ["aae036__ts", "aae236__ts"], tdhz: ["aae036__ts"] };
+  const fmtDT = (row, column, cellValue) => api.fmtDT(cellValue);
 
   const st = reactive({ tab: "hb", grids: {}, units: [], unitsBusy: false, unitsLoaded: null, blSel: [],
     // 单313 I010/I005 bo/bc 弹窗域状态: bod=tdbo 双击详情(jbdb_dialog_detail 整面只读)·jbx=jbxx 直改 AC01·
@@ -297,6 +306,7 @@
       // 字段可配置(用户口径'员工信息查询缺太多字段'): 行数据本就全字段(SELECT *), 只裁显示面
       if (g.rows.length) g.allCols = Object.keys(g.rows[0]);
       g.filterable = (r.cols && r.cols.length ? r.cols : g.allCols); // 元数据白名单(响应 cols)
+      g.allCols = g.allCols.concat((TS_ADD[t.key] || []).filter(s => g.allCols.includes(s.slice(0, -4)))); // 单475 批2: 可选时刻列虚键入池(基列在才加·后置防污 filterable·默认不在 saved/def=隐藏)
       // 单397 双模式(案B 分模式记忆): 分键 wb.qcols.<k>/wb.qcols.legacy.<k> 互不覆盖;
       // 仿旧预设=WB.LAYOUT 冻结旧列序(供数硬门过对面)∩可用列, 未冻结面回落 defCols(TABS cols→前12)如实申报
       const lg397 = WB.layoutState.mode === "legacy";
@@ -322,7 +332,7 @@
   // →lemis 定制 rpc /ria_pojo.do?method=export→LemisGridExportMgr CSV) ──
   // 空数据门前端拦(lemis/rpc.js:767-773 文案逐字); 服务端=后端分页拉全, 客户端=当前页已载行
   const EXPORT_EMPTY = "无可导出数据，请重新设置查询条件后再导出";
-  function expCols(k) { return st.grids[k].allCols.slice(); }
+  function expCols(k) { return st.grids[k].allCols.filter(c => !c.endsWith("__ts")); } // 单475 批2: __ts 虚键不导出(基列全值本就在导出列·零信息损失)
   function expServer(k) {
     const t = TABS.find(x => x.key === k), g = st.grids[k];
     if (!g.total) { ElementPlus.ElMessage.warning(EXPORT_EMPTY); return; }
@@ -766,7 +776,7 @@
                  :class-name=t.key=豁免载体+td class 面锚(probe 可按面作用域)。批1 注释课:
                  注勿入 el-table-column 内(有 slot 即走自定义渲染=全列空白险)·置列外
                  el-table 内(列遍历按组件名过滤)。 -->
-            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :formatter="fmtCol" :class-name="t.key" :prop="c" min-width="110" show-overflow-tooltip>
+            <el-table-column v-for="c in st.grids[t.key].show" :key="c" :formatter="c.endsWith('__ts') ? fmtDT : fmtCol" :class-name="t.key" :prop="c.endsWith('__ts') ? c.slice(0, -4) : c" min-width="110" show-overflow-tooltip>
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ qcolZh(t.key, c) }}<span v-if="c === t.sort" style="color:#409eff;font-weight:700"> ↓</span></div>
@@ -1440,7 +1450,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, fmtDT, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
     },
   };
 })();
