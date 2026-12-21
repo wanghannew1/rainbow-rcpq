@@ -93,10 +93,11 @@ msg = str(v.get("errMsg") or "")
 msg += "|" + pg(f"SELECT coalesce(ace10b,'') FROM tc90_bp WHERE ace100={ace}")
 
 if RED:
-    # R1 记录态: 费用时限腿依赖 aa95() firstOrNull(本地 JDBC 序首行 a951=25→21>25 不拦·
-    # .70 用户侧序首行=17→拦·移植序差伴生缺陷·申报候裁不在本单刀面)——hit 值如实记录不断言
+    # R1 硬断言(单480 勘微: 479 修后 aa95 定点 220100→17·两端收敛·记录态转正):
+    # 断文案 hit=True·extra=服务端实际取值回显(探针 PG 直查与服务端查式同串定点行)
     r1hit = "已超过办理时限，【费用开始年月】不能录入为当月，可以设置为下月" in msg
-    ok("R1 费用时限文案(记录态·aa95 序差申报)", True, f"hit={r1hit} day=21 vs a951(本地序首)=25")
+    a951_live = pg("SELECT aaa951 FROM aa95 WHERE aaa952='1' AND aaa100='220100000000'")
+    ok("R1 费用时限文案(硬断言·单480)", r1hit, f"day={today.day} vs a951(服务端定点直拍)={a951_live!r}")
     ok("R2 医保参保年月不能为空", "【医保参保年月】不能为空" in msg, msg[:300])
     ok("R3 公积金参保年月不能为空", "【公积金参保年月】不能为空" in msg, msg[:300])
 else:

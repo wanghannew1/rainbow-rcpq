@@ -300,6 +300,10 @@ class TdcTc90ImpCases(
         val ace100N = ace100.toLongOrNull()
             ?: return mapOf("appCode" to err, "errMsg" to "员工合同提交出现错误，错误信息：批次号格式不正确")
         val nDd = LocalDate.now().dayOfMonth
+        // 单480 考据: 定点 330100=旧 PKG_IMP_FZ.PRC_COMMIT_TC90_IMP :773-777 逐字忠实(本通道=杭州属地
+        // 通道·:954 TC90 写入 AAA100='330100000000' 同族硬编码)·EXCEPTION 文案「未查询到社保异动参数。」
+        // :780=elvis 逐字同·零走样零动·f9 预期「走样形」被 dump 实文证伪(work/ddcp480/proc_PKG_IMP_FZ_body.sql)。
+        // .60 归真数据面无 330100 行→查式 NO_DATA_FOUND→业务拒「未查询到社保异动参数。」=旧库运行态同形。
         val aaa951 = jdbcTemplate.query(
             "SELECT aaa951 FROM aa95 WHERE aaa100='330100000000' AND aaa952='1'",
             { rs, _ -> rs.getInt("aaa951") }).firstOrNull()
