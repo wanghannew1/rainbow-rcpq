@@ -607,7 +607,17 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // 批7 红线①遵行: 只读白名单扩=零 DDL·零表结构·零同步链触碰
             "ATB90AE", "AAA802", "AAA901", "ACB208", "AAE214", "ATC93W",
             "AAA921", "ATC0A1", "ATD049", "ISBT", "ACE10A", "ATB90W",
-            "BACKSIGN", "INSIGN", "SAFESIGN")
+            "BACKSIGN", "INSIGN", "SAFESIGN",
+            // 单481: hire 结算单元带出 7 码值域显示层翻译——扩 3 类(ATB90AE 已在册单468 批6
+            // 段直用勿重复·ATB904/ATB90Y/ATB90AA 单299 池②段已在): 是否提前开票 ATB934/
+            // 开票类别 ATB935/结算方式 ATB90AD(旧 tdba_cont.jsp :100/:106/:112 meta codelist
+            // lemis_codelist_atb934/935/90ad 绑定=旧渲染器译码·readonly 回显域·批A2 复刻漏
+            // 翻译层=裸码直显; atb935 另 displayStyle:"multi" 多值形=旧 ComboBox separator
+            // 默认","劈译 ComboBox.js:43/:462·PG 值形实拍 '1,2' 1 行)。PG aa10 在册实拍
+            // ATB934 2 行(01-是/02-否)/ATB935 3 行(1-增值税普通发票/2-增值税专用发票/3-收据)/
+            // ATB90AD 4 行(1-独立核算/2-基金会冻结/3-计财处冻结/4-非冻结) 2026-12-21·
+            // hire.js SETTLE_FMT→WB.codeFmt 注册显示译(settleInfo 原始值零改动)
+            "ATB934", "ATB935", "ATB90AD")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10
