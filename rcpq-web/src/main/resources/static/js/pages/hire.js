@@ -9,7 +9,8 @@
     aac002: "", aac003: "", aae00p: "1-派遣",
     aab001: null, atb900: null, atb930: null,
     atc90a: "1-固定期限", atc90c: api.YMD, atc90d: "", atc905: 6800,
-    aae002: "202611", aaa301: null, aaa100: "", aaa203: "202611",
+    // 单478 考据: aae002 预填空(旧链=Excel 模板手填无预填·预填上月必拦「不能小于为当月」·空=自选贴旧)
+    aae002: "", aaa301: null, aaa100: "", aaa203: "202611",
     aae005: "", atc90ax: "", atc90b: "", atb90a: null, atb90b: 0,
     // 单455 批A2 +31 域(旧 tdba_cont.jsp 九组可录族·label=代理件 jsp_fields_tdba.md verbatim)
     aac005: "", aac011: "", aac012: "", aac009: "", aac013: "",
@@ -18,6 +19,9 @@
     atb90c: "", atc90ah: "", atc90aj: "", atc90ak: "", atc90al: "", atc90am: "", atc90an: "",
     atc90zb: "", atc90za: "",
     aaa401: "1-是", aaa402: "", aaa407: "", aaa110: "", aaa120: "",
+    // 单478: 参保年月两域+跨年标识(旧链=tc90_impnew 模板列 seq38/41+ds.js :508/:516 契约在册·
+    // 校验 proc 派遣+参保必拦·批A2 118 域补齐漏网·界面无从补救=功能锁死)
+    aaa603: "", aaa503: "", atc90r: "",
     aaa302: null, aaa303: null, atb90s: "", bbb001: "",
     log: "", busy: false,
   });
@@ -91,7 +95,7 @@
     // 批A2: 12 类批量载(白名单批A2 段·AAA401/402/407 开关是/否+域类码表)
     const CATS = ["AAC005", "AAC011", "AAC012", "AAC009", "AAC013", "ATC907", "ATC909",
       "ATB90C", "ATC90AH", "ATC90AJ", "ATC90AM", "ATC90ZB", "ATC90ZA",
-      "AAA401", "AAA402", "AAA407", "AAE00A", "ATB90S"];
+      "AAA401", "AAA402", "AAA407", "AAE00A", "ATB90S", "ATC90R"];
     await Promise.all(CATS.map(async c => { try { hireCodes[c] = await api.codes(c); } catch (e) { hireCodes[c] = []; } }));
     agreementsAll.value = (await api.wb("/agreements").catch(() => [])) || [];
     regions.value = (await api.wb("/regions").catch(() => [])) || [];
@@ -124,7 +128,7 @@
         aac002: hire.aac002, aac003: hire.aac003, aae00p: hire.aae00p,
         atb930: hire.atb930, atb900: hire.atb900, aab001: hire.aab001,
         atc90a: hire.atc90a, atc90c: hire.atc90c, atc90d: hire.atc90d || null,
-        atc905: String(hire.atc905 ?? ""), aae002: hire.aae002, aaa401: hire.aaa401 || "1-是", aaa100: hire.aaa100,
+        atc905: String(hire.atc905 ?? ""), aae002: hire.aae002 || null, aaa401: hire.aaa401 || "1-是", aaa100: hire.aaa100,
         aaa203: hire.aaa203,
         aaa301: hire.aaa301 == null ? null : String(hire.aaa301),
         aae005: hire.aae005, atc90ax: hire.atc90ax,
@@ -143,6 +147,8 @@
         atc90al: hire.atc90al || null, atc90am: hire.atc90am || null, atc90an: hire.atc90an || null,
         atc90zb: hire.atc90zb || null, atc90za: hire.atc90za || null,
         aaa402: hire.aaa402 || null, aaa407: hire.aaa407 || null,
+        // 单478: 参保年月两域+跨年标识 payload 贯通(空串→null=与 aac005 族同形)
+        aaa603: hire.aaa603 || null, aaa503: hire.aaa503 || null, atc90r: hire.atc90r || null,
         aaa110: hire.aaa110 || null, aaa120: hire.aaa120 || null,
         aaa302: hire.aaa302 == null ? null : String(hire.aaa302),
         aaa303: hire.aaa303 == null ? null : String(hire.aaa303),
@@ -336,10 +342,16 @@
             <el-select v-model="hire.aaa110" clearable filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
             </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="医保参保年月 AAA603">
+            <el-date-picker v-model="hire.aaa603" type="month" value-format="YYYYMM"
+                            placeholder="当月" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="公积金参保属地 AAA120">
             <el-select v-model="hire.aaa120" clearable filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
             </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="公积金参保年月 AAA503">
+            <el-date-picker v-model="hire.aaa503" type="month" value-format="YYYYMM"
+                            placeholder="当月" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="医保缴费基数 AAA302">
             <el-input-number v-model="hire.aaa302" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="公积金缴费基数 AAA303">
@@ -347,6 +359,10 @@
           <el-col :span="8"><el-form-item label="默认公积金比例(%) ATB90S">
             <el-select v-model="hire.atb90s" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATB90S||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="跨年缴费基数标识 ATC90R">
+            <el-select v-model="hire.atc90r" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90R||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="是否参加工会 ATC90ZB">
             <el-select v-model="hire.atc90zb" clearable style="width:100%">

@@ -4,6 +4,7 @@
 # .70 口径: minus ui347(ui347 psql 走本地 PG)·ui391/ui388 走 _70 变体(BASE 硬编码课)=17 套
 # 随动勘正件同池: ui391(C2/C3/E 段)·ui388(D/OLD/E2y)·ui347(U0/U2)·三件 _70 同步再生
 # 用法: battery413.sh <local|70>
+# 单477 增补 probe477(本地19/.70 18)·单478 增补 probe478+ui478(本地21/.70 20)
 ENV="$1"
 if [ "$ENV" = "70" ]; then BASE="http://172.16.0.70:18080"; PG="ssh70"; TAG="70"; RUNPFX="run70"; SERIES=1
 else BASE="http://localhost:8080"; PG="local"; TAG="local"; RUNPFX="run"; SERIES=1; fi
@@ -28,6 +29,8 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w3.py|ui411w3|BASE RUN PG"
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
   "scripts/ddcp477/probe477_hire_batch.py|probe477|BASE RUN PG"
+  "scripts/ddcp478/probe478_hire_validation.py|probe478|BASE RUN PG"
+  "scripts/ddcp478/ui478_diag.py|ui478|BASE RUN"
 )
 else
 declare -a SUITES=(
@@ -50,6 +53,8 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w3.py|ui411w3|BASE RUN PG"
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
   "scripts/ddcp477/probe477_hire_batch.py|probe477|BASE RUN PG"
+  "scripts/ddcp478/probe478_hire_validation.py|probe478|BASE RUN PG"
+  "scripts/ddcp478/ui478_diag.py|ui478|BASE RUN"
 )
 fi
 echo "BATTERY BASE=$BASE TAG=$TAG start=$(date '+%F %T')"  # 532 恒行: log 首行必带 BASE/端口解析回显

@@ -62,6 +62,8 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         val atc90al: String?, val atc90am: String?, val atc90an: String?,
         val atc90zb: String?, val atc90za: String?,
         val aaa402: String?, val aaa407: String?, val aaa110: String?, val aaa120: String?,
+        // 单478: 参保年月两域+跨年标识(tc90_impnew 模板 seq38/41+ATC90R·批A2 漏网·校验派遣+参保必拦)
+        val aaa603: String?, val aaa503: String?, val atc90r: String?,
         val aaa302: String?, val aaa303: String?, val atb90s: String?,
         val bbb001: String?, val bbb002: String?,
         val aae011: String?,
@@ -88,15 +90,15 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                aae005, atc90ax, atc90b, atb90a, atb90b, atb930, atb900, aab001, aab004, aab004_1,
                aac011, aac013, atc902, aae013, aae00b, aae00a, atc907, atc908, atc909,
                atb90c, atc90ah, atc90aj, atc90ak, atc90al, atc90am, atc90an, atc90zb, atc90za,
-               aaa402, aaa407, aaa110, aaa120, aaa302, aaa303, atb90s, bbb001, bbb002,
+               aaa402, aaa603, aaa407, aaa503, aaa110, aaa120, aaa302, aaa303, atb90s, atc90r, bbb001, bbb002,
                aae019, aae020, aae036)
                VALUES (nextval('seq_tc90_id'), ?, ?, ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?, ?, ?, ?, ?,
-               ?, ?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?,
-               ?, ?, to_char(localtimestamp,'YYYY-MM-DD HH24:MI:SS.MS'))""", // 单477 裁②: to_char 保旧形(旧库 Java 格式串「yyyy-MM-dd HH:mm:ss.SSS」逐字同构·localtimestamp 无偏移·MS=3 位毫秒·勿裸 now() 落 varchar)
+               ?, ?, ?, ?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?, ?,
+               ?, ?, to_char(localtimestamp,'YYYY-MM-DD HH24:MI:SS.MS'))""", // 单477 裁②: to_char 保旧形(旧库 Java 格式串「yyyy-MM-dd HH:mm:ss.SSS」逐字同构·localtimestamp 无偏移·MS=3 位毫秒·勿裸 now() 落 varchar)·单478: 列 57→60 占位符 55→58(aaa603/aaa503/atc90r)
             ace, r.aac002, r.aac003,
             // 三默认值 null 兜底(裁②: 旧硬编码 '01-汉族'/'91-其他人员'/'10-城镇失业' 改真录)
             r.aac005 ?: "01-汉族", r.aac012 ?: "91-其他人员", r.aae00p, r.aac009 ?: "10-城镇失业",
@@ -105,7 +107,7 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             r.atb90a, r.atb90b ?: "0", r.atb930, r.atb900, r.aab001, r.aab004 ?: "单位名", r.aab004_1,
             r.aac011, r.aac013, r.atc902, r.aae013, r.aae00b, r.aae00a, r.atc907, r.atc908, r.atc909,
             r.atb90c, r.atc90ah, r.atc90aj, r.atc90ak, r.atc90al, r.atc90am, r.atc90an, r.atc90zb, r.atc90za,
-            r.aaa402, r.aaa407, r.aaa110, r.aaa120, r.aaa302, r.aaa303, r.atb90s, r.bbb001, r.bbb002,
+            r.aaa402, r.aaa603, r.aaa407, r.aaa503, r.aaa110, r.aaa120, r.aaa302, r.aaa303, r.atb90s, r.atc90r, r.bbb001, r.bbb002,
             oper["aae019"], oper["aae020"]) // 单477 修: 删尾孤儿 null(56→55 对齐·22023 绑定越界根因·aae036=内联 now() 服务端经办戳保形)
         return mapOf("ace100" to ace)
     }
