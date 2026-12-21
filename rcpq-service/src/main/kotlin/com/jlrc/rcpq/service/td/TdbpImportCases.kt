@@ -191,8 +191,12 @@ class TdbpImportCases(
             m
         }, aae011).firstOrNull()
 
+    // 单479: 旧文 :262「SELECT * INTO R_AA95 FROM AA95 WHERE AAA952='1'」=Oracle 单行 SELECT INTO 语义
+    // (多行必炸 TOO_MANY_ROWS·数据面保证唯一)·.60 实拍 aaa952='1' 恰一行 AAA100=220100000000→AAA951=17
+    // (work/ddcp479/db_aa95_probe_dot60.log·表 VALID)·移植失手=firstOrNull 静默取 JDBC 序首(PG 侧 aa95 有
+    // 三行 aaa952='1'·本地序首 25/.70 序首 17=两端分叉)——定点复刻旧行为唯一取值·数据面多行申报候裁。
     private fun aa95(): Map<String, Any?>? = jdbcTemplate.query(
-        "SELECT * FROM aa95 WHERE aaa952='1'", { rs, _ ->
+        "SELECT * FROM aa95 WHERE aaa952='1' AND aaa100='220100000000'", { rs, _ ->
             val md = rs.metaData
             val m = mutableMapOf<String, Any?>()
             for (i in 1..md.columnCount) m[md.getColumnLabel(i).lowercase()] = rs.getObject(i)
