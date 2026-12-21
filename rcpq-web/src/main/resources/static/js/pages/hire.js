@@ -111,6 +111,18 @@
     if (s.indexOf("1") === 0) { if (!hire.aaa503) hire.aaa503 = curYm(); }
     else if (s.indexOf("0") === 0) hire.aaa503 = "";
   });
+  // 单482 补令①: ②d 退休三方折叠——显示恒形=「1-」前缀(旧 doChangeAtc90ah atc90ah=="1"
+  // 同义·值形「1-是」全串前缀兼容旧纯码「1」)·否/清空→五域清空(旧 else 分支五 setValue(null)
+  // 复刻·payload ||null 归 null 已有)·初始空=retireShow false 隐藏(faithful)
+  const retireShow = computed(() => String(hire.atc90ah || "").indexOf("1") === 0);
+  // 单482 补令②: 外层整组收起形(默认收起·v-show 非 v-if=往返保值·payload 六键 null 零涉)
+  const retireOpen = ref(false);
+  watch(() => hire.atc90ah, v => {
+    if (String(v || "").indexOf("1") !== 0) {
+      hire.atc90aj = ""; hire.atc90ak = ""; hire.atc90al = "";
+      hire.atc90am = ""; hire.atc90an = null;
+    }
+  });
   const baseErr = ref(""); const batchRows = ref([]); const batchTable = ref("");
 
   async function loadBase() {
@@ -321,10 +333,6 @@
           <el-col :span="8"><el-form-item label="费用开始年月">
             <el-date-picker v-model="hire.aae002" type="month" value-format="YYYYMM"
                             placeholder="202611" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="养老基数">
-            <!-- 单481 补令③: 锁定跟随合同工资(watch atc905·落库=合同工资夹上下限·disabled=自动核定视觉语) -->
-            <el-input-number v-model="hire.aaa301" :min="0" :precision="2" :controls="false"
-                             disabled placeholder="按合同工资自动核定" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="工时制度 ATC907">
             <el-select v-model="hire.atc907" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC907||[])" :key="c" :value="c" :label="c"/>
@@ -339,16 +347,6 @@
             <el-select v-model="hire.atb90c" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATB90C||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="参保属地">
-            <el-select v-model="hire.aaa100" filterable style="width:100%">
-              <el-option v-for="r in regions" :key="r.code" :value="r.code"
-                         :label="r.code + '-' + r.name"/>
-            </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="社保参保年月">
-            <!-- 单481 补令②任务⑦: label 勘正=旧 tc90_bpStore.ds.js :503 verbatim「社保参保年月」
-                 ·placeholder 勘消歧(硬编码"202611"=stale 上月伪引导·校验腿=仅格式校验无必拦 Tdbp :417) -->
-            <el-date-picker v-model="hire.aaa203" type="month" value-format="YYYYMM"
-                            placeholder="选填 YYYYMM" style="width:100%"/></el-form-item></el-col>
         </el-row>
         <h4>②b 员工基本信息(批A2 补域·旧 tdba 员工基本组可录族)</h4>
         <el-row :gutter="8">
@@ -377,19 +375,34 @@
           <el-col :span="8"><el-form-item label="联系地址 ATC902"><el-input v-model="hire.atc902" maxlength="200"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="备注 AAE013"><el-input v-model="hire.aae013" maxlength="300"/></el-form-item></el-col>
         </el-row>
-        <h4>②c 险金参保(批A2 补域·旧 tdba 险金组可录族·40+ onChange 计算族=服务端改铸维持不搬)</h4>
+        <h4>②c 险金参保(单482 按险种四簇重排·簇内序=开关→属地→参保年月→缴费基数·养老三域自②归组·旧 tdba 险金组可录族·40+ onChange 计算族=服务端改铸维持不搬)</h4>
+        <!-- 养老簇: 单482 自② 归组 AAA100/AAA203/AAA301(481 锁形/联动注释原样随迁) -->
         <el-row :gutter="8">
           <el-col :span="8"><el-form-item label="是否参加养老保险 AAA401">
             <el-select v-model="hire.aaa401" style="width:100%">
               <el-option v-for="c in (hireCodes.AAA401||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="社保参保属地 AAA100">
+            <!-- 单482: label 勘正=旧 tdba 险金组「社保参保属地」verbatim(11 树 aaa101 同名)·v-model/regions 选项源零动 -->
+            <el-select v-model="hire.aaa100" filterable style="width:100%">
+              <el-option v-for="r in regions" :key="r.code" :value="r.code"
+                         :label="r.code + '-' + r.name"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="社保参保年月 AAA203">
+            <!-- 单481 补令②任务⑦: label 勘正=旧 tc90_bpStore.ds.js :503 verbatim「社保参保年月」
+                 ·placeholder 勘消歧(硬编码"202611"=stale 上月伪引导·校验腿=仅格式校验无必拦 Tdbp :417) -->
+            <el-date-picker v-model="hire.aaa203" type="month" value-format="YYYYMM"
+                            placeholder="选填 YYYYMM" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="养老基数 AAA301">
+            <!-- 单481 补令③: 锁定跟随合同工资(watch atc905·落库=合同工资夹上下限·disabled=自动核定视觉语) -->
+            <el-input-number v-model="hire.aaa301" :min="0" :precision="2" :controls="false"
+                             disabled placeholder="按合同工资自动核定" style="width:100%"/></el-form-item></el-col>
+        </el-row>
+        <!-- 医保簇 -->
+        <el-row :gutter="8">
           <el-col :span="8"><el-form-item label="是否参加医疗保险 AAA402">
             <el-select v-model="hire.aaa402" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.AAA402||[])" :key="c" :value="c" :label="c"/>
-            </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="是否缴纳公积金 AAA407">
-            <el-select v-model="hire.aaa407" clearable style="width:100%">
-              <el-option v-for="c in (hireCodes.AAA407||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="医保参保属地 AAA110">
             <el-select v-model="hire.aaa110" clearable filterable style="width:100%">
@@ -399,6 +412,17 @@
             <!-- 单481 补令①: 开关联动预填(watch aaa402=是预填当月若空·否清空·手选不踩)·placeholder 勘消歧 -->
             <el-date-picker v-model="hire.aaa603" type="month" value-format="YYYYMM"
                             placeholder="开关选是自动预填可改" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item label="医保缴费基数 AAA302">
+            <!-- 单481 补令③: 锁定跟随合同工资(watch atc905·AAA303 公积金=手填真起效维持可编辑勿混) -->
+            <el-input-number v-model="hire.aaa302" :min="0" :precision="2" :controls="false"
+                             disabled placeholder="按合同工资自动核定" style="width:100%"/></el-form-item></el-col>
+        </el-row>
+        <!-- 公积金簇 -->
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item label="是否缴纳公积金 AAA407">
+            <el-select v-model="hire.aaa407" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAA407||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="公积金参保属地 AAA120">
             <el-select v-model="hire.aaa120" clearable filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
@@ -407,16 +431,15 @@
             <!-- 单481 补令①: 开关联动预填(watch aaa407 同构)·placeholder 勘消歧 -->
             <el-date-picker v-model="hire.aaa503" type="month" value-format="YYYYMM"
                             placeholder="开关选是自动预填可改" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="医保缴费基数 AAA302">
-            <!-- 单481 补令③: 锁定跟随合同工资(watch atc905·AAA303 公积金=手填真起效维持可编辑勿混) -->
-            <el-input-number v-model="hire.aaa302" :min="0" :precision="2" :controls="false"
-                             disabled placeholder="按合同工资自动核定" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="公积金缴费基数 AAA303">
             <el-input-number v-model="hire.aaa303" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="默认公积金比例(%) ATB90S">
             <el-select v-model="hire.atb90s" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATB90S||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
+        </el-row>
+        <!-- 组尾通用(单482 勘微申报: atc90za 单文称「隐载无框」与现文有框偏差·批A2 三层现态维持零动·回执显名候裁) -->
+        <el-row :gutter="8">
           <el-col :span="8"><el-form-item label="跨年缴费基数标识 ATC90R">
             <el-select v-model="hire.atc90r" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90R||[])" :key="c" :value="c" :label="c"/>
@@ -430,12 +453,24 @@
               <el-option v-for="c in (hireCodes.ATC90ZA||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
         </el-row>
-        <h4>②d 退休三方协议(批A2 补域·旧 tdba 退休三方组·atc90ak 旧面按 AA99 退休年龄 JS 自动算=新面人工录入·差异申报)</h4>
+        <!-- 单482 补令②: ②d 整组默认收起(最小空间形)——原 h4「②d 退休三方协议(批A2 补域·
+             atc90ak 旧面按 AA99 退休年龄 JS 自动算=新面人工录入·差异申报)」撤下转本注释
+             ·原位一行矮控件·外层 v-show 非 v-if=收起展开往返保值·自动算候裁维持开零涉 -->
         <el-row :gutter="8">
+          <el-col :span="8">
+            <el-button size="small" plain @click="retireOpen = !retireOpen">{{ retireOpen ? "▾ 退休三方协议" : "▸ 退休三方协议" }}</el-button>
+          </el-col>
+        </el-row>
+        <el-row :gutter="8" v-show="retireOpen">
           <el-col :span="8"><el-form-item label="是否签订退休三方协议 ATC90AH">
             <el-select v-model="hire.atc90ah" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90AH||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
+        </el-row>
+        <!-- 单482 补令①: 五框内层折叠=复刻旧 doChangeAtc90ah(tdba_cont.js :2337-2378 亲读:
+             =1 显示 fls_3/否则 display:none+五域 setValue(null))·「1-」前缀恒形=481 联动同形
+             ·AA99 自动算+必录动态不搬(候裁)·初始空=隐藏(faithful) -->
+        <el-row :gutter="8" v-show="retireOpen && retireShow">
           <el-col :span="8"><el-form-item label="退休三方协议类别 ATC90AJ">
             <el-select v-model="hire.atc90aj" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90AJ||[])" :key="c" :value="c" :label="c"/>
@@ -573,7 +608,7 @@
     setup() {
       onMounted(hireOnMount);
       return { hire, units, agreements, settleOptions, baseErr, loadBase,
-        ygCodes, htCodes, regions, onAgreementChange, onSettleChange, settleInfo, hireCodes, fmtSettle,
+        ygCodes, htCodes, regions, onAgreementChange, onSettleChange, settleInfo, hireCodes, fmtSettle, retireShow, retireOpen,
         blRows, blVisible, hisRows, hisVisible, showBlacklist, showHistory,
         batchRows, batchTable, run, api, fmtCol: WB.fmtCol };
     },
