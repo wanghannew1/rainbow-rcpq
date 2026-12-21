@@ -27,6 +27,7 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w2.py|ui411w2|BASE RUN PG"
   "scripts/ddcp411/ui411w3.py|ui411w3|BASE RUN PG"
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
+  "scripts/ddcp477/probe477_hire_batch.py|probe477|BASE RUN PG"
 )
 else
 declare -a SUITES=(
@@ -48,6 +49,7 @@ declare -a SUITES=(
   "scripts/ddcp411/ui411w2.py|ui411w2|BASE RUN PG"
   "scripts/ddcp411/ui411w3.py|ui411w3|BASE RUN PG"
   "scripts/ddcp411/ui411w3q.py|ui411w3q|BASE RUN PG"
+  "scripts/ddcp477/probe477_hire_batch.py|probe477|BASE RUN PG"
 )
 fi
 echo "BATTERY BASE=$BASE TAG=$TAG start=$(date '+%F %T')"  # 532 恒行: log 首行必带 BASE/端口解析回显

@@ -96,7 +96,7 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                ?, ?, ?, ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?,
-               ?, ?, now())""",
+               ?, ?, to_char(localtimestamp,'YYYY-MM-DD HH24:MI:SS.MS'))""", // 单477 裁②: to_char 保旧形(旧库 Java 格式串「yyyy-MM-dd HH:mm:ss.SSS」逐字同构·localtimestamp 无偏移·MS=3 位毫秒·勿裸 now() 落 varchar)
             ace, r.aac002, r.aac003,
             // 三默认值 null 兜底(裁②: 旧硬编码 '01-汉族'/'91-其他人员'/'10-城镇失业' 改真录)
             r.aac005 ?: "01-汉族", r.aac012 ?: "91-其他人员", r.aae00p, r.aac009 ?: "10-城镇失业",
@@ -106,7 +106,7 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             r.aac011, r.aac013, r.atc902, r.aae013, r.aae00b, r.aae00a, r.atc907, r.atc908, r.atc909,
             r.atb90c, r.atc90ah, r.atc90aj, r.atc90ak, r.atc90al, r.atc90am, r.atc90an, r.atc90zb, r.atc90za,
             r.aaa402, r.aaa407, r.aaa110, r.aaa120, r.aaa302, r.aaa303, r.atb90s, r.bbb001, r.bbb002,
-            oper["aae019"], oper["aae020"], null)
+            oper["aae019"], oper["aae020"]) // 单477 修: 删尾孤儿 null(56→55 对齐·22023 绑定越界根因·aae036=内联 now() 服务端经办戳保形)
         return mapOf("ace100" to ace)
     }
 
