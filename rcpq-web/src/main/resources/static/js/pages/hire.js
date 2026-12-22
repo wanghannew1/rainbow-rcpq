@@ -280,14 +280,14 @@
                        :label="u.aab001 + ' ' + u.aab004"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="派遣协议 ATB900">
+        <el-form-item><template #label><span title="ATB900">派遣协议</span></template>
           <el-select v-model="hire.atb900" filterable placeholder="选协议" style="width:320px"
                      @change="onAgreementChange">
             <el-option v-for="a in agreements" :key="a.atb900" :value="a.atb900"
                        :label="a.atb900 + ' · ' + (a.aab004 || '')"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="结算单元 ATB930">
+        <el-form-item><template #label><span title="ATB930">结算单元</span></template>
           <el-select v-model="hire.atb930" filterable placeholder="选结算单元" style="width:300px"
                      @change="onSettleChange">
             <el-option v-for="s in settleOptions" :key="s.atb930" :value="s.atb930"
@@ -298,8 +298,8 @@
       <h4>② 合同要素</h4>
       <el-form label-width="130px" size="default" @submit.prevent>
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item label="身份证 AAC002"><el-input v-model="hire.aac002" maxlength="18" placeholder="18 位"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="姓名 AAC003"><el-input v-model="hire.aac003" maxlength="60"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAC002">身份证</span></template><el-input v-model="hire.aac002" maxlength="18" placeholder="18 位"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAC003">姓名</span></template><el-input v-model="hire.aac003" maxlength="60"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="用工性质">
             <el-select v-model="hire.aae00p" style="width:100%">
               <el-option v-for="c in ygCodes" :key="c" :value="c" :label="c"/>
@@ -333,122 +333,122 @@
           <el-col :span="8"><el-form-item label="费用开始年月">
             <el-date-picker v-model="hire.aae002" type="month" value-format="YYYYMM"
                             placeholder="202611" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="工时制度 ATC907">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC907">工时制度</span></template>
             <el-select v-model="hire.atc907" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC907||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="岗位 ATC908"><el-input v-model="hire.atc908" maxlength="100"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="部门 AAB004_1"><el-input v-model="hire.aab004_1" maxlength="100" placeholder="旧面 qs 挂接已注释=裸输入(tdba_cont.jsp :440/443)"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="用工方式 ATC909">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC908">岗位</span></template><el-input v-model="hire.atc908" maxlength="100"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAB004_1">部门</span></template><el-input v-model="hire.aab004_1" maxlength="100" placeholder="旧面 qs 挂接已注释=裸输入(tdba_cont.jsp :440/443)"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATC909">用工方式</span></template>
             <el-select v-model="hire.atc909" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC909||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="是否个人社保单位承担 ATB90C">
+          <el-col :span="8"><el-form-item><template #label><span title="ATB90C">是否个人社保单位承担</span></template>
             <el-select v-model="hire.atb90c" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATB90C||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
         </el-row>
         <h4>②b 员工基本信息(批A2 补域·旧 tdba 员工基本组可录族)</h4>
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item label="民族 AAC005">
+          <el-col :span="8"><el-form-item><template #label><span title="AAC005">民族</span></template>
             <el-select v-model="hire.aac005" clearable filterable style="width:100%">
               <el-option v-for="c in (hireCodes.AAC005||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="户口性质 AAC009">
+          <el-col :span="8"><el-form-item><template #label><span title="AAC009">户口性质</span></template>
             <el-select v-model="hire.aac009" clearable filterable style="width:100%">
               <el-option v-for="c in (hireCodes.AAC009||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="文化程度 AAC011">
+          <el-col :span="8"><el-form-item><template #label><span title="AAC011">文化程度</span></template>
             <el-select v-model="hire.aac011" clearable filterable style="width:100%">
               <el-option v-for="c in (hireCodes.AAC011||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="个人身份 AAC012">
+          <el-col :span="8"><el-form-item><template #label><span title="AAC012">个人身份</span></template>
             <el-select v-model="hire.aac012" clearable filterable style="width:100%">
               <el-option v-for="c in (hireCodes.AAC012||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="招工性质 AAC013">
+          <el-col :span="8"><el-form-item><template #label><span title="AAC013">招工性质</span></template>
             <el-select v-model="hire.aac013" clearable filterable style="width:100%">
               <el-option v-for="c in (hireCodes.AAC013||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="员工号 AAE00B"><el-input v-model="hire.aae00b" maxlength="20" placeholder="旧面必录(store nullable=false)"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="职工号 AAE00A"><el-input v-model="hire.aae00a" maxlength="20"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="联系地址 ATC902"><el-input v-model="hire.atc902" maxlength="200"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="备注 AAE013"><el-input v-model="hire.aae013" maxlength="300"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAE00B">员工号</span></template><el-input v-model="hire.aae00b" maxlength="20" placeholder="旧面必录(store nullable=false)"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAE00A">职工号</span></template><el-input v-model="hire.aae00a" maxlength="20"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATC902">联系地址</span></template><el-input v-model="hire.atc902" maxlength="200"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAE013">备注</span></template><el-input v-model="hire.aae013" maxlength="300"/></el-form-item></el-col>
         </el-row>
         <h4>②c 险金参保(单482 按险种四簇重排·簇内序=开关→属地→参保年月→缴费基数·养老三域自②归组·旧 tdba 险金组可录族·40+ onChange 计算族=服务端改铸维持不搬)</h4>
         <!-- 养老簇: 单482 自② 归组 AAA100/AAA203/AAA301(481 锁形/联动注释原样随迁) -->
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item label="是否参加养老保险 AAA401">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA401">是否参加养老保险</span></template>
             <el-select v-model="hire.aaa401" style="width:100%">
               <el-option v-for="c in (hireCodes.AAA401||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="社保参保属地 AAA100">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA100">社保参保属地</span></template>
             <!-- 单482: label 勘正=旧 tdba 险金组「社保参保属地」verbatim(11 树 aaa101 同名)·v-model/regions 选项源零动 -->
             <el-select v-model="hire.aaa100" filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code"
                          :label="r.code + '-' + r.name"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="社保参保年月 AAA203">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA203">社保参保年月</span></template>
             <!-- 单481 补令②任务⑦: label 勘正=旧 tc90_bpStore.ds.js :503 verbatim「社保参保年月」
                  ·placeholder 勘消歧(硬编码"202611"=stale 上月伪引导·校验腿=仅格式校验无必拦 Tdbp :417) -->
             <el-date-picker v-model="hire.aaa203" type="month" value-format="YYYYMM"
                             placeholder="选填 YYYYMM" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="养老基数 AAA301">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA301">养老基数</span></template>
             <!-- 单481 补令③: 锁定跟随合同工资(watch atc905·落库=合同工资夹上下限·disabled=自动核定视觉语) -->
             <el-input-number v-model="hire.aaa301" :min="0" :precision="2" :controls="false"
                              disabled placeholder="按合同工资自动核定" style="width:100%"/></el-form-item></el-col>
         </el-row>
         <!-- 医保簇 -->
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item label="是否参加医疗保险 AAA402">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA402">是否参加医疗保险</span></template>
             <el-select v-model="hire.aaa402" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.AAA402||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="医保参保属地 AAA110">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA110">医保参保属地</span></template>
             <el-select v-model="hire.aaa110" clearable filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="医保参保年月 AAA603">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA603">医保参保年月</span></template>
             <!-- 单481 补令①: 开关联动预填(watch aaa402=是预填当月若空·否清空·手选不踩)·placeholder 勘消歧 -->
             <el-date-picker v-model="hire.aaa603" type="month" value-format="YYYYMM"
                             placeholder="开关选是自动预填可改" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="医保缴费基数 AAA302">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA302">医保缴费基数</span></template>
             <!-- 单481 补令③: 锁定跟随合同工资(watch atc905·AAA303 公积金=手填真起效维持可编辑勿混) -->
             <el-input-number v-model="hire.aaa302" :min="0" :precision="2" :controls="false"
                              disabled placeholder="按合同工资自动核定" style="width:100%"/></el-form-item></el-col>
         </el-row>
         <!-- 公积金簇 -->
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item label="是否缴纳公积金 AAA407">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA407">是否缴纳公积金</span></template>
             <el-select v-model="hire.aaa407" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.AAA407||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="公积金参保属地 AAA120">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA120">公积金参保属地</span></template>
             <el-select v-model="hire.aaa120" clearable filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="公积金参保年月 AAA503">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA503">公积金参保年月</span></template>
             <!-- 单481 补令①: 开关联动预填(watch aaa407 同构)·placeholder 勘消歧 -->
             <el-date-picker v-model="hire.aaa503" type="month" value-format="YYYYMM"
                             placeholder="开关选是自动预填可改" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="公积金缴费基数 AAA303">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA303">公积金缴费基数</span></template>
             <el-input-number v-model="hire.aaa303" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="默认公积金比例(%) ATB90S">
+          <el-col :span="8"><el-form-item><template #label><span title="ATB90S">默认公积金比例(%)</span></template>
             <el-select v-model="hire.atb90s" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATB90S||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
         </el-row>
         <!-- 组尾通用(单482 勘微申报: atc90za 单文称「隐载无框」与现文有框偏差·批A2 三层现态维持零动·回执显名候裁) -->
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item label="跨年缴费基数标识 ATC90R">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90R">跨年缴费基数标识</span></template>
             <el-select v-model="hire.atc90r" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90R||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="是否参加工会 ATC90ZB">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90ZB">是否参加工会</span></template>
             <el-select v-model="hire.atc90zb" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90ZB||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="工会会费扣除 ATC90ZA">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90ZA">工会会费扣除</span></template>
             <el-select v-model="hire.atc90za" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90ZA||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
@@ -462,7 +462,7 @@
           </el-col>
         </el-row>
         <el-row :gutter="8" v-show="retireOpen">
-          <el-col :span="8"><el-form-item label="是否签订退休三方协议 ATC90AH">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90AH">是否签订退休三方协议</span></template>
             <el-select v-model="hire.atc90ah" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90AH||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
@@ -471,41 +471,41 @@
              =1 显示 fls_3/否则 display:none+五域 setValue(null))·「1-」前缀恒形=481 联动同形
              ·AA99 自动算+必录动态不搬(候裁)·初始空=隐藏(faithful) -->
         <el-row :gutter="8" v-show="retireOpen && retireShow">
-          <el-col :span="8"><el-form-item label="退休三方协议类别 ATC90AJ">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90AJ">退休三方协议类别</span></template>
             <el-select v-model="hire.atc90aj" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90AJ||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="退休时间 ATC90AK">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90AK">退休时间</span></template>
             <el-date-picker v-model="hire.atc90ak" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="签订退休三方协议日期 ATC90AL">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90AL">签订退休三方协议日期</span></template>
             <el-date-picker v-model="hire.atc90al" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="是否收管理费 ATC90AM">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90AM">是否收管理费</span></template>
             <el-select v-model="hire.atc90am" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATC90AM||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="代办退休服务费 ATC90AN">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90AN">代办退休服务费</span></template>
             <el-input-number v-model="hire.atc90an" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
         </el-row>
         <h4>②e 工资帐号(批A2 补域·bbb002 银行账号不在 118 清单不建域=INSERT 列保留)</h4>
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item label="工资帐号 BBB001"><el-input v-model="hire.bbb001" maxlength="100"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="BBB001">工资帐号</span></template><el-input v-model="hire.bbb001" maxlength="100"/></el-form-item></el-col>
         </el-row>
         <h4>②f 结算单元带出回显(readonly·旧 doSelectTb93 tdba_cont.js :1803-1936 带出 13 域·aae008 邮编数据源缺口不回显=申报)</h4>
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item label="结算单元名称 ATB931"><el-input v-model="settleInfo.atb931" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="单位编号 AAB00A"><el-input v-model="settleInfo.aab00a" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="协议类别 ATB904">
+          <el-col :span="8"><el-form-item><template #label><span title="ATB931">结算单元名称</span></template><el-input v-model="settleInfo.atb931" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAB00A">单位编号</span></template><el-input v-model="settleInfo.aab00a" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB904">协议类别</span></template>
             <!-- 单481: 7 码值域显示层译码(:value 单向·旧 tdba_cont.jsp :58/:100/:106/:112/:120/:126/:132 meta codelist 译码贴旧·settleInfo 原始值零改动) -->
             <el-input :value="fmtSettle('atb904', settleInfo.atb904)" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="协议签订日期 ATB905"><el-input v-model="settleInfo.atb905" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="协议开始日期 ATB906"><el-input v-model="settleInfo.atb906" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="协议终止日期 ATB907"><el-input v-model="settleInfo.atb907" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="是否提前开票 ATB934"><el-input :value="fmtSettle('atb934', settleInfo.atb934)" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="开票类别 ATB935"><el-input :value="fmtSettle('atb935', settleInfo.atb935)" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="结算方式 ATB90AD"><el-input :value="fmtSettle('atb90ad', settleInfo.atb90ad)" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="是否代发工资 ATB90Y"><el-input :value="fmtSettle('atb90y', settleInfo.atb90y)" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="代发情况 ATB90AA"><el-input :value="fmtSettle('atb90aa', settleInfo.atb90aa)" readonly/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="险金发放情况 ATB90AE"><el-input :value="fmtSettle('atb90ae', settleInfo.atb90ae)" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB905">协议签订日期</span></template><el-input v-model="settleInfo.atb905" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB906">协议开始日期</span></template><el-input v-model="settleInfo.atb906" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB907">协议终止日期</span></template><el-input v-model="settleInfo.atb907" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB934">是否提前开票</span></template><el-input :value="fmtSettle('atb934', settleInfo.atb934)" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB935">开票类别</span></template><el-input :value="fmtSettle('atb935', settleInfo.atb935)" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB90AD">结算方式</span></template><el-input :value="fmtSettle('atb90ad', settleInfo.atb90ad)" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB90Y">是否代发工资</span></template><el-input :value="fmtSettle('atb90y', settleInfo.atb90y)" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB90AA">代发情况</span></template><el-input :value="fmtSettle('atb90aa', settleInfo.atb90aa)" readonly/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATB90AE">险金发放情况</span></template><el-input :value="fmtSettle('atb90ae', settleInfo.atb90ae)" readonly/></el-form-item></el-col>
         </el-row>
         <wb-dsf-tip menu="员工合同(新员工签约)" page="tdb/a 派遣员工登记(单人)" area="提交审核" btn="黑名单"
           note="jsid_cancle(tdba_cont.jsp :1124)→doCancle→黑名单查询弹窗 aa91List(aac002 门)">

@@ -44,6 +44,24 @@ def pick_select(pg, label_text, filter_text=None, opt_text=None):
     pg.locator(".el-select-dropdown:visible .el-select-dropdown__item", has_text=opt_text).first.click()
     pg.wait_for_timeout(500)
 
+
+def lab_input_c(pg, code):
+    # 单483: 带码框=span[title] 域码锚(唯一零撞·可见 label 已纯中文·码留 DOM title)
+    return pg.locator(f'label:has(span[title="{code}"])').locator("xpath=following::input[1]").first
+
+def lab_vis_c(pg, code):
+    return pg.locator(f'label:has(span[title="{code}"])').first.is_visible()
+
+def pick_select_c(pg, code, filter_text=None, opt_text=None):
+    lab = pg.locator(f'label:has(span[title="{code}"])').first
+    sel = lab.locator("xpath=following::*[contains(@class,'el-select')][1]")
+    sel.click(); pg.wait_for_timeout(500)
+    if filter_text is not None:
+        sel.locator("input").first.fill(filter_text)
+        pg.wait_for_timeout(600)
+    pg.locator(".el-select-dropdown:visible .el-select-dropdown__item", has_text=opt_text).first.click()
+    pg.wait_for_timeout(500)
+
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     pg = b.new_page()
@@ -63,21 +81,22 @@ with sync_playwright() as pw:
        f"39039={json.dumps(r39, ensure_ascii=False)[:120]}·37192={'在' if r19 else '缺'}")
 
     # D1 初态七域空(atb930=null·settleInfo 全空)
-    seven = ["协议类别", "是否提前开票", "开票类别", "结算方式", "代发工资", "代发情况", "险金发放情况"]
-    d1vals = {t: lab_input(pg, t).input_value() for t in seven}
+    seven = [("协议类别", "ATB904"), ("是否提前开票", "ATB934"), ("开票类别", "ATB935"),
+             ("结算方式", "ATB90AD"), ("代发工资", "ATB90Y"), ("代发情况", "ATB90AA"), ("险金发放情况", "ATB90AE")]
+    d1vals = {c: lab_input_c(pg, c).input_value() for _, c in seven}
     ok("D1 初态七域空", all(v == "" for v in d1vals.values()), json.dumps(d1vals, ensure_ascii=False)[:160])
 
     # D2 选单位 1785 → 结算单元 39039 → 七域译值
-    pick_select(pg, "结算单元 ATB930", filter_text="39039", opt_text="39039")
+    pick_select_c(pg, "ATB930", filter_text="39039", opt_text="39039")
     # 选结算单元会反填单位(watch aab001 onSettleChange 同权)——直接断言七域
     pg.wait_for_timeout(600)
-    v904 = lab_input(pg, "协议类别", regex=r"协议类别\s*ATB904").input_value()
-    v934 = lab_input(pg, "是否提前开票").input_value()
-    v935 = lab_input(pg, "开票类别").input_value()
-    v9ad = lab_input(pg, "结算方式").input_value()
-    v90y = lab_input(pg, "代发工资").input_value()
-    v90a = lab_input(pg, "代发情况").input_value()
-    v9ae = lab_input(pg, "险金发放情况").input_value()
+    v904 = lab_input_c(pg, "ATB904").input_value()
+    v934 = lab_input_c(pg, "ATB934").input_value()
+    v935 = lab_input_c(pg, "ATB935").input_value()
+    v9ad = lab_input_c(pg, "ATB90AD").input_value()
+    v90y = lab_input_c(pg, "ATB90Y").input_value()
+    v90a = lab_input_c(pg, "ATB90AA").input_value()
+    v9ae = lab_input_c(pg, "ATB90AE").input_value()
     ok("D2a 协议类别 01→派遣", v904 == "派遣", f"got {v904!r}")
     ok("D2b 是否提前开票 01→是", v934 == "是", f"got {v934!r}")
     ok("D2c 开票类别 multi 1,2→连接译形", v935 == "增值税普通发票,增值税专用发票", f"got {v935!r}")
@@ -94,48 +113,48 @@ with sync_playwright() as pw:
     pg.locator(".el-select-dropdown:visible .el-select-dropdown__item", has_text="长春铁路运输检察院").first.click()
     pg.wait_for_timeout(800)
     pg.wait_for_timeout(800)
-    v935b = lab_input(pg, "开票类别").input_value()
-    v9aeb = lab_input(pg, "险金发放情况").input_value()
+    v935b = lab_input_c(pg, "ATB935").input_value()
+    v9aeb = lab_input_c(pg, "ATB90AE").input_value()
     ok("D3 切换单位 37192: 开票类别空(空不译)+险金发放 01→劳务派遣",
        v935b == "" and v9aeb == "劳务派遣", f"935={v935b!r} 9ae={v9aeb!r}")
 
     # D4 参保开关联动 4 态(补令①)——EP month picker input 显示形=YYYY-MM(v-model 仍 YYYYMM
     # ·payload 形由 value-format 管·显示形断言不涉数据形)
-    a603 = lab_input(pg, "医保参保年月")
-    a503 = lab_input(pg, "公积金参保年月")
-    pick_select(pg, "是否参加医疗保险", opt_text="1-是")
+    a603 = lab_input_c(pg, "AAA603")
+    a503 = lab_input_c(pg, "AAA503")
+    pick_select_c(pg, "AAA402", opt_text="1-是")
     pg.wait_for_timeout(400)
     ok("D4a aaa402=是→aaa603 预填当月", a603.input_value() == CURYM_DISP, f"got {a603.input_value()!r} cur={CURYM_DISP}")
-    pick_select(pg, "是否参加医疗保险", opt_text="0-否")
+    pick_select_c(pg, "AAA402", opt_text="0-否")
     pg.wait_for_timeout(400)
     ok("D4b aaa402=否→aaa603 清空", a603.input_value() == "", f"got {a603.input_value()!r}")
-    pick_select(pg, "是否参加医疗保险", opt_text="1-是")
+    pick_select_c(pg, "AAA402", opt_text="1-是")
     pg.wait_for_timeout(300)
     a603.fill("2026-01"); a603.press("Enter"); pg.wait_for_timeout(400)   # EP 手输 commit 形(format=YYYY-MM)
     ok("D4c 手改 aaa603=2026-01 回显", a603.input_value() == "2026-01", f"got {a603.input_value()!r}")
-    pick_select(pg, "是否参加医疗保险", opt_text="0-否")
+    pick_select_c(pg, "AAA402", opt_text="0-否")
     pg.wait_for_timeout(300)
-    pick_select(pg, "是否参加医疗保险", opt_text="1-是")
+    pick_select_c(pg, "AAA402", opt_text="1-是")
     pg.wait_for_timeout(400)
     ok("D4d 否清空→再是→预填当月(非手值)", a603.input_value() == CURYM_DISP,
        f"got {a603.input_value()!r} cur={CURYM_DISP}")
     a603.fill("2026-03"); a603.press("Enter"); pg.wait_for_timeout(400)   # 手选态(commit)
-    pick_select(pg, "是否参加医疗保险", opt_text="0-否")
+    pick_select_c(pg, "AAA402", opt_text="0-否")
     pg.wait_for_timeout(300)
     a603.fill("2026-03"); a603.press("Enter"); pg.wait_for_timeout(400)   # 否后手选再切是=不踩腿
-    pick_select(pg, "是否参加医疗保险", opt_text="1-是")
+    pick_select_c(pg, "AAA402", opt_text="1-是")
     pg.wait_for_timeout(400)
     ok("D4e 手选 2026-03 不被联动踩", a603.input_value() == "2026-03",
        f"got {a603.input_value()!r}")
-    pick_select(pg, "是否缴纳公积金", opt_text="1-是")
+    pick_select_c(pg, "AAA407", opt_text="1-是")
     pg.wait_for_timeout(400)
     ok("D4f aaa407=是→aaa503 预填当月(同构)", a503.input_value() == CURYM_DISP,
        f"got {a503.input_value()!r} cur={CURYM_DISP}")
 
     # D5 基数锁定跟随合同工资(补令③)
-    a301 = lab_input(pg, "养老基数")
-    a302 = lab_input(pg, "医保缴费基数")
-    a303 = lab_input(pg, "公积金缴费基数")
+    a301 = lab_input_c(pg, "AAA301")
+    a302 = lab_input_c(pg, "AAA302")
+    a303 = lab_input_c(pg, "AAA303")
     v30x = a301.input_value() + "/" + a302.input_value()
     ok("D5a 初值跟随 atc905=6800", "6800" in v30x, f"got {v30x!r}")
     salary = lab_input(pg, "合同工资")
@@ -149,10 +168,10 @@ with sync_playwright() as pw:
        f"got {a303.input_value()!r}")
 
     # D6 aaa203 勘误(补令②任务⑦)+aae002 仍空
-    ok("D6a label 社保参保年月 可见", pg.locator("label", has_text="社保参保年月").first.is_visible(),
+    ok("D6a label 社保参保年月 可见(span title=AAA203)", lab_vis_c(pg, "AAA203"),
        f"旧锚=tc90_bpStore.ds.js :503 verbatim")
-    ok("D6b aaa203 勘空", lab_input(pg, "社保参保年月").input_value() == "",
-       f"got {lab_input(pg, '社保参保年月').input_value()!r}")
+    ok("D6b aaa203 勘空", lab_input_c(pg, "AAA203").input_value() == "",
+       f"got {lab_input_c(pg, 'AAA203').input_value()!r}")
     ok("D6c aae002 仍空(478 裁③维持)", lab_input(pg, "费用开始年月").input_value() == "",
        f"got {lab_input(pg, '费用开始年月').input_value()!r}")
 
@@ -165,8 +184,8 @@ with sync_playwright() as pw:
         except Exception: captured.append(None)
         route.abort()
     pg.route("**/hire-batch", _cap)
-    lab_input(pg, "身份证 AAC002").fill("110101199001150026")
-    lab_input(pg, "姓名 AAC003").fill("单481探针")
+    lab_input_c(pg, "AAC002").fill("110101199001150026")
+    lab_input_c(pg, "AAC003").fill("单481探针")
     lab_input(pg, "联系电话").fill("13800138000")
     idf = lab_input(pg, "身份证有效期"); idf.fill("2035-12-31"); idf.press("Enter")
     lab_input(pg, "单位服务费").fill("150")
