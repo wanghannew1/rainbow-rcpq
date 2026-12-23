@@ -488,21 +488,37 @@ class AzCases(
         m.invoke(obj, v)
     }
 
+    // 单502: applyRow 空串归一+typed 分支安全形(对齐 TdbeTdblCases.applyRow 同名形)——
+    // 修前: 前端 azab 变更页空域 ''-ify 原样上送(unitfile.js loadAzab :302 null→"" +
+    // saveAzab :309 Object.assign 零归一), '' 非 null 走裸 LocalDate.parse /
+    // LocalDateTime.parse / BigDecimal(v.toString()) 炸 DateTimeParseException /
+    // NumberFormatException → 500, azab 变更保存凡含空域必现(@Transactional 回滚零写库)。
+    // 旧形考据(铁律10 双证): 旧 Unieap PojoUtil.java:139/:147 非 String 列 ""→null=
+    // PropertyUtils.setProperty(null) 清列(非 String 列限定), getValueObj :159 空串不构造
+    // 值对象; String 列旧端落 '' 原样(Oracle ''=NULL 落库同为 NULL; PG 区分 ''/NULL,
+    // 新端 String 列维持落 '' 现状=有意差异申报)。空域→null 清列(旧同形);
+    // 坏值(非空 parse 不动)→跳列保旧(TdbeTdbl 同形 ?: continue·静默跳过在此注留痕申报)。
+    // Long 双保险形维持修前形(toLongOrNull 纯形会把 "500.0" 从 500 变跳列=额外行为变更非本单令)。
     private fun applyRow(target: Any, row: Map<String, Any?>) {
         for ((k, v) in row) {
             val getter = target.javaClass.methods.firstOrNull { it.name == propGet(k) } ?: continue
             val setter = target.javaClass.methods.firstOrNull { it.name == propSet(k) } ?: continue
             val pt = setter.parameterTypes[0]
+            val vn: Any? = if (v is String && v.isBlank()) null else v // 单502: trim 后空按 null
             val converted: Any? = when {
-                v == null -> null
-                pt == java.lang.Long::class.java -> v.toString().toDoubleOrNull()?.toLong() ?: v.toString().toLongOrNull()
-                pt == java.math.BigDecimal::class.java -> java.math.BigDecimal(v.toString())
-                pt == java.time.LocalDate::class.java -> java.time.LocalDate.parse(v.toString().take(10))
+                vn == null -> null
+                pt == java.lang.Long::class.java -> vn.toString().toDoubleOrNull()?.toLong() ?: vn.toString().toLongOrNull()
+                pt == java.math.BigDecimal::class.java -> vn.toString().toBigDecimalOrNull() ?: continue
+                pt == java.time.LocalDate::class.java ->
+                    runCatching { java.time.LocalDate.parse(vn.toString().take(10)) }.getOrNull() ?: continue
                 pt == java.time.LocalDateTime::class.java ->
-                    java.time.LocalDateTime.parse(v.toString().replace(" ", "T").take(19))
-                else -> v.toString()
+                    runCatching { java.time.LocalDateTime.parse(vn.toString().replace(" ", "T").take(19)) }.getOrNull() ?: continue
+                else -> vn.toString()
             }
-            setter.invoke(target, converted)
+            try {
+                setter.invoke(target, converted)
+            } catch (_: Exception) {
+            }
         }
     }
 
