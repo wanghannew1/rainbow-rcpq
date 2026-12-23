@@ -3,7 +3,9 @@
 
 前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人。
 每一节点走新系统 API(/proc 过程网关 + /interactions 交互网关), 断言跨环节数据传播。
-基线: 桥前鼻祖套件(2026-11-21 前后端缺口总账波); 断言 21; 运行: python3 scripts/e2e_business.py
+步骤 11b=UI 层提交腿(单490 恒行首例·2026-12-23): API 直调测不出前端断链——emplq bl 调转
+真提交恰一次(playwright 驱动·需 Chromium), tb91 26 型行按 atb910>B0 段位自清。
+基线: 桥前鼻祖套件(2026-11-21 前后端缺口总账波); 断言 24+UI 腿 5; 运行: python3 scripts/e2e_business.py
 用法: python3 scripts/e2e_business.py
 """
 import json
@@ -77,6 +79,7 @@ NAME = "端到端验证员"
 B0 = {
     "tb97": sql("SELECT coalesce(max(atb970),0) FROM tb97"),
     "tb99": sql("SELECT coalesce(max(atb990),0) FROM tb99"),
+    "tb91": sql("SELECT coalesce(max(atb910),0) FROM tb91"),   # 单490 UI 腿(11b): 26 型行 atb91z/atb900 双空=实体键谓词收不着→段位有界收
     "aa95": sql("SELECT count(*) FROM aa95"),
     "aa96": sql("SELECT count(*) FROM aa96"),
     "ab06": sql("SELECT coalesce(max(id),0) FROM ab06"),
@@ -217,6 +220,93 @@ check("终止生效(atb90r=2+终止日期)", term.startswith("2/2028-12-31"), te
 check("终止实弹指纹(jynum 非空)", "NULL" not in term and term.count("/") >= 2 and term.split("/")[2] not in ("-", ""), term)
 check("终止审核流水(23)", tb9123.startswith("23"), tb9123)
 
+step("11b", "UI 层提交腿(单490 恒行首例·API 直调盲区课): emplq bl 调转真提交")
+# e2e API 直调测不出前端断链(单490: lxNow 本页缺定义=blConfirm 首句 ReferenceError 被
+# 外层 catch 吞=零请求零提示零 pageerror 四无线索)——主流程提交键至少一条 UI 层断言,
+# 后续各面照此恒行(f9 ticket 20261222-490 任务⑤)。真提交恰一次→tb91 26 型待审一行
+# (步骤 12 按 atb910>B0 段位自清·atb91z/atb900 双空故实体键谓词收不着)。
+# 需 playwright(Chromium)·走 localhost:8080 在役罐; UI 失败不中断后续清理。
+_ts11b = sql("SELECT to_char(now(),'YYYY-MM-DD HH24:MI:SS')")
+try:
+    from playwright.sync_api import sync_playwright
+    with sync_playwright() as pw:
+        b = pw.chromium.launch()
+        pg = b.new_page()
+        pg.set_default_timeout(9000)
+        cap = []
+        pg.on("response", lambda r: cap.append(r.status) if "REQ-047bd90c" in r.url else None)
+        pg.goto(f"{BASE}/?tab=emplq", wait_until="domcontentloaded")
+        pg.wait_for_timeout(3500)
+        src = pg.evaluate("async () => await (await fetch('/js/pages/emplq.js')).text()")
+        check("UI 腿·服执源含 lxNow 定义(修刀载罐证)", "function lxNow()" in src, f"len={len(src)}")
+        pbl = pg.locator("div[id='pane-bl']")
+        pg.locator(".el-tabs__item:visible", has_text="变更结算单元调转").first.click()
+        pg.wait_for_timeout(1200)
+
+        def sel_of(label):
+            return pbl.locator("label", has_text=label).first.locator(
+                "xpath=following::*[contains(@class,'el-select')][1]").first
+
+        def opts_now():
+            return pg.locator(".el-select-dropdown:visible .el-select-dropdown__item").evaluate_all(
+                "els => els.map(e => e.textContent.trim())")
+
+        chosen = None
+        for cand in ["(39612)", "(37225)", "(37226)"]:   # 单486 g06 t33 候选序(37312 对 jiaq 不可见)
+            sel = sel_of("调转前结算单元")
+            sel.click(); pg.wait_for_timeout(600)
+            items = pg.locator(".el-select-dropdown:visible .el-select-dropdown__item")
+            texts = opts_now()
+            hit = next((i for i, t in enumerate(texts) if cand in (t or "")), None)
+            if hit is None:
+                pg.click("body"); pg.wait_for_timeout(300)
+                continue
+            items.nth(hit).click(); pg.wait_for_timeout(2800)
+            if pbl.locator(".el-table").nth(0).locator(".el-table__row").count() >= 1:
+                chosen = texts[hit]
+                break
+        check("UI 腿·调转前单元出行", bool(chosen), f"unit={chosen!r}")
+        sel2 = sel_of("调转后结算单元")
+        sel2.click(); pg.wait_for_timeout(600)
+        items = pg.locator(".el-select-dropdown:visible .el-select-dropdown__item")
+        texts = opts_now()
+        tgt = None
+        for i, t in enumerate(texts):          # 目标须异单元(旧守卫: 同单元拦)
+            if t and t != chosen:
+                items.nth(i).click(); tgt = t; break
+        pg.wait_for_timeout(500)
+        row = pbl.locator(".el-table").nth(0).locator(".el-table__row").first
+        row.locator(".el-checkbox").first.click(); pg.wait_for_timeout(400)
+        pbl.locator("button:visible", has_text="调转>>").first.click()
+        pg.wait_for_timeout(1000)
+        rr = pbl.locator(".el-table").nth(1).locator(".el-table__row").count()
+        check("UI 腿·行迁入待调转清单", rr == 1, f"right={rr} target={tgt!r}")
+        pbl.locator("button", has_text="提交到审核").first.click()
+        pg.wait_for_timeout(1000)
+        ctext = atext = ""
+        try:
+            mb = pg.locator(".el-message-box:visible").first
+            ctext = mb.inner_text() if mb.count() else ""
+            mb.locator("button", has_text="确定").first.click()
+            pg.wait_for_timeout(2500)
+            mb2 = pg.locator(".el-message-box:visible").first
+            atext = mb2.inner_text() if mb2.count() else ""   # 成功 alert 异步二段读(g06 t31 形)
+            if atext:
+                mb2.locator("button", has_text="确定").first.click()
+        except Exception as e:
+            atext = f"EXC {type(e).__name__}: {str(e)[:80]}"
+        check("UI 腿·提交成功 alert+REQ-047bd90c 实发(修前=零请求静默死)",
+              "已经提交成功" in atext and len(cap) >= 1,
+              f"confirm={ctext[:16]!r} alert={atext[:44]!r} reqs={cap}")
+        pg.wait_for_timeout(1500)
+        b.close()
+except ImportError as e:
+    check("UI 腿·playwright 不可用(环境缺依赖·非业务失败·如实申报)", False, str(e)[:80])
+except Exception as e:
+    check("UI 腿·UI 流程异常(如实申报·不影响后续清理)", False, f"{type(e).__name__}: {str(e)[:120]}")
+n26 = sql(f"SELECT count(*) FROM tb91 WHERE atb911 LIKE '26%' AND aae036 >= '{_ts11b}'::timestamp")
+check("UI 腿·tb91 26 型落库(恰+1·同 12-23 .70 库证 50000283 形)", n26 == "1", f"new26={n26}")
+
 step(12, "自清场(263 单恒行③运行时化·262 tb91 尾差 8 行课)")
 # 删面=本批自产物, 谓词三类: ①本批实体键(aac002=ID18/atc900/ace100 IN 本批 ace 族——ID18
 # 每跑新生成不可能撞存量=主键甄别非业务值匹配) ②段位有界(atb970/atb990>批始 max=
@@ -235,6 +325,7 @@ for q in (
     f"DELETE FROM tc93_bp1 WHERE ace100 IN ({del_aces}) OR aac002='{ID18}'",
     f"DELETE FROM tc93 WHERE atc900 IN ({_t90s})",
     f"DELETE FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s})",
+    f"DELETE FROM tb91 WHERE atb910>{B0['tb91']}",          # 段位: 11b UI 腿 26 型行(atb91z/atb900 双空·并发窗内他侧行同 tb97/99 课)
     f"DELETE FROM tc90_qdls WHERE atc900 IN ({_t90s})",
     f"DELETE FROM tc90 WHERE aac002='{ID18}'",
     f"DELETE FROM ac01 WHERE aac002='{ID18}'",
@@ -252,7 +343,7 @@ for q in (
     sql(q)
 zz = sql(f"""SELECT (SELECT COUNT(*) FROM ac01 WHERE aac002='{ID18}')
   ||'/'||(SELECT COUNT(*) FROM tc90 WHERE aac002='{ID18}')
-  ||'/'||(SELECT COUNT(*) FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s}))
+  ||'/'||(SELECT COUNT(*) FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s}) OR atb910>{B0['tb91']})
   ||'/'||(SELECT COUNT(*) FROM tc93 WHERE atc900 IN ({_t90s}))
   ||'/'||(SELECT COUNT(*) FROM tb97 WHERE atb970>{B0['tb97']})
   ||'/'||(SELECT COUNT(*) FROM tb99 WHERE atb990>{B0['tb99']})

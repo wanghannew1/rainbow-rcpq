@@ -350,6 +350,11 @@
   function lxOpts(arr) { // 单399 补(388 拆页 lxopts 块漏路由本页·blCodeLoad 引用未定义=ATB911/912 转译静默失效, ui397 run12 pageerror 实弹曝光); approval.js :556 opts 先例: "102-103"→{v,zh}(codes() 回 item 串数组) — finq.js:284 同文
     return (arr || []).map(it => { const i = it.indexOf("-"); return { v: i < 0 ? it : it.slice(0, i), zh: i < 0 ? it : it.slice(i + 1) }; });
   }
+  function lxNow() { // 单490 补(388 拆页帮手丢失族第二例: :418/:428 两调用点本页零定义·全 static/ 定义唯 finq.js:325=finq 页私有→bl 提交 confirm then 首句 ReferenceError 被 :435 外层 catch 吞=静默无请求零写零提示·run2 步42 实弹; 旧 :78 getCurrentDBTime dateFormat 'yyyy-MM-dd' 对应=重写缺陷非忠实) — finq.js:325 定义形同文
+    const d = new Date(); const p = n => String(n).padStart(2, "0");
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate()) + " "
+      + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+  }
   function blOldName() { // 调转前单元名称(旧 userStore.atc90x=doSelectTb93Old :222 选中行 atb931 同构:
     const u = st.units.find(x => String(x.atb930) === String(st.grids.bl.fv.atb930));
     return u ? u.atb931 : ""; // fields unit 行同源; 未选=""=登录上下文装载体 oper 无单元归属件差异申报)
@@ -432,7 +437,9 @@
         ElementPlus.ElMessageBox.alert("您当前申请的《员工调转结算单元审核》已经提交成功，请等待审核！"); // 旧 :101 全角叹号
         blResetFace(); // 旧 resetForm2 活块: 右单元/右网格/tb91 重置(左网格不动)
       }).catch(e => ElMessage.error(e.message));
-    }).catch(() => {}); // 取消支=旧 :107-109 else return 零写面
+    }).catch(e => { // 单490 分型: cancel/close=取消支静默(旧 :107-109 else return 零写面忠实); 真异常冒出形对齐 :434 内层 catch——防再吞(单490 课: lxNow ReferenceError 曾被此口全静默=零请求零提示零 pageerror 四无线索)
+      if (e !== "cancel" && e !== "close") ElMessage.error(e && e.message ? e.message : String(e));
+    });
   }
   function blResetFace() { // 旧 resetForm2 :321-351 活块 verbatim: 右单元清(newRow=null)+
     bl.newRow = null;       // tb93Store_new reset+addRow(:326-328)
