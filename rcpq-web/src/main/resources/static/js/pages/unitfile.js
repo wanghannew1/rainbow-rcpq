@@ -296,12 +296,13 @@
     st.azab.busy = false;
   }
   function pickAzab(row) {
-    // 单507: null 守卫——saveAzab :312 成功→loadAzab() 重载网格触 el-table current-change(null)
+    // 单507: null 守卫——saveAzab(修前 :312)成功→loadAzab() 重载网格触 el-table current-change(null)
     // 伪事件(单407 课恒行·funds.js 三处同形), 修前 :299 sel=row(null)+form={} 一行双清+:302
-    // row[f[0]] TypeError(console 通道)→连保存第二发被 :305 abRequiredCheck「[单位编号]数据
-    // 不可为空」误拦。azab 编辑页 sel 携 aab001 主键(:310 Object.assign({}, sel, form))→最小形
-    // return 全保 sel/form=两连发通路(单文验收「sel 保持可选」; pickAz :176 清形系 347/251 课
-    // 清高亮语义·彼页两连发非验收面故不随改=最小刀)。
+    // row[f[0]] TypeError(console 通道)→连保存第二发被拦(实路=保存键 :disabled="!st.azab.sel"
+    // 禁用门在必录门上游直接拦·修前 :305 abRequiredCheck 必录门不可达=550 §二 形态C 实路勘微·
+    // red2 A6 btn_disabled 实证)。azab 编辑页 sel 携 aab001 主键(修前 :310 Object.assign({},
+    // sel, form))→最小形 return 全保 sel/form=两连发通路(单文验收「sel 保持可选」; pickAz :176
+    // 清形系 347/251 课清高亮语义·彼页两连发非验收面故不随改=最小刀)。
     if (!row) return;
     st.azab.sel = row; st.azab.form = {};
     // 单455 批A1: AZCOLS→AZAB_FORM 26 行(旧 azab_cont.jsp :49-:216 25 域+aae005 保留·ro 三件
