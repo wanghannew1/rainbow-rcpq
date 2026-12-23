@@ -75,8 +75,8 @@
   // ── 单位族 ──
   // 271 修复批#2 ⑪: aab020(经济类型)补入编辑面——旧 ab01Store.ds.js nullable=false 四列
   // (aab301/aab019/aab020/aae006)之一, 旧面行集含此列(POJODS -30050 拦截域), 新面原缺件。
-  // 单455 批A1: AZCOLS 十域孤例被 AZAA_FORM(27)/AZAB_FORM(27) spec 驱动取代(定义随删·
-  // 域集并入两 FORM·历史见 271/413 回执)。
+  // 单455 批A1: AZCOLS 十域孤例被 AZAA_FORM(27)/AZAB_FORM(26) spec 驱动取代(定义随删·
+  // 域集并入两 FORM·历史见 271/413 回执·单507 勘数: AZAB 实拍 26 域/AZAA 派生 26+aae007=27 域)。
   // #16 ⑨⑪: azaa/azab 保存前置必录五列(旧 ab01Store.ds.js nullable=false+POJODS validate
   // wire 实文: -30050「[单位编号]数据不可为空」run10/「四列 NULL 即 -30050」run17)。UI 层
   // 前置弹同文案+不发请求; 服务级不加严=API 裸调仍放行(266 定谳口径)。
@@ -296,9 +296,16 @@
     st.azab.busy = false;
   }
   function pickAzab(row) {
+    // 单507: null 守卫——saveAzab :312 成功→loadAzab() 重载网格触 el-table current-change(null)
+    // 伪事件(单407 课恒行·funds.js 三处同形), 修前 :299 sel=row(null)+form={} 一行双清+:302
+    // row[f[0]] TypeError(console 通道)→连保存第二发被 :305 abRequiredCheck「[单位编号]数据
+    // 不可为空」误拦。azab 编辑页 sel 携 aab001 主键(:310 Object.assign({}, sel, form))→最小形
+    // return 全保 sel/form=两连发通路(单文验收「sel 保持可选」; pickAz :176 清形系 347/251 课
+    // 清高亮语义·彼页两连发非验收面故不随改=最小刀)。
+    if (!row) return;
     st.azab.sel = row; st.azab.form = {};
-    // 单455 批A1: AZCOLS→AZAB_FORM 27 行(旧 azab_cont.jsp :49-:216 25 域+aae005 保留·ro 三件
-    // String 直取不改写防伪审计差·date slice(0,10) 同 pickAz)
+    // 单455 批A1: AZCOLS→AZAB_FORM 26 行(旧 azab_cont.jsp :49-:216 25 域+aae005 保留·ro 三件
+    // String 直取不改写防伪审计差·date slice(0,10) 同 pickAz·单507 勘数 27→26)
     AZAB_FORM.forEach(f => { let v = row[f[0]] != null ? String(row[f[0]]) : ""; if (f[1] === "date") v = v.slice(0, 10); st.azab.form[f[0]] = v; });
   }
   async function saveAzab() {
@@ -929,7 +936,7 @@
             <wb-pager :page="st.azab.page" :page-size="st.azab.pageSize" :total="st.azab.total" @change="(p, s) => loadAzab(p, s)"/>
             <el-checkbox v-model="st.azab.ts" style="margin-left:10px">时刻列</el-checkbox><!-- 单475 批2 最小开关(会话级) -->
           <el-form inline size="small" style="margin-top:6px" @submit.prevent>
-            <!-- 单455 批A1: AZCOLS 十域→AZAB_FORM 27 行域序(旧 azab_cont.jsp :49-:216 verbatim;
+            <!-- 单455 批A1: AZCOLS 十域→AZAB_FORM 26 行域序(单507 勘数 27→26·旧 azab_cont.jsp :49-:216 verbatim;
                  aab014 label=法定代表人身份证号 azab 版·qs=plain 承载申报/ro=readonly 回显) -->
             <template v-for="f in AZAB_FORM" :key="f[0]">
               <el-form-item :label="f[2]">
