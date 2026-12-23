@@ -64,11 +64,37 @@
   }
 
   async function push() {
+    // 单497 刀①: 工伤两态推送断链修平——修前载荷 {ym,kind,aab001,aae011} 无 aaa110, 服务端
+    // HzController gsFilter 守卫(:70-72 `r.aaa110 ?: return {appCode:-1, errMsg:"工伤推送须带
+    // aaa110 属地过滤"}`, WHERE t.aaa130='$loc' :78 忠实镜像 PRC_市工伤人员增减 候选段 dump
+    // PACKAGE_BODY_PKG_保险人员增减.sql L8155-8175 AAA130=PRM_AAA110)→功能死。取值源=参保属地
+    // rp.aaa020(本页 :427-432 el-select :value=h.aaa100 区划码·label aaa101; 旧端邻族同构锚=
+    // tdcbo_cont.jsp:70 jsid_aaa100 renderType aaa100 区划树 label aaa101 →tdcbo_cont.js:247
+    // getValue→paraIn[4]=PRM_AAA110, spec :233-239); 同页既有同形先例=gzb() :331 省医保工资表
+    // 载荷 `aaa110: rp.aaa020`。旧端市工伤推送 UI 零调用方(PRC_市工伤人员增减 webapp 全谱
+    // 无人调·backup 库无 '4' 行=名单从未走完·wxyj-frontend-parity.md :305/:262)→本键=新端
+    // 扩展形(等效替代延伸·服务端候选段忠实)如实申报。门=工伤态属地必选(服务端契约 aaa110
+    // 必传的最小映射; 旧端无缺属地显式门文案——tdcbo doCreate 仅 form_1.validate() 必录门
+    // tdcbo_cont.js:227-230, jsid_aaa100 meta 无 required; 同页五处先例文案=双件门「先选户头
+    // 与参保属地」:125/:197/:208/:328/:366, 本门单件随件收窄「先选参保属地」; pushLocked
+    // 前端防呆先例 :359 同族), 他险种服务端不读 aaa110(med/sm=行级 aaa110 IS NOT NULL :65/:67)零涉。
+    if ((isGs() || isMg()) && !rp.aaa020) {
+      ElementPlus.ElMessage.warning("先选参保属地"); return;
+    }
     rp.busy = true; rp.log = "";
     try {
       const r = await api.wb("/hz/push", { ym: rp.ym, kind: rp.kind,
-        aab001: rp.aab001 || null, aae011: api.store.oper.aae011 });
-      rp.log = r.msg || `已推送 ${r.pushed} 人`;
+        aab001: rp.aab001 || null, aae011: api.store.oper.aae011,
+        aaa110: rp.aaa020 || null });
+      // 单497 刀②: 修前 `r.msg || 已推送 ${r.pushed} 人` 成功载荷字段读法套在错误载荷上——
+      // api.js post() 仅对 b.error 键 throw(errMsg 键透传)→错误应答 {appCode:-1, errMsg} 原样
+      // 返回→r.msg=undefined→「已推送 undefined 人」直露(β 实拍)。修后按 appCode 分态: 成功=
+      // r.msg(服务端 :125-126 恒有)回显·兜底保旧形; 错误=errMsg 原文(旧端同源锚=tdcbo_cont.js
+      // :256-262 `if (value["appCode"]=="-1") { MessageBox.alert({message: value["errMsg"]}) }`
+      // 错误态回显服务端 errMsg·新承载=rp.log 灰字域)·兜底防 undefined 族再露。
+      rp.log = r.appCode === 1
+        ? (r.msg || `已推送 ${r.pushed} 人`)
+        : (r.errMsg || `推送失败(appCode=${r.appCode})`);
       if (r.skipped && r.skipped.length) rp.log += " 跳过: " + r.skipped.slice(0, 5).join(", ");
       await loadHeads();
     } catch (e) { ElementPlus.ElMessage.error(e.message); }
