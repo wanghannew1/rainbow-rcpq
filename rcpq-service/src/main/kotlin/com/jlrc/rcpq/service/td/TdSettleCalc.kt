@@ -3,7 +3,6 @@ package com.jlrc.rcpq.service.td
 import com.jlrc.rcpq.service.calc.InsuranceCalcEngine
 import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
-import org.springframework.transaction.interceptor.TransactionAspectSupport
 import java.math.BigDecimal
 import java.math.RoundingMode
 
@@ -25,20 +24,29 @@ class TdSettleCalc(
 
     @Transactional
     fun feeSettle(atb930: String, atc931: String, atc937: String, atc932: String, aae011: String): Map<String, Any?> {
-        // 单445 M29: 两 catch 吞异常须显式回滚——旧端 PRC_费用结算 过程体无 COMMIT(:9487 唯一
-        // COMMIT 属生成费用清单过程), 失败返回 -1 后 DML 不留存; 新端 catch 后正常返回即提交,
-        // 逐行删旧写新(tc93)第 N 行失败会半程落库。照三 fail() 样板补 setRollbackOnly;
-        // 申报形制对齐 TdSettleLegs :106-109(铁律4 单事务合并注释)。
-        return try {
-            body(atb930, atc931, atc937, atc932, aae011)
-            mapOf("appCode" to 1, "errMsg" to null as String?)
-        } catch (e: SettleRet) {
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
-            mapOf("appCode" to e.code, "errMsg" to e.msg)
-        } catch (e: Exception) {
-            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()
-            mapOf("appCode" to -1, "errMsg" to "费用结算程序出错，错误信息：${e.message}，请将错误信息发给维护工程师")
-        }
+        // 单504: 错误路径重整(单445 M29 形勘废)——M29 形「catch 内 setRollbackOnly+正常
+        // return 错误 map」机理已实文+运行态 DEBUG 双定谳(2026-12-24·spring-tx/orm
+        // v6.1.14 实文锚存档 work/ddcp504/spring_v6114_*.java): 应用 TM=JpaTransactionManager
+        // (starter-data-jpa 自动配置)。setRollbackOnly=AbstractTransactionStatus:62-66 本层
+        // Status local 旗; 直调腿: APTM commit :742 local 门→processRollback(false)→物理
+        // 回滚零异常→err map 送达 200(A 腿实证); 嵌套腿: doSetRollbackOnly(APTM:902·JpaTM
+        // :713 双旗)打外层 Hibernate 旗→外层 commit 绕 :750 门(JpaTM:549
+        // shouldCommitOnGlobalRollbackOnly=true)→processCommit doCommit=Hibernate 静默
+        // 改道物理回滚→APTM:804 silent UnexpectedRollbackException→500(DEBUG 实锚
+        // app504_debug_old.jar.log :25541-25546)。即嵌套腿必炸 errMsg 吞、直调腿侥幸
+        // 200——错误路径经事务机器做控制流=两站位行为分叉+风格欠妥, 统一勘废改穿透。
+        // 旧端语义(.60 包体实文实拍
+        // 2026-12-24·包体 INVALID=铁律1 备案, 应答形靠 OUT 参数传输契约+守卫实文结构性
+        // 证据): PRC_费用结算 WHEN OTHERS(:2401-2404)PRM_CODE:=DEF_ERR+「费用结算程序
+        // 出错…」外壳 RETURN·过程体无 COMMIT(:9487 唯一 COMMIT 属生成费用清单)=失败
+        // DML 不留存(单445 批回源定谳); 守卫(:860-869)PRM_CODE+文案透传; PRM_CODE/PRM_MSG
+        // OUT=旧网关应答形态(48 过程黄金对照传输契约)。故 SettleRet/异常一律穿透事务
+        // 边界(RuntimeException 过代理=整链回滚零写·与旧「失败 DML 不留存」等价),
+        // appCode/errMsg 形由非事务 facade 转: TdFeeSettleProc.handle(直调腿·本方法外壳
+        // 文案移此)+TdExtractProc.handle(嵌套腿·经 extractPriorMonth 尾调 :219-225+
+        // :226-228 PRM_CODE<>DEF_OK 透传形)。
+        body(atb930, atc931, atc937, atc932, aae011)
+        return mapOf("appCode" to 1, "errMsg" to null as String?)
     }
 
     private fun body(atb930: String, atc931: String, atc937: String, atc932: String, aae011: String) {

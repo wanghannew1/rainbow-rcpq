@@ -12,10 +12,19 @@ class TdSettleLegs(
     private val calc: TdSettleCalc,
 ) {
 
-    /** PRC_提取上月工资(L111-234): 守卫→克隆上月行→尾调 PRC_费用结算 */
+    /** PRC_提取上月工资(L111-234): 守卫→克隆上月行→尾调 PRC_费用结算
+     *  单504: 错误路径重整——修前两 catch 臂在 @Transactional 层吞错转 map, 嵌套腿
+     *  feeSettle(M29 形标 rollback-only+return map)令本方法正常返回→外层 commit 阶段
+     *  炸 UnexpectedRollbackException→HTTP 500(γ册11 实锚)。修后本方法不吞错:
+     *  SettleRet/异常一律穿透事务边界(RuntimeException 过代理=整链回滚零写·旧端
+     *  「失败 DML 不留存」等价), appCode/errMsg 形由 TdExtractProc.handle(非事务
+     *  facade)转——SettleRet 透传, 其他异常→本过程旧端 WHEN OTHERS 外壳文案(:230-233
+     *  实文 verbatim)。尾调 feeSettle 的非 SettleRet 异常重包「费用结算程序出错」
+     *  SettleRet 后穿透(=旧端内层 PRC_费用结算 WHEN OTHERS :2401-2404 先转外壳+
+     *  调用方 :226-228 PRM_CODE<>DEF_OK 透传形)。 */
     @Transactional
-    fun extractPriorMonth(atb930: String, atc931: String, atc937: String, aae011: String): Map<String, Any?> {
-        return try {
+    fun extractPriorMonth(atb930: String, atc931: String, atc937: String, aae011: String): Map<String, Any?> =
+        run {
             val nCnt = s.jdbc.queryForObject(
                 "SELECT COUNT(1) FROM tc93 WHERE aae214='1' AND atc931=?::numeric AND atc937=? AND atb930=?",
                 Long::class.java, atc931.toBigDecimal(), atc937, atb930.toLong()) ?: 0L
@@ -67,15 +76,17 @@ class TdSettleLegs(
                     }
                 }
             }
-            // 尾调 PRC_费用结算(源 L221-232: 失败原样透传)
-            val r = calc.feeSettle(atb930, atc931, atc937, atc931, aae011)
-            if ((r["appCode"] ?: 1) != 1) r else mapOf("appCode" to 1, "errMsg" to null as String?)
-        } catch (e: SettleRet) {
-            mapOf("appCode" to e.code, "errMsg" to e.msg)
-        } catch (e: Exception) {
-            mapOf("appCode" to -1, "errMsg" to "提取上月工资出错，错误信息：${e.message}，请将错误信息发给维护工程师")
+            // 尾调 PRC_费用结算(源 L221-232: 失败原样透传)——单504: SettleRet(守卫/子过程
+            // E_EXCEPTION 形)原样穿透; 其他异常=旧端 PRC_费用结算 WHEN OTHERS(:2399-2403
+            // 实文)先转「费用结算程序出错」外壳再透传——此处重包为 SettleRet 后穿透(文案逐字)。
+            try {
+                calc.feeSettle(atb930, atc931, atc937, atc931, aae011)
+            } catch (e: Exception) {
+                if (e is SettleRet) throw e
+                throw SettleRet(-1, "费用结算程序出错，错误信息：${e.message}，请将错误信息发给维护工程师")
+            }
+            mapOf("appCode" to 1, "errMsg" to null as String?)
         }
-    }
 
     /** PRC_撤销结算(L3154-3200): 两守卫+物理删目标月行 */
     @Transactional
@@ -307,8 +318,17 @@ class TdExtractProc(private val legs: TdSettleLegs) : ProcHandler {
     override fun handle(params: Map<String, Any?>): Map<String, Any?> {
         for (k in listOf("atb930", "atc931", "atc937", "aae011"))
             if (params[k] == null) return mapOf("appCode" to -1, "errMsg" to "缺少 $k")
-        return legs.extractPriorMonth(params["atb930"]!!.toString(), params["atc931"]!!.toString(),
-            params["atc937"]!!.toString(), params["aae011"]!!.toString())
+        // 单504: 非事务 facade 错误形转换——SettleRet 透传(appCode/errMsg), 其他异常→本过程
+        // 旧端 WHEN OTHERS 外壳文案(:229-231 实文 verbatim)。事务层已零写(穿透回滚),
+        // 此处应答=HTTP 200 appCode/errMsg JSON(旧网关 OUT 参数形态)。
+        return try {
+            legs.extractPriorMonth(params["atb930"]!!.toString(), params["atc931"]!!.toString(),
+                params["atc937"]!!.toString(), params["aae011"]!!.toString())
+        } catch (e: SettleRet) {
+            mapOf("appCode" to e.code, "errMsg" to e.msg)
+        } catch (e: Exception) {
+            mapOf("appCode" to -1, "errMsg" to "提取上月工资出错，错误信息：${e.message}，请将错误信息发给维护工程师")
+        }
     }
 }
 
@@ -318,8 +338,16 @@ class TdFeeSettleProc(private val calc: TdSettleCalc) : ProcHandler {
     override fun handle(params: Map<String, Any?>): Map<String, Any?> {
         for (k in listOf("atb930", "atc931", "atc937", "atc932", "aae011"))
             if (params[k] == null) return mapOf("appCode" to -1, "errMsg" to "缺少 $k")
-        return calc.feeSettle(params["atb930"]!!.toString(), params["atc931"]!!.toString(),
-            params["atc937"]!!.toString(), params["atc932"]!!.toString(), params["aae011"]!!.toString())
+        // 单504: 非事务 facade 错误形转换——SettleRet 透传, 其他异常→PRC_费用结算 旧端
+        // WHEN OTHERS 外壳文案(:2399-2403 实文 verbatim·修前此文案在本方法事务层体内)。
+        return try {
+            calc.feeSettle(params["atb930"]!!.toString(), params["atc931"]!!.toString(),
+                params["atc937"]!!.toString(), params["atc932"]!!.toString(), params["aae011"]!!.toString())
+        } catch (e: SettleRet) {
+            mapOf("appCode" to e.code, "errMsg" to e.msg)
+        } catch (e: Exception) {
+            mapOf("appCode" to -1, "errMsg" to "费用结算程序出错，错误信息：${e.message}，请将错误信息发给维护工程师")
+        }
     }
 }
 
