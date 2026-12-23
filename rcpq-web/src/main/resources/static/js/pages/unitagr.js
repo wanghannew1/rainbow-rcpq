@@ -305,7 +305,20 @@
       const r = kind === "save"
         ? await api.interaction("REQ-tdaa_cont-Save", { tb90, tb91, aae011: api.store.oper.aae011 })
         : await api.interaction("REQ-tdaa_cont-Commit", { tb90, tb91, aae011: api.store.oper.aae011 });
-      if (kind === "save" && r.saved && r.saved.atb910) st.tdaa.au.atb910 = r.saved.atb910; // 存后收日志号供 commit 复用
+      if (kind === "save" && r.saved && r.saved.atb900) {
+        // 单491 刀①: 存后回执回填 sel(旧帮手语义——旧端 doSave 后 tb90Store 行即带
+        // atb900/atb910, 存前判重自身排除(:274)与「请先保存」门(:300)都读 store 行;
+        // 新侧缺回填→:270 isNew 恒真→:274 自身排除读 null=自击假阳性「当前单位下
+        // 已经存在…状态为【暂存】！」+误清 form.atb904+:300 门短路直提不可达。
+        // 回执无整行(服务端 TdaProtocolCases:65 仅返两号)→基=现 sel||form+单位三件
+        // (isNew 跳新签腿后 :283-285 不再供三件=回填需自携); atb900/atb910 不在
+        // TB90COLS(:59)=form 永不含两键, sel 基底不被 :269 覆盖
+        st.tdaa.sel = Object.assign({}, st.tdaa.sel || {}, st.tdaa.form,
+          st.tdaa.ab.sel && { aab001: st.tdaa.ab.sel.aab001, aab004: st.tdaa.ab.sel.aab004,
+            aab00a: st.tdaa.ab.sel.aab00a },
+          { atb900: r.saved.atb900, atb910: r.saved.atb910 });
+        st.tdaa.au.atb910 = r.saved.atb910; // 存后收日志号供 commit 复用
+      }
       ElMessage.success(kind === "save" ? "已暂存 (doSave)" : "已提交到审核 (doCommit)");
       loadTdaa();
     } catch (e) { ElMessage.error("失败: " + e.message); }
@@ -320,8 +333,8 @@
      新承载=interaction 三连发(行 __state:deleted·按主键物理删=updateExecutor 同旧
      Hibernate delete·铁律 8 挂账): ①tb93 条件查回行集先删 ②tb91 按 sel.atb910 删
      ③tb90 主行殿后——新网关无跨 store 事务原语(旧 saveWithOther 单 HTTP 单事务),
-     主行殿后=中断可重入(承载形变申报)。成功归位=newTdaa()(resetFormTb90 等效·:189
-     锚在码)。 */
+     主行殿后=中断可重入(承载形变申报)。成功归位=newTdaa()+loadTdaa()(resetFormTb90
+     等效·:189 锚在码; 刷新=deleteRow 行即离 store 等效·单491 刀②)。 */
   async function tdaaDel() {
     const row = st.tdaa.sel;
     if (!row || !row.atb900) { ElMessage.warning("无可操作数据！"); return; }
@@ -339,6 +352,8 @@
         rows: [Object.assign({}, row, { __state: "deleted" })], aae011 });
       ElMessage.success("删除成功!");
       newTdaa();
+      loadTdaa(); // 单491 刀②: 删除后网格即刷(旧 tb90Store.deleteRow(0) 行即离 store=
+                  // 网格即消; 新侧缺刷新=僵尸行留至重进页)
     } catch (e) { ElMessage.error("失败: " + e.message); }
   }
 
@@ -615,6 +630,10 @@
     const sub = q.get("sub");
     // 单389 补漏单: 深链接仅有效名直载——无效名直设 st.tab=激活页签 None=主区空白回归
     if (sub && ["tdaa", "tdab", "tdac"].includes(sub)) { st.tab = sub; onTab(sub); } // ?tab=unitagr&sub=tdaa
+    newTdaa(); // 单491 刀③: 进页预置(旧 page_init tdaa_cont.js:51 resetForm()→resetFormTb90
+               // :586-591 载入即预置 atb90p/aae100/atb905/906/atb90t/atb90r='1'+六险经办
+               // verbatim 亲读)——修前 onMountedAll 未调=newTdaa 同文预置只在清屏可达, 进页
+               // 直填暂存=载荷缺预置 atb90r=NULL 行不进暂存网格(ui491 g1 实弹残行)
     loadTdaa();
     loadAtb904Opts(); // atb904 表单下拉候选拉取(旧 jsid_atb904 FilteringSelect 同义)
     loadUnitagrCodes(); // 批7 码表接线(网格 fmtCol+表单 select options 同源)
@@ -692,7 +711,7 @@
               <el-button @click="loadTb93">结算单元</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›新签单位协议申请" page="td/a/a tdaa_cont" area="当前缴费比例" btn="删除"
-              note="东软 btn_del→tdaa_cont.jsp:404 →tdaa_cont.js:172-212 doDel: confirm「该操作不能回退，确定删除该派遣协议信息？」→tb90/tb91 deleteRow+tb93 条件查 saveWithOther 三 store 链→「删除成功!」+resetFormTb90; 新承载=REQ-tdaa_cont-tb90Store-Save 行 __state:deleted 三连发(tb93→tb91→tb90 主行殿后=可重入·承载形变申报)+newTdaa 归位">
+              note="东软 btn_del→tdaa_cont.jsp:404 →tdaa_cont.js:172-212 doDel: confirm「该操作不能回退，确定删除该派遣协议信息？」→tb90/tb91 deleteRow+tb93 条件查 saveWithOther 三 store 链→「删除成功!」+resetFormTb90; 新承载=REQ-tdaa_cont-tb90Store-Save 行 __state:deleted 三连发(tb93→tb91→tb90 主行殿后=可重入·承载形变申报)+newTdaa 归位+loadTdaa 网格即刷(单491 刀②)">
               <el-button type="danger" @click="tdaaDel">删除</el-button>
             </wb-dsf-tip>
             <el-button @click="newTdaa">清屏</el-button>
