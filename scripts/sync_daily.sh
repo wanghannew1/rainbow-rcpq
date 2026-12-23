@@ -70,19 +70,30 @@ done
 "$JAVA21" -Dfile.encoding=UTF-8 -jar "$JAR" "$@"
 SYNC_RC=$?
 
-# ---- 尾接 seq_sweep(单460 裁②·2026-12-17)----
+# ---- 尾接序列校准=seq_sweep + seq_offset(单460 裁②·2026-12-17 + 单495 制度包③·2026-12-23)----
 # 同步灌行可能把表 max 抬过 PG 序列 last_value(454 课: sweep 勘误前全量空转从未生效,
 # probe405 报增 pk_tc9w 撞号实锚), 故每次同步毕跑一遍兜底(只抬不降·幂等)。
-# 序列撞号本身仍以人工处置为主, 本步只保证地板不落后; sweep 失败以独立退出码 4 告警,
-# 不掩盖同步本体退出码。
-echo "$(date '+%F %T') 同步退出码=$SYNC_RC, 尾接 seq_sweep"
+# 495 制度包③: sweep 之后增跑 seq_offset.sql 全序列幂等不回落校准——sweep 的抬越臂对
+#   同步族/语义异位序列是误灌路径(tc90_id→tc90.id 误锚·tb90_atb903 混装域·495 排除清单
+#   已扫清), offset 文件末 495 同步族 1e7 地板批量段=后臂定谳统一终裁(顺序必须 sweep→offset,
+#   地板最后执行); offset 含 495 归一后的幂等臂(+10 蠕涨臂已削·aa92/atb903 压回臂已加卫),
+#   夜跑安全。序列撞号本身仍以人工处置为主, 本步只保证地板不落后; 校准失败以独立退出码 4
+#   告警, 不掩盖同步本体退出码。
+echo "$(date '+%F %T') 同步退出码=$SYNC_RC, 尾接序列校准(sweep→offset)"
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
+CAL_RC=0
 PGPASSWORD="$SYNC_PG_PASS" psql -h localhost -U "$SYNC_PG_USER" -d rainbow_rcpq \
   -v ON_ERROR_STOP=1 -f "$SCRIPT_DIR/db/seq_sweep.sql"
 SWEEP_RC=$?
+PGPASSWORD="$SYNC_PG_PASS" psql -h localhost -U "$SYNC_PG_USER" -d rainbow_rcpq \
+  -v ON_ERROR_STOP=1 -f "$SCRIPT_DIR/db/seq_offset.sql"
+OFFSET_RC=$?
 [ "$SWEEP_RC" -ne 0 ] && echo "$(date '+%F %T') seq_sweep 失败(退出码 $SWEEP_RC)"
+[ "$OFFSET_RC" -ne 0 ] && echo "$(date '+%F %T') seq_offset 失败(退出码 $OFFSET_RC)"
+[ "$SWEEP_RC" -ne 0 -o "$OFFSET_RC" -ne 0 ] && CAL_RC=4
+[ "$CAL_RC" -ne 0 ] && echo "$(date '+%F %T') 序列校准阶段失败(退出码 $CAL_RC)"
 [ "$SYNC_RC" -ne 0 ] && exit "$SYNC_RC"
-# 勘误令①(回执 463 裁⑤·2026-12-17): 退出码 4 语义=「同步 OK 但 sweep 失败」——初版
-# exit "$SWEEP_RC" 退的是 psql ON_ERROR_STOP 实码(3)·4 永不出且与文档撞义, 故归一为 4/0 两值。
-[ "$SWEEP_RC" -ne 0 ] && exit 4
+# 退出码 4 语义(回执 463 裁⑤·2026-12-17 立制; 495 扩义): 「同步 OK 但序列校准
+# (sweep/offset 任一)失败」——归一为 4/0 两值。
+[ "$CAL_RC" -ne 0 ] && exit 4
 exit 0
