@@ -39,9 +39,19 @@ class YueViewController(private val jdbc: JdbcTemplate) {
                @RequestParam(required = false) atb930: Long?): List<Map<String, Any?>> {
         if (!Regex("^\\d{6}$").matches(ym)) return emptyList()
         val t = tabs[tab.trim().uppercase()] ?: return emptyList()
+        // 单498(g): 修前此处 queryForList 零实参——三 ? 占位无参=BadSqlGrammar→500(月台账
+        // 六险种点行明细全断·β app114.log:25596+curl 复现); 修前 :43 `atb930=$atb930`
+        // 字符串内插值=I064 P5 绑参红线同刀收口。修后四参全绑参, atb930 空省略同 tj0c2 形
+        // (本文件 tj0c2 :74-75 先例)。LIMIT 500 撤除=单301 T1.2 帽撤除同族勘正(帽系 299 批
+        // 自加保守面): 旧形=POJODS REQ 全量行集无行数帽——tdcaz_cont.js :109-130 condition
+        // 拼串+REQ-40a09f3506f04a2487089aa153ed0010 亲读, tj0a1Store.ds.js "pojo.dstype":
+        // "POJODS"/pageSize:10=网格显示分页非查询帽, 全量可达同源先证=tj0c2 6697(回执 300
+        // §八#7)。ORDER BY atc900 NULLS LAST 与旧 "order by atc900" 语义等价(PG ASC 默认
+        // 即 NULLS LAST)故维持现文不动。
         var sql = """SELECT * FROM ${t.second} WHERE aae002=? AND aaa030=? AND aaa020=?"""
-        if (atb930 != null) sql += " AND atb930=$atb930"
-        return jdbc.queryForList("$sql ORDER BY atc900 NULLS LAST LIMIT 500")
+        val args = mutableListOf<Any>(ym.toLong(), aaa030, aaa020)
+        if (atb930 != null) { sql += " AND atb930=?"; args += atb930 }
+        return jdbc.queryForList("$sql ORDER BY atc900 NULLS LAST", *args.toTypedArray())
     }
 
     /** 月垫付台账 TJ0Z 查询(W4d-3, tdce:53 页读侧; 只读, 与 /proc PRC_月垫付情况 配套)。 */
