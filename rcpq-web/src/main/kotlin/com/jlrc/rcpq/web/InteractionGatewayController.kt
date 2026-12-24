@@ -590,13 +590,18 @@ class InteractionGatewayController(
         if (spec.bean?.endsWith("tdaaService") == true && spec.method == "doSave") {
             val tb90 = (body["tb90"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb90", "code" to -30001)
             val tb91 = (body["tb91"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
-            val r = tdaCases.saveAgreement(tb90, tb91)
+            // 单494: 顶层 aae011 透传入 tb91 兜底(修前只喂 audit.log :220=经办零落库·
+            // aab004/aab998(修前 :599)顶层透传同族先例形)
+            val r = tdaCases.saveAgreement(tb90, tb91, body["aae011"]?.toString())
             return mapOf("interaction" to code, "saved" to r)
         }
         if (spec.bean?.endsWith("tdaaService") == true && spec.method == "doCommit") {
             val tb90 = (body["tb90"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb90", "code" to -30001)
             val tb91 = (body["tb91"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
-            val r = tdaCases.commitAgreement(tb90, tb91, body["aab004"]?.toString(), body["aab998"]?.toString())
+            // 单494: 顶层 aae011 第 5 参透传(tb91 兜底·tb93 创建支 TEST 占位=候裁勿动·
+            // 修前 :121-125 现 :141)
+            val r = tdaCases.commitAgreement(tb90, tb91, body["aab004"]?.toString(), body["aab998"]?.toString(),
+                body["aae011"]?.toString())
             return mapOf("interaction" to code, "committed" to r)
         }
         if (spec.bean?.endsWith("tdabService") == true && spec.method == "doContinue") {

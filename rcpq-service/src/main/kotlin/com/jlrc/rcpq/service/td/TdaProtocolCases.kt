@@ -35,9 +35,25 @@ class TdaProtocolCases(
 
     /** 协议保存（tdaaService.doSave）：保存 TB90；TB91 无主键则新建日志并回写关联号 */
     @Transactional
-    fun saveAgreement(tb90Row: Map<String, Any?>, tb91Row: Map<String, Any?>): Map<String, Any?> {
+    fun saveAgreement(
+        tb90Row: Map<String, Any?>,
+        tb91Row: Map<String, Any?>,
+        aae011: String?,
+    ): Map<String, Any?> {
         val tb90 = toEntity<TB90>(tb90Row)
         val tb91 = toEntity<TB91>(tb91Row)
+        // 单494: tb91.aae011 经办兜底(修前 :38-66 全函数对 aae011 零触——前端载荷顶层键
+        // unitagr.js :306-307 {tb90, tb91, aae011: oper.aae011} 被网关(修前 :590-595)拆行后丢弃
+        // (只喂 audit.log)→toEntity 落 null persist=经办零落库)。旧行为=tb91.aae011 恒登录人:
+        // 旧库同步表实值分布(真经办 zhangyy/wanghb/jiaq… 全库 ~12 万行·NULL 仅 155/'9999' 零行);
+        // 考据勘正(铁律10·单文前提「旧 addRow 必带经办」与实文不符如实申报): 旧前端
+        // tdaa_cont.js :75-81 addRow 只带 atb911/atb912/aae019/aae020/aae036 不带 aae011+
+        // tdaa_cont.jsp form_2(:409) 全 readonly 四件(atb911/atb913/atb912/aae013)不含 aae011
+        // →旧端经办系服务端保存通道(POJODS 框架通用服务·rowSetName
+        // com.neusoft.lemis.apps.entities.baseDB.T.TB91)框架层落经办(运行时坐实·框架 jar 内)。
+        // 新端同构=服务端显式兜底: 行内值优先(整行保存通道不覆盖·修前 :46-52 bae 五件回填/
+        // 修前 :94-95 aab00e/aab004 兜底同形先例)·载荷空=维持 null 不造数(单文令·不引 TEST 占位)。
+        if (tb91.aae011.isNullOrBlank()) tb91.aae011 = aae011?.takeIf { it.isNotBlank() }
         // 261 修复批裁2(tb90 bae 缺章): 旧 tdad_dialog_xinqsh.js resetForm(:62-69) 对 tb90
         // 整行预盖 BAE 六件(getUserInfo 实时取+BAE036=DB 时间)随 doSave 落表——新侧 API 面
         // 操作者仅由请求载荷携带(approval.js tdaaSave tb91 ...api.operBae()), 同构对值=
@@ -79,10 +95,14 @@ class TdaProtocolCases(
         tb91Row: Map<String, Any?>,
         aab004: String?,
         aab998: String?,
+        aae011: String?,
     ): Map<String, Any?> {
         val tb90 = toEntity<TB90>(tb90Row)
         val tb91 = toEntity<TB91>(tb91Row)
         val atb900 = tb90.atb900 ?: throw IllegalArgumentException("缺少协议号 atb900")
+        // 单494: tb91.aae011 经办兜底(saveAgreement 同形·:45 注释块全锚在此不复述——
+        // 修前 :77-131 两腿 persist/merge 前对 aae011 零触=同病灶)。载荷空=维持 null 不造数。
+        if (tb91.aae011.isNullOrBlank()) tb91.aae011 = aae011?.takeIf { it.isNotBlank() }
         if (tb90.atb903.isNullOrBlank()) tb90.atb903 = nextAtb903()
         tb90.atb90r = "2"
         if (tb90.atb900 == null) em.persist(tb90) else em.merge(tb90)
