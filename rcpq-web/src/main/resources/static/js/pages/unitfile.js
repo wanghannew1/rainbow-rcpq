@@ -820,7 +820,14 @@
     // 「结果列表」不空白——?tab=unitfile&sub=azaa 直达即此形, 389 探针 E2 实测)
     if (sub && (["azab", "azad", "azba", "azbc"].includes(sub) || (sub === "azaa" && st.az.azaaOn)))
       { st.tab = sub; onTab(sub); } // 单433: azbc 入深链白名单(落 pane 不自动查询=门拦空查询旧同态)
-    loadAzab();
+    else onTab("azab"); // 单503: 默认落点点火码表载——修前(:823·f9 单文立单时基 :815)裸 loadAzab()=
+      // unitLoadCodes 不触发→azab 六 code 下拉(AZAB_FORM :116 起 code 型 :120-122=AAB020/048/054/022/021/019)
+      // unitCd 空=零项(切签再切回即愈=@tab-change onTab :836 载码坐实·单文三证)。
+      // onTab('azab')=unitLoadCodes(自带 !unitCd 幂等守卫 :137-140 重复调零双载)+loadAzab
+      // (rows 守卫 :810·首挂载 rows 空=载行为与修前裸调等价); 深链命中支已有 onTab=else 分离
+      // 勿双载防重(修前深链 sub=azab 时 onTab 载+尾 :823 裸 loadAzab 再查=双 REQ·seqTag stale
+      // 丢弃 UI 无感——本刀顺带消除=有意差异申报); 深链非 azab 落点 azab rows 后载=切回页签
+      // @tab-change onTab 守卫载闭合。
   }
 
   WB.pages.unitfile = {
