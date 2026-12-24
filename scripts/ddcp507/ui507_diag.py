@@ -217,7 +217,11 @@ try:
             ok("A7", "红腿·首保存真写: ab06 ≥1+audit ≥1(保存腿健康形·病灶纯前端)", int(n_ab06 or 0) >= 1 and int(n_aud or 0) >= 1,
                f"ab06={n_ab06} audit={n_aud}", "🚨预期红")
         else:
-            ok("A7", "绿腿·两连发真写: ab06 ≥2+audit ≥2(首保存+第二发)", int(n_ab06 or 0) >= 2 and int(n_aud or 0) >= 2,
+            # 单510 随动勘数(普查任务②实锤): 修前 ≥2 靠第二发同值 aae036 噪声行凑数(串形差
+            # 串比不等=噪声); 修后 sameDatetime 归一→第二发同值零新行→ab06=首保存真值行
+            # (地址 1 列=1 行)。audit ≥2 不随动(网关行每请求都写=首+第二发两行)。
+            ok("A7", "绿腿·首保存真写: ab06 ≥1+audit ≥2(第二发同值零新行=单510 噪声归一后形)",
+               int(n_ab06 or 0) >= 1 and int(n_aud or 0) >= 2,
                f"ab06={n_ab06} audit={n_aud}")
 
         # Z 腿红字白名单: 红=恰 pickAzab TypeError 单列 / 绿=全零

@@ -102,7 +102,14 @@ class AzCases(
             if (col.startsWith("__") || col == "aab001") continue
             val old = fieldOf(orig, col)?.toString() ?: ""
             val new = newVal?.toString() ?: ""
-            if (old == new) continue
+            // 单510: 同值异形归一（回执 548 §七.6 申报转正·todo 20261224-510）。修前纯串比:
+            // 载荷偏移形 '2019-08-08T10:58:04.000+08:00'（wire ISO-T 带 .000+偏移·单500 atb907
+            // 同族形）vs 库值实体形 '2019-08-08T10:58:04'（LocalDateTime.toString）串比不等
+            // →同值仍生噪声 AB06 行（ab06 aab001=151 id 10000382/389/391 实文·548 转述两形写
+            // 反已以留痕行实文勘正）。修后双侧均可解析为日期时间时归一比，同值零噪声；非日期
+            // 列与真值变更维持原串比=零扰动。审计行 old/new 内容不动（只动比较门）·写库路径
+            // applyRow 不动。同根点位 auditPersonUpdate(:199)/TdbcChangeCases(:111)候裁勿自扩。
+            if (old == new || sameDatetime(old, new)) continue
             val label = meta.columns.firstOrNull { it.name == col }?.label ?: col
             auditAb06(aab001, col, label, old, new)
             n++
@@ -459,6 +466,22 @@ class AzCases(
     @Suppress("UNCHECKED_CAST")
     private inline fun <reified T : Any> toEntity(row: Map<String, Any?>): T =
         objectMapper.convertValue(row.filterKeys { it != "__state" }, T::class.java)
+
+    /** 单510: 双侧均可解析为日期时间时归一比（同值异形→视为相等），否则 false 维持原串比 */
+    private fun sameDatetime(a: String, b: String): Boolean {
+        val da = parseDatetimeLoose(a) ?: return false
+        val db = parseDatetimeLoose(b) ?: return false
+        return da == db
+    }
+
+    /** 宽容解析: 实体形 'T'、偏移载荷形 '.000+08:00'、空格形 ' .0'、无秒形均可；纯日期等非日期时间形返回 null */
+    private fun parseDatetimeLoose(s: String): java.time.LocalDateTime? =
+        runCatching { java.time.OffsetDateTime.parse(s.trim()).toLocalDateTime() }.getOrNull()
+            ?: runCatching {
+                var v = s.trim().replace(' ', 'T')
+                if (v.length == 16) v += ":00"
+                java.time.LocalDateTime.parse(v.take(19))
+            }.getOrNull()
 
     /** 反射读/写实体属性（元数据列名=属性名，小写一致） */
     private fun fieldOf(obj: Any, name: String): Any? = try {
