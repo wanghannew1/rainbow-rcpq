@@ -487,7 +487,9 @@ class InteractionGatewayController(
                 }
                 "reCommit" -> {
                     val tc9e = body["tc9e"] as? Map<String, Any?> ?: return mapOf("error" to "缺少 tc9e", "code" to -30001)
-                    val r = tdbfAuditCases.reCommit(tc90 ?: return mapOf("error" to "缺少 tc90", "code" to -30001), tb91, tc9e)
+                    // 单509 刀②: 顶层 aae011 第 4 参透传(单494 :592 aab004/aab998 同族先例形·
+                    // REQ-c50fe7809f1a4d1e83440109dedd8749 前端零调用方=直调通道如实申报)
+                    val r = tdbfAuditCases.reCommit(tc90 ?: return mapOf("error" to "缺少 tc90", "code" to -30001), tb91, tc9e, body["aae011"]?.toString())
                     return mapOf("interaction" to code, "reCommit" to r)
                 }
             }
@@ -574,7 +576,9 @@ class InteractionGatewayController(
         if (spec.bean?.endsWith("TdbcService") == true && spec.method == "saveUpdate") {
             val tc92 = (body["tc92"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tc92", "code" to -30001)
             val tc90 = (body["tc90"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tc90", "code" to -30001)
-            val r = tdbcChangeCases.saveUpdate(tc92, tc90)
+            // 单509 刀④: 顶层 aae011 第 3 参透传(单494 :592 同族先例形·tc92 行内值优先在
+            // saveUpdate 内合并·REQ-c00760bbc00541bdac64461b4b833848 前端零调用方=直调通道)
+            val r = tdbcChangeCases.saveUpdate(tc92, tc90, body["aae011"]?.toString())
             return mapOf("interaction" to code, "changeSaved" to r)
         }
         if (spec.bean?.endsWith("TdbcService") == true && spec.method == "changeJbxx") {

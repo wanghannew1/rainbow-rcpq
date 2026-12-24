@@ -3,8 +3,9 @@
 # = 411w3 全 17 套 + ui413_azaa(azaa 双层复活·当波探针入电池=恒行增补律) = 本地 18 套
 # .70 口径: minus ui347(ui347 psql 走本地 PG)·ui391/ui388 走 _70 变体(BASE 硬编码课)=17 套
 # 随动勘正件同池: ui391(C2/C3/E 段)·ui388(D/OLD/E2y)·ui347(U0/U2)·三件 _70 同步再生
-# 用法: battery413.sh <local|70>
-# 单477 增补 probe477(本地19/.70 18)·单478 增补 probe478+ui478(本地21/.70 20)·单481 增补 ui481(本地22/.70 21)·单482 增补 ui482(本地23/.70 22)·单490 增补 ui490(本地24/.70 23·零写恒守: 服执源修刀+提交门活性)·单491 增补 ui491(本地25/.70 24·红绿双模式: 默认绿·--red=旧罐病灶腿·夹具自足自清残 0)·单502 增补 ui502(本地26/.70 25·写腿留痕形: ab06 151 流水不回滚+ab01 postrun 回滚+sync 双保险)·单504 增补 ui504(本地27/.70 26·红绿双模式: 默认绿·--red=旧罐病灶腿·夹具自足自清残 0·零写恒守)·单507 增补 ui507(本地28/.70 27·纯前端刀红绿双模式: 伪事件窗 TypeError/form 态/保存键 disabled 三形态+两连发通路·ab01 151 postrun 回滚+ab06 流水留痕形)·单497 增补 ui497(本地29/.70 28·纯前端刀红绿双模式: 市工伤推送门腿/REQ aaa110 载荷/业务态应答/UI 回显分态·tc9w4 零写快照·三截图+REQ 实文)·单494 增补 ui494(本地30/.70 29·服务端刀红绿双模式: API+UI 双腿 save+commit 四行库证 aae011 分态·tb91 行号带锚·ab01/tb90/tb91/tb93 夹具全链自清残 0)·单503 增补 ui503(本地31/.70 30·纯前端刀红绿双模式: 六 code 下拉展开全谱主锚(30/6/34 硬门=区划 30+单位性质 6+经济类型 34)+深链 sub=azab 双查 2→1+azab 独有 query REQ 计数·零写面全程 GET)·单508 增补 ui508(本地32/.70 31·服务端刀红绿双模式: tdaa commit tb93 创建支+tdbe transferApply 直调载荷空对照腿+jar 三 class 常量池死码实证·ab01/tb90/tb91/tb93/tc90 夹具全链自清残 0)·单498 增补 ui498(本地33/.70 32·服务端刀红绿双模式: 纯读零写零夹具·yue/detail 三参绑参+atb930 绑参正确性+帽撤全量精等·yy/list 地板撤全量+真实域三锚+cbsign 过滤+aae136 死列复活·DB 基线动态实拍非硬编码)·单500 增补 ui500(本地34/.70 33·UI 真通路红绿双模式: tdab 续签弹窗预置进显示三断(2029-01-01/当天/123/否)+route 拦截载荷 atb906 吞天分态+库证同值+写面全谱(旧行 p→'0'/tb91 审核行/tb93 迁移)·ab01/tb90/tb91/tb93 夹具全链自清残 0·横向溢出列 scroll+evaluate 兜底)
+# 用法: battery437.sh local|70($1 必带·单509 守卫行=回执554 验收§9 指令·ENV=70 前缀形静默吞误跑课)
+# 单477 增补 probe477(本地19/.70 18)·单478 增补 probe478+ui478(本地21/.70 20)·单481 增补 ui481(本地22/.70 21)·单482 增补 ui482(本地23/.70 22)·单490 增补 ui490(本地24/.70 23·零写恒守: 服执源修刀+提交门活性)·单491 增补 ui491(本地25/.70 24·红绿双模式: 默认绿·--red=旧罐病灶腿·夹具自足自清残 0)·单502 增补 ui502(本地26/.70 25·写腿留痕形: ab06 151 流水不回滚+ab01 postrun 回滚+sync 双保险)·单504 增补 ui504(本地27/.70 26·红绿双模式: 默认绿·--red=旧罐病灶腿·夹具自足自清残 0·零写恒守)·单507 增补 ui507(本地28/.70 27·纯前端刀红绿双模式: 伪事件窗 TypeError/form 态/保存键 disabled 三形态+两连发通路·ab01 151 postrun 回滚+ab06 流水留痕形)·单497 增补 ui497(本地29/.70 28·纯前端刀红绿双模式: 市工伤推送门腿/REQ aaa110 载荷/业务态应答/UI 回显分态·tc9w4 零写快照·三截图+REQ 实文)·单494 增补 ui494(本地30/.70 29·服务端刀红绿双模式: API+UI 双腿 save+commit 四行库证 aae011 分态·tb91 行号带锚·ab01/tb90/tb91/tb93 夹具全链自清残 0)·单503 增补 ui503(本地31/.70 30·纯前端刀红绿双模式: 六 code 下拉展开全谱主锚(30/6/34 硬门=区划 30+单位性质 6+经济类型 34)+深链 sub=azab 双查 2→1+azab 独有 query REQ 计数·零写面全程 GET)·单508 增补 ui508(本地32/.70 31·服务端刀红绿双模式: tdaa commit tb93 创建支+tdbe transferApply 直调载荷空对照腿+jar 三 class 常量池死码实证·ab01/tb90/tb91/tb93/tc90 夹具全链自清残 0)·单498 增补 ui498(本地33/.70 32·服务端刀红绿双模式: 纯读零写零夹具·yue/detail 三参绑参+atb930 绑参正确性+帽撤全量精等·yy/list 地板撤全量+真实域三锚+cbsign 过滤+aae136 死列复活·DB 基线动态实拍非硬编码)·单500 增补 ui500(本地34/.70 33·UI 真通路红绿双模式: tdab 续签弹窗预置进显示三断(2029-01-01/当天/123/否)+route 拦截载荷 atb906 吞天分态+库证同值+写面全谱(旧行 p→'0'/tb91 审核行/tb93 迁移)·ab01/tb90/tb91/tb93 夹具全链自清残 0·横向溢出列 scroll+evaluate 兜底)·单509 增补 ui509(本地35/.70 34·服务端刀红绿双模式: aae011 占位归真三刀面 T 腿=PKG_IMP_FZ commit aa95 门先拒两态同断+R 腿=tdbf reCommit 直调 no-op 行为面+C 腿=tdbc saveUpdate tc92_list 审计行 aae011 分态(载荷空=NULL 不造数最强分态)+J 腿四 class 常量池(AzCases 刀面③零刀候裁如实断言绿仍含)·tc90/tb91 夹具 1e7 显式域自插自清残 0)+守卫行(: "${1:?…}"=$1 必带·battery413.sh 陈名用法行勘正)
+: "${1:?用法: battery437.sh local|70}"
 ENV="$1"
 if [ "$ENV" = "70" ]; then BASE="http://172.16.0.70:18080"; PG="ssh70"; TAG="70"; RUNPFX="run70"; SERIES=1
 else BASE="http://localhost:8080"; PG="local"; TAG="local"; RUNPFX="run"; SERIES=1; fi
@@ -43,7 +44,8 @@ declare -a SUITES=(
   "scripts/ddcp503/ui503_diag.py|ui503|BASE RUN PG",
   "scripts/ddcp508/ui508_diag.py|ui508|BASE RUN PG",
   "scripts/ddcp498/ui498_diag.py|ui498|BASE RUN PG",
-  "scripts/ddcp500/ui500_diag.py|ui500|BASE RUN PG"
+  "scripts/ddcp500/ui500_diag.py|ui500|BASE RUN PG",
+  "scripts/ddcp509/ui509_diag.py|ui509|BASE RUN PG"
 )
 else
 declare -a SUITES=(
@@ -80,7 +82,8 @@ declare -a SUITES=(
   "scripts/ddcp503/ui503_diag.py|ui503|BASE RUN PG",
   "scripts/ddcp508/ui508_diag.py|ui508|BASE RUN PG",
   "scripts/ddcp498/ui498_diag.py|ui498|BASE RUN PG",
-  "scripts/ddcp500/ui500_diag.py|ui500|BASE RUN PG"
+  "scripts/ddcp500/ui500_diag.py|ui500|BASE RUN PG",
+  "scripts/ddcp509/ui509_diag.py|ui509|BASE RUN PG"
 )
 fi
 echo "BATTERY BASE=$BASE TAG=$TAG start=$(date '+%F %T')"  # 532 恒行: log 首行必带 BASE/端口解析回显

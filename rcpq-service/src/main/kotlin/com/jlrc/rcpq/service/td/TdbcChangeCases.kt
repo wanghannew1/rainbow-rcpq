@@ -58,9 +58,11 @@ class TdbcChangeCases(
     /** TC92(带_后缀) → TC90 回填的 18 个字段 */
     private val FILL_FIELDS = AUDIT_MAP.keys.filter { it != "aae013_" }
 
-    /** 合同变更保存（saveUpdate） */
+    /** 合同变更保存（saveUpdate·单509 刀④ aae011 形参透传 tc92_list 审计行） */
     @Transactional
-    fun saveUpdate(tc92Row: Map<String, Any?>, tc90Row: Map<String, Any?>): Map<String, Any?> {
+    fun saveUpdate(
+        tc92Row: Map<String, Any?>, tc90Row: Map<String, Any?>, aae011: String?,
+    ): Map<String, Any?> {
         val atc900 = (tc92Row["atc900"] ?: tc90Row["atc900"]
             ?: throw IllegalArgumentException("缺少 atc900")).toString().toLong()
         val tc90 = em.find(TC90::class.java, atc900)
@@ -94,6 +96,12 @@ class TdbcChangeCases(
         em.merge(tc90)
 
         // 3) 逐字段审计（行值 vs 原值快照）
+        // 单509 刀④: tc92_list 审计行经办占位归真(修前 applyUser l.aae011="9999" 无条件造数)
+        // ——行内(tc92 载荷行)值优先+网关顶层透传补缺(单494 :592/单508 刀① 同族形)·载荷空=
+        // null 不造数; 旧锚=POJODS 框架层会话经办(新端无登录态暂以载荷为源)·同族 aae017/
+        // 019/020/022 四键占位候裁勿自扩。
+        val op11 = tc92Row["aae011"]?.toString()?.takeIf { it.isNotBlank() }
+            ?: aae011?.takeIf { it.isNotBlank() }
         val current = toEntity<TC92>(tc92Row)
         var audited = 0
         for ((field, meta) in AUDIT_MAP) {
@@ -114,7 +122,7 @@ class TdbcChangeCases(
             l.aae013 = expres
             l.bgsj = java.time.LocalDate.now()
             l.aae036 = LocalDateTime.now()
-            applyUser(l)
+            applyUser(l, op11)
             em.persist(l)
             audited++
         }
@@ -243,8 +251,10 @@ class TdbcChangeCases(
         }
     }
 
-    private fun applyUser(l: TC92_LIST) {
-        l.aae011 = "9999"
+    // 单509 刀④: aae011 占位归真——载荷空=null 不造数勿兜占位(旧锚 POJODS 会话经办·
+    // 网关顶层透传+行内值优先同源形); 同族 aae017/019/020/022 占位候裁勿自扩。
+    private fun applyUser(l: TC92_LIST, aae011: String?) {
+        l.aae011 = aae011
         l.aae017 = "测试用户"
         l.aae019 = "00000000"
         l.aae020 = "彩虹人才试点"

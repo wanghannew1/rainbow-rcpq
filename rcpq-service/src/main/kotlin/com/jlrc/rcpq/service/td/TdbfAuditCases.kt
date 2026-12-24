@@ -172,7 +172,10 @@ class TdbfAuditCases(
     // ---------- reCommit 终止重新提交 ----------
 
     @Transactional
-    fun reCommit(tc90Row: Map<String, Any?>, tb91Row: Map<String, Any?>, tc9eRow: Map<String, Any?>): Map<String, Any?> {
+    fun reCommit(
+        tc90Row: Map<String, Any?>, tb91Row: Map<String, Any?>, tc9eRow: Map<String, Any?>,
+        aae011: String?,
+    ): Map<String, Any?> {
         val tc90 = toEntity<TC90>(tc90Row)
         val tb91 = toEntity<TB91>(tb91Row)
         val newTc9e = toEntity<TC9E>(tc9eRow)
@@ -200,8 +203,12 @@ class TdbfAuditCases(
             em.flush()
         }
         // PRC_GENERATE_TFMX(atc900, user.aae011, atb910, start_, end_, atc90as, atc90m)
+        // 单509 刀②: 第 2 参占位归真——修前硬编码 "9999"(第 2 参语义=旧锚 user.aae011 即经办,
+        // 上行旧锚 verbatim·调用谱=reCommit 本处唯一调用方); 修后网关顶层 aae011 透传
+        // (单494 :592 先例形)·载荷空=null 不造数。包体 bodyDisabled(:214-218 考据)=运行时
+        // no-op, 刀=占位归真零行为扰动。
         val after = em.find(TC90::class.java, atc900)!!
-        val rc = generateTfmx(atc900, "9999", atb910, start, end, after.atc90as, after.atc90m)
+        val rc = generateTfmx(atc900, aae011?.takeIf { it.isNotBlank() }, atb910, start, end, after.atc90as, after.atc90m)
         if (rc.appCode < 1) throw IllegalStateException("PRC_GENERATE_TFMX: ${rc.errMsg} (code=${rc.appCode})")
         return mapOf("atc900" to atc900, "atb910" to atb910, "tfmx" to rc)
     }
@@ -218,7 +225,7 @@ class TdbfAuditCases(
      * 若未来恢复注释块，需按源码重译（生成 AAC109='2' 退费行的逻辑见 work/pkg_rcpq_fz.sql）。
      */
     private fun generateTfmx(
-        atc900: Long, aae011: String, atb910: Long,
+        atc900: Long, aae011: String?, atb910: Long,
         start: Long, end: Long, atc90as: String?, atc90m: String?,
     ): ProcResult {
         return ProcResult(appCode = 1, errMsg = null, detail = mapOf("bodyDisabled" to true))
