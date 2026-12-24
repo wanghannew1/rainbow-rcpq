@@ -175,5 +175,11 @@ WB.ui = WB.ui || {};
   WB.api = { store, post, get, proc, wb, interaction, iquery, iqueryGuard, seqTag, isStale, codes, loadOpers, operBae, operAae, isLeader,
     batchLabel, batchType, contractState, contractStateType, nowLocal, fmtDT, fmtD,
     csvText, csvDownload, downloadBlob, exportCsv,
-    YMD: new Date().toISOString().slice(0, 10) };
+    // 单511: 修前 `YMD: new Date().toISOString().slice(0,10)` =模块载入一次性求值 UTC 日期
+    // ——两病: ①CST 00:00-08:00 时窗=昨天(toISOString 恒 UTC·单445 H9 族三现·单500 普查
+    // 立案) ②模块载入后跨夜不刷新(SPA 壳一次载入长期驻留=陈旧)。修后=getter 每取值现算
+    // 本地日期域(nowLocal :115 TZ 补偿同门·调用形 api.YMD 不变=六调用方零改动·两病同治)。
+    get YMD() {
+      return new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    } };
 })();
