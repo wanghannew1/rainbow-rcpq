@@ -442,11 +442,14 @@ class InteractionGatewayController(
         if (spec.bean?.endsWith("tdbeService") == true && spec.method == "update") {
             val atc900s = (body["atc900s"] as? List<*>)?.mapNotNull { it?.toString()?.toLongOrNull() }
                 ?: return mapOf("error" to "缺少 atc900s", "code" to -30001)
+            // 单508: 顶层 aae011 经办透传第 5 参(单494 aab004/aab998 顶层拆键同族形·
+            // 载荷缺键=null 透传不造数·TdbeTdblCases.transferApply 内 takeIf 兜空)。
             val r = tdbeTdblCases.transferApply(
                 atc900s,
                 body["aab001"]?.toString() ?: return mapOf("error" to "缺少 aab001", "code" to -30001),
                 body["aab004"]?.toString() ?: return mapOf("error" to "缺少 aab004", "code" to -30001),
-                body["time"]?.toString() ?: "")
+                body["time"]?.toString() ?: "",
+                body["aae011"]?.toString())
             return mapOf("interaction" to code, "transferred" to r)
         }
         if (spec.bean?.endsWith("tdblService") == true && spec.method == "update") {
@@ -598,8 +601,8 @@ class InteractionGatewayController(
         if (spec.bean?.endsWith("tdaaService") == true && spec.method == "doCommit") {
             val tb90 = (body["tb90"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb90", "code" to -30001)
             val tb91 = (body["tb91"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
-            // 单494: 顶层 aae011 第 5 参透传(tb91 兜底·tb93 创建支 TEST 占位=候裁勿动·
-            // 修前 :121-125 现 :141)
+            // 单494: 顶层 aae011 第 5 参透传(tb91 兜底·tb93 创建支占位已由单508 归真经办
+            // takeIf·TdaProtocolCases 修前 :141 现 :147)
             val r = tdaCases.commitAgreement(tb90, tb91, body["aab004"]?.toString(), body["aab998"]?.toString(),
                 body["aae011"]?.toString())
             return mapOf("interaction" to code, "committed" to r)

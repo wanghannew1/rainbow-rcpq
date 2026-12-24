@@ -31,6 +31,7 @@ class TdbeTdblCases(
         aab001: String,
         aab004: String,
         time: String,
+        aae011: String?,
     ): Map<String, Any?> {
         val results = mutableListOf<Map<String, Any?>>()
         for (atc900 in atc900s) {
@@ -42,7 +43,12 @@ class TdbeTdblCases(
             tb91.atb911 = "24"
             tb91.atb912 = "2"
             tb91.atb913 = "${tc90.aac003}于$time 申请从${tc90.aab004_1}调转至$aab004,请审核"
-            tb91.aae011 = "9999"
+            // 单508(回执552 验收§10 裁定③同批刀面): tb91.aae011 占位→真经办——修前 :45 硬编码
+            // "9999"(旧库 tb91 值域硬证=真经办分布 NULL 仅 155/'9999' 零行·单494 census 同源)。
+            // 改形=载荷/会话经办同源(网关 REQ-tdbe_dialog_query-save 顶层 aae011 第 5 参透传·
+            // 单494 aab004/aab998 顶层拆键同族形)·载荷空维持 null 不造数(旧端运行态 NULL 同形)。
+            // 其余四件(aae017/019/022/020)非本单刀面不动。
+            tb91.aae011 = aae011?.takeIf { it.isNotBlank() }
             tb91.aae017 = "测试用户"
             tb91.aae019 = "00000000"
             tb91.aae036 = LocalDateTime.now()

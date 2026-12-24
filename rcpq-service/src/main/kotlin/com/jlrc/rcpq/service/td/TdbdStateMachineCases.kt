@@ -109,14 +109,8 @@ class TdbdStateMachineCases(
         return current
     }
 
-    /** 测试用户 */
-    private fun applyTestUser(target: Any) {
-        val kv = mapOf(
-            "aae011" to "9999", "aae017" to "测试用户", "aae019" to "00000000",
-            "aae020" to "彩虹人才试点", "aae022" to "120114",
-        )
-        applyRow(target, kv)
-    }
+    // 单508: applyTestUser 死码已删(全仓 grep 零调用=静态终证·五键占位 map 随删=
+    // 测试占位复普清零动作之一·applyRow 本体保留他处在用)。
 
     // ---------- doNew 新建审核 ----------
 

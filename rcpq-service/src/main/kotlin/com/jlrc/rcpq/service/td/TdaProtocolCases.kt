@@ -29,7 +29,7 @@ class TdaProtocolCases(
     lateinit var em: EntityManager
 
     private val TEST = mapOf(
-        "aae011" to "9999", "aae017" to "测试用户",
+        "aae017" to "测试用户",
         "aae019" to "00000000", "aae020" to "彩虹人才试点", "aae022" to "120114",
     )
 
@@ -138,7 +138,13 @@ class TdaProtocolCases(
             tb93.atb90b = tb90.atb90b
             tb93.atb90z = tb90.atb90z
             tb93.atb90c = tb90.atb90c
-            tb93.aae011 = TEST["aae011"]
+            // 单508(回执552 验收§10 裁定①): tb93.aae011 占位→真经办——修前 :141 `TEST["aae011"]`
+            // =TEST map '9999' 占位(旧库 tb93.aae011 值域硬证: 真经办 zhuoht 677/zhangx 167…分布+
+            // NULL 365 行+'9999' 零行=占位纯新端造数·nullability 双侧 TB93.AAE011=Y varchar(20)
+            // work/ddcp508/ora_nullable_tb93.log)。改形=commitAgreement 第 5 参 aae011 同源
+            // (单494 :95 兜底同参·载荷空维持 null 不造数·旧端运行态 NULL 同形)。TEST map 其余
+            // 四件(aae017/020/019/022)非本单刀面不动。
+            tb93.aae011 = aae011?.takeIf { it.isNotBlank() }
             tb93.aae017 = TEST["aae017"]
             tb93.aae020 = TEST["aae020"]
             tb93.aae019 = TEST["aae019"]

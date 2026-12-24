@@ -7,8 +7,9 @@
   :220)→toEntity<TB91> 落 null persist=经办零落库。旧行为=tb91.aae011 恒登录人(旧库同步表实值
   分布全库真经办·NULL 仅 155)。
 刀=网关顶层 aae011 第 3/5 参透传(aab004/aab998 :599 顶层透传同族先例形)+两函数 tb91 persist/merge
-  前兜底(行内值优先不覆盖整行通道·载荷空维持 null 不造数=单文令)。tb93 创建支 TEST '9999' 占位=
-  候裁勿动(单文令·占位现行为如实登记)。
+  前兜底(行内值优先不覆盖整行通道·载荷空维持 null 不造数=单文令)。tb93 创建支占位已由单508
+  归真经办(裁定①·TdaProtocolCases 修前 :141→:147 takeIf)——A5 随动改红绿分态: 红='9999'
+  占位在证(修前基)/绿='jiaq' 真经办硬门。
 A 腿(API·甲单位): REQ-tdaa_cont-Save 新签 persist → 库证 tb91 save 行 aae011; REQ-tdaa_cont-Commit
   → 库证 tb91 commit 行(atb912='2') aae011+tb93 占位行登记。
 U 腿(UI·乙单位·playwright 实点真通路·单490 UI 层提交腿恒行): 查单位弹窗选夹具→实点「暂存」→
@@ -138,8 +139,12 @@ if RED:
 else:
     ok("A4", f"commit 行 aae011='jiaq'+atb912='2'(硬门②·tb91 行号={atb910_a})",
        row.endswith("|jiaq") and row.split("|")[2] == "2", f"row={row}")
-ok("A5", f"tb93 创建支占位行为登记(考据附带问素材·TEST '9999' 占位现行=非刀域·建 {n93_a} 行)",
-   n93_a == "1" and tb93_e11 == "9999", f"n={n93_a} aae011={tb93_e11}")
+if RED:
+    ok("A5", f"红腿·tb93 创建支占位在证(单508 刀前基·TEST '9999' 占位现行·建 {n93_a} 行)",
+       n93_a == "1" and tb93_e11 == "9999", f"n={n93_a} aae011={tb93_e11}", "🚨预期红")
+else:
+    ok("A5", f"tb93 创建支 aae011='jiaq' 落库(单508 裁定①硬门·建 {n93_a} 行)",
+       n93_a == "1" and tb93_e11 == "jiaq", f"n={n93_a} aae011={tb93_e11}")
 
 # ═══ U 腿·UI 真通路: 乙单位 playwright 实点暂存+提交到审核 ═══
 print("\n=== U 腿 UI 真通路 ===")
