@@ -445,14 +445,29 @@
       } catch (e2) { /* 单位信息腿失败不阻塞弹窗(独立 store) */ }
       // 旧 :313-332 addRow 预置 verbatim: atb906=上次协议终止日(atb907)+1 天可修改(:316-320)
       const atb907 = old.atb907;
+      // 单501: +1 天算术改本地日期域(修前 :448-450 new Date(atb907).getTime()+86400000
+      // →toISOString()=UTC 往返——atb907 wire=CST 午夜 instant, 本地解析再加一天转 UTC
+      // 回读 slice(0,10) 恒吞一天: .70 CST 环境 2028-12-31→落 2028-12-31(应 2029-01-01)
+      // =单445 H9 TZ 族二现·payload 级实证)。修后 slice(0,10) 取日期段构本地 Date
+      // setDate(+1) 零 UTC 往返, epoch 形同治; 旧锚=tdab_dialog_xq.js :316-317 逐字
+      // (+1 天可修改); TZ 正确形先例=api.js nowLocal :115/audit.js :1044 时区补偿形。
       const atb906 = atb907
-        ? new Date(new Date(atb907).getTime() + 86400000).toISOString().slice(0, 10)
+        ? (() => { const s = String(atb907); let t;
+            if (/^\d{10,}$/.test(s)) t = new Date(Number(s));
+            else { const [y, m, d] = s.slice(0, 10).split("-").map(Number); t = new Date(y, m - 1, d); }
+            t.setDate(t.getDate() + 1);
+            return t.getFullYear() + "-" + String(t.getMonth() + 1).padStart(2, "0") + "-" + String(t.getDate()).padStart(2, "0"); })()
         : api.nowLocal();
       const nw = { atb90p: "1", aae100: "0", atb905: api.nowLocal(), atb906,
         atb90t: "2", atb90r: "1", aae019: api.store.oper.aae019, aae020: api.store.oper.aae020,
         aae036: api.nowLocal() };
       for (const k of XQ_COPY) if (old[k] !== undefined && old[k] !== null) nw[k] = old[k];
-      st.tdab.xq.base = nw; st.tdab.xq.ab01 = ab01;
+      // 单500: 预置进显示——修前 nw 只落 base(tdbContinue :473 Object.assign(base,form)
+      // 合并仅进提交载荷), 弹窗 8 域 v-model 全绑 form(dialog 模板 :780-820)=开窗全空
+      // (g17b 实拍·tdbContinue 校验门在 base 有 atb90y 时恒过=无感); 旧形 doQuery :340
+      // form_1.getBinding().bind(getRow("tb90Store_xq",0))=预置直入可见表单。刀=form
+      // 同步拷贝预置(openZz :514-517 既有案同形)·payload 合并 base+form=同键同值零扰动。
+      st.tdab.xq.base = nw; st.tdab.xq.form = Object.assign({}, nw); st.tdab.xq.ab01 = ab01;
     } catch (e) { st.tdab.xq.base = {}; }
   }
   async function tdbContinue() {
