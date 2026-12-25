@@ -45,7 +45,7 @@ class AzCases(
 
     /** 单位树新增/更新（azaaService.update）：新节点置父 haschild；同步单位名到合同冗余列；重建子树索引 */
     @Transactional
-    fun saveUnitTree(row: Map<String, Any?>): Map<String, Any?> {
+    fun saveUnitTree(row: Map<String, Any?>, operator: String?): Map<String, Any?> {
         val ab01 = toEntity<AB01>(row)
         val isNew = ab01.aab001 == null
         if (isNew) {
@@ -71,7 +71,12 @@ class AzCases(
             jdbcTemplate.update("UPDATE tc90 SET aab004_1=? WHERE aab001_1=?", name, code)
             jdbcTemplate.update("UPDATE tc90_list SET aab004_1=? WHERE aab001_1=?", name, code)
         }
-        rebuildUnitChildIndex(ab01.parentid, TEST_USER_AAE011)
+        // 单512: operator 修前=TEST_USER_AAE011('9999' 占位·todo 20261225-512 刀③收尾)→现=
+        // 网关顶层透传(body["aae011"]·单494 :592/单508 刀①/单509 刀②④ 同族形·活前端
+        // approval.js :251/:301 体已带 aae011=oper.aae011 考据在证)。载荷空=null 不造数勿兜
+        // 占位; ab01_child.aae011 NOT NULL(nullability 双侧考据)→null=23502 报错回滚=缺经办
+        // 忠实报错形(如实申报·非静默占位)。
+        rebuildUnitChildIndex(ab01.parentid, operator)
         return mapOf("aab001" to code, "id" to ab01.id, "haschild" to ab01.haschild)
     }
 
@@ -92,7 +97,7 @@ class AzCases(
 
     /** 单位变更审核（azabService.update）：逐字段审计写 AB06（列中文名取元数据 label）+ 保存 */
     @Transactional
-    fun auditUnitUpdate(row: Map<String, Any?>): Map<String, Any?> {
+    fun auditUnitUpdate(row: Map<String, Any?>, operator: String?): Map<String, Any?> {
         val meta = metadataRegistry.meta("ab01Store")
             ?: throw IllegalArgumentException("无store元数据: ab01Store")
         val aab001 = (row["aab001"] ?: throw IllegalArgumentException("缺少 aab001")).toString().toLong()
@@ -111,7 +116,8 @@ class AzCases(
             // applyRow 不动。同根点位 auditPersonUpdate(:199)/TdbcChangeCases(:111)候裁勿自扩。
             if (old == new || sameDatetime(old, new)) continue
             val label = meta.columns.firstOrNull { it.name == col }?.label ?: col
-            auditAb06(aab001, col, label, old, new)
+            // 单512: 审计行经办=网关透传 operator(修前 TEST_USER_AAE011 '9999' 占位)·载荷空=null 落列不造数(ab06.aae011 可空考据)
+            auditAb06(aab001, col, label, old, new, operator)
             n++
         }
         applyRow(orig, row.filterKeys { it != "__state" })
@@ -193,7 +199,7 @@ class AzCases(
 
     /** 个人信息变更审核（azbbService.update）：原 PRC_个人信息变更 在旧库不存在（坏功能），按意图等价实现 */
     @Transactional
-    fun auditPersonUpdate(row: Map<String, Any?>): Map<String, Any?> {
+    fun auditPersonUpdate(row: Map<String, Any?>, operator: String?): Map<String, Any?> {
         val meta = metadataRegistry.meta("ac01Store")
             ?: throw IllegalArgumentException("无store元数据: ac01Store")
         val aac001 = (row["aac001"] ?: throw IllegalArgumentException("缺少 aac001")).toString().toLong()
@@ -205,7 +211,8 @@ class AzCases(
             val new = newVal?.toString() ?: ""
             if (old == new) continue
             val label = meta.columns.firstOrNull { it.name == col }?.label ?: col
-            auditAc06Field(aac001, col, label, old, new)
+            // 单512: 审计行经办=网关透传 operator(修前 TEST_USER_AAE011 '9999' 占位)·载荷空=null 落列不造数(ac06.aae011 可空考据)
+            auditAc06Field(aac001, col, label, old, new, operator)
             n++
         }
         applyRow(orig, row.filterKeys { it != "__state" })
@@ -280,7 +287,7 @@ class AzCases(
      *  (悬空 parentid 语义不变·NULL parentid 由首个 OR 支承接); (b) INSERT 列名 lvl→实列 lv
      *  (information_schema 实拍)+numeric→varchar 补 ::text(存量 lv='1'/'2' 层级串同形)·候追认挂回执 348。 */
     @Transactional
-    fun rebuildUnitChildIndex(parentId: String?, operator: String) {
+    fun rebuildUnitChildIndex(parentId: String?, operator: String?) {
         if (parentId.isNullOrEmpty()) return
         val rootId = jdbcTemplate.queryForObject(
             """WITH RECURSIVE up AS (
@@ -394,7 +401,7 @@ class AzCases(
     // ---------- 日志与工具 ----------
 
     /** AB06 单位变更日志（PRC_单位基本信息变更 等价；列中文名取元数据 label） */
-    private fun auditAb06(aab001: Long, col: String, label: String, before: String, after: String) {
+    private fun auditAb06(aab001: Long, col: String, label: String, before: String, after: String, operator: String?) {
         val e = AB06()
         e.aab001 = aab001
         setField(e, "baz001", nextSeq("seq_sys_baz001"))
@@ -407,7 +414,7 @@ class AzCases(
         setField(e, "aae0b2", label)
         setField(e, "aae0b3", before)
         setField(e, "aae0b4", after)
-        setField(e, "aae011", TEST_USER_AAE011)
+        setField(e, "aae011", operator)   // 单512: 透传经办(载荷空=null 不造数·ab06.aae011 可空)
         setField(e, "aae017", TEST_USER_AAE017)
         setField(e, "aae019", TEST_USER_AAE019)
         setField(e, "aae020", TEST_USER_AAE020)
@@ -425,7 +432,7 @@ class AzCases(
 
     /** AC06 字段级审计 — 与真实过程 PRC_个人基本信息变更 逐列对齐
      *  (修正: 旧代码调用名 PRC_个人信息变更 少"基本"二字→运行时报错; 真实过程为孤儿, 本实现对齐其语义) */
-    private fun auditAc06Field(aac001: Long, col: String, label: String, before: String, after: String) {
+    private fun auditAc06Field(aac001: Long, col: String, label: String, before: String, after: String, operator: String?) {
         val e = AC06()
         setField(e, "aac001", aac001)
         setField(e, "baz001", nextSeq("seq_sys_baz001"))
@@ -435,7 +442,7 @@ class AzCases(
         setField(e, "aae0b2", label)
         setField(e, "aae0b3", before)
         setField(e, "aae0b4", after)
-        setField(e, "aae011", TEST_USER_AAE011)
+        setField(e, "aae011", operator)   // 单512: 透传经办(载荷空=null 不造数·ac06.aae011 可空)
         setField(e, "aae017", TEST_USER_AAE017)
         setField(e, "aae019", TEST_USER_AAE019)
         setField(e, "aae020", TEST_USER_AAE020)
@@ -572,8 +579,8 @@ class AzCases(
         jdbcTemplate.queryForObject("SELECT nextval('$seq')", Long::class.java)!!
 
     companion object {
-        /** 试点固定测试用户（TODO 接入 Spring Security 后从登录态取） */
-        const val TEST_USER_AAE011 = "9999"
+        /** 试点固定测试用户（TODO 接入 Spring Security 后从登录态取）·单512: TEST_USER_AAE011('9999')
+         *  已随三引用透传改形同刀删除(全池清零终态·单508 刀③先例)——经办一律网关顶层透传 */
         const val TEST_USER_AAE017 = "测试用户"
         const val TEST_USER_AAE019 = "00000000"
         const val TEST_USER_AAE020 = "彩虹人才试点"

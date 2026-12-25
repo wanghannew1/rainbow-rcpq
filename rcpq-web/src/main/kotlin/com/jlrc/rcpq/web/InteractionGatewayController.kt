@@ -725,9 +725,10 @@ class InteractionGatewayController(
         }
         // az 自定义用例路由 (bean.method → AzCases)
         val azRoute = when ("${spec.bean}.${spec.method}") {
-            "azaa_azaaService.update" -> { val r = azCases.saveUnitTree(rows.first()); return mapOf("interaction" to code, "saved" to r) }
+            // 单512: 三支经办=顶层 body["aae011"] 透传(修前 AzCases '9999' 占位·单494 :592/单508 刀①/单509 刀②④ 同族形·全池清零终态)
+            "azaa_azaaService.update" -> { val r = azCases.saveUnitTree(rows.first(), body["aae011"]?.toString()); return mapOf("interaction" to code, "saved" to r) }
             "azaa_azaaService.doSave" -> { val r = azCases.saveContact(rows.first()); return mapOf("interaction" to code, "saved" to r) }
-            "azab_azabService.update" -> { val r = azCases.auditUnitUpdate(rows.first()); return mapOf("interaction" to code, "audited" to r) }
+            "azab_azabService.update" -> { val r = azCases.auditUnitUpdate(rows.first(), body["aae011"]?.toString()); return mapOf("interaction" to code, "audited" to r) }
             "AzbaSave.save" -> { val r = azCases.savePerson(rows.first()); return mapOf("interaction" to code, "saved" to r) }
             "AzbaService.changeJbxx" -> {
                 // 345 批 T2 store 分派: 旧 tab2del/tab3del 同码 REQ-azba_cont-ac01Store-Save
@@ -755,7 +756,7 @@ class InteractionGatewayController(
                 else base2 + mapOf("generatedPks" to r2.generatedPks)
             }
             "AzbaService.doUpdate" -> { val r = azCases.updateLb(rows.first()); return mapOf("interaction" to code, "saved" to r) }
-            "azbb_azbbService.update" -> { val r = azCases.auditPersonUpdate(rows.first()); return mapOf("interaction" to code, "audited" to r) }
+            "azbb_azbbService.update" -> { val r = azCases.auditPersonUpdate(rows.first(), body["aae011"]?.toString()); return mapOf("interaction" to code, "audited" to r) }
             "azbd.del" -> {
                 val id = rows.first()["aac001"] ?: return mapOf("error" to "缺少 aac001", "code" to -30001)
                 val r = azCases.deletePerson(mapOf("aac001" to id))

@@ -12,16 +12,15 @@
     83440109dedd8749 直调(前端零调用方考据申报·interactions.json tdbf_dialog_zzcl.jsp);
     第 2 参语义=旧锚 :202 user.aae011 verbatim·调用谱=reCommit 本处唯一; 包体 bodyDisabled
     (单508 案 :214-218)=运行时 no-op, 刀=占位归真零行为扰动(两态同断);
-  ③ AzCases.TEST_USER_AAE011(修前=修后 :553 原样)=零刀候裁——引用谱三处(:74
-    rebuildUnitChildIndex 单位树重建 INSERT aae011/:403 auditAb06 AB06 审计行/:431
-    auditAc06Field AC06 审计行)=逐引用改形申报候裁勿自扩(单文令分支 2), J2 腿如实断言
-    绿罐 AzCases 仍含 '9999'(零刀在证);
+  ③ AzCases.TEST_USER_AAE011=单509 期零刀候裁→单512 批准落刀(三引用透传+const 本体删除
+    全池清零终态·单508 刀③先例), J2 腿随动翻绿(单512 期勘正: 绿腿断言 AzCases '9999'=0
+    清零在证·随动先例 ui507 A7/ui494 A5 同族·红腿 Jar509 覆 a9aaf1cc 归档罐仍红如实);
   ④ TdbcChangeCases.applyUser(修前 :247 l.aae011="9999"→修后形参)+saveUpdate 签名+
     网关顶层第 3 参透传(行内 tc92 载荷行值优先合并)——C 腿=REQ-c00760bbc00541bdac64461b4b
     833848 直调(前端零调用方考据申报·tdbc_dialog_bg_bsh.jsp)·载荷空=NULL 不造数最强分态。
 J 腿: zip 双层读罐(服务类在嵌套 jar BOOT-INF/lib/rcpq-service.jar·单508 恒形)四 class 常量池
-  bytes——红=四 class '9999' 全在(病灶字节实证·JAR509 env 可覆红罐路径)/绿=刀①②④ 三 class
-  全零(注释不入 class)+AzCases 仍含(刀面③零刀候裁如实)。
+  bytes——红=四 class '9999' 全在(病灶字节实证·JAR509 env 可覆红罐路径)/绿=四 class 全零
+  (注释不入 class·刀③已随单512 落刀=AzCases 清零随动在证)。
   ⭐r1 自捕课: 刀①修前字面量归属=TdcTc90ImpCommitProc.class(同 .kt 文件另一顶层类,
   Kotlin 顶层类各自独立 .class)——首版误扫 TdcTc90ImpCases.class(60KB 大类)致红腿 J1
   假红; MethodHandle 常量池项=4 字节(u1 tag+u1 kind+u2 ref)非 3, 写解析器勿照 Class 项抄表。
@@ -211,8 +210,8 @@ try:
         ok("J1", "绿腿·刀①②④ 三 class 常量池占位全零(占位清零·注释不入 class)",
            len(hits) == 4 and not any(hits[c.rsplit('/', 1)[-1]] for c in CLASSES),
            f"jar={JAR} hits={hits}")
-        ok("J2", "绿腿·AzCases 仍含 '9999'(刀面③零刀候裁如实断言·引用谱三处申报回执)",
-           hits["AzCases.class"], f"hits={hits}")
+        ok("J2", "绿腿·AzCases '9999'=0 清零在证(单512 刀③落刀随动勘正·全池清零终态)",
+           not hits["AzCases.class"], f"hits={hits}")
 except Exception as e:
     ok("J1", "jar 常量池读异常(FAIL·如实申报)", False, f"jar={JAR} err={type(e).__name__}:{str(e)[:120]}")
     ok("J2", "jar 常量池读异常(FAIL·如实申报)", False, f"jar={JAR} err={type(e).__name__}:{str(e)[:120]}")
