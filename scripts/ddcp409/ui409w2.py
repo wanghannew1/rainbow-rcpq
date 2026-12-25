@@ -10,11 +10,16 @@ J-d/险金计算器正腿单元 37427(汪清满台城·tc90/tc93/tc94/tc01 全�
 L 腿单元 37522(腾达体育 atb900=58542·aa90 零占用·save 34 行→改 1→解绑自清全链)。
 零误伤守卫: aa90 37182==14 不动 / (37182,202001) 清后零残 / 37427 全表零痕 / marker probe409w2 零残 /
   tc94 209912 零痕(远期锚·单515 勘形·旧锚 202612 当期被 sync 每晨重灌退役)。
+单517 勘形: 丁夹具三期列(atc931/atc932/aae001)=动态现年+12(YEAR12·2026 取值=202612 与旧字面
+  逐值等价·2027 起门仍火=拆现年时炸弹·时限 2026-12-31·salary.js 三站零触碰)。
+  ⚠跨年临界备案(非阻塞): 12-31 23:5x 起跑跨 00:00 时夹具年(INSERT 求值)与门年(api.YMD
+  运行时)可差一→跑批勿跨年临界起跑。
 跑法: cd /home/ubuntu/github/rainbow-rcpq && timeout 900 python3 -u scripts/ddcp409/ui409w2.py [BASE] [RUN] [PGMODE] 2>&1 | tee work/ddcp409/ui409w2_local_runN.log
   BASE   默认 http://localhost:8080 ; .70 实弹: http://172.16.0.70:18080
   PGMODE local | ssh70   (DB 断言通道: 本地 psql 直连 / ssh vodserver@172.16.0.70 psql)
 (403 课: playwright 探针护栏仅 timeout+tee+PIPESTATUS·勿 -I 勿 ulimit)。"""
 import json, re, shlex, subprocess, sys, time, urllib.parse
+from datetime import datetime
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
@@ -27,6 +32,11 @@ K93A, K93B, K93C, K93D = 990050402, 990050403, 990050401, 990050404
 K94YF, K94KK, K94SH = 990050411, 990050412, 990050413
 UNIT, UNIT_JD, UNIT_L = 37182, 37427, 37522
 MON, MON_J = "202001", "202611"
+# 单517(桥 todo 20261225-517·f9 回执563 立案·时限 2026-12-31): 丁夹具期动态现年+12(E 腿
+# 现年时炸弹拆弹)——salary.js :737/:770/:821 查重门 year=api.YMD.slice(0,4) 现年运行时锚
+# 零触碰=正确业务行为; 夹具 202612 硬编码 2027-01-01 起 year≠2026 门不火 E1 FAIL+confirm
+# 级联废跑。2026 年内取值=202612 与旧字面逐值等价(本跑即等价性铁证)。
+YEAR12 = int(f"{datetime.now().year}12")
 NP, NF = 0, 0
 
 def psql_args(q):
@@ -120,8 +130,8 @@ def guards():
         # 单515 勘形(桥 todo 20261225-515·f9 裁定=期锚改远期案·marker 收窄不采): 旧锚 202612=
         # 探针 authored 时当期·本地 crontab sync 每晨全表重灌 tc94 真实台账(实拍 11746 行
         # @37182·TC94 read=2324372)破零痕语义(回执 558-562 G5 族四证)→期锚改远期 209912
-        # (sync 永不灌·双端零基线实拍)=零痕守恒语义复活。丁夹具 atc931=202612 保持不动
-        # (查重门 salary.js year=api.YMD 现年锚·改远期破 E1/E2·单文验收「零夹具」)。
+        # (sync 永不灌·双端零基线实拍)=零痕守恒语义复活。丁夹具期单517 勘形=动态现年+12
+        # (YEAR12·守卫宜远期与夹具须现年解耦且反向约束·查重门 salary.js 现年锚零触碰)。
         ("G5 tc94 209912 零痕(远期锚·单515)", sql(f"SELECT COUNT(1) FROM tc94 WHERE atc931=209912 AND atb930={UNIT}")),
     ]
     ok = True
@@ -392,9 +402,10 @@ try:
 
         # ═══ E: tddgPass 年终奖查重门(旧 :36-40 同族) ═══
         sql(f"UPDATE tc93 SET atc93k=500 WHERE atc930={K93A}")
+        # 单517: 三期列=动态现年+12(YEAR12·修前硬编码 202612 三处——现年时炸弹·2027 起门不火)
         sql(f"INSERT INTO tc93 (atc930, atb900, atc900, atb930, aac003, atc931, atc932, aae001, atc937, "
-            f"atc93aa, atc93k, atc93p, aae013) VALUES ({K93D}, 58202, 70606, {UNIT}, '{MARK}丁', 202612, "
-            f"202612, 202612, '1', 1, 100, '1', '{MARK}')")
+            f"atc93aa, atc93k, atc93p, aae013) VALUES ({K93D}, 58202, 70606, {UNIT}, '{MARK}丁', {YEAR12}, "
+            f"{YEAR12}, {YEAR12}, '1', 1, 100, '1', '{MARK}')")
         tddg_reload(pg, pane)
         click_row_checkbox(pg, pane, "甲")
         bs = toast_snap(pg)
