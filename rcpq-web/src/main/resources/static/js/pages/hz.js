@@ -140,6 +140,7 @@
   }
 
   const selRows = ref([]);
+  const ckGrid = ref(null); // 单496(c): 名册网格 ref(重置键 EP 内部勾选态清选用)
   function sel() { return selRows.value; }
   const fileInput = ref(null);
   function pickFile() { fileInput.value.click(); }
@@ -379,7 +380,11 @@
     rp.aab001 = null; rp.aaa030 = null; rp.aaa020 = "";
     rows.value = [];
   }
-  function ckReset() { selRows.value = []; }
+  // 单496(c) 异形刀: 旧锚重置=RowSet 复位/置 null 一律连带选择态死(tdck_cont.js doReset
+  // :213-217 setDataStore(null)·tdcae_cont.js resetForm1 :525-529 store reset+addRow 连带动),
+  // 旧端无「内部态残留+视觉勾残留」失同步形态; ckReset 只清 selRows 致 EP 内部勾选残留
+  // (登记语义=名册勾选清空未达+下次 selection-change 陈旧行隐形回流群写域)→补 clearSelection。
+  function ckReset() { ckGrid.value?.clearSelection(); selRows.value = []; }
 
   const stTag = (s) => ({ "1": "待校验", "4": "已校验" }[s] || (s || "-"));
   // ⭐首例前端防呆(权威记忆明示一阶段允许): 该月+户头+区划存在 ATC9W8='4' 已回盘行
@@ -511,7 +516,7 @@
         </wb-dsf-tip>
         <span class="kv">勾选名册行后点键=按行 atc900 调 PRC_公积金报增员工(省/市分派由过程按属地 SUBSTR(,3,2) 判)。</span>
       </div>
-      <el-table :data="rows" size="small" border :height="tH(330)"
+      <el-table ref="ckGrid" :data="rows" size="small" border :height="tH(330)"
                 @selection-change="s => selRows = s">
         <el-table-column type="selection" width="36"/>
         <el-table-column prop="aac003" label="姓名" width="90"/>
@@ -732,7 +737,7 @@
     </div>`,
     setup() {
       loadUnits(); loadHeads(); loadHzCodes();  // 顶层 onMounted 无实例=永不触发, 放 setup 内直调
-      return { rp, rows, heads, units, bpRows, bpLog, dlg, selRows, bjRows, bjLog, fmtCol,
+      return { rp, rows, heads, units, bpRows, bpLog, dlg, selRows, ckGrid, bjRows, bjLog, fmtCol,
         isMed, isHf, fileInput, pickFile, uploadBp, push, pushLocked,
         loadHeads, loadRoster, openOk, saveOk, confirmNo, nextMonth, pass, loadBp, check,
         commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit, gyHf, ckClear, ckReset };
