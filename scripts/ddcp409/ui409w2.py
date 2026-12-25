@@ -8,7 +8,8 @@ tddag_cont :24-47 / tddd_cont :292-328)。
 (AA99 窗口 201701-202001·基线 round(2010*0.8,2)=1608·(37182,ae001=202001) 零实行批始 FAIL-FAST 实证)。
 J-d/险金计算器正腿单元 37427(汪清满台城·tc90/tc93/tc94/tc01 全零=零副作用面)。
 L 腿单元 37522(腾达体育 atb900=58542·aa90 零占用·save 34 行→改 1→解绑自清全链)。
-零误伤守卫: aa90 37182==14 不动 / (37182,202001) 清后零残 / 37427 全表零痕 / marker probe409w2 零残。
+零误伤守卫: aa90 37182==14 不动 / (37182,202001) 清后零残 / 37427 全表零痕 / marker probe409w2 零残 /
+  tc94 209912 零痕(远期锚·单515 勘形·旧锚 202612 当期被 sync 每晨重灌退役)。
 跑法: cd /home/ubuntu/github/rainbow-rcpq && timeout 900 python3 -u scripts/ddcp409/ui409w2.py [BASE] [RUN] [PGMODE] 2>&1 | tee work/ddcp409/ui409w2_local_runN.log
   BASE   默认 http://localhost:8080 ; .70 实弹: http://172.16.0.70:18080
   PGMODE local | ssh70   (DB 断言通道: 本地 psql 直连 / ssh vodserver@172.16.0.70 psql)
@@ -116,7 +117,12 @@ def guards():
         ("G3 37427 tc93/tc94/tc01 零痕",
          sql(f"SELECT COUNT(1) FROM tc93 WHERE atb930={UNIT_JD}") + sql(f"SELECT COUNT(1) FROM tc94 WHERE atb930={UNIT_JD}") + sql(f"SELECT COUNT(1) FROM tc01 WHERE atb930={UNIT_JD}")),
         ("G4 marker 零残", sql(f"SELECT COUNT(1) FROM tc93 WHERE aac003 LIKE '{MARK}%'")),
-        ("G5 tc94 202612 零痕(D 清)", sql(f"SELECT COUNT(1) FROM tc94 WHERE atc931=202612 AND atb930={UNIT}")),
+        # 单515 勘形(桥 todo 20261225-515·f9 裁定=期锚改远期案·marker 收窄不采): 旧锚 202612=
+        # 探针 authored 时当期·本地 crontab sync 每晨全表重灌 tc94 真实台账(实拍 11746 行
+        # @37182·TC94 read=2324372)破零痕语义(回执 558-562 G5 族四证)→期锚改远期 209912
+        # (sync 永不灌·双端零基线实拍)=零痕守恒语义复活。丁夹具 atc931=202612 保持不动
+        # (查重门 salary.js year=api.YMD 现年锚·改远期破 E1/E2·单文验收「零夹具」)。
+        ("G5 tc94 209912 零痕(远期锚·单515)", sql(f"SELECT COUNT(1) FROM tc94 WHERE atc931=209912 AND atb930={UNIT}")),
     ]
     ok = True
     for n, v in g:
