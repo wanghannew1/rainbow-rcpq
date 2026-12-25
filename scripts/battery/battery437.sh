@@ -50,7 +50,8 @@ declare -a SUITES=(
   "scripts/ddcp511/ui511_diag.py|ui511|BASE RUN",
   "scripts/ddcp512/ui512_diag.py|ui512|BASE RUN PG",
   "scripts/ddcp516/ui516_diag.py|ui516|BASE RUN PG",
-  "scripts/ddcp514/ui514_diag.py|ui514|BASE RUN PG"
+  "scripts/ddcp514/ui514_diag.py|ui514|BASE RUN PG",
+  "scripts/ddcp505/ui505_diag.py|ui505|BASE RUN PG"
 )
 else
 declare -a SUITES=(
@@ -93,7 +94,8 @@ declare -a SUITES=(
   "scripts/ddcp511/ui511_diag.py|ui511|BASE RUN",
   "scripts/ddcp512/ui512_diag.py|ui512|BASE RUN PG",
   "scripts/ddcp516/ui516_diag.py|ui516|BASE RUN PG",
-  "scripts/ddcp514/ui514_diag.py|ui514|BASE RUN PG"
+  "scripts/ddcp514/ui514_diag.py|ui514|BASE RUN PG",
+  "scripts/ddcp505/ui505_diag.py|ui505|BASE RUN PG"
 )
 fi
 echo "BATTERY BASE=$BASE TAG=$TAG start=$(date '+%F %T')"  # 532 恒行: log 首行必带 BASE/端口解析回显

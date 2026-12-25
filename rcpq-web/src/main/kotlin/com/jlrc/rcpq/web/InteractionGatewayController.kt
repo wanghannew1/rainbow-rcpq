@@ -461,7 +461,9 @@ class InteractionGatewayController(
         if (spec.bean?.endsWith("tdblService") == true && spec.method == "update") {
             val atc900s = (body["atc900s"] as? List<*>)?.mapNotNull { it?.toString()?.toLongOrNull() }
                 ?: return mapOf("error" to "缺少 atc900s", "code" to -30001)
-            val r = tdbeTdblCases.archiveForTransfer(atc900s, body["atb930"]?.toString() ?: "", body["tb91"] as? Map<String, Any?>)
+            // 单505: 顶层 aae011 经办第 4 参透传(前端 emplq.js :436 顶层已发·单494/单508 顶层拆键
+            // 同族形·archiveForTransfer 新建支注入=旧 initConstants 新增行经办注入同源)。
+            val r = tdbeTdblCases.archiveForTransfer(atc900s, body["atb930"]?.toString() ?: "", body["tb91"] as? Map<String, Any?>, body["aae011"]?.toString())
             return mapOf("interaction" to code, "archived" to r)
         }
 

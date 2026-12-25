@@ -70,9 +70,10 @@ class TdbeTdblCases(
     /**
      * 结算单元调转归档（tdblService.update）：TB91 置 atb912="2"；按 TB93 批次将每个合同
      * 生成 TC90_LIST 归档行（aae100="0"/atb90r="2"，含批次 5 字段覆盖）。
+     * 单505: 增第 4 参 aae011 会话经办（网关顶层拆键透传·前端 emplq.js :436 已发）。
      */
     @Transactional
-    fun archiveForTransfer(atc900s: List<Long>, atb930: String, tb91Row: Map<String, Any?>?): Map<String, Any?> {
+    fun archiveForTransfer(atc900s: List<Long>, atb930: String, tb91Row: Map<String, Any?>?, aae011: String?): Map<String, Any?> {
         // 单445 M12: 禁 toEntity+merge 整体覆写(未提供列被 null 冲掉)——atb910 在册行
         // find+applyRow 只动载荷列; 行不存在/载荷缺 atb910 时新建(仅载荷列+本函数显式
         // 列集 atb912="2"), 不再整体冲列。
@@ -81,7 +82,18 @@ class TdbeTdblCases(
                    else em.find(TB91::class.java, probe.atb910) ?: probe
         applyRow(tb91, tb91Row ?: emptyMap())
         tb91.atb912 = "2"
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        // 单505: 新增行补 aae011=会话经办——旧链经办注入机制根源=Unieap interaction 通道框架层
+        // (cp33.jar LemisLoggingBusinessMgr.java :70-79 AOP 环绕→InteractionParameterUtil.java
+        // :198-208 对 pojo.isNewModified() 新增行无条件注入七件 baz001/aae011/017/019/020/022/036=
+        // 会话经办·旧同步 26 型 926 行 aae011/017/019/020/036 全满实拍)·旧 tdblService.update 本体
+        // 零填充(:40-44 整行直存)。修前新端落库 aae011 NULL(.70 50000283 库证)=写面分歧。仅新建支
+        // 注入(已存在支=更新行不动·对齐旧 isDataModified 只填 baz002 语义); 载荷/会话透传缺键=
+        // null 不造数(单508 :54/单516 同族形)。消费面=query.js :33 V_TC90_TB91 提交面 fixed
+        // { c:"aae011", o:"eq", oper:true } 本经办人过滤——NULL 行提交人自己查不到(追溯断链)。
+        if (tb91.atb910 == null) {
+            tb91.aae011 = aae011?.takeIf { it.isNotBlank() }
+            em.persist(tb91)
+        } else em.merge(tb91)
         em.flush()
         val tb93 = em.createQuery("select t from TB93 t where t.atb930 = :atb930", TB93::class.java)
             .setParameter("atb930", atb930).resultList.firstOrNull()
