@@ -37,6 +37,10 @@ class TdaProtocolCases(
         tb90Row: Map<String, Any?>,
         tb91Row: Map<String, Any?>,
         aae011: String?,
+        // 单521: 四键第 4-7 参透传(11 型 tb91 经办族出生 null 归真·单516 commitAgreement
+        // 第 6-9 参同族形·旧端 doSave 暂存链框架注入 aae 五件满值=本地同步表 11 型暂存态
+        // 2 行实拍锚)
+        aae017: String?, aae019: String?, aae020: String?, aae022: String?,
     ): Map<String, Any?> {
         val tb90 = toEntity<TB90>(tb90Row)
         val tb91 = toEntity<TB91>(tb91Row)
@@ -52,6 +56,14 @@ class TdaProtocolCases(
         // 新端同构=服务端显式兜底: 行内值优先(整行保存通道不覆盖·修前 :46-52 bae 五件回填/
         // 修前 :94-95 aab00e/aab004 兜底同形先例)·载荷空=维持 null 不造数(单文令·不引 TEST 占位)。
         if (tb91.aae011.isNullOrBlank()) tb91.aae011 = aae011?.takeIf { it.isNotBlank() }
+        // 单521: 经办族四键兜底(单494 aae011 同形 takeIf·tb91Row 不含四键=前端 map 发 bae
+        // 不发 aae·顶层 operAae() 五键在载荷但修前只喂 commitAgreement tb93 支=tb91 面零
+        // 通道落 null。旧端锚=同步表 11 型生产行 559 行 aae 五件全满(框架注入)。载荷空=
+        // 维持 null 不造数)。
+        if (tb91.aae017.isNullOrBlank()) tb91.aae017 = aae017?.takeIf { it.isNotBlank() }
+        if (tb91.aae019.isNullOrBlank()) tb91.aae019 = aae019?.takeIf { it.isNotBlank() }
+        if (tb91.aae020.isNullOrBlank()) tb91.aae020 = aae020?.takeIf { it.isNotBlank() }
+        if (tb91.aae022.isNullOrBlank()) tb91.aae022 = aae022?.takeIf { it.isNotBlank() }
         // 261 修复批裁2(tb90 bae 缺章): 旧 tdad_dialog_xinqsh.js resetForm(:62-69) 对 tb90
         // 整行预盖 BAE 六件(getUserInfo 实时取+BAE036=DB 时间)随 doSave 落表——新侧 API 面
         // 操作者仅由请求载荷携带(approval.js tdaaSave tb91 ...api.operBae()), 同构对值=
@@ -103,6 +115,13 @@ class TdaProtocolCases(
         // 单494: tb91.aae011 经办兜底(saveAgreement 同形·:45 注释块全锚在此不复述——
         // 修前 :77-131 两腿 persist/merge 前对 aae011 零触=同病灶)。载荷空=维持 null 不造数。
         if (tb91.aae011.isNullOrBlank()) tb91.aae011 = aae011?.takeIf { it.isNotBlank() }
+        // 单521: 经办族四键兜底(saveAgreement 同形·tb91 面零通道病灶同源——载荷四键修前
+        // 只落 tb93 创建支不落 tb91。旧端提交态无生产行样本(提交即审核)·审核态 557 行
+        // aae 满值=注入语义在证。载荷空=维持 null 不造数。)
+        if (tb91.aae017.isNullOrBlank()) tb91.aae017 = aae017?.takeIf { it.isNotBlank() }
+        if (tb91.aae019.isNullOrBlank()) tb91.aae019 = aae019?.takeIf { it.isNotBlank() }
+        if (tb91.aae020.isNullOrBlank()) tb91.aae020 = aae020?.takeIf { it.isNotBlank() }
+        if (tb91.aae022.isNullOrBlank()) tb91.aae022 = aae022?.takeIf { it.isNotBlank() }
         if (tb90.atb903.isNullOrBlank()) tb90.atb903 = nextAtb903()
         tb90.atb90r = "2"
         if (tb90.atb900 == null) em.persist(tb90) else em.merge(tb90)

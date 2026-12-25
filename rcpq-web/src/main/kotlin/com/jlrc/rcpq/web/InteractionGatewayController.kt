@@ -610,7 +610,11 @@ class InteractionGatewayController(
             val tb91 = (body["tb91"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
             // 单494: 顶层 aae011 透传入 tb91 兜底(修前只喂 audit.log :220=经办零落库·
             // aab004/aab998(修前 :599)顶层透传同族先例形)
-            val r = tdaCases.saveAgreement(tb90, tb91, body["aae011"]?.toString())
+            // 单521: 经办族四键第 4-7 参透传(doCommit 第 6-9 参同族形·前端 operAae() 顶层
+            // 已在发=零前端刀)
+            val r = tdaCases.saveAgreement(tb90, tb91, body["aae011"]?.toString(),
+                body["aae017"]?.toString(), body["aae019"]?.toString(),
+                body["aae020"]?.toString(), body["aae022"]?.toString())
             return mapOf("interaction" to code, "saved" to r)
         }
         if (spec.bean?.endsWith("tdaaService") == true && spec.method == "doCommit") {
