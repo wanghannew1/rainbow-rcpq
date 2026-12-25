@@ -39,8 +39,7 @@ BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
 RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
 PGMODE = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else "local"
 RED = "--red" in sys.argv
-RUN_TS = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
-AUD = f"aae036>='{RUN_TS}'"  # 时窗门恒行(单491 课)
+RUN_TS = datetime.now().strftime("%Y-%m-%d %H:%M:%S")  # 参考输出(头部回显)·单522 勘形: audit 断言 RUN_TS 时窗门退役→基线 id 门(亚秒双钟差窗截断面根治·576 铁证 id 8917 挤窗 0.653s)
 
 print(f"# BASE={BASE} run={RUN} pg={PGMODE} mode={'red' if RED else 'green'} script=ui502_diag.py RUN_TS={RUN_TS}")
 
@@ -103,6 +102,9 @@ def post_json(path, payload, timeout=30):
         return -1, f"{type(e).__name__}: {e}"
 
 # ── S0 服刀 API 腿(''-ify 151 整行·API 直调绕前端必录门=修前 resume 同形) ──
+# 单522 勘形: audit 基线 id 门(起拍 max(id)·须在 S0 POST 前拍·:131 ab06 侧同形恒行)
+AUD0 = pg("SELECT coalesce(max(id),0) FROM wb_audit_log WHERE action='interaction:REQ-azab_cont-ab01Store-save'")
+AUDW = f"action='interaction:REQ-azab_cont-ab01Store-save' AND id>{AUD0}"
 pre151 = snap("ab01", "aab001=151")
 print(f"# pre151 keys={len(pre151) if pre151 else 0} aab00b={pre151.get('aab00b') if pre151 else '-'} aab00c={pre151.get('aab00c') if pre151 else '-'}")
 # 前端 loadAzab :302 ''-ify 形(现文 verbatim 26 域·单文/注释称 27=勘微申报·探针以现文为准)
@@ -130,8 +132,8 @@ else:
 # 全是 green1 所写)→恒形=基线 id 门(起拍 max(id)·单491 B0 段位门同形)
 B06_0 = pg("SELECT coalesce(max(id),0) FROM ab06 WHERE aab001=151")
 AB06W = f"aab001=151 AND id>{B06_0}"
-n_aud0 = pg(f"SELECT count(*) FROM wb_audit_log WHERE action='interaction:REQ-azab_cont-ab01Store-save' AND {AUD}")
-ok("S0a", "audit 网关行先审计后路由(RUN_TS 时窗门)", int(n_aud0 or 0) >= 1, f"n={n_aud0}")
+n_aud0 = pg(f"SELECT count(*) FROM wb_audit_log WHERE {AUDW}")
+ok("S0a", "audit 网关行先审计后路由(基线 id 门·单522 勘形)", int(n_aud0 or 0) >= 1, f"n={n_aud0} base={AUD0}")
 post151 = snap("ab01", "aab001=151")
 rk151, n_rk = rollback_sql("ab01", "aab001", "151", pre151, post151)
 n_ab06_0 = pg(f"SELECT count(*) FROM ab06 WHERE {AB06W}")
@@ -246,7 +248,7 @@ try:
 
         # A 库证(ab06 时窗门=aae035>=CURRENT_DATE·green1 谓词列勘正)
         n_ab06 = pg(f"SELECT count(*) FROM ab06 WHERE {AB06W}")
-        n_aud = pg(f"SELECT count(*) FROM wb_audit_log WHERE action='interaction:REQ-azab_cont-ab01Store-save' AND {AUD}")
+        n_aud = pg(f"SELECT count(*) FROM wb_audit_log WHERE {AUDW}")
         if RED:
             ok("A5", "红腿·ab06 零新行(回滚零写)", n_ab06 == n_ab06_0, f"ab06={n_ab06} (S0后={n_ab06_0})", "🚨预期红")
         else:
