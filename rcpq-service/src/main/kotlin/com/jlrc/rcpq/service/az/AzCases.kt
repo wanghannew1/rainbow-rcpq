@@ -209,7 +209,8 @@ class AzCases(
             if (col.startsWith("__") || col == "aac001") continue
             val old = fieldOf(orig, col)?.toString() ?: ""
             val new = newVal?.toString() ?: ""
-            if (old == new) continue
+            // 单514: 同值异形归一(单510 auditUnitUpdate :112 同形·AC06 同根课二现落刀)——wire 偏移形 vs 实体形同值不生噪声行
+            if (old == new || sameDatetime(old, new)) continue
             val label = meta.columns.firstOrNull { it.name == col }?.label ?: col
             // 单512: 审计行经办=网关透传 operator(修前 TEST_USER_AAE011 '9999' 占位)·载荷空=null 落列不造数(ac06.aae011 可空考据)
             auditAc06Field(aac001, col, label, old, new, operator)

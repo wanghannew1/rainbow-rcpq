@@ -108,7 +108,11 @@ class TdbcChangeCases(
             val (shName, kind, codeType) = meta
             val before = origSnapshot[field]?.toString()
             val after = strProp(current, field)
-            if (before == after) continue
+            // 单514: 同值异形归一守卫(单510 AzCases 同名私有复用形·本文件私有申报=ui510 J 腿字节锚
+            // AzCases.class sameDatetime 在证不动+工具化扩触碰面)——考据: 本域 before=origSnapshot
+            // strProp(实体形)/after=toEntity+strProp(实体形)两侧同源同形=异形噪声不可能在证(零行为
+            // 面如实申报), 守卫=防御性归一 belt-and-suspenders(单510 同根族收口)。
+            if (before == after || sameDatetime(before, after)) continue
             val expres = when (kind) {
                 "Hz" -> translateHz(codeType!!, before, after)
                 else -> describeDt(shName, before, after)
@@ -199,6 +203,24 @@ class TdbcChangeCases(
         val m = mutableMapOf<String, Any?>()
         for (f in AUDIT_MAP.keys) m[f] = strProp(e, f)
         return m
+    }
+
+    /** 单514: 双侧均可解析为日期时间时归一比(同值异形→视为相等)，否则 false 维持原串比(形参放宽 String?·单510 AzCases 同文) */
+    private fun sameDatetime(a: String?, b: String?): Boolean {
+        val da = parseDatetimeLoose(a) ?: return false
+        val db = parseDatetimeLoose(b) ?: return false
+        return da == db
+    }
+
+    /** 宽容解析: 实体形 'T'、偏移载荷形 '.000+08:00'、空格形、无秒形均可；纯日期等非日期时间形返回 null(单510 同文) */
+    private fun parseDatetimeLoose(s: String?): java.time.LocalDateTime? {
+        if (s == null) return null
+        return runCatching { java.time.OffsetDateTime.parse(s.trim()).toLocalDateTime() }.getOrNull()
+            ?: runCatching {
+                var v = s.trim().replace(' ', 'T')
+                if (v.length == 16) v += ":00"
+                java.time.LocalDateTime.parse(v.take(19))
+            }.getOrNull()
     }
 
     @Suppress("UNCHECKED_CAST")
