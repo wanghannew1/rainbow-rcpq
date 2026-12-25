@@ -363,7 +363,13 @@
   async function loadTb93() {
     st.tdaa.tb93.open = true; st.tdaa.tb93.busy = true;
     try {
-      const r = await iquery("REQ-tdaa_dialog_tb93-tb93Store-query", { store: "tb93Store" });
+      // 单492: 修前零 page/pageSize→QueryExecutor 默认 10/页(DEFAULT_PAGE_SIZE=10)·弹窗
+      // 1300+ 行只可达首 10 行·37312(rank129)不可达; 旧端=Unieap datastore 全量语义
+      // (tdaa_dialog_tb93.js :430-431 query 零分页参数全载)。pageSize 5000=全量语义忠实形
+      // (String 形=openZz :512/approval :210 先例); 交互面 MAX_PAGE_SIZE=200 cap 在案
+      // (QueryExecutor :206)→当前实载 200 行·cap 放大候裁另议。
+      const r = await iquery("REQ-tdaa_dialog_tb93-tb93Store-query",
+        { store: "tb93Store", page: "1", pageSize: "5000" });
       st.tdaa.tb93.rows = r.rows || [];
     } catch (e) { st.tdaa.tb93.rows = []; }
     st.tdaa.tb93.busy = false;
