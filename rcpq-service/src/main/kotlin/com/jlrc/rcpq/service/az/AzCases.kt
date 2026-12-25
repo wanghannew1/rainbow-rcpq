@@ -30,7 +30,7 @@ import org.springframework.transaction.annotation.Transactional
  *   （查 information_schema 动态展开含键列表；渐进迁移期仅命中已迁移表——限制已记录）
  * - pkg_pinyin.prc_create_pinyin → TinyPinyin 全拼小写（等价）
  *
- * 登录上下文：旧服务依赖 SysUserInfo，试点以固定测试用户代替（TODO 接入 Spring Security 后替换）。
+ * 登录上下文：旧服务依赖 SysUserInfo，新端经办五要素=载荷/会话透传（占位族单512/516 已全池清零）。
  */
 @Component
 class AzCases(
@@ -97,7 +97,7 @@ class AzCases(
 
     /** 单位变更审核（azabService.update）：逐字段审计写 AB06（列中文名取元数据 label）+ 保存 */
     @Transactional
-    fun auditUnitUpdate(row: Map<String, Any?>, operator: String?): Map<String, Any?> {
+    fun auditUnitUpdate(row: Map<String, Any?>, operator: String?, aae017: String?, aae019: String?, aae020: String?): Map<String, Any?> {
         val meta = metadataRegistry.meta("ab01Store")
             ?: throw IllegalArgumentException("无store元数据: ab01Store")
         val aab001 = (row["aab001"] ?: throw IllegalArgumentException("缺少 aab001")).toString().toLong()
@@ -117,7 +117,7 @@ class AzCases(
             if (old == new || sameDatetime(old, new)) continue
             val label = meta.columns.firstOrNull { it.name == col }?.label ?: col
             // 单512: 审计行经办=网关透传 operator(修前 TEST_USER_AAE011 '9999' 占位)·载荷空=null 落列不造数(ab06.aae011 可空考据)
-            auditAb06(aab001, col, label, old, new, operator)
+            auditAb06(aab001, col, label, old, new, operator, aae017, aae019, aae020)   // 单516: 017/019/020 透传
             n++
         }
         applyRow(orig, row.filterKeys { it != "__state" })
@@ -199,7 +199,7 @@ class AzCases(
 
     /** 个人信息变更审核（azbbService.update）：原 PRC_个人信息变更 在旧库不存在（坏功能），按意图等价实现 */
     @Transactional
-    fun auditPersonUpdate(row: Map<String, Any?>, operator: String?): Map<String, Any?> {
+    fun auditPersonUpdate(row: Map<String, Any?>, operator: String?, aae017: String?, aae019: String?, aae020: String?): Map<String, Any?> {
         val meta = metadataRegistry.meta("ac01Store")
             ?: throw IllegalArgumentException("无store元数据: ac01Store")
         val aac001 = (row["aac001"] ?: throw IllegalArgumentException("缺少 aac001")).toString().toLong()
@@ -213,7 +213,7 @@ class AzCases(
             if (old == new || sameDatetime(old, new)) continue
             val label = meta.columns.firstOrNull { it.name == col }?.label ?: col
             // 单512: 审计行经办=网关透传 operator(修前 TEST_USER_AAE011 '9999' 占位)·载荷空=null 落列不造数(ac06.aae011 可空考据)
-            auditAc06Field(aac001, col, label, old, new, operator)
+            auditAc06Field(aac001, col, label, old, new, operator, aae017, aae019, aae020)   // 单516: 017/019/020 透传
             n++
         }
         applyRow(orig, row.filterKeys { it != "__state" })
@@ -402,7 +402,7 @@ class AzCases(
     // ---------- 日志与工具 ----------
 
     /** AB06 单位变更日志（PRC_单位基本信息变更 等价；列中文名取元数据 label） */
-    private fun auditAb06(aab001: Long, col: String, label: String, before: String, after: String, operator: String?) {
+    private fun auditAb06(aab001: Long, col: String, label: String, before: String, after: String, operator: String?, aae017: String?, aae019: String?, aae020: String?) {
         val e = AB06()
         e.aab001 = aab001
         setField(e, "baz001", nextSeq("seq_sys_baz001"))
@@ -416,9 +416,11 @@ class AzCases(
         setField(e, "aae0b3", before)
         setField(e, "aae0b4", after)
         setField(e, "aae011", operator)   // 单512: 透传经办(载荷空=null 不造数·ab06.aae011 可空)
-        setField(e, "aae017", TEST_USER_AAE017)
-        setField(e, "aae019", TEST_USER_AAE019)
-        setField(e, "aae020", TEST_USER_AAE020)
+        // 单516: 017/019/020 占位归真(修前 TEST_USER_AAE017/019/020 const 造数·回执561 A案
+        // 透传裁定)——载荷空=null 不造数(ab06 三键可空考据·ab06 无 aae022 列)。
+        setField(e, "aae017", aae017)
+        setField(e, "aae019", aae019)
+        setField(e, "aae020", aae020)
         setField(e, "aae035", java.time.LocalDateTime.now())
         em.persist(e)
     }
@@ -433,7 +435,7 @@ class AzCases(
 
     /** AC06 字段级审计 — 与真实过程 PRC_个人基本信息变更 逐列对齐
      *  (修正: 旧代码调用名 PRC_个人信息变更 少"基本"二字→运行时报错; 真实过程为孤儿, 本实现对齐其语义) */
-    private fun auditAc06Field(aac001: Long, col: String, label: String, before: String, after: String, operator: String?) {
+    private fun auditAc06Field(aac001: Long, col: String, label: String, before: String, after: String, operator: String?, aae017: String?, aae019: String?, aae020: String?) {
         val e = AC06()
         setField(e, "aac001", aac001)
         setField(e, "baz001", nextSeq("seq_sys_baz001"))
@@ -444,9 +446,10 @@ class AzCases(
         setField(e, "aae0b3", before)
         setField(e, "aae0b4", after)
         setField(e, "aae011", operator)   // 单512: 透传经办(载荷空=null 不造数·ac06.aae011 可空)
-        setField(e, "aae017", TEST_USER_AAE017)
-        setField(e, "aae019", TEST_USER_AAE019)
-        setField(e, "aae020", TEST_USER_AAE020)
+        // 单516: 017/019/020 占位归真(同 auditAb06 形·ac06 三键可空·ac06 无 aae022 列)
+        setField(e, "aae017", aae017)
+        setField(e, "aae019", aae019)
+        setField(e, "aae020", aae020)
         setField(e, "aae036", java.time.LocalDateTime.now())   // 业务时间
         em.persist(e)   // id 由 SEQ_AC06_ID 生成(与过程 SEQ_AC06_ID.NEXTVAL 一致)
     }
@@ -580,11 +583,9 @@ class AzCases(
         jdbcTemplate.queryForObject("SELECT nextval('$seq')", Long::class.java)!!
 
     companion object {
-        /** 试点固定测试用户（TODO 接入 Spring Security 后从登录态取）·单512: TEST_USER_AAE011('9999')
-         *  已随三引用透传改形同刀删除(全池清零终态·单508 刀③先例)——经办一律网关顶层透传 */
-        const val TEST_USER_AAE017 = "测试用户"
-        const val TEST_USER_AAE019 = "00000000"
-        const val TEST_USER_AAE020 = "彩虹人才试点"
+        /** 试点固定测试用户占位族全池清零终态: TEST_USER_AAE011('9999')=单512 随三引用透传删除;
+         *  TEST_USER_AAE017/019/020=单516 随 auditAb06/auditAc06Field 透传形参同刀删除
+         *  (回执561 A案裁定·单508 刀③先例)——经办五要素一律网关顶层透传·缺键=null 不造数 */
 
         /** AC01→TC90 字段同步映射（changeJbxx 原文 30 项，含尾部覆盖语义） */
         val SYNC_FIELDS = listOf(

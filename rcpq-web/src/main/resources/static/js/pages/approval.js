@@ -248,7 +248,8 @@
     const row = Object.assign({}, cfg.sel || {}, cfg.form);
     if (cfg.isNew) { row.__isNew = true; if (row[g.pk] === "") row[g.pk] = null; } // 249 件1 双保险: 空串主键剔为 null
     try {
-      const r = await api.interaction(g.save, { rows: [row], aae011: api.store.oper.aae011 });
+      // 单516: 经办五要素随载荷展开(回执561 A案点名·azaa 族网关只读 aae011=零服务端行为面如实申报)
+      const r = await api.interaction(g.save, { rows: [row], ...api.operAae() });
       ElMessage.success(`已保存 (改 ${r.updated || 0} 增 ${r.inserted || 0})`);
       // 249 件2(战役真发现 #2 根修)+251 第7真发现根修: 保存后保持选中与表单对齐旧端
       // 「保存后可连续改」。定位一律按后端回传发号 pk(generatedPks)或行内 pk 精确匹配——

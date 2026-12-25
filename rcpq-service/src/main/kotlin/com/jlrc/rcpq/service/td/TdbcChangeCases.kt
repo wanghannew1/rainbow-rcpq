@@ -23,7 +23,7 @@ import java.time.LocalDateTime
  * - changeJbxx：人员基本信息(AC01)变更同步到在执行合同(TC90/TC90_LIST 各约30字段)。
  *
  * 原码缺陷修正：旧循环 `tc90 = (TC90)tc90List.get(0)` 恒取首元素——按意图改为逐行同步。
- * 操作人上下文：试点固定测试用户。
+ * 操作人上下文：载荷/会话经办五要素透传（占位族单509/516 已全池清零·缺键=null 不造数）。
  */
 @Component
 class TdbcChangeCases(
@@ -62,6 +62,8 @@ class TdbcChangeCases(
     @Transactional
     fun saveUpdate(
         tc92Row: Map<String, Any?>, tc90Row: Map<String, Any?>, aae011: String?,
+        // 单516: 四键第 4-7 参透传(applyUser 占位归真·回执561 A案裁定·缺键=null 落列)
+        aae017: String?, aae019: String?, aae020: String?, aae022: String?,
     ): Map<String, Any?> {
         val atc900 = (tc92Row["atc900"] ?: tc90Row["atc900"]
             ?: throw IllegalArgumentException("缺少 atc900")).toString().toLong()
@@ -98,8 +100,8 @@ class TdbcChangeCases(
         // 3) 逐字段审计（行值 vs 原值快照）
         // 单509 刀④: tc92_list 审计行经办占位归真(修前 applyUser l.aae011="9999" 无条件造数)
         // ——行内(tc92 载荷行)值优先+网关顶层透传补缺(单494 :592/单508 刀① 同族形)·载荷空=
-        // null 不造数; 旧锚=POJODS 框架层会话经办(新端无登录态暂以载荷为源)·同族 aae017/
-        // 019/020/022 四键占位候裁勿自扩。
+        // null 不造数; 旧锚=POJODS 框架层会话经办(新端无登录态暂以载荷为源)·单516: 同族
+        // aae017/019/020/022 四键占位已随批透传归真(网关第 4-7 参·applyUser 同刀)。
         val op11 = tc92Row["aae011"]?.toString()?.takeIf { it.isNotBlank() }
             ?: aae011?.takeIf { it.isNotBlank() }
         val current = toEntity<TC92>(tc92Row)
@@ -126,7 +128,7 @@ class TdbcChangeCases(
             l.aae013 = expres
             l.bgsj = java.time.LocalDate.now()
             l.aae036 = LocalDateTime.now()
-            applyUser(l, op11)
+            applyUser(l, op11, aae017, aae019, aae020, aae022)
             em.persist(l)
             audited++
         }
@@ -274,13 +276,14 @@ class TdbcChangeCases(
     }
 
     // 单509 刀④: aae011 占位归真——载荷空=null 不造数勿兜占位(旧锚 POJODS 会话经办·
-    // 网关顶层透传+行内值优先同源形); 同族 aae017/019/020/022 占位候裁勿自扩。
-    private fun applyUser(l: TC92_LIST, aae011: String?) {
+    // 网关顶层透传+行内值优先同源形)。单516: 同族 aae017/019/020/022 四键占位归真
+    // (修前字面量造数·回执561 A案透传裁定)——载荷空=null 落列勿兜占位。
+    private fun applyUser(l: TC92_LIST, aae011: String?, aae017: String?, aae019: String?, aae020: String?, aae022: String?) {
         l.aae011 = aae011
-        l.aae017 = "测试用户"
-        l.aae019 = "00000000"
-        l.aae020 = "彩虹人才试点"
-        l.aae022 = "120114"
+        l.aae017 = aae017
+        l.aae019 = aae019
+        l.aae020 = aae020
+        l.aae022 = aae022
     }
 
     /** AC01→TC90 同步字段（原文 27 项 + 尾部覆盖 3 项，与 AzCases.SYNC_FIELDS 同源） */

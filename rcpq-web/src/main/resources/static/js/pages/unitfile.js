@@ -314,8 +314,9 @@
     // 旧 azab_cont.js doSave :67-86: 仅 aab00a regex/唯一性门(无协议门——变更页旧源无此查)。
     if (!(await azaaAab00aGates(st.azab.form, st.azab.sel && st.azab.sel.aab001))) return;
     try {
+      // 单516: 经办五要素随载荷展开(ab06 审计行 017/019/020 三键占位归真透传·无 022 考据)
       const r = await api.interaction("REQ-azab_cont-ab01Store-save",
-        { rows: [Object.assign({}, st.azab.sel, st.azab.form)], aae011: api.store.oper.aae011 });
+        { rows: [Object.assign({}, st.azab.sel, st.azab.form)], ...api.operAae() });
       ElMessage.success("变更已保存 (azabService.update→PRC_单位基本信息变更)");
       loadAzab();
     } catch (e) { ElMessage.error("保存失败: " + e.message); }

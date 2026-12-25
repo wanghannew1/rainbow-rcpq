@@ -32,6 +32,8 @@ class TdbeTdblCases(
         aab004: String,
         time: String,
         aae011: String?,
+        // 单516: 四键第 6-9 参透传(占位归真·回执561 A案裁定·缺键=null 落列 tb91 四键可空)
+        aae017: String?, aae019: String?, aae020: String?, aae022: String?,
     ): Map<String, Any?> {
         val results = mutableListOf<Map<String, Any?>>()
         for (atc900 in atc900s) {
@@ -47,13 +49,14 @@ class TdbeTdblCases(
             // "9999"(旧库 tb91 值域硬证=真经办分布 NULL 仅 155/'9999' 零行·单494 census 同源)。
             // 改形=载荷/会话经办同源(网关 REQ-tdbe_dialog_query-save 顶层 aae011 第 5 参透传·
             // 单494 aab004/aab998 顶层拆键同族形)·载荷空维持 null 不造数(旧端运行态 NULL 同形)。
-            // 其余四件(aae017/019/022/020)非本单刀面不动。
+            // 单516: 其余四件占位归真(修前字面量造数·回执561 A案透传裁定)→网关第 6-9 参透传
+            // 缺键=null 落列(tb91 四键可空考据)。
             tb91.aae011 = aae011?.takeIf { it.isNotBlank() }
-            tb91.aae017 = "测试用户"
-            tb91.aae019 = "00000000"
+            tb91.aae017 = aae017?.takeIf { it.isNotBlank() }
+            tb91.aae019 = aae019?.takeIf { it.isNotBlank() }
             tb91.aae036 = LocalDateTime.now()
-            tb91.aae022 = "120114"
-            tb91.aae020 = "彩虹人才试点"
+            tb91.aae022 = aae022?.takeIf { it.isNotBlank() }
+            tb91.aae020 = aae020?.takeIf { it.isNotBlank() }
             tb91.atb900 = aab001
             em.persist(tb91)
             em.flush()

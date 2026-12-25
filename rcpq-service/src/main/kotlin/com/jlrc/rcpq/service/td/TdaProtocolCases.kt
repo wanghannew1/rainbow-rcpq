@@ -15,7 +15,7 @@ import java.time.LocalDateTime
 /**
  * td/a 派遣协议用例（业务链起点）。
  * 语义来源：旧 tdaaService.doSave/doCommit + tdabService.doContinue（规格重写）。
- * 测试用户同 az（TODO 接入 Spring Security 后替换）。
+ * 经办五要素=载荷/会话透传（占位族单508/512/516 已全池清零·回执561 A案裁定）。
  */
 @Component
 class TdaProtocolCases(
@@ -28,10 +28,8 @@ class TdaProtocolCases(
     @PersistenceContext
     lateinit var em: EntityManager
 
-    private val TEST = mapOf(
-        "aae017" to "测试用户",
-        "aae019" to "00000000", "aae020" to "彩虹人才试点", "aae022" to "120114",
-    )
+    // 单516: TEST map 占位族本体删除(修前四键字面量·tb93 创建支唯一引用=commitAgreement
+    // :148-151·回执561 A案透传裁定·单508 刀③/单512 同族先例=全池清零终态勿留半清态)
 
     /** 协议保存（tdaaService.doSave）：保存 TB90；TB91 无主键则新建日志并回写关联号 */
     @Transactional
@@ -96,6 +94,8 @@ class TdaProtocolCases(
         aab004: String?,
         aab998: String?,
         aae011: String?,
+        // 单516: 四键第 6-9 参透传(tb93 创建支占位归真·缺键=null 落列 tb93 四键可空)
+        aae017: String?, aae019: String?, aae020: String?, aae022: String?,
     ): Map<String, Any?> {
         val tb90 = toEntity<TB90>(tb90Row)
         val tb91 = toEntity<TB91>(tb91Row)
@@ -142,13 +142,14 @@ class TdaProtocolCases(
             // =TEST map '9999' 占位(旧库 tb93.aae011 值域硬证: 真经办 zhuoht 677/zhangx 167…分布+
             // NULL 365 行+'9999' 零行=占位纯新端造数·nullability 双侧 TB93.AAE011=Y varchar(20)
             // work/ddcp508/ora_nullable_tb93.log)。改形=commitAgreement 第 5 参 aae011 同源
-            // (单494 :95 兜底同参·载荷空维持 null 不造数·旧端运行态 NULL 同形)。TEST map 其余
-            // 四件(aae017/020/019/022)非本单刀面不动。
+            // (单494 :95 兜底同参·载荷空维持 null 不造数·旧端运行态 NULL 同形)。单516: TEST map
+            // 其余四件占位归真=本类第 6-9 参透传(网关 REQ-tdaa_cont-Commit 顶层拆键)+TEST map
+            // 本体同刀删除(全池清零终态)。
             tb93.aae011 = aae011?.takeIf { it.isNotBlank() }
-            tb93.aae017 = TEST["aae017"]
-            tb93.aae020 = TEST["aae020"]
-            tb93.aae019 = TEST["aae019"]
-            tb93.aae022 = TEST["aae022"]
+            tb93.aae017 = aae017?.takeIf { it.isNotBlank() }
+            tb93.aae020 = aae020?.takeIf { it.isNotBlank() }
+            tb93.aae019 = aae019?.takeIf { it.isNotBlank() }
+            tb93.aae022 = aae022?.takeIf { it.isNotBlank() }
             tb93.aae036 = LocalDateTime.now()
             em.persist(tb93)
             tb93Created = true

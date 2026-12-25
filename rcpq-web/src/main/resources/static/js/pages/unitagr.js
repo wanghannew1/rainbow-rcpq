@@ -302,9 +302,12 @@
       catch (e) { return; }
     }
     try {
+      // 单516: 经办五要素 aae011/17/19/20/22 随载荷展开(api.operAae()·salary.js 四点先例形)
+      // ——Commit 腿 tb93 创建支四键占位(TdaProtocolCases TEST map 修前造数)归真透传;
+      // aae011 与单494 透传同源同值零冲突。
       const r = kind === "save"
-        ? await api.interaction("REQ-tdaa_cont-Save", { tb90, tb91, aae011: api.store.oper.aae011 })
-        : await api.interaction("REQ-tdaa_cont-Commit", { tb90, tb91, aae011: api.store.oper.aae011 });
+        ? await api.interaction("REQ-tdaa_cont-Save", { tb90, tb91, ...api.operAae() })
+        : await api.interaction("REQ-tdaa_cont-Commit", { tb90, tb91, ...api.operAae() });
       if (kind === "save" && r.saved && r.saved.atb900) {
         // 单491 刀①: 存后回执回填 sel(旧帮手语义——旧端 doSave 后 tb90Store 行即带
         // atb900/atb910, 存前判重自身排除(:274)与「请先保存」门(:300)都读 store 行;

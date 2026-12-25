@@ -246,7 +246,8 @@ class InteractionGatewayController(
             val r = tdboAjaxCase.doAjax(
                 atc900,
                 body["atc90d"]?.toString() ?: return mapOf("error" to "缺少 atc90d", "code" to -30001),
-                body["atc90dOld"]?.toString() ?: "")
+                body["atc90dOld"]?.toString() ?: "",
+                body["aae019"]?.toString())   // 单516: 经办人透传(修前网关不传=默认占位恒火)
             return mapOf("interaction" to code, "ajax" to r)
         }
 
@@ -444,12 +445,17 @@ class InteractionGatewayController(
                 ?: return mapOf("error" to "缺少 atc900s", "code" to -30001)
             // 单508: 顶层 aae011 经办透传第 5 参(单494 aab004/aab998 顶层拆键同族形·
             // 载荷缺键=null 透传不造数·TdbeTdblCases.transferApply 内 takeIf 兜空)。
+            // 单516: 经办人/经办机构/所属单位代码/所属单位四键第 6-9 参透传(占位归真·缺键=null)。
             val r = tdbeTdblCases.transferApply(
                 atc900s,
                 body["aab001"]?.toString() ?: return mapOf("error" to "缺少 aab001", "code" to -30001),
                 body["aab004"]?.toString() ?: return mapOf("error" to "缺少 aab004", "code" to -30001),
                 body["time"]?.toString() ?: "",
-                body["aae011"]?.toString())
+                body["aae011"]?.toString(),
+                body["aae017"]?.toString(),
+                body["aae019"]?.toString(),
+                body["aae020"]?.toString(),
+                body["aae022"]?.toString())
             return mapOf("interaction" to code, "transferred" to r)
         }
         if (spec.bean?.endsWith("tdblService") == true && spec.method == "update") {
@@ -578,7 +584,10 @@ class InteractionGatewayController(
             val tc90 = (body["tc90"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tc90", "code" to -30001)
             // 单509 刀④: 顶层 aae011 第 3 参透传(单494 :592 同族先例形·tc92 行内值优先在
             // saveUpdate 内合并·REQ-c00760bbc00541bdac64461b4b833848 前端零调用方=直调通道)
-            val r = tdbcChangeCases.saveUpdate(tc92, tc90, body["aae011"]?.toString())
+            // 单516: 经办人/经办机构/经办机构名/所属单位代码四键第 4-7 参透传(applyUser 占位归真)
+            val r = tdbcChangeCases.saveUpdate(tc92, tc90, body["aae011"]?.toString(),
+                body["aae017"]?.toString(), body["aae019"]?.toString(),
+                body["aae020"]?.toString(), body["aae022"]?.toString())
             return mapOf("interaction" to code, "changeSaved" to r)
         }
         if (spec.bean?.endsWith("TdbcService") == true && spec.method == "changeJbxx") {
@@ -606,9 +615,11 @@ class InteractionGatewayController(
             val tb90 = (body["tb90"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb90", "code" to -30001)
             val tb91 = (body["tb91"] as? Map<String, Any?>) ?: return mapOf("error" to "缺少 tb91", "code" to -30001)
             // 单494: 顶层 aae011 第 5 参透传(tb91 兜底·tb93 创建支占位已由单508 归真经办
-            // takeIf·TdaProtocolCases 修前 :141 现 :147)
+            // takeIf·TdaProtocolCases 修前 :141 现 :147)。单516: 经办人/经办机构/所属单位
+            // 代码/所属单位四键第 6-9 参透传(tb93 占位归真·TEST map 同刀删除)。
             val r = tdaCases.commitAgreement(tb90, tb91, body["aab004"]?.toString(), body["aab998"]?.toString(),
-                body["aae011"]?.toString())
+                body["aae011"]?.toString(), body["aae017"]?.toString(), body["aae019"]?.toString(),
+                body["aae020"]?.toString(), body["aae022"]?.toString())
             return mapOf("interaction" to code, "committed" to r)
         }
         if (spec.bean?.endsWith("tdabService") == true && spec.method == "doContinue") {
@@ -728,7 +739,9 @@ class InteractionGatewayController(
             // 单512: 三支经办=顶层 body["aae011"] 透传(修前 AzCases '9999' 占位·单494 :592/单508 刀①/单509 刀②④ 同族形·全池清零终态)
             "azaa_azaaService.update" -> { val r = azCases.saveUnitTree(rows.first(), body["aae011"]?.toString()); return mapOf("interaction" to code, "saved" to r) }
             "azaa_azaaService.doSave" -> { val r = azCases.saveContact(rows.first()); return mapOf("interaction" to code, "saved" to r) }
-            "azab_azabService.update" -> { val r = azCases.auditUnitUpdate(rows.first(), body["aae011"]?.toString()); return mapOf("interaction" to code, "audited" to r) }
+            // 单516: azab/azbb 两支增 017/019/020 三键透传(ab06/ac06 无 aae022 列考据)
+            "azab_azabService.update" -> { val r = azCases.auditUnitUpdate(rows.first(), body["aae011"]?.toString(),
+                body["aae017"]?.toString(), body["aae019"]?.toString(), body["aae020"]?.toString()); return mapOf("interaction" to code, "audited" to r) }
             "AzbaSave.save" -> { val r = azCases.savePerson(rows.first()); return mapOf("interaction" to code, "saved" to r) }
             "AzbaService.changeJbxx" -> {
                 // 345 批 T2 store 分派: 旧 tab2del/tab3del 同码 REQ-azba_cont-ac01Store-Save
@@ -756,7 +769,8 @@ class InteractionGatewayController(
                 else base2 + mapOf("generatedPks" to r2.generatedPks)
             }
             "AzbaService.doUpdate" -> { val r = azCases.updateLb(rows.first()); return mapOf("interaction" to code, "saved" to r) }
-            "azbb_azbbService.update" -> { val r = azCases.auditPersonUpdate(rows.first(), body["aae011"]?.toString()); return mapOf("interaction" to code, "audited" to r) }
+            "azbb_azbbService.update" -> { val r = azCases.auditPersonUpdate(rows.first(), body["aae011"]?.toString(),
+                body["aae017"]?.toString(), body["aae019"]?.toString(), body["aae020"]?.toString()); return mapOf("interaction" to code, "audited" to r) }
             "azbd.del" -> {
                 val id = rows.first()["aac001"] ?: return mapOf("error" to "缺少 aac001", "code" to -30001)
                 val r = azCases.deletePerson(mapOf("aac001" to id))

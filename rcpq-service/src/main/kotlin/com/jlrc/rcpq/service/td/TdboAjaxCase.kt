@@ -19,7 +19,9 @@ class TdboAjaxCase(
     private val jdbcTemplate: JdbcTemplate,
 ) {
     @Transactional
-    fun doAjax(atc900: Long, atc90d: String, atc90dOld: String, aae019: String = "00000000"): Map<String, Any?> {
+    // 单516: aae019 占位归真——修前默认形参 "00000000"(网关不传=恒火造数·占位族普查六站点之⑥)
+    // →String? 网关顶层透传·缺键=null→PG || null 传播 aae013 整串置 NULL(承载形忠实·回执561 A案)。
+    fun doAjax(atc900: Long, atc90d: String, atc90dOld: String, aae019: String?): Map<String, Any?> {
         val d = LocalDate.parse(atc90d.take(10))
         jdbcTemplate.update(
             """UPDATE tc90 SET atc90i=?,

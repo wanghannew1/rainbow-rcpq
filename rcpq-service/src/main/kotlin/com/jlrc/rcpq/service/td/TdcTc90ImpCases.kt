@@ -295,7 +295,9 @@ class TdcTc90ImpCases(
 
     @Transactional
     fun commitTc90Imp(
-        ace100: String, aae011: String?, aae017: String, aae019: String, aae020: String, aae022: String,
+        ace100: String, aae011: String?,
+        // 单516: 四键 String? 放宽(修前非空 String+网关 fallback 造数·回执561 A案透传裁定→缺键=null 落列)
+        aae017: String?, aae019: String?, aae020: String?, aae022: String?,
     ): Map<String, Any?> {
         val ace100N = ace100.toLongOrNull()
             ?: return mapOf("appCode" to err, "errMsg" to "员工合同提交出现错误，错误信息：批次号格式不正确")
@@ -516,14 +518,16 @@ class TdcTc90ImpCommitProc(private val c: TdcTc90ImpCases) : ProcHandler {
         // 单509 刀①: aae011 占位归真——修前缺键 ?: "9999"=无条件造数(单508 全池复普四处之一);
         // 修后缺键=null 不造数勿兜占位(单494 tb91/单508 tb93 同族形·载荷/会话经办同源)。
         // 归真数据面注: aa95 无 330100 行时 aa95 门先拒(probe480 在证·单480 考据)=写面不可达,
-        // 占位为死支; 刀=占位归真零行为扰动, 同族 aae017/019/020/022 四键占位候裁勿自扩。
+        // 占位为死支; 刀=占位归真零行为扰动, 占位在证=J 腿字节定谳。
+        // 单516: 同族 aae017/019/020/022 四键占位归真(修前四 fallback ?: "测试用户"/"00000000"/
+        // "彩虹人才试点"/"120114"=translator 造数·回执561 A案透传裁定)→缺键=null 落列勿兜占位。
         val r = c.commitTc90Imp(
             params["ace100"]?.toString() ?: return mapOf("appCode" to -1, "errMsg" to "缺少 ace100"),
             params["aae011"]?.toString(),
-            params["aae017"]?.toString() ?: "测试用户",
-            params["aae019"]?.toString() ?: "00000000",
-            params["aae020"]?.toString() ?: "彩虹人才试点",
-            params["aae022"]?.toString() ?: "120114")
+            params["aae017"]?.toString(),
+            params["aae019"]?.toString(),
+            params["aae020"]?.toString(),
+            params["aae022"]?.toString())
         return mapOf("appCode" to r["appCode"], "errMsg" to r["errMsg"], "created" to r["created"])
     }
 }
