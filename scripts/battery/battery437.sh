@@ -8,7 +8,14 @@
 : "${1:?用法: battery437.sh local|70}"
 ENV="$1"
 if [ "$ENV" = "70" ]; then BASE="http://172.16.0.70:18080"; PG="ssh70"; TAG="70"; RUNPFX="run70"; SERIES=1
-else BASE="http://localhost:8080"; PG="local"; TAG="local"; RUNPFX="run"; SERIES=1; fi
+else BASE="http://localhost:18080"; PG="local"; TAG="local"; RUNPFX="run"; SERIES=1; fi
+# 单570 责令勘形(回执571 随附): 本地罐统一 SERVER_PORT=18080 TZ=Asia/Shanghai 双旗在役
+# (f9 责令①原形·本地换装恒行强化=kill+setsid 双旗重起+environ 亲拍照 .70 五证形)·BASE 随动。
+# 单520 修刀(回执571 §四.4): 池行尾逗号缺陷清零(38 行)——bash 数组 "x", 的逗号粘入元素
+# →args_spec="BASE RUN,"→case 落 *) args=""→探针全默认(BASE=8080/RUN=run1)·8080 时代被
+# 探针默认端口掩蔽(argv 空照打 8080 同罐=单518 电池 41/41 全绿潜伏假象)·单570 责令移
+# 18080 后显形(单520 本地+.70 双跑同分布 19 套 rc=1·好套=无逗号行 ui478/ui504/ui520
+# 三例铁证)。恒行: 数组行尾禁逗号·新套入池行校验=无尾逗号。
 cd /home/ubuntu/github/rainbow-rcpq || exit 9
 if [ "$ENV" = "70" ]; then
 declare -a SUITES=(
@@ -32,26 +39,27 @@ declare -a SUITES=(
   "scripts/ddcp477/probe477_hire_batch.py|probe477|BASE RUN PG"
   "scripts/ddcp478/probe478_hire_validation.py|probe478|BASE RUN PG"
   "scripts/ddcp478/ui478_diag.py|ui478|BASE RUN"
-  "scripts/ddcp478/ui481_diag.py|ui481|BASE RUN",
-  "scripts/ddcp478/ui482_diag.py|ui482|BASE RUN",
-  "scripts/ddcp490/ui490_diag.py|ui490|BASE RUN",
-  "scripts/ddcp491/ui491_diag.py|ui491|BASE RUN PG",
-  "scripts/ddcp502/ui502_diag.py|ui502|BASE RUN PG",
+  "scripts/ddcp478/ui481_diag.py|ui481|BASE RUN"
+  "scripts/ddcp478/ui482_diag.py|ui482|BASE RUN"
+  "scripts/ddcp490/ui490_diag.py|ui490|BASE RUN"
+  "scripts/ddcp491/ui491_diag.py|ui491|BASE RUN PG"
+  "scripts/ddcp502/ui502_diag.py|ui502|BASE RUN PG"
   "scripts/ddcp504/ui504_diag.py|ui504|BASE RUN PG"
-  "scripts/ddcp507/ui507_diag.py|ui507|BASE RUN PG",
-  "scripts/ddcp497/ui497_diag.py|ui497|BASE RUN PG",
-  "scripts/ddcp494/ui494_diag.py|ui494|BASE RUN PG",
-  "scripts/ddcp503/ui503_diag.py|ui503|BASE RUN PG",
-  "scripts/ddcp508/ui508_diag.py|ui508|BASE RUN PG",
-  "scripts/ddcp498/ui498_diag.py|ui498|BASE RUN PG",
-  "scripts/ddcp500/ui500_diag.py|ui500|BASE RUN PG",
-  "scripts/ddcp509/ui509_diag.py|ui509|BASE RUN PG",
-  "scripts/ddcp510/ui510_diag.py|ui510|BASE RUN PG",
-  "scripts/ddcp511/ui511_diag.py|ui511|BASE RUN",
-  "scripts/ddcp512/ui512_diag.py|ui512|BASE RUN PG",
-  "scripts/ddcp516/ui516_diag.py|ui516|BASE RUN PG",
-  "scripts/ddcp514/ui514_diag.py|ui514|BASE RUN PG",
+  "scripts/ddcp507/ui507_diag.py|ui507|BASE RUN PG"
+  "scripts/ddcp497/ui497_diag.py|ui497|BASE RUN PG"
+  "scripts/ddcp494/ui494_diag.py|ui494|BASE RUN PG"
+  "scripts/ddcp503/ui503_diag.py|ui503|BASE RUN PG"
+  "scripts/ddcp508/ui508_diag.py|ui508|BASE RUN PG"
+  "scripts/ddcp498/ui498_diag.py|ui498|BASE RUN PG"
+  "scripts/ddcp500/ui500_diag.py|ui500|BASE RUN PG"
+  "scripts/ddcp509/ui509_diag.py|ui509|BASE RUN PG"
+  "scripts/ddcp510/ui510_diag.py|ui510|BASE RUN PG"
+  "scripts/ddcp511/ui511_diag.py|ui511|BASE RUN"
+  "scripts/ddcp512/ui512_diag.py|ui512|BASE RUN PG"
+  "scripts/ddcp516/ui516_diag.py|ui516|BASE RUN PG"
+  "scripts/ddcp514/ui514_diag.py|ui514|BASE RUN PG"
   "scripts/ddcp505/ui505_diag.py|ui505|BASE RUN PG"
+  "scripts/ddcp520/ui520_diag.py|ui520|BASE RUN PG"
 )
 else
 declare -a SUITES=(
@@ -76,26 +84,27 @@ declare -a SUITES=(
   "scripts/ddcp477/probe477_hire_batch.py|probe477|BASE RUN PG"
   "scripts/ddcp478/probe478_hire_validation.py|probe478|BASE RUN PG"
   "scripts/ddcp478/ui478_diag.py|ui478|BASE RUN"
-  "scripts/ddcp478/ui481_diag.py|ui481|BASE RUN",
-  "scripts/ddcp478/ui482_diag.py|ui482|BASE RUN",
-  "scripts/ddcp490/ui490_diag.py|ui490|BASE RUN",
-  "scripts/ddcp491/ui491_diag.py|ui491|BASE RUN PG",
-  "scripts/ddcp502/ui502_diag.py|ui502|BASE RUN PG",
+  "scripts/ddcp478/ui481_diag.py|ui481|BASE RUN"
+  "scripts/ddcp478/ui482_diag.py|ui482|BASE RUN"
+  "scripts/ddcp490/ui490_diag.py|ui490|BASE RUN"
+  "scripts/ddcp491/ui491_diag.py|ui491|BASE RUN PG"
+  "scripts/ddcp502/ui502_diag.py|ui502|BASE RUN PG"
   "scripts/ddcp504/ui504_diag.py|ui504|BASE RUN PG"
-  "scripts/ddcp507/ui507_diag.py|ui507|BASE RUN PG",
-  "scripts/ddcp497/ui497_diag.py|ui497|BASE RUN PG",
-  "scripts/ddcp494/ui494_diag.py|ui494|BASE RUN PG",
-  "scripts/ddcp503/ui503_diag.py|ui503|BASE RUN PG",
-  "scripts/ddcp508/ui508_diag.py|ui508|BASE RUN PG",
-  "scripts/ddcp498/ui498_diag.py|ui498|BASE RUN PG",
-  "scripts/ddcp500/ui500_diag.py|ui500|BASE RUN PG",
-  "scripts/ddcp509/ui509_diag.py|ui509|BASE RUN PG",
-  "scripts/ddcp510/ui510_diag.py|ui510|BASE RUN PG",
-  "scripts/ddcp511/ui511_diag.py|ui511|BASE RUN",
-  "scripts/ddcp512/ui512_diag.py|ui512|BASE RUN PG",
-  "scripts/ddcp516/ui516_diag.py|ui516|BASE RUN PG",
-  "scripts/ddcp514/ui514_diag.py|ui514|BASE RUN PG",
+  "scripts/ddcp507/ui507_diag.py|ui507|BASE RUN PG"
+  "scripts/ddcp497/ui497_diag.py|ui497|BASE RUN PG"
+  "scripts/ddcp494/ui494_diag.py|ui494|BASE RUN PG"
+  "scripts/ddcp503/ui503_diag.py|ui503|BASE RUN PG"
+  "scripts/ddcp508/ui508_diag.py|ui508|BASE RUN PG"
+  "scripts/ddcp498/ui498_diag.py|ui498|BASE RUN PG"
+  "scripts/ddcp500/ui500_diag.py|ui500|BASE RUN PG"
+  "scripts/ddcp509/ui509_diag.py|ui509|BASE RUN PG"
+  "scripts/ddcp510/ui510_diag.py|ui510|BASE RUN PG"
+  "scripts/ddcp511/ui511_diag.py|ui511|BASE RUN"
+  "scripts/ddcp512/ui512_diag.py|ui512|BASE RUN PG"
+  "scripts/ddcp516/ui516_diag.py|ui516|BASE RUN PG"
+  "scripts/ddcp514/ui514_diag.py|ui514|BASE RUN PG"
   "scripts/ddcp505/ui505_diag.py|ui505|BASE RUN PG"
+  "scripts/ddcp520/ui520_diag.py|ui520|BASE RUN PG"
 )
 fi
 echo "BATTERY BASE=$BASE TAG=$TAG start=$(date '+%F %T')"  # 532 恒行: log 首行必带 BASE/端口解析回显

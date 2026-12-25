@@ -4,7 +4,7 @@
 链路(同人递进): tc90_bp 新签(生成 AC01/TC90 待审) → 审核通过 → tc90_bp2 更新(改电话落账)
 → tc90_bp3 续签(写 TC90_QDLS + atc90f='2') → tc90_bp4 新增保险(校验面)。
 基线: 桥前鼻祖套件(导入通道主 e2e, 桥单 20261126 卷61 增 tc9w_bp04); 断言 112(…148 波盖章四字段+1=107; 266 批+5=卫规③带清备份先行×4+克隆族双族零残留×1); 运行: python3 scripts/e2e_import_sys.py
-前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人; 单位 151/协议 58332/结算单元 37312。
+前置: app 于 localhost:18080; PG rainbow_rcpq; jiaq 经办人; 单位 151/协议 58332/结算单元 37312。
 用法: python3 scripts/e2e_import_sys.py
 说明: Excel 由下载的模板反向填充(按列头中文定位), 同时测到模板生成端点; 断言一律按本 run
 批次号(ace100)圈定(冒烟铁律: 禁跨 run LIKE 计数); 费用开始年月恒下月(AA95 时限守卫)。
@@ -18,7 +18,7 @@ import urllib.request
 
 import openpyxl
 
-BASE = "http://localhost:8080"
+BASE = "http://localhost:18080"   # 单570 责令恒行随动勘形: 本地罐=18080 双旗(2026-12-25 起)·8080 旧形废
 UNIT, AGREEMENT, SETTLE = 151, 58332, 37312
 UNIT_NAME = "（减员）吉林大学国际交流服务中心"
 

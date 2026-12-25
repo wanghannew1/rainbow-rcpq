@@ -34,7 +34,7 @@
 import json, pathlib, re, subprocess, urllib.parse, urllib.request
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:8080"
+BASE = "http://localhost:18080"   # 单570 责令恒行随动勘形: 本地罐=18080 双旗(2026-12-25 起)·8080 旧形废
 S, errs, CAP = {}, [], {}
 
 def psql(sql):

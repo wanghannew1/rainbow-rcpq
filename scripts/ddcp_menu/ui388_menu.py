@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ui388_menu.py — 单388 菜单重组+页面拆分+裸码普查 UI 级实弹(playwright·本地 8080 新 jar).
+"""ui388_menu.py — 单388 菜单重组+页面拆分+裸码普查 UI 级实弹(playwright·本地 18080 新 jar(单570 恒行随动勘形)).
 
 断言面:
   A. 侧栏菜单快照: 9 组标题(旧树 ORDERID 序) + 26 菜单项全序
@@ -20,7 +20,7 @@
 import re, sys
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:8080"
+BASE = "http://localhost:18080"   # 单570 责令恒行随动勘形: 本地罐=18080 双旗(2026-12-25 起)·8080 旧形废
 fails, errs, badresp = [], [], []
 bare_hdr, bare_hdr_b = [], []  # F 全覆镜: C 段(8 重组页全页签)+B 段(26 页默认页签)
 # G 面(单389 课·run7 盲区防复发): load 失败被页内 try/catch 转 ElMessage.error toast、

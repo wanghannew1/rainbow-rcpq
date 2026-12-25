@@ -115,7 +115,26 @@ class TdaProtocolCases(
         if (tb91.aab004 == null) tb91.aab004 = ab01?.get("aab004")?.toString()
         val effAab004 = aab004 ?: ab01?.get("aab004")?.toString()
         val effAab998 = aab998 ?: ab01?.get("aab998")?.toString() ?: ""
-        if (tb91.atb910 == null) em.persist(tb91) else em.merge(tb91)
+        if (tb91.atb910 == null) {
+            em.persist(tb91)
+        } else {
+            // 单520: 定域点名写(单493 候裁①批·回执 569 §四)——修前 em.merge(tb91) 整对象写,
+            // fresh 跨会话链载荷 atb913=""(前端 au 默认值显式带键·unitagr.js :32)覆写库原行
+            // =跨会话清空病灶(atb913 全文件无守卫仅注释两现); bae 五件/其余载荷缺省列同理
+            // 全列覆写面。改形=TdbeTdblCases.kt :82-83 verbatim 先例: em.find 取库原行+定域
+            // 点名写——atb912 强制+atb91z/aab00e/aab004/aae011 四兜底(:105/:109/:114/:115
+            // 原行续用)落库·atb913 不写+bae 五件不写(旧端 commit 不点名 bae 族·整行保存
+            // 携带 DB 原值=定域不写语义对齐)+其余载荷列零反射=persist 支(新签腿)零变化。
+            // find 未命中(载荷 atb910 库无行·异常链)保底 merge=修前行为。
+            val db = em.find(TB91::class.java, tb91.atb910)
+            if (db == null) em.merge(tb91) else {
+                db.atb91z = tb91.atb91z
+                db.atb912 = tb91.atb912
+                db.aab00e = tb91.aab00e
+                db.aab004 = tb91.aab004
+                db.aae011 = tb91.aae011
+            }
+        }
         val existing = em.createQuery(
             "select t from TB93 t where t.atb900 = :atb900", TB93::class.java)
             .setParameter("atb900", atb900).resultList

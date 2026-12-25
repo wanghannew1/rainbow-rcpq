@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""ui391_menu.py — 单391 左侧菜单双模式 UI 级实弹(playwright·本地 8080).
+"""ui391_menu.py — 单391 左侧菜单双模式 UI 级实弹(playwright·本地 18080(单570 恒行随动勘形)).
 
 断言面:
   A. 默认态: localStorage 空=简洁模式(simple 菜单在·legacy 不在)·现行 26 项 9 组零变化
@@ -15,7 +15,7 @@ G/H 面归 ui388_menu(简洁模式零变化全量回归·本探针只做 391 新
 import json, re, sys
 from playwright.sync_api import sync_playwright
 
-BASE = "http://localhost:8080"
+BASE = "http://localhost:18080"   # 单570 责令恒行随动勘形: 本地罐=18080 双旗(2026-12-25 起)·8080 旧形废
 MAP = json.load(open("/home/ubuntu/github/rainbowpq/work/ddcp388_dir/legacy_menu_map_391_v2.json", encoding="utf-8"))["leaves"]  # 单393: v1→v2(组序=gseq asc·首组错位缺陷修正)
 fails, errs, badresp, toasts_bad, toasts_guid = [], [], [], [], []
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """端到端业务验证: 一个派遣员工从签约→审核→险金→工资→核对→到账→发票→续签→终止全链。
 
-前置: app 于 localhost:8080; PG rainbow_rcpq; jiaq 经办人。
+前置: app 于 localhost:18080; PG rainbow_rcpq; jiaq 经办人。
 每一节点走新系统 API(/proc 过程网关 + /interactions 交互网关), 断言跨环节数据传播。
 步骤 11b=UI 层提交腿(单490 恒行首例·2026-12-23): API 直调测不出前端断链——emplq bl 调转
 真提交恰一次(playwright 驱动·需 Chromium), tb91 26 型行按 atb910>B0 段位自清。
@@ -14,7 +14,7 @@ import urllib.parse
 import subprocess
 import datetime
 
-BASE = "http://localhost:8080"
+BASE = "http://localhost:18080"   # 单570 责令勘形随动: 本地罐恒行=SERVER_PORT=18080 TZ 双旗(2026-12-25 单492 班次起)·8080 旧形废(battery437.sh :11 同形先例)
 OPER = {"aae011": "jiaq", "aae017": "4101", "aae019": "贾悫",
         "aae020": "吉林省彩虹人才开发咨询服务有限公司", "aae022": "410100000000"}
 import datetime
@@ -225,7 +225,7 @@ step("11b", "UI 层提交腿(单490 恒行首例·API 直调盲区课): emplq bl
 # 外层 catch 吞=零请求零提示零 pageerror 四无线索)——主流程提交键至少一条 UI 层断言,
 # 后续各面照此恒行(f9 ticket 20261222-490 任务⑤)。真提交恰一次→tb91 26 型待审一行
 # (步骤 12 按 atb910>B0 段位自清·atb91z/atb900 双空故实体键谓词收不着)。
-# 需 playwright(Chromium)·走 localhost:8080 在役罐; UI 失败不中断后续清理。
+# 需 playwright(Chromium)·走 localhost:18080 在役罐; UI 失败不中断后续清理。
 _ts11b = sql("SELECT to_char(now(),'YYYY-MM-DD HH24:MI:SS')")
 try:
     from playwright.sync_api import sync_playwright
