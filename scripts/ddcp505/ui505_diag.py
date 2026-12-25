@@ -27,10 +27,13 @@
 探针腿:
   S0 服执源恒守(ui490 同码零写)+U 腿=playwright emplq bl 真提交恰一次(e2e 步11b 同流形·
   候选序 39612/37225/37226 出行→迁入→提交→confirm 确定→alert 成功+REQ-047bd90c 实发);
-  D 腿=库证(D1 恰+1/D2 aae011 分态 红='<NULL>' 绿非空/D3 绿=jiaq wire DEFAULT_OPER 同源/
+  D 腿=库证(D1 恰+1/D2 aae011 非空两态同断·单518 勘形=单505 修在基线罐/D3 绿=jiaq wire DEFAULT_OPER 同源/
   D4 列形基线逐列对照 .70 50000283 形 atb911/atb912/atb913 拼串/atb900 分号串/atb931/019/020/036
-  红绿同断=基线形回归证)+L 腿=消费面列表腿(GET REQ-6f9e __fx eq jiaq 真 wire 复刻 query.js
-  buildQ 形·绿=rows 含新行=修复实证 红=不含=断链在证)+C1 清场(tb91 26 型三界收 atb910>B0+
+  红绿同断=基线形回归证)+单518: D4i/D4j aae017/aae022 分态(红=NULL 病灶在证/绿=DEFAULT_OPER
+  同源 4101/410100000000·候选 B=前端 map 补键 applyRow 反射落列零服务端刀)+N 腿=空载荷腿
+  (直调 REQ-047bd90c tb91 map 恰缺 017/022·缺键=null 不造数两态同断·真通道 SEQ 发号自产行
+  C1 同窗自清)+L 腿=消费面列表腿(GET REQ-6f9e __fx eq jiaq 真 wire 复刻 query.js
+  buildQ 形·单518 勘形=hits=1 两态同断·单505 修在基线)+C1 清场(tb91 26 型三界收 atb910>B0+
   atb911='26'+aae036>=TS / tc90_list 归档行段位收 atb910>B0·e2e 步12 同形)残 0。
 写面报备: UI 真提交腿=REQ 业务腿 audit 留痕不回滚(12-23 常设授权形)+自产 tb91/tc90_list 行
   段位时窗双界自清(e2e 步12 恒行先例·同步表自产段收形); 零 DDL·零夹具插入(真台账行只读)。
@@ -166,7 +169,7 @@ except Exception as e:
 rows = pg(f"SELECT atb910, coalesce(atb911,'<NULL>'), coalesce(atb912,'<NULL>'), "
           f"coalesce(atb913,'<NULL>'), coalesce(atb900,'<NULL>'), coalesce(atb931,'<NULL>'), "
           f"coalesce(aae011,'<NULL>'), coalesce(aae017,'<NULL>'), coalesce(aae019,'<NULL>'), "
-          f"coalesce(aae020,'<NULL>'), coalesce(aae036::text,'<NULL>') "
+          f"coalesce(aae020,'<NULL>'), coalesce(aae022,'<NULL>'), coalesce(aae036::text,'<NULL>') "
           f"FROM tb91 WHERE atb911='26' AND atb910>{B0} AND aae036>='{TS}'::timestamp ORDER BY atb910")
 n_new = len(rows.splitlines()) if rows else 0
 ok("D1", "tb91 26 型新行恰+1", n_new == 1, f"n={n_new}")
@@ -174,12 +177,10 @@ ok("D1", "tb91 26 型新行恰+1", n_new == 1, f"n={n_new}")
 if n_new >= 1:
     r0 = rows.splitlines()[0].split("|")
     new_atb910 = r0[0]
-    e011, e017, e019, e020, e036 = r0[6], r0[7], r0[8], r0[9], r0[10]
-    # D2 aae011 分态(刀面直接断言)
-    if RED:
-        ok("D2", "aae011 修前=NULL(红病灶在证)", e011 == "<NULL>", f"aae011={e011}")
-    else:
-        ok("D2", "aae011 修后非空(写面分歧闭合)", e011 not in ("<NULL>", ""), f"aae011={e011}")
+    e011, e017, e019, e020, e022, e036 = r0[6], r0[7], r0[8], r0[9], r0[10], r0[11]
+    # D2 aae011 分态(单518 勘形: 单505 修已在基线罐 27c7295e·两态同断回归守卫)
+    ok("D2", "aae011 非空(单505 修在基线·两态同断)", e011 not in ("<NULL>", ""), f"aae011={e011}")
+    if not RED:
         ok("D3", "aae011=wire 会话经办 jiaq(DEFAULT_OPER 同源)", e011 == "jiaq", f"aae011={e011}")
     # D4 列形基线逐列(对照 .70 50000283 形·红绿同断=基线形回归证)
     ok("D4a", "atb911='26'", r0[1] == "26", f"atb911={r0[1]}")
@@ -190,10 +191,56 @@ if n_new >= 1:
     ok("D4f", "aae019 非空", e019 not in ("<NULL>", ""), f"aae019={e019}")
     ok("D4g", "aae020 非空", e020 not in ("<NULL>", ""), f"aae020={e020}")
     ok("D4h", "aae036 非空", e036 not in ("<NULL>", ""), f"aae036={e036}")
-    # D4i 同根申报列: aae017(候裁勿自扩·红绿均可能 NULL——只记不断)
-    print(f"# NOTE aae017(候裁面·不断)={e017}")
+    # D4i/D4j 单518: aae017/aae022 分态(候选 B map 补键·红=NULL 病灶在证/绿=DEFAULT_OPER 同源真值)
+    if RED:
+        ok("D4i", "aae017 修前=NULL(红病灶在证)", e017 == "<NULL>", f"aae017={e017}")
+        ok("D4j", "aae022 修前=NULL(红病灶在证)", e022 == "<NULL>", f"aae022={e022}")
+    else:
+        ok("D4i", "aae017 修后=4101(DEFAULT_OPER 同源·分歧闭合)", e017 == "4101", f"aae017={e017}")
+        ok("D4j", "aae022 修后=410100000000(DEFAULT_OPER 同源·分歧闭合)", e022 == "410100000000", f"aae022={e022}")
 else:
     ok("D2", "aae011 分态(无新行·D1 已 FAIL)", False, "skip")
+
+# ── N 腿(单518·缺键=null 不造数空载荷腿·两态同断): 直调 REQ-047bd90c·tb91 map 照 UI 形但
+# 恰缺 017/022(顶层 aae011 照发)——applyRow 反射只落 map 键→缺键列 NULL 不造数。UI 行链回读
+# (atb900 分号串+tc90_list atc900s)·真通道 SEQ 发号自产行·C1 同窗自清。 ──
+if new_atb910:
+    _r1 = pg(f"SELECT atb900, coalesce(atb931,'<NULL>'), coalesce(atb913,'<NULL>') FROM tb91 WHERE atb910={new_atb910}")
+    _a90s = pg(f"SELECT string_agg(atc900::text, ',' ORDER BY atc900) FROM tc90_list WHERE atb910={new_atb910}")
+    if _r1 and "|" in _r1 and _a90s:
+        _p = _r1.split("|")
+        _ab900, _ab931, _a913 = _p[0], _p[1], _p[2]
+        _ab930n = _ab900.split(";")[-1]
+        _body = {"atc900s": [int(x) for x in _a90s.split(",")], "atb930": _ab930n,
+                 "tb91": {"atb911": "26", "atb912": "2", "atb913": _a913, "atb931": _ab931,
+                          "atb900": _ab900, "aae019": "贾悫", "aae020": "吉林省彩虹人才开发咨询服务有限公司",
+                          "aae036": datetime.now().strftime("%Y-%m-%d %H:%M:%S")},
+                 "aae011": "jiaq"}
+        _err = ""
+        try:
+            _rq = urllib.request.Request(
+                f"{BASE}/interaction/REQ-047bd90ca8f54b798ed71d49ba3fab1e",
+                data=json.dumps(_body).encode("utf-8"), headers={"Content-Type": "application/json"})
+            with urllib.request.urlopen(_rq, timeout=30) as _r:
+                _r.read()
+        except Exception as e:
+            _err = f"{type(e).__name__}: {str(e)[:80]}"
+        _cnt = pg(f"SELECT count(*) FROM tb91 WHERE atb911='26' AND atb910>{B0} AND aae036>='{TS}'::timestamp")
+        _nmax = pg(f"SELECT coalesce(max(atb910),0) FROM tb91 WHERE atb911='26' AND atb910>{B0} AND aae036>='{TS}'::timestamp")
+        _got = pg(f"SELECT coalesce(aae011,'<NULL>'), coalesce(aae017,'<NULL>'), coalesce(aae022,'<NULL>') "
+                  f"FROM tb91 WHERE atb910={_nmax}") if (_cnt == "2" and _nmax != str(new_atb910)) else ""
+        if _got and "|" in _got:
+            _np = _got.split("|")
+            ok("N1", "空载荷腿·缺 017/022 落 NULL 不造数(两态同断)",
+               _np[1] == "<NULL>" and _np[2] == "<NULL>",
+               f"n={_cnt} atb910={_nmax} 011={_np[0]} 017={_np[1]} 022={_np[2]} err={_err}")
+        else:
+            ok("N1", "空载荷腿·新行未落/计数不合(直调失败如实报)", False,
+               f"n={_cnt} max={_nmax} expect=2 err={_err}")
+    else:
+        ok("N1", "空载荷腿·UI 行链回读缺(skip·如实报)", False, f"r1={_r1!r} a90s={_a90s!r}")
+else:
+    print("# NOTE N 腿 skip(无 UI 新行)")
 
 # ── L 腿: 消费面列表腿(query.js hff 真 wire 复刻·buildQ :257-264 __fx JSON 形) ──
 def hff_query(aae011_val, atb910=None):
@@ -212,12 +259,9 @@ def hff_query(aae011_val, atb910=None):
 if new_atb910:
     rj = hff_query("jiaq", new_atb910)
     hits = [row for row in (rj.get("rows") or []) if str(row.get("atb910")) == str(new_atb910)]
-    if RED:
-        ok("L1", "消费面列表腿·eq jiaq 查不到本行(NULL 不命中 eq=断链在证)",
-           len(hits) == 0, f"total={rj.get('totalCount')} hits={len(hits)} err={rj.get('error','')}")
-    else:
-        ok("L1", "消费面列表腿·eq jiaq 查得到本行(修复实证)",
-           len(hits) == 1, f"total={rj.get('totalCount')} hits={len(hits)} err={rj.get('error','')}")
+    # L1 单518 勘形: aae011 已修在基线→eq 命中两态同断(单505 修复回归守卫)
+    ok("L1", "消费面列表腿·eq jiaq 查得到本行(单505 修在基线·两态同断)",
+       len(hits) == 1, f"total={rj.get('totalCount')} hits={len(hits)} err={rj.get('error','')}")
 
 # ── C1 清场腿(tb91 三界收+tc90_list 段位收·e2e 步12 同形·同步表自产段收形) ──
 d1 = pg(f"DELETE FROM tb91 WHERE atb911='26' AND atb910>{B0} AND aae036>='{TS}'::timestamp")

@@ -430,7 +430,8 @@
       const tb91 = { atb911: "26", atb912: "2", atb913: bl.atb913,
         atb931: atb931, // 旧 :85 setItemValue("atb931", vl[1])
         atb900: (st.grids.bl.fv.atb930 || "") + ";" + atb930_new, // 旧 :97 分号串
-        aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: lxNow() }; // resetForm 预置五件族
+        aae019: u.aae019 || "", aae020: u.aae020 || "", aae036: lxNow(), // resetForm 预置五件族
+        aae017: u.aae017 || "", aae022: u.aae022 || "" }; // 单518: 经办族补 017/022(旧框架注入七件族余两件·同 map 通道 applyRow 反射落列=019/020 同构·零服务端刀·缺键=null 不造数)
       api.interaction("REQ-047bd90ca8f54b798ed71d49ba3fab1e",
         { atc900s: bl.newRows.map(r => r.atc900), atb930: String(atb930_new), tb91: tb91,
           aae011: u.aae011 }).then(() => {
