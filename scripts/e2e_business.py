@@ -326,6 +326,7 @@ for q in (
     f"DELETE FROM tc93 WHERE atc900 IN ({_t90s})",
     f"DELETE FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s})",
     f"DELETE FROM tb91 WHERE atb910>{B0['tb91']}",          # 段位: 11b UI 腿 26 型行(atb91z/atb900 双空·并发窗内他侧行同 tb97/99 课)
+    f"DELETE FROM tc90_list WHERE atb910>{B0['tb91']} AND aae100='0' AND atb90r='2'",  # 单519: 11b 归档行段位三界收(566 申报原形·历史残留 20 行实证谓词有效)
     f"DELETE FROM tc90_qdls WHERE atc900 IN ({_t90s})",
     f"DELETE FROM tc90 WHERE aac002='{ID18}'",
     f"DELETE FROM ac01 WHERE aac002='{ID18}'",
@@ -344,12 +345,13 @@ for q in (
 zz = sql(f"""SELECT (SELECT COUNT(*) FROM ac01 WHERE aac002='{ID18}')
   ||'/'||(SELECT COUNT(*) FROM tc90 WHERE aac002='{ID18}')
   ||'/'||(SELECT COUNT(*) FROM tb91 WHERE atb900 IN ({_t90q}) OR atb91z IN ({_t90s}) OR atb910>{B0['tb91']})
+  ||'/'||(SELECT COUNT(*) FROM tc90_list WHERE atb910>{B0['tb91']} AND aae100='0' AND atb90r='2')
   ||'/'||(SELECT COUNT(*) FROM tc93 WHERE atc900 IN ({_t90s}))
   ||'/'||(SELECT COUNT(*) FROM tb97 WHERE atb970>{B0['tb97']})
   ||'/'||(SELECT COUNT(*) FROM tb99 WHERE atb990>{B0['tb99']})
   ||'/'||(SELECT COUNT(*) FROM wb_audit_log WHERE aae036 >= '{B0["ts"]}'::timestamp
           AND action LIKE 'proc:PKG_派遣批量导入%')""")
-check("自清场零残留(七表)", zz == "0/0/0/0/0/0/0", zz)
+check("自清场零残留(八表·单519 增 tc90_list)", zz == "0/0/0/0/0/0/0/0", zz)
 _a95, _a96 = sql("SELECT count(*) FROM aa95"), sql("SELECT count(*) FROM aa96")
 check("aa95/aa96 零增量", _a95 == B0["aa95"] and _a96 == B0["aa96"],
       f"aa95 {B0['aa95']}->{_a95} aa96 {B0['aa96']}->{_a96}")
