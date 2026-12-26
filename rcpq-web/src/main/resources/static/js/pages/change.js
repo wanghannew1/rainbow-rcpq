@@ -26,7 +26,9 @@
     renew.busy = true; renew.log = ""; renewRows.value = [];
     try {
       const { ace100: ace } = await api.wb("/renew-batch",
-        { aac002: renew.aac002, aac003: renew.aac003, atc90c: renew.atc90c, atc90d: renew.atc90d });
+        // 单487: el-date-picker 清空置 null→Jackson 非可空构造 400 断链→空串兜底过 Jackson,
+        // 后端 INSERT 空串 null 化=旧模板空列等价(清空域走 proc「不能为空」拒绝行·旧形文案)
+        { aac002: renew.aac002, aac003: renew.aac003, atc90c: renew.atc90c || "", atc90d: renew.atc90d || "" });
       await api.proc("PKG_派遣批量导入.PRC_员工续签校验",
         { ace100: String(ace), aae011: api.store.oper.aae011 });
       const b = await api.wb("/batch/" + ace);
@@ -51,7 +53,8 @@
     term.busy = true; term.log = ""; termRows.value = [];
     try {
       const { ace100: ace } = await api.wb("/terminate-batch",
-        { aac002: term.aac002, aac003: term.aac003, atc90i: term.atc90i, atc90av: term.atc90av });
+        // 单487: 同上(清空 date-picker null→400 断链→空串兜底·后端 null 化走 proc 拒绝行)
+        { aac002: term.aac002, aac003: term.aac003, atc90i: term.atc90i || "", atc90av: term.atc90av || "" });
       await api.proc("PKG_派遣批量导入.PRC_员工终止导入校验",
         { ace100: String(ace), aae011: api.store.oper.aae011 });
       const b = await api.wb("/batch/" + ace);

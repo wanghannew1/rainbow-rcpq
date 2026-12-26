@@ -207,7 +207,7 @@ with sync_playwright() as pw:
            f"301={p.get('aaa301')!r} 302={p.get('aaa302')!r}")
         ok("S1e aaa303=5000(手填真起效)", str(p.get("aaa303")) == "5000", f"got {p.get('aaa303')!r}")
         ok("S1f aaa203 null(勘空)", p.get("aaa203") is None, f"got {p.get('aaa203')!r}")
-        ok("S1g aae002 null(478 裁③维持)", p.get("aae002") is None, f"got {p.get('aae002')!r}")
+        ok("S1g aae002 空串(单487 修形随动: wb data class 通道 null=400 断链病灶→'' 兜底·478 裁③勘空族=proc 通道 aaa203 等不涉·归属勘误)", p.get("aae002") == "", f"got {p.get('aae002')!r}")
         ok("S1h atb900/atb930 自动选链", str(p.get("atb930")) == "37192" and str(p.get("atb900")) == "58212",
            f"atb900={p.get('atb900')!r} atb930={p.get('atb930')!r}")
     ok("S1i zero pageerror(payload 腿后)", not errors, json.dumps(errors[:3], ensure_ascii=False))

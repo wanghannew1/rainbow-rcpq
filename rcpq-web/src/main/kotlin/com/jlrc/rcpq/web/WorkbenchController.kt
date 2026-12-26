@@ -102,7 +102,7 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             ace, r.aac002, r.aac003,
             // 三默认值 null 兜底(裁②: 旧硬编码 '01-汉族'/'91-其他人员'/'10-城镇失业' 改真录)
             r.aac005 ?: "01-汉族", r.aac012 ?: "91-其他人员", r.aae00p, r.aac009 ?: "10-城镇失业",
-            r.atc90a, r.atc90c, r.atc90d, r.atc905, r.aae002,
+            r.atc90a, r.atc90c, r.atc90d, r.atc905, r.aae002.ifEmpty { null }, // 单487: 空串 null 化=旧模板空列等价(清空走 proc「不能为空」拒绝行·非「格式不正确」勘微)
             r.aaa401, r.aaa100, r.aaa203, r.aaa301, r.aae005, r.atc90ax, r.atc90b,
             r.atb90a, r.atb90b ?: "0", r.atb930, r.atb900, r.aab001, r.aab004 ?: "单位名", r.aab004_1,
             r.aac011, r.aac013, r.atc902, r.aae013, r.aae00b, r.aae00a, r.atc907, r.atc908, r.atc909,
@@ -245,7 +245,7 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                SELECT nextval('seq_tc90_bp3_id'), ?, ?, ?, t.atb930, t.aab001, t.aab004,
                '续签', 'R1', '续签岗', '1-固定期限', ?, ? FROM tc90 t
                WHERE t.aac002=? AND t.aac003=? AND t.atb90r='3' LIMIT 1""",
-            ace, r.aac002, r.aac003, r.atc90c, r.atc90d, r.aac002, r.aac003)
+            ace, r.aac002, r.aac003, r.atc90c.ifEmpty { null }, r.atc90d.ifEmpty { null }, r.aac002, r.aac003) // 单487: 空串 null 化=旧模板空列等价
         return mapOf("ace100" to ace)
     }
 
@@ -829,8 +829,10 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                SELECT ?, ?, ?, ?, t.atb930, t.aab001, t.aab004, ?, ?::numeric,
                '09-职工个人原因', '0-否', '0-否', ?::numeric FROM tc90 t
                WHERE t.aac002=? AND t.aac003=? ORDER BY t.atc900 DESC LIMIT 1""",
-            bid, ace, r.aac002, r.aac003, r.atc90i, r.atc90av.substring(0, 6),
-            r.atc90av, r.aac002, r.aac003)
+            // 单487: 空串 null 化=旧模板空列等价·take(6) 替 substring(0,6)(空串 IOOBE 500 雷)+
+            // 空串不进 ::numeric(PG 22P02 500 雷)——清空域落 NULL 走 proc「不能为空」拒绝行
+            bid, ace, r.aac002, r.aac003, r.atc90i.ifEmpty { null }, r.atc90av.take(6).ifEmpty { null },
+            r.atc90av.ifEmpty { null }, r.aac002, r.aac003)
         return mapOf("ace100" to ace)
     }
 

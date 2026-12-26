@@ -190,7 +190,7 @@
         aac002: hire.aac002, aac003: hire.aac003, aae00p: hire.aae00p,
         atb930: hire.atb930, atb900: hire.atb900, aab001: hire.aab001,
         atc90a: hire.atc90a, atc90c: hire.atc90c, atc90d: hire.atc90d || null,
-        atc905: String(hire.atc905 ?? ""), aae002: hire.aae002 || null, aaa401: hire.aaa401 || "1-是", aaa100: hire.aaa100,
+        atc905: String(hire.atc905 ?? ""), aae002: hire.aae002 || "", aaa401: hire.aaa401 || "1-是", aaa100: hire.aaa100,
         aaa203: hire.aaa203 || null,   // 单481 补令②任务⑦: 勘空贯通(空串→null=aac005 族同形·probe 实拍 ""→null)
         aaa301: hire.aaa301 == null ? null : String(hire.aaa301),
         aae005: hire.aae005, atc90ax: hire.atc90ax,
