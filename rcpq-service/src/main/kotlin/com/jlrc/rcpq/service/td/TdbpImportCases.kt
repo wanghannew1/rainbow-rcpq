@@ -8,6 +8,7 @@ import org.springframework.stereotype.Component
 import org.springframework.transaction.annotation.Transactional
 import java.math.BigDecimal
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.format.DateTimeFormatter
 
 /**
@@ -584,6 +585,15 @@ class TdbpImportCases(
     fun commitEmployeeImport(ace100: String, aae011: String): Map<String, Any?> {
         val u = user(aae011)
             ?: return mapOf("appCode" to -1, "errMsg" to "查询经办人信息出错，请将错误信息发给维护工程师")
+        // 单534: AA95 异动日参数(复用 aa95() 助=单479 定点形 220100/aaa952='1'·零新查询)·
+        // 算法体移植先例 TdcTc90ImpCases :304-314/:464 verbatim(旧 js tdba_cont.js :775-786
+        // parseInt(currDay)>parseInt(aaa951) 同判·旧链=提交腿重算形同位)·elvis 拒=先例 :312
+        // 同形(文案旧 PKG_IMP_FZ :780 EXCEPTION 同源·此时零写腿 return 安全)
+        val nDd = LocalDate.now().dayOfMonth
+        val aaa951 = (aa95()?.get("aaa951") as? Number)?.toInt()
+            ?: return mapOf("appCode" to -1, "errMsg" to "未查询到社保异动参数。")
+        val curYmS = YearMonth.now().format(DateTimeFormatter.ofPattern("yyyyMM"))
+        val nextYmS = YearMonth.now().plusMonths(1).format(DateTimeFormatter.ofPattern("yyyyMM"))
         val rows = jdbcTemplate.query(
             "SELECT id FROM tc90_bp WHERE ace10a IN ('3','4') AND ace100=? ORDER BY id",
             { rs, _ -> rs.getLong("id") }, ace100.toLong())
@@ -708,7 +718,12 @@ class TdbpImportCases(
                     t["aaa601"] = c90c?.let { BigDecimal(DateTimeFormatter.ofPattern("yyyyMM").format(it.toLocalDate())) }
                     t["aaa603"] = t["aaa601"]
                 } else {
-                    t["aaa601"] = num(rec["aaa603"]); t["aaa603"] = num(rec["aaa603"])
+                    // 单534: aaa601 兜底=aae002 直拷(旧联动形 tdba_cont.js :1612-1621
+                    // aaa201/601/501 三列同直拷 jsid_aae002_tc90·无 aaa603/aaa503)·手填 aaa603
+                    // 优先(单478 录入域现行行为保形)·aaa603 维持现行映射不并写(f9 裁:旧运行态
+                    // aaa603 本就非自动列·兜底后 601 有值/603 null=旧形分叉忠实)
+                    t["aaa601"] = num(rec["aaa603"]) ?: num(rec["aae002"])
+                    t["aaa603"] = num(rec["aaa603"])
                 }
                 t["atc90pa"] = codeItem("ATC90PA", str(rec["atc90pa"]), "医保参保状态", "1").second
                 // 工伤 = 社保镜像（AAA901 两次赋值, 后者生效）
@@ -725,7 +740,13 @@ class TdbpImportCases(
                 if (rec["aaa120"] != null) aa12(rec["aaa120"])?.let { t["aaa120"] = it.first; t["aaa121"] = it.second }
                 else if (t["aaa407"] == "1") { t["aaa120"] = "220100000000"; t["aaa121"] = "吉林省长春市" }
                 if (rec["atb90s"] != null) t["atb90s"] = codeItem("ATB90S", str(rec["atb90s"]), "公积金比例", "1").second
-                t["aaa501"] = num(rec["aaa503"]); t["aaa503"] = num(rec["aaa503"])
+                // 单534: aaa501 兜底=AA95 异动日法(旧提交腿 tdba_cont.js :775-786 aaa407=='1'
+                // 门同构·判值源 t["aaa407"]=="1" 与 :726 aaa120 预填同形=codeItem 正规化后判值
+                // 语境自洽·裸 rec 判显示值形漏兜底)·手填 aaa503 优先(单478 保形)·aaa503 维持
+                // 现行映射不并写(f9 裁·旧形分叉忠实)
+                t["aaa501"] = num(rec["aaa503"])
+                    ?: if (t["aaa407"] == "1") (if (nDd - aaa951 > 0) nextYmS else curYmS).toBigDecimal() else null
+                t["aaa503"] = num(rec["aaa503"])
                 t["atc90w"] = codeItem("ATC90W", str(rec["atc90w"]), "公积金参保状态", "1").second
                 t["aaa301"] = num(rec["aaa301"]); t["aaa302"] = num(rec["aaa302"]); t["aaa303"] = num(rec["aaa303"])
                 t["aaa304"] = num(rec["aaa301"]); t["aaa305"] = num(rec["aaa301"]); t["aaa306"] = num(rec["aaa302"])
