@@ -1373,11 +1373,17 @@ class TdbpImportCases(
             val rec = loadRow("tc90_bp3", id)
             try {
                 rec["ace10a"] = 3
-                val found = jdbcTemplate.query(
+                // 单535: 人级匹配 fetch 全量改判——旧 Oracle SELECT INTO 同人多行=TOO_MANY_ROWS
+                // →WHEN OTHERS 拒行零写(rainbowpq work/ddcp488/旧侧供证-tdbp续签链.md ①段·
+                // tdbp 续签包体 user_source 实文)=「任抓」类忠实修形=多匹配即拒非 ORDER BY 挑一条
+                // (挑=发明语义=有意差异·单488 裁③)·文案沿用旧形(与无匹配同串=旧态·零新增)
+                val founds = jdbcTemplate.query(
                     "SELECT atc900 FROM tc90 WHERE aae100='1' AND atb90r='3' AND " +
                         "replace(replace(replace(replace(aac003,chr(13),''),chr(10),''),chr(9),''),' ','')=? AND aac002=?",
-                    { rs, _ -> rs.getLong("atc900") }, rec["aac003"], rec["aac002"]).firstOrNull()
-                if (found == null) { nOk = 2; msg = (msg ?: "") + "根据【身份证号码+姓名】未匹配到合同信息|" }
+                    { rs, _ -> rs.getLong("atc900") }, rec["aac003"], rec["aac002"])
+                if (founds.size > 1 || founds.firstOrNull() == null) {
+                    nOk = 2; msg = (msg ?: "") + "根据【身份证号码+姓名】未匹配到合同信息|"
+                }
                 if (rec["aae005"] != null && str(rec["aae005"])!!.length > 1 && str(rec["aae005"])!![1] == '.') {
                     nOk = 2; msg = (msg ?: "") + "【联系电话】格式不正确|"
                 }
@@ -1424,11 +1430,15 @@ class TdbpImportCases(
             var msg: String? = null
             val rec = loadRow("tc90_bp3", id)
             try {
-                val tc90 = jdbcTemplate.query(
+                // 单535: 同校验腿形 fetch 全量改判——>1 拒行(旧 SELECT INTO TOO_MANY_ROWS 同源·
+                // 重跑校验后提交腿独立防线=单488 实锤层: qdls 快照+UPDATE 改写全条件化于匹配成功)
+                // ·文案旧形零新增·=1/=0 现行不变
+                val tc90s = jdbcTemplate.query(
                     "SELECT * FROM tc90 WHERE aae100='1' AND atb90r='3' AND " +
                         "replace(replace(replace(replace(aac003,chr(13),''),chr(10),''),chr(9),''),' ','')=? AND aac002=?",
-                    { rs, _ -> tc90Row(rs) }, rec["aac003"], rec["aac002"]).firstOrNull()
-                if (tc90 == null || tc90["atc900"] == null)
+                    { rs, _ -> tc90Row(rs) }, rec["aac003"], rec["aac002"])
+                val tc90 = tc90s.firstOrNull()
+                if (tc90s.size > 1 || tc90 == null || tc90["atc900"] == null)
                     throw RuleException("根据【身份证号码+姓名】未匹配到合同信息|", 2).also { nOk = 2 }
                 val atc900 = (tc90["atc900"] as Number).toLong()
                 // 签订历史快照
