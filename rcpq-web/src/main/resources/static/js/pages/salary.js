@@ -1954,7 +1954,7 @@
 
       <el-tab-pane name="tddg" label="导入工资审核">
         <el-form inline size="small">
-          <el-form-item label="结算单元">
+          <el-form-item required label="结算单元">
             <el-select v-model="tddg.atb930" filterable placeholder="选结算单元" style="width:220px">
               <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930" :label="s.atb930 + ' ' + s.atb931"/>
             </el-select></el-form-item>
@@ -2137,9 +2137,9 @@
           <!-- I025 P14(303): 主面三件=旧 tddb_cont.jsp :158-:173(form_atc931 可编/form_atc932
                readonly 只由 doConfirm setValue 同步/form_atc937 codelist 下拉 1-5=门5 判 5 为上限;
                旧 lemis_codelist_atc937 码表下拉→新硬枚举 1-5 如实注记) -->
-          <el-form-item label="工资所属年月"><el-date-picker v-model="tddb.atc931" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+          <el-form-item required label="工资所属年月"><el-date-picker v-model="tddb.atc931" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
           <el-form-item label="社保所属年月"><el-input :model-value="tddb.atc932" disabled style="width:110px"/></el-form-item>
-          <el-form-item label="工资发放次数">
+          <el-form-item required label="工资发放次数">
             <el-select v-model="tddb.atc937" style="width:80px">
               <el-option v-for="nn in 5" :key="nn" :value="String(nn)" :label="String(nn)"/>
             </el-select></el-form-item>

@@ -523,7 +523,7 @@
               <el-input v-model="st.ym" placeholder="6 位, 如 202611" style="width:130px"/>
               <span class="kv" v-if="t.needYm">  该月社保/医保/公积金已回盘确认时, 校验按冻结规则拒绝</span>
             </el-form-item>
-            <el-form-item v-if="t.needSettle || t.needMatch" :label="t.needMatch ? '结算单元(匹配合同)' : '结算单元'">
+            <el-form-item required v-if="t.needSettle || t.needMatch" :label="t.needMatch ? '结算单元(匹配合同)' : '结算单元'">
               <el-select v-model="st.atb930" filterable placeholder="选结算单元" style="width:240px">
                 <el-option v-for="s in settleUnits" :key="s.atb930" :value="s.atb930"
                            :label="s.atb930 + ' ' + s.atb931"/>

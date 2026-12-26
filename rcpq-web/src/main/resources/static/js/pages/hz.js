@@ -417,7 +417,7 @@
             <el-option value="housingfund" label="公积金"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="年月">
+        <el-form-item required label="年月">
           <el-date-picker v-model="rp.ym" type="month" value-format="YYYYMM"
                           placeholder="202611" style="width:120px"/>
         </el-form-item>
@@ -451,13 +451,13 @@
             <el-button @click="ckReset">重置</el-button>
           </wb-dsf-tip>
         </el-form-item>
-        <el-form-item label="户头">
+        <el-form-item required label="户头">
           <el-select v-model="rp.aaa030" clearable placeholder="户头" style="width:200px" @change="bpRows = []">
             <el-option v-for="h in heads" :key="h.aaa030 + '-' + h.aaa100" :value="h.aaa030"
                        :label="h.aaa030 + ' ' + (h.aaa031 || '')"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="参保属地">
+        <el-form-item required label="参保属地">
           <el-select v-model="rp.aaa020" clearable placeholder="属地" style="width:200px">
             <el-option v-for="h in heads.filter(x => !rp.aaa030 || x.aaa030 === rp.aaa030)"
                        :key="h.aaa100" :value="h.aaa100" :label="(h.aaa101 || '') + ' ' + h.aaa100"/>

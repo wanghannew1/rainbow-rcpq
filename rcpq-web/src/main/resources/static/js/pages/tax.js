@@ -468,7 +468,7 @@
           <el-alert type="warning" :closable="false" style="margin-bottom:8px"
             title="高危: 生产户头(aaa030&lt;900000)生成报盘=整单元重算该月报盘数据(薪金报盘先清全部报盘行, 含已提交行)。默认仅列隔离户头, 放开需勾选下方高危开关。"/>
           <el-form inline label-width="100px" @submit.prevent>
-            <el-form-item label="险金户头">
+            <el-form-item required label="险金户头">
               <el-select v-model="st.head" filterable placeholder="选险金户头(aaa030)" style="width:260px">
                 <el-option v-for="h in heads.filter(x => st.showAll || Number(x.aaa030) >= 900000)"
                            :key="h.aaa030" :value="String(h.aaa030)"
@@ -476,7 +476,7 @@
               </el-select>
               <el-checkbox v-model="st.showAll" style="margin-left:8px">显示生产户头(高危)</el-checkbox>
             </el-form-item>
-            <el-form-item label="报盘年月">
+            <el-form-item required label="报盘年月">
               <el-input v-model="st.ym" placeholder="6 位, 如 202611" style="width:130px"/>
             </el-form-item>
             <wb-dsf-tip :menu="'税务组'" :page="t.page" area="主页面板" btn="生成报盘"

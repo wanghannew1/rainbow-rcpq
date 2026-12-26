@@ -227,19 +227,19 @@
       <div v-if="st.baseErr" class="bad">{{ st.baseErr }}
         <el-button size="small" type="warning" plain @click="loadBase">重试</el-button></div>
       <el-form inline label-width="110px">
-        <el-form-item label="单位">
+        <el-form-item required label="单位">
           <el-select v-model="st.aab001" filterable placeholder="选单位" style="width:280px">
             <el-option v-for="u in units" :key="u.aab001" :value="u.aab001"
                        :label="u.aab001 + ' ' + u.aab004"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="派遣协议">
+        <el-form-item required label="派遣协议">
           <el-select v-model="st.atb900" filterable placeholder="选协议" style="width:200px" @change="onAgreementChange">
             <el-option v-for="a in agreements" :key="a.atb900" :value="a.atb900"
                        :label="a.atb900 + ' · ' + (a.aab004 || '')"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="结算单元">
+        <el-form-item required label="结算单元">
           <el-select v-model="st.atb930" filterable placeholder="选结算单元" style="width:220px" @change="onSettleChange">
             <el-option v-for="s in settleOptions" :key="s.atb930" :value="s.atb930"
                        :label="s.atb930 + ' ' + s.atb931"/>

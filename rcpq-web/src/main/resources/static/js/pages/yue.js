@@ -210,13 +210,13 @@
             <el-button @click="load">查询台账</el-button>
           </wb-dsf-tip>
         </el-form-item>
-        <el-form-item label="户头">
+        <el-form-item required label="户头">
           <el-select v-model="rp.aaa030" clearable style="width:200px" @change="rows = []; detailRows = []; loadHeads()">
             <el-option v-for="h in heads" :key="h.aaa030 + '-' + h.aaa100" :value="h.aaa030"
                        :label="h.aaa030 + ' ' + (h.aaa031 || '')"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="参保属地">
+        <el-form-item required label="参保属地">
           <el-select v-model="rp.aaa020" clearable style="width:200px">
             <el-option v-for="d in districts" :key="d.id" :value="d.id" :label="(d.label || '') + ' ' + d.id"/>
           </el-select>

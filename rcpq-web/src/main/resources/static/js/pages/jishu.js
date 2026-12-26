@@ -273,13 +273,13 @@
     <div class="page">
       <el-form inline @submit.prevent>
         <el-form-item label="调整年度"><el-input v-model="rp.aae001" style="width:90px"/></el-form-item>
-        <el-form-item label="户头">
+        <el-form-item required label="户头">
           <el-select v-model="rp.aaa030" filterable clearable style="width:240px" placeholder="AAA030 户头">
             <el-option v-for="h in rp.heads" :key="h.aaa030" :value="h.aaa030"
                        :label="h.aaa030 + ' ' + (h.aaa031 || '')"/>
           </el-select>
         </el-form-item>
-        <el-form-item label="参保属地">
+        <el-form-item required label="参保属地">
           <el-select v-model="rp.aaa020" filterable clearable style="width:180px" placeholder="区划">
             <el-option v-for="d in rp.districts" :key="d.id" :value="d.id" :label="(d.label || '') + ' ' + d.id"/>
           </el-select>

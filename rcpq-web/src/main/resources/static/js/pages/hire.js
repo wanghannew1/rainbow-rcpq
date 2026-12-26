@@ -274,20 +274,20 @@
       <div v-if="baseErr" class="bad">{{ baseErr }}
         <el-button size="small" type="warning" plain @click="loadBase">重试</el-button></div>
       <el-form inline label-width="120px">
-        <el-form-item label="单位">
+        <el-form-item required label="单位">
           <el-select v-model="hire.aab001" filterable placeholder="选单位" style="width:300px">
             <el-option v-for="u in units" :key="u.aab001" :value="u.aab001"
                        :label="u.aab001 + ' ' + u.aab004"/>
           </el-select>
         </el-form-item>
-        <el-form-item><template #label><span title="ATB900">派遣协议</span></template>
+        <el-form-item required><template #label><span title="ATB900">派遣协议</span></template>
           <el-select v-model="hire.atb900" filterable placeholder="选协议" style="width:320px"
                      @change="onAgreementChange">
             <el-option v-for="a in agreements" :key="a.atb900" :value="a.atb900"
                        :label="a.atb900 + ' · ' + (a.aab004 || '')"/>
           </el-select>
         </el-form-item>
-        <el-form-item><template #label><span title="ATB930">结算单元</span></template>
+        <el-form-item required><template #label><span title="ATB930">结算单元</span></template>
           <el-select v-model="hire.atb930" filterable placeholder="选结算单元" style="width:300px"
                      @change="onSettleChange">
             <el-option v-for="s in settleOptions" :key="s.atb930" :value="s.atb930"
@@ -298,8 +298,8 @@
       <h4>② 合同要素</h4>
       <el-form label-width="130px" size="default" @submit.prevent>
         <el-row :gutter="8">
-          <el-col :span="8"><el-form-item><template #label><span title="AAC002">身份证</span></template><el-input v-model="hire.aac002" maxlength="18" placeholder="18 位"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item><template #label><span title="AAC003">姓名</span></template><el-input v-model="hire.aac003" maxlength="60"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item required><template #label><span title="AAC002">身份证</span></template><el-input v-model="hire.aac002" maxlength="18" placeholder="18 位"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item required><template #label><span title="AAC003">姓名</span></template><el-input v-model="hire.aac003" maxlength="60"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="用工性质">
             <el-select v-model="hire.aae00p" style="width:100%">
               <el-option v-for="c in ygCodes" :key="c" :value="c" :label="c"/>
@@ -311,20 +311,20 @@
           <el-col :span="8"><el-form-item label="合同开始">
             <el-date-picker v-model="hire.atc90c" type="date" value-format="YYYY-MM-DD"
                             placeholder="2026-11-01" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="合同终止">
+          <el-col :span="8"><el-form-item required label="合同终止">
             <el-date-picker v-model="hire.atc90d" type="date" value-format="YYYY-MM-DD"
                             placeholder="2028-11-01" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="合同工资">
             <el-input-number v-model="hire.atc905" :min="0" :precision="2" :controls="false"
                              placeholder="6800" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="联系电话"><el-input v-model="hire.aae005" maxlength="15" placeholder="13000000000"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="身份证有效期">
+          <el-col :span="8"><el-form-item required label="联系电话"><el-input v-model="hire.aae005" maxlength="15" placeholder="13000000000"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item required label="身份证有效期">
             <el-date-picker v-model="hire.atc90ax" type="date" value-format="YYYY-MM-DD"
                             placeholder="2035-12-31" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="协议首签日期">
             <el-date-picker v-model="hire.atc90b" type="date" value-format="YYYY-MM-DD"
                             placeholder="默认=合同开始" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item label="单位服务费/月">
+          <el-col :span="8"><el-form-item required label="单位服务费/月">
             <el-input-number v-model="hire.atb90a" :min="0" :precision="2" :controls="false"
                              placeholder="150" style="width:100%"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item label="个人服务费/月">
@@ -404,7 +404,7 @@
             <el-select v-model="hire.aaa402" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.AAA402||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item><template #label><span title="AAA110">医保参保属地</span></template>
+          <el-col :span="8"><el-form-item required><template #label><span title="AAA110">医保参保属地</span></template>
             <el-select v-model="hire.aaa110" clearable filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
             </el-select></el-form-item></el-col>
@@ -423,7 +423,7 @@
             <el-select v-model="hire.aaa407" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.AAA407||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
-          <el-col :span="8"><el-form-item><template #label><span title="AAA120">公积金参保属地</span></template>
+          <el-col :span="8"><el-form-item required><template #label><span title="AAA120">公积金参保属地</span></template>
             <el-select v-model="hire.aaa120" clearable filterable style="width:100%">
               <el-option v-for="r in regions" :key="r.code" :value="r.code" :label="r.code + '-' + r.name"/>
             </el-select></el-form-item></el-col>
@@ -431,9 +431,9 @@
             <!-- 单481 补令①: 开关联动预填(watch aaa407 同构)·placeholder 勘消歧 -->
             <el-date-picker v-model="hire.aaa503" type="month" value-format="YYYYMM"
                             placeholder="开关选是自动预填可改" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item><template #label><span title="AAA303">公积金缴费基数</span></template>
+          <el-col :span="8"><el-form-item required><template #label><span title="AAA303">公积金缴费基数</span></template>
             <el-input-number v-model="hire.aaa303" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
-          <el-col :span="8"><el-form-item><template #label><span title="ATB90S">默认公积金比例(%)</span></template>
+          <el-col :span="8"><el-form-item required><template #label><span title="ATB90S">默认公积金比例(%)</span></template>
             <el-select v-model="hire.atb90s" clearable style="width:100%">
               <el-option v-for="c in (hireCodes.ATB90S||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
