@@ -33,6 +33,11 @@
       renewRows.value = b.rows || [];
       if (renewRows.value.some(r => r.ace10a === "2")) {
         renew.log = "校验存在拒绝行(无生效合同?), 见下表, 不提交。\n";
+      } else if (!renewRows.value.some(r => r.ace10a === "3")) {
+        // 单536: 空选集门=忠实复刻(单489 裁①·旧续签弹窗 tdbp_dialog_import3.js:76 本有
+        // checkIsHave 门·新面移植丢失)·文案逐字对齐同页终止腿门形(change.js :59)·
+        // 0 批次行(无匹配/INSERT...SELECT 零行)与全拒两态同拦·提交 proc 不再空调。
+        renew.log = "没有符合条件的数据!(旧弹窗 checkIsHave 门) 不提交。\n";
       } else {
         await api.proc("PKG_派遣批量导入.PRC_员工续签提交",
           { ace100: String(ace), aae011: api.store.oper.aae011 });
