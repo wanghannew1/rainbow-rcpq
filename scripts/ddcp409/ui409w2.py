@@ -359,7 +359,7 @@ try:
             ["基本工资", "应发工资", "扣款", "补发", "免税", "年终奖", "事假", "病假", "经济补偿金",
              "税后扣除费用", "返还单位", "个人交纳"],
             f"tabs={dlg(pg).locator('.el-tabs__item').all_inner_texts()}")
-        jbx = dlg(pg).locator(".el-form-item", has_text="基本工资(atc93x)").locator("input").first
+        jbx = dlg(pg).locator(".el-form-item", has_text="基本工资").locator("input").first
         chk("D3 jbgz 预填空(C.atc93x NULL)", jbx.input_value() == "", f"got={jbx.input_value()!r}")
         dlg(pg).locator(".el-tabs__item", has_text="税后扣除费用").click()
         pg.wait_for_timeout(400)

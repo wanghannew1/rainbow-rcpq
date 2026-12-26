@@ -285,29 +285,29 @@ try:
         chk("H2 修改弹窗开", ok_h)
         d = dlg(pg)
         chk("H3 修改态无检索区(isNew=false)", d.locator("input[placeholder='输入身份证号或姓名查询']").count() == 0)
-        chk("H4 载行: atc032=级别码(载行忠实·qsSelect atc020 载行等义)", fval(d, "伤残等级鉴定级别(atc032)") == LV,
-            fval(d, "伤残等级鉴定级别(atc032)"))
-        chk("H5 载行: aac002=夹具值(行值忠实)", fval(d, "公民身份号码(aac002)") == MARK + "证件",
-            repr(fval(d, "公民身份号码(aac002)")))
+        chk("H4 载行: atc032=级别码(载行忠实·qsSelect atc020 载行等义)", fval(d, "伤残等级鉴定级别") == LV,
+            fval(d, "伤残等级鉴定级别"))
+        chk("H5 载行: aac002=夹具值(行值忠实)", fval(d, "公民身份号码") == MARK + "证件",
+            repr(fval(d, "公民身份号码")))
         # 单437(2026-12-16 用户直令「把前台界面改成纯日期型」·TC02 四日期列显示层纯日期化·禁 DDL):
         # 载行显示四字段纯日期断言+无尾巴负断言(恒行⑦随产品态勘正·修订史见 docstring)
         chk("H4b 载行: atc021/022/023 显示纯日期(boDate 截 10 位·单437·BEFORE 实拍=T 串尾巴坐实)",
-            fval(d, "工伤初发日期(atc021)") == "2026-06-01" and fval(d, "工伤认定日期(atc022)") == "2026-07-01"
-            and fval(d, "工伤报销日期(atc023)") == "2026-08-01",
-            fval(d, "工伤初发日期(atc021)") + "/" + fval(d, "工伤认定日期(atc022)") + "/" + fval(d, "工伤报销日期(atc023)"))
+            fval(d, "工伤初发日期") == "2026-06-01" and fval(d, "工伤认定日期") == "2026-07-01"
+            and fval(d, "工伤报销日期") == "2026-08-01",
+            fval(d, "工伤初发日期") + "/" + fval(d, "工伤认定日期") + "/" + fval(d, "工伤报销日期"))
         chk("H5a 载行: aac006 显示纯日期(boDate·夹具 1990-02-02)",
-            fval(d, "出生日期(aac006)") == "1990-02-02", repr(fval(d, "出生日期(aac006)")))
-        _d4 = [fval(d, l) for l in ("出生日期(aac006)", "工伤初发日期(atc021)",
-                                     "工伤认定日期(atc022)", "工伤报销日期(atc023)")]
+            fval(d, "出生日期") == "1990-02-02", repr(fval(d, "出生日期")))
+        _d4 = [fval(d, l) for l in ("出生日期", "工伤初发日期",
+                                     "工伤认定日期", "工伤报销日期")]
         chk("H5b 无尾巴负断言: 四值零秒尾零 T 串(+08 亦无·单437)",
             all("00:00:00" not in v and "T0" not in v and "+08" not in v for v in _d4), repr(_d4))
         chk("H4c atc031 picker 显示纯日期(value-format 宽解析·BEFORE 已纯=437 实拍·零触碰面观察断言)",
-            fval(d, "劳动鉴定申报日期(atc031)") == "2026-05-01", repr(fval(d, "劳动鉴定申报日期(atc031)")))
+            fval(d, "劳动鉴定申报日期") == "2026-05-01", repr(fval(d, "劳动鉴定申报日期")))
         chk("H6 载行即写经办三件(:76-78 verbatim·aae119 非空)",
-            fval(d, "等级鉴定经办人(aae119)") != "" and fval(d, "等级鉴定经办日期(aae136)") != "",
-            f"119={fval(d, '等级鉴定经办人(aae119)')!r} 136={fval(d, '等级鉴定经办日期(aae136)')!r}")
-        d.locator(".el-form-item", has_text="一次性伤残补助金(atc033)").first.locator("input").first.fill("66.00")
-        d.locator(".el-form-item", has_text="鉴定说明(aae034)").first.locator("input").first.fill(NOTE2)
+            fval(d, "等级鉴定经办人") != "" and fval(d, "等级鉴定经办日期") != "",
+            f"119={fval(d, '等级鉴定经办人')!r} 136={fval(d, '等级鉴定经办日期')!r}")
+        d.locator(".el-form-item", has_text="一次性伤残补助金").first.locator("input").first.fill("66.00")
+        d.locator(".el-form-item", has_text="鉴定说明").first.locator("input").first.fill(NOTE2)
         t2 = toast_snap(pg)
         with pg.expect_response(lambda r: r.request.method == "POST" and REQ_S in r.url, timeout=15000):
             d.get_by_role("button", name="保存", exact=True).click()

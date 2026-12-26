@@ -1095,8 +1095,8 @@
           <el-dialog v-if="t.key === 'lx'" v-model="lxFp.open" title="发票信息新增" width="640px" top="6vh"
             destroy-on-close @closed="load('lx')">
             <el-form label-width="170px" size="small" style="max-width:560px" @submit.prevent>
-              <el-form-item label="发票抬头名称(atb99y)"><el-input v-model="lxFp.form.atb99y"/></el-form-item>
-              <el-form-item label="借发票/到账发票(atb991)">
+              <el-form-item ><template #label><span title="atb99y">发票抬头名称</span></template><el-input v-model="lxFp.form.atb99y"/></el-form-item>
+              <el-form-item ><template #label><span title="atb991">借发票/到账发票</span></template>
                 <wb-dsf-tip menu="人才派遣管理(资金管理)" :page="t.page" area="发票信息新增弹窗" btn="借发票/到账发票"
                   note="旧 jsp :49 codelist lemis_codelist_atb991 readonly='true'(默认'2' 到账发票=resetForm :59 verbatim·不可改)">
                   <el-select v-model="lxFp.form.atb991" disabled style="width:220px">
@@ -1104,15 +1104,15 @@
                   </el-select>
                 </wb-dsf-tip>
               </el-form-item>
-              <el-form-item label="专票/普票(atb992)">
+              <el-form-item ><template #label><span title="atb992">专票/普票</span></template>
                 <el-select v-model="lxFp.form.atb992" style="width:220px">
                   <el-option v-for="o in lxOpts(lxFp.codes2)" :key="o.v" :value="o.v" :label="o.v+'-'+o.zh"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="发票金额合计(atb994)">
+              <el-form-item ><template #label><span title="atb994">发票金额合计</span></template>
                 <el-input v-model="lxFp.form.atb994" readonly/>
               </el-form-item>
-              <el-form-item label="发票项目(atb993·多选)">
+              <el-form-item ><template #label><span title="atb993">发票项目·多选</span></template>
                 <el-select v-model="lxFp.form.atb993m" multiple style="width:340px">
                   <el-option v-for="o in lxOpts(lxFp.codes3)" :key="o.v" :value="o.v" :label="o.v+'-'+o.zh"/>
                 </el-select>
@@ -1120,10 +1120,10 @@
               <el-form-item v-for="c in FP_DETAIL" :key="c" :label="FP_DETAIL_ZH[c] + '(' + c + ')'">
                 <el-input v-model="lxFp.form[c]" style="width:220px"/>
               </el-form-item>
-              <el-form-item label="发票说明(aae013)"><el-input v-model="lxFp.form.aae013" type="textarea" :rows="2"/></el-form-item>
-              <el-form-item label="经办人(aae019)"><el-input v-model="lxFp.form.aae019" readonly/></el-form-item>
-              <el-form-item label="经办机构(aae020)"><el-input v-model="lxFp.form.aae020" readonly/></el-form-item>
-              <el-form-item label="经办日期(aae036)"><el-input v-model="lxFp.form.aae036" readonly/></el-form-item>
+              <el-form-item ><template #label><span title="aae013">发票说明</span></template><el-input v-model="lxFp.form.aae013" type="textarea" :rows="2"/></el-form-item>
+              <el-form-item ><template #label><span title="aae019">经办人</span></template><el-input v-model="lxFp.form.aae019" readonly/></el-form-item>
+              <el-form-item ><template #label><span title="aae020">经办机构</span></template><el-input v-model="lxFp.form.aae020" readonly/></el-form-item>
+              <el-form-item ><template #label><span title="aae036">经办日期</span></template><el-input v-model="lxFp.form.aae036" readonly/></el-form-item>
             </el-form>
             <div style="display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(资金管理)" :page="t.page" area="发票信息新增弹窗" btn="保存"
@@ -1153,7 +1153,7 @@
               <el-table-column prop="bbb001" label="工资帐号" min-width="110"/>
             </el-table>
             <el-form label-width="170px" size="small" @submit.prevent>
-              <el-form-item v-for="c in DAB_FIELDS" :key="c" :label="zh(c) + '(' + c + ')'">
+              <el-form-item v-for="c in DAB_FIELDS" :key="c"><template #label><span :title="c">{{ zh(c) }}</span></template>
                 <el-input :model-value="dabShow(c)" :disabled="c !== 'bbb001'"
                   @update:model-value="v => dabEdit.row[c] = v"/>
               </el-form-item>
@@ -1260,21 +1260,21 @@
           <!-- df 工资模板维护弹窗(305 批 I023 P3: 旧 tddf_dialog_addAa80.jsp 800×500 整面·仅新增支可达) -->
           <el-dialog v-if="t.key === 'df'" v-model="dfDlg.open" title="工资模板维护" width="800px" top="6vh" destroy-on-close @closed="dfDlgClosed">
             <el-form label-width="150px" size="small" style="max-width:640px" @submit.prevent>
-              <el-form-item label="模板名称(aaa801)">
+              <el-form-item ><template #label><span title="aaa801">模板名称</span></template>
                 <el-input v-model="dfDlg.row.aaa801" maxlength="50" placeholder="模板名称"/>
               </el-form-item>
-              <el-form-item label="是否默认模板(aaa802)">
+              <el-form-item ><template #label><span title="aaa802">是否默认模板</span></template>
                 <el-select v-model="dfDlg.row.aaa802" style="width:120px" placeholder="0/1">
                   <el-option value="1" label="1"/><el-option value="0" label="0"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="备注(aae013)">
+              <el-form-item ><template #label><span title="aae013">备注</span></template>
                 <el-input v-model="dfDlg.row.aae013" type="textarea" :rows="2" maxlength="100"/>
               </el-form-item>
-              <el-form-item label="经办人(aae019)"><el-input :model-value="dfFmt(dfDlg.row.aae019)" disabled/></el-form-item>
-              <el-form-item label="经办机构(aae020)"><el-input :model-value="dfFmt(dfDlg.row.aae020)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae019">经办人</span></template><el-input :model-value="dfFmt(dfDlg.row.aae019)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae020">经办机构</span></template><el-input :model-value="dfFmt(dfDlg.row.aae020)" disabled/></el-form-item>
               <!-- 单470 批5 P1: 弹窗带出 aae036 只读件同律截纯(:model-value 非 v-model 零写路径)·可逆=还原 dfFmt 即回批4 态 -->
-              <el-form-item label="经办日期(aae036)"><el-input :model-value="dfDlg.row.aae036 == null || dfDlg.row.aae036 === '' ? '' : String(dfDlg.row.aae036).slice(0, 10)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae036">经办日期</span></template><el-input :model-value="dfDlg.row.aae036 == null || dfDlg.row.aae036 === '' ? '' : String(dfDlg.row.aae036).slice(0, 10)" disabled/></el-form-item>
             </el-form>
             <div style="margin-top:8px;display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(派遣费用管理)" :page="t.page" area="工资模板维护弹窗" btn="保存"

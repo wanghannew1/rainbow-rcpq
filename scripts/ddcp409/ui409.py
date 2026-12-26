@@ -209,11 +209,11 @@ try:
         pg.wait_for_timeout(700)
         chk("UO2 弹窗开·标题 verbatim(旧 :50)", dlg().count() == 1 and
             "生育津贴确认" in dlg().locator(".el-dialog__title").inner_text())
-        ro_name = dlg().locator(".el-form-item:has-text('姓名(aac003)') input").first.input_value()
+        ro_name = dlg().locator(".el-form-item:has-text('姓名') input").first.input_value()
         chk("UO2 只读面姓名=夹具", ro_name == F04["aac003"], f"got={ro_name!r}")
-        ro_oper = dlg().locator(".el-form-item:has-text('确认人(aae219)') input").first.input_value()
+        ro_oper = dlg().locator(".el-form-item:has-text('确认人') input").first.input_value()
         chk("UO2 确认人预填非空(旧 qsSelect :22·随环境 oper)", bool(ro_oper.strip()), f"got={ro_oper!r}")
-        ro_day = dlg().locator(".el-form-item:has-text('确认日期(aae236)') input").first.input_value()
+        ro_day = dlg().locator(".el-form-item:has-text('确认日期') input").first.input_value()
         chk("UO2 确认日期预填=今日(旧 :27)", ro_day == TODAY, f"got={ro_day!r}")
         dw = dlg().locator(".el-form-item:has-text('拨付单位生育补助金') input").first
         dw.fill("777.77")
@@ -264,7 +264,7 @@ try:
         pane.get_by_role("button", name="审批", exact=True).click()
         pg.wait_for_timeout(700)
         chk("UP1 审批弹窗开", dlg().count() == 1 and "退休待遇审批" in dlg().locator(".el-dialog__title").inner_text())
-        a106 = dlg().locator(".el-form-item:has-text('审批额度(atc106)') input").first
+        a106 = dlg().locator(".el-form-item:has-text('审批额度') input").first
         chk("UP1 atc106 行预填(承载形变申报)", a106.input_value() == "8888.88", f"got={a106.input_value()!r}")
         a106.fill("9999.99")
         dlg().get_by_role("button", name="保存", exact=True).click()

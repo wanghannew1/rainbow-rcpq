@@ -249,22 +249,22 @@ try:
             chk("B2 检索区 placeholder=旧 defaultText verbatim",
                 d.locator("input[placeholder='输入公民身份号码或姓名查询已审批的信息']").count() == 1)
             # 人员信息 9 域 label 逐字(jsp :46-:105 desc verbatim)
-            for lab in ("公民身份号码(aac002)", "姓名(aac003)", "性别(aac004)", "户口所在地(bab305)",
-                        "单位名称(aab004)", "联系电话(aae005)", "结算单元名称(atb931)",
-                        "参加工作时间(aac007)", "险金户头名称(aaa031)"):
+            for lab in ("公民身份号码", "姓名", "性别", "户口所在地",
+                        "单位名称", "联系电话", "结算单元名称",
+                        "参加工作时间", "险金户头名称"):
                 chk(f"B3 人员信息域 {lab}", d.locator(".el-form-item", has_text=lab).count() >= 1)
             # 退休信息 8 域 label 逐字(jsp :107-:176·atc101/107=旧 _customlabel 文本 verbatim)
-            for lab in ("是否社保本单位退休(atc101)", "申请退休年月(atc102)", "审批退休标识(atc104)",
-                        "是否医保本单位退休(atc107)", "备注(aae013)", "经办日期(aae036)",
-                        "经办人(aae019)", "经办机构(aae020)"):
+            for lab in ("是否社保本单位退休", "申请退休年月", "审批退休标识",
+                        "是否医保本单位退休", "备注", "经办日期",
+                        "经办人", "经办机构"):
                 chk(f"B4 退休信息域 {lab}", d.locator(".el-form-item", has_text=lab).count() >= 1)
             chk("B5 人员信息带出域 readonly(disabled)",
-                d.locator(".el-form-item", has_text="单位名称(aab004)").first.locator("input").first.is_disabled())
+                d.locator(".el-form-item", has_text="单位名称").first.locator("input").first.is_disabled())
             chk("B6 经办四件默认: aae019 非空+aae036 非空(resetForm :36-41)",
-                fval(d, "经办人(aae019)") != "" and fval(d, "经办日期(aae036)") != "",
-                f"019={fval(d, '经办人(aae019)')!r} 036={fval(d, '经办日期(aae036)')!r}")
+                fval(d, "经办人") != "" and fval(d, "经办日期") != "",
+                f"019={fval(d, '经办人')!r} 036={fval(d, '经办日期')!r}")
             # B7 行为级判定(run1 课: is-disabled 类名不稳定→点击后零可见下拉=disabled 实证)
-            sel104 = d.locator(".el-form-item", has_text="审批退休标识(atc104)").first.locator(".el-select").first
+            sel104 = d.locator(".el-form-item", has_text="审批退休标识").first.locator(".el-select").first
             sel104.click()
             pg.wait_for_timeout(400)
             dd104 = pg.locator(".el-select-dropdown:visible").count()
@@ -288,20 +288,20 @@ try:
         pg.wait_for_timeout(400)
         d.get_by_role("button", name="带入该员工").click()
         pg.wait_for_timeout(500)
-        chk("E2 带出: aac002 全号", fval(d, "公民身份号码(aac002)") == ID_FULL, fval(d, "公民身份号码(aac002)"))
-        chk("E3 带出: 姓名=夹具名", fval(d, "姓名(aac003)") == f"{MARK}甲", fval(d, "姓名(aac003)"))
-        chk("E4 带出: 性别码译(1→男·旧 codelist lemis_codelist_aac004 等价)", fval(d, "性别(aac004)") == "男", fval(d, "性别(aac004)"))
-        chk("E5 带出: 户口所在地=夹具值", fval(d, "户口所在地(bab305)") == f"{MARK}户", fval(d, "户口所在地(bab305)"))
-        chk("E6 带出: 联系电话=夹具值", fval(d, "联系电话(aae005)") == "13800004110", fval(d, "联系电话(aae005)"))
-        chk("E7 带出: 单位名称=真实父母链值(非空)", fval(d, "单位名称(aab004)") != "", fval(d, "单位名称(aab004)"))
+        chk("E2 带出: aac002 全号", fval(d, "公民身份号码") == ID_FULL, fval(d, "公民身份号码"))
+        chk("E3 带出: 姓名=夹具名", fval(d, "姓名") == f"{MARK}甲", fval(d, "姓名"))
+        chk("E4 带出: 性别码译(1→男·旧 codelist lemis_codelist_aac004 等价)", fval(d, "性别") == "男", fval(d, "性别"))
+        chk("E5 带出: 户口所在地=夹具值", fval(d, "户口所在地") == f"{MARK}户", fval(d, "户口所在地"))
+        chk("E6 带出: 联系电话=夹具值", fval(d, "联系电话") == "13800004110", fval(d, "联系电话"))
+        chk("E7 带出: 单位名称=真实父母链值(非空)", fval(d, "单位名称") != "", fval(d, "单位名称"))
 
         # ═══ F: 新增腿正腿(SEQ 发号显式预期值+落库行键值抽查) ═══
         s_pre = seq10()
         if not pick_opt(pg, d, 0):  # atc101=弹窗 el-select nth0(检索区无 select·atc104 disabled·atc107 nth2)
             chk("F0 atc101 下拉可开", False, "SKIP 防崩")
-        f102 = d.locator(".el-form-item", has_text="申请退休年月(atc102)").first.locator("input").first
+        f102 = d.locator(".el-form-item", has_text="申请退休年月").first.locator("input").first
         f102.fill("202612")
-        f013 = d.locator(".el-form-item", has_text="备注(aae013)").first.locator("input").first
+        f013 = d.locator(".el-form-item", has_text="备注").first.locator("input").first
         f013.fill(f"{MARK}申报")
         t0 = toast_snap(pg)
         with pg.expect_response(lambda r: r.request.method == "POST" and REQ_S in r.url, timeout=15000):
@@ -347,7 +347,7 @@ try:
         pg.wait_for_timeout(400)
         d.get_by_role("button", name="带入该员工").click()
         pg.wait_for_timeout(400)
-        f102 = d.locator(".el-form-item", has_text="申请退休年月(atc102)").first.locator("input").first
+        f102 = d.locator(".el-form-item", has_text="申请退休年月").first.locator("input").first
         f102.fill("202611")
         t2 = toast_snap(pg)
         d.get_by_role("button", name="审批", exact=True).click()
@@ -372,10 +372,10 @@ try:
         chk("I2 修改弹窗开(未申报人防御门未触发)", ok_i)
         d = dlg(pg)
         chk("I3 修改态检索区隐藏(isNew=false)", d.locator("input[placeholder='输入公民身份号码或姓名查询已审批的信息']").count() == 0)
-        chk("I4 载行: atc102=202612(qsSelect aac001 载行等义)", fval(d, "申请退休年月(atc102)") == "202612",
-            fval(d, "申请退休年月(atc102)"))
-        chk("I5 载行: aac002=夹具号", fval(d, "公民身份号码(aac002)") == ID_FULL, fval(d, "公民身份号码(aac002)"))
-        f013 = d.locator(".el-form-item", has_text="备注(aae013)").first.locator("input").first
+        chk("I4 载行: atc102=202612(qsSelect aac001 载行等义)", fval(d, "申请退休年月") == "202612",
+            fval(d, "申请退休年月"))
+        chk("I5 载行: aac002=夹具号", fval(d, "公民身份号码") == ID_FULL, fval(d, "公民身份号码"))
+        f013 = d.locator(".el-form-item", has_text="备注").first.locator("input").first
         f013.fill(f"{MARK}修改")
         t3 = toast_snap(pg)
         d.get_by_role("button", name="审批", exact=True).click()

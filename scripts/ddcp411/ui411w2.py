@@ -269,26 +269,26 @@ try:
             d = dlg(pg)
             chk("B2 检索区在(placeholder)", d.locator("input[placeholder='输入身份证号或姓名查询']").count() == 1)
             # 人员信息 6 域 label 逐字(jsp :42-:77 desc verbatim)
-            for lab in ("公民身份号码(aac002)", "姓名(aac003)", "性别(aac004)", "出生日期(aac006)",
-                        "单位名称(aab004)", "认定说明(aae013)"):
+            for lab in ("公民身份号码", "姓名", "性别", "出生日期",
+                        "单位名称", "认定说明"):
                 chk(f"B3 人员信息域 {lab}", d.locator(".el-form-item", has_text=lab).count() >= 1)
             # 工伤认定项目信息 8 域 label 逐字(jsp :106-:161·aae013 二现标签带·项目区二现 辨识后缀)
-            for lab in ("工伤初发日期(atc021)", "工伤认定日期(atc022)", "工伤报销日期(atc023)",
-                        "工伤报销金额(atc024)", "认定说明(aae013·项目区二现)", "经办日期(aae036)",
-                        "经办人(aae019)", "经办机构(aae020)"):
+            for lab in ("工伤初发日期", "工伤认定日期", "工伤报销日期",
+                        "工伤报销金额", "认定说明·项目区二现", "经办日期",
+                        "经办人", "经办机构"):
                 chk(f"B4 项目信息域 {lab}", d.locator(".el-form-item", has_text=lab).count() >= 1)
             chk("B5 人员带出域 readonly(disabled): aac002/aac003/aab004",
-                d.locator(".el-form-item", has_text="公民身份号码(aac002)").first.locator("input").first.is_disabled()
-                and d.locator(".el-form-item", has_text="姓名(aac003)").first.locator("input").first.is_disabled()
-                and d.locator(".el-form-item", has_text="单位名称(aab004)").first.locator("input").first.is_disabled())
+                d.locator(".el-form-item", has_text="公民身份号码").first.locator("input").first.is_disabled()
+                and d.locator(".el-form-item", has_text="姓名").first.locator("input").first.is_disabled()
+                and d.locator(".el-form-item", has_text="单位名称").first.locator("input").first.is_disabled())
             chk("B6 经办三件默认非空(resetForm :69-73 addRow 三件)",
-                fval(d, "经办人(aae019)") != "" and fval(d, "经办机构(aae020)") != ""
-                and fval(d, "经办日期(aae036)") != "",
-                f"019={fval(d, '经办人(aae019)')!r} 020={fval(d, '经办机构(aae020)')!r} 036={fval(d, '经办日期(aae036)')!r}")
+                fval(d, "经办人") != "" and fval(d, "经办机构") != ""
+                and fval(d, "经办日期") != "",
+                f"019={fval(d, '经办人')!r} 020={fval(d, '经办机构')!r} 036={fval(d, '经办日期')!r}")
             chk("B7 日期三件=el-date-picker(atc021/022/023·TC02 LocalDate 列)",
-                d.locator(".el-form-item", has_text="工伤初发日期(atc021)").first.locator(".el-date-editor").count() == 1
-                and d.locator(".el-form-item", has_text="工伤认定日期(atc022)").first.locator(".el-date-editor").count() == 1
-                and d.locator(".el-form-item", has_text="工伤报销日期(atc023)").first.locator(".el-date-editor").count() == 1)
+                d.locator(".el-form-item", has_text="工伤初发日期").first.locator(".el-date-editor").count() == 1
+                and d.locator(".el-form-item", has_text="工伤认定日期").first.locator(".el-date-editor").count() == 1
+                and d.locator(".el-form-item", has_text="工伤报销日期").first.locator(".el-date-editor").count() == 1)
             chk("B8 保存键 label=保存(旧 btn_save verbatim·jsp:170)",
                 d.get_by_role("button", name="保存", exact=True).count() == 1)
 
@@ -302,28 +302,28 @@ try:
         ok_e = search_pick(pg, d)
         chk("E1 检索出夹具行", ok_e, "qRows 无 marker 行")
         if ok_e:
-            chk("E2 带出: aac002 全号", fval(d, "公民身份号码(aac002)") == ID_FULL, fval(d, "公民身份号码(aac002)"))
-            chk("E3 带出: 姓名=夹具名", fval(d, "姓名(aac003)") == f"{MARK}甲", fval(d, "姓名(aac003)"))
-            chk("E4 带出: 性别码译(1→男·旧 codelist 等价)", fval(d, "性别(aac004)") == "男", fval(d, "性别(aac004)"))
+            chk("E2 带出: aac002 全号", fval(d, "公民身份号码") == ID_FULL, fval(d, "公民身份号码"))
+            chk("E3 带出: 姓名=夹具名", fval(d, "姓名") == f"{MARK}甲", fval(d, "姓名"))
+            chk("E4 带出: 性别码译(1→男·旧 codelist 等价)", fval(d, "性别") == "男", fval(d, "性别"))
             chk("E5 带出: 出生日期=视图行实值(viewdef 铁门恒行·勿以 INSERT 字面为锚)",
-                fval(d, "出生日期(aac006)") == PAR["aac006_v"],
-                f"ui={fval(d, '出生日期(aac006)')!r} 视图={PAR['aac006_v']!r}")
-            chk("E6 带出: 单位名称=真实父母链值(非空)", fval(d, "单位名称(aab004)") != "", fval(d, "单位名称(aab004)"))
+                fval(d, "出生日期") == PAR["aac006_v"],
+                f"ui={fval(d, '出生日期')!r} 视图={PAR['aac006_v']!r}")
+            chk("E6 带出: 单位名称=真实父母链值(非空)", fval(d, "单位名称") != "", fval(d, "单位名称"))
             # 二现镜像: 人员区 aae013 填值→项目区二现 live 同值(v-model 同列双绑)
-            d.locator(".el-form-item", has_text="认定说明(aae013)").first.locator("input").first.fill(f"{MARK}初认")
+            d.locator(".el-form-item", has_text="认定说明").first.locator("input").first.fill(f"{MARK}初认")
             pg.wait_for_timeout(400)
             chk("E7 二现镜像: 人员区填值→项目区同值(v-model 同列双绑)",
-                fval(d, "认定说明(aae013·项目区二现)") == f"{MARK}初认",
-                fval(d, "认定说明(aae013·项目区二现)"))
+                fval(d, "认定说明·项目区二现") == f"{MARK}初认",
+                fval(d, "认定说明·项目区二现"))
 
         # ═══ F: 新增腿正腿(SEQ 发号显式预期值+落库行键值抽查·经办六件 :112-117) ═══
-        fill_date(pg, d, "工伤初发日期(atc021)", "2026-06-01")
-        fill_date(pg, d, "工伤认定日期(atc022)", "2026-07-01")
-        fill_date(pg, d, "工伤报销日期(atc023)", "2026-08-01")
-        d.locator(".el-form-item", has_text="工伤报销金额(atc024)").first.locator("input").first.fill("123.45")
-        chk("F0 可录四件回读", fval(d, "工伤初发日期(atc021)") == "2026-06-01"
-            and fval(d, "工伤报销金额(atc024)") == "123.45",
-            f"021={fval(d, '工伤初发日期(atc021)')!r} 024={fval(d, '工伤报销金额(atc024)')!r}")
+        fill_date(pg, d, "工伤初发日期", "2026-06-01")
+        fill_date(pg, d, "工伤认定日期", "2026-07-01")
+        fill_date(pg, d, "工伤报销日期", "2026-08-01")
+        d.locator(".el-form-item", has_text="工伤报销金额").first.locator("input").first.fill("123.45")
+        chk("F0 可录四件回读", fval(d, "工伤初发日期") == "2026-06-01"
+            and fval(d, "工伤报销金额") == "123.45",
+            f"021={fval(d, '工伤初发日期')!r} 024={fval(d, '工伤报销金额')!r}")
         s_pre = seq2()
         t0 = toast_snap(pg)
         with pg.expect_response(lambda r: r.request.method == "POST" and REQ_S in r.url, timeout=15000):
@@ -367,8 +367,8 @@ try:
         dlg_open(pg)
         d = dlg(pg)
         ok_h = search_pick(pg, d)
-        chk("H1 二次检索带出同员", ok_h and fval(d, "公民身份号码(aac002)") == ID_FULL, fval(d, "公民身份号码(aac002)"))
-        d.locator(".el-form-item", has_text="认定说明(aae013)").first.locator("input").first.fill(f"{MARK}再认")
+        chk("H1 二次检索带出同员", ok_h and fval(d, "公民身份号码") == ID_FULL, fval(d, "公民身份号码"))
+        d.locator(".el-form-item", has_text="认定说明").first.locator("input").first.fill(f"{MARK}再认")
         t2 = toast_snap(pg)
         with pg.expect_response(lambda r: r.request.method == "POST" and REQ_S in r.url, timeout=15000):
             d.get_by_role("button", name="保存", exact=True).click()
@@ -398,13 +398,13 @@ try:
         d = dlg(pg)
         chk("I3 修改态检索区隐藏(isNew=false)",
             d.locator("input[placeholder='输入身份证号或姓名查询']").count() == 0)
-        chk("I4 载行: aac002=夹具号(qsSelect atc020 载行等义)", fval(d, "公民身份号码(aac002)") == ID_FULL,
-            fval(d, "公民身份号码(aac002)"))
-        chk("I5 载行: aae013=再认 marker(倒序首行=row2)", fval(d, "认定说明(aae013)") == f"{MARK}再认",
-            fval(d, "认定说明(aae013)"))
-        chk("I6 载行: atc021 空(H 腿未填日期=行值忠实)", fval(d, "工伤初发日期(atc021)") == "",
-            repr(fval(d, "工伤初发日期(atc021)")))
-        d.locator(".el-form-item", has_text="工伤报销金额(atc024)").first.locator("input").first.fill("88.00")
+        chk("I4 载行: aac002=夹具号(qsSelect atc020 载行等义)", fval(d, "公民身份号码") == ID_FULL,
+            fval(d, "公民身份号码"))
+        chk("I5 载行: aae013=再认 marker(倒序首行=row2)", fval(d, "认定说明") == f"{MARK}再认",
+            fval(d, "认定说明"))
+        chk("I6 载行: atc021 空(H 腿未填日期=行值忠实)", fval(d, "工伤初发日期") == "",
+            repr(fval(d, "工伤初发日期")))
+        d.locator(".el-form-item", has_text="工伤报销金额").first.locator("input").first.fill("88.00")
         t3 = toast_snap(pg)
         with pg.expect_response(lambda r: r.request.method == "POST" and REQ_S in r.url, timeout=15000):
             d.get_by_role("button", name="保存", exact=True).click()
@@ -462,14 +462,14 @@ try:
         chk("IB2 修改弹窗开(row1 承载)", ok_ib)
         d = dlg(pg)
         chk("IB3 载行: atc021 显示纯日期(F 腿存值·boDate 截 10 位·单437)",
-            fval(d, "工伤初发日期(atc021)") == "2026-06-01", repr(fval(d, "工伤初发日期(atc021)")))
+            fval(d, "工伤初发日期") == "2026-06-01", repr(fval(d, "工伤初发日期")))
         chk("IB4 载行: atc022/023 显示纯日期",
-            fval(d, "工伤认定日期(atc022)") == "2026-07-01" and fval(d, "工伤报销日期(atc023)") == "2026-08-01",
-            fval(d, "工伤认定日期(atc022)") + "/" + fval(d, "工伤报销日期(atc023)"))
+            fval(d, "工伤认定日期") == "2026-07-01" and fval(d, "工伤报销日期") == "2026-08-01",
+            fval(d, "工伤认定日期") + "/" + fval(d, "工伤报销日期"))
         chk("IB5 载行: aac006 显示纯日期==视图行实值(夹具锚恒行·boDate 截 10 位)",
-            fval(d, "出生日期(aac006)") == PAR["aac006_v"], repr(fval(d, "出生日期(aac006)")))
-        _ib4 = [fval(d, l) for l in ("出生日期(aac006)", "工伤初发日期(atc021)",
-                                      "工伤认定日期(atc022)", "工伤报销日期(atc023)")]
+            fval(d, "出生日期") == PAR["aac006_v"], repr(fval(d, "出生日期")))
+        _ib4 = [fval(d, l) for l in ("出生日期", "工伤初发日期",
+                                      "工伤认定日期", "工伤报销日期")]
         chk("IB6 无尾巴负断言: 四值零秒尾零 T 串(+08 亦无·单437)",
             all("00:00:00" not in v and "T0" not in v and "+08" not in v for v in _ib4), repr(_ib4))
         chk("IB7 零新 POST(纯显示腿)", len(posts_all) == 4, f"posts={len(posts_all)}")

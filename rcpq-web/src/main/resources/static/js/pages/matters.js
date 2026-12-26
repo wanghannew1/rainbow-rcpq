@@ -1461,19 +1461,19 @@
               <el-form-item v-for="c in IPD_RO" :key="c" :label="IPD_ZH[c] + '(' + c + ')'">
                 <el-input :model-value="ipdShow(c)" disabled/>
               </el-form-item>
-              <el-form-item label="合同开始日期(atc90c)">
+              <el-form-item ><template #label><span title="atc90c">合同开始日期</span></template>
                 <el-date-picker v-model="st.ipd.form.atc90c" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
               </el-form-item>
-              <el-form-item label="合同终止日期(atc90d)">
+              <el-form-item ><template #label><span title="atc90d">合同终止日期</span></template>
                 <el-date-picker v-model="st.ipd.form.atc90d" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
               </el-form-item>
-              <el-form-item label="工资是否发放(atc043)">
+              <el-form-item ><template #label><span title="atc043">工资是否发放</span></template>
                 <el-select v-model="st.ipd.form.atc043" clearable style="width:200px">
                   <el-option v-for="o in st.ipd.o43" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="拨付单位生育补助金(atc042_dw)"><el-input v-model="st.ipd.form.atc042_dw"/></el-form-item>
-              <el-form-item label="拨付个人生育补助金(atc042_gr)"><el-input v-model="st.ipd.form.atc042_gr"/></el-form-item>
+              <el-form-item ><template #label><span title="atc042_dw">拨付单位生育补助金</span></template><el-input v-model="st.ipd.form.atc042_dw"/></el-form-item>
+              <el-form-item ><template #label><span title="atc042_gr">拨付个人生育补助金</span></template><el-input v-model="st.ipd.form.atc042_gr"/></el-form-item>
             </el-form>
             <div style="display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="生育津贴确认弹窗" btn="确认"
@@ -1488,11 +1488,11 @@
           <el-dialog v-if="t.key === 'tdiu'" v-model="st.ud.open" title="退休待遇审批" width="560px" destroy-on-close>
             <div class="kv">审批额度(atc106)按行预填(旧取查询区 jsid_atc106=承载形变申报), 保存写 atc105='2'+经办六件</div>
             <el-form label-width="180px" size="small" @submit.prevent>
-              <el-form-item label="姓名(aac003)"><el-input :model-value="boV(st.ud.row, 'aac003')" disabled/></el-form-item>
-              <el-form-item label="公民身份号码(aac002)"><el-input :model-value="boV(st.ud.row, 'aac002')" disabled/></el-form-item>
-              <el-form-item label="申请退休年月(atc102)"><el-input :model-value="boV(st.ud.row, 'atc102')" disabled/></el-form-item>
-              <el-form-item label="审批标志(atc105)"><el-input model-value="1(未审核) → 2(审批)" disabled/></el-form-item>
-              <el-form-item label="审批额度(atc106)"><el-input v-model="st.ud.atc106"/></el-form-item>
+              <el-form-item ><template #label><span title="aac003">姓名</span></template><el-input :model-value="boV(st.ud.row, 'aac003')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac002">公民身份号码</span></template><el-input :model-value="boV(st.ud.row, 'aac002')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc102">申请退休年月</span></template><el-input :model-value="boV(st.ud.row, 'atc102')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc105">审批标志</span></template><el-input model-value="1(未审核) → 2(审批)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc106">审批额度</span></template><el-input v-model="st.ud.atc106"/></el-form-item>
             </el-form>
             <div style="display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="退休待遇审批弹窗" btn="保存"
@@ -1523,40 +1523,40 @@
             </el-table>
             <div class="kv" style="font-weight:600;margin:2px 0 6px">人员信息</div>
             <el-form label-width="200px" size="small" @submit.prevent>
-              <el-form-item label="公民身份号码(aac002)"><el-input :model-value="st.ic.row.aac002 == null ? '' : String(st.ic.row.aac002)" disabled/></el-form-item>
-              <el-form-item label="姓名(aac003)"><el-input :model-value="boV(st.ic.view, 'aac003')" disabled/></el-form-item>
-              <el-form-item label="性别(aac004)">
+              <el-form-item ><template #label><span title="aac002">公民身份号码</span></template><el-input :model-value="st.ic.row.aac002 == null ? '' : String(st.ic.row.aac002)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac003">姓名</span></template><el-input :model-value="boV(st.ic.view, 'aac003')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac004">性别</span></template>
                 <el-input :model-value="iwZhCode(st.ic.view.aac004)" disabled/>
               </el-form-item>
-              <el-form-item label="户口所在地(bab305)"><el-input :model-value="boV(st.ic.view, 'bab305')" disabled/></el-form-item>
-              <el-form-item label="单位名称(aab004)"><el-input :model-value="boV(st.ic.view, 'aab004')" disabled/></el-form-item>
-              <el-form-item label="联系电话(aae005)"><el-input :model-value="boV(st.ic.view, 'aae005')" disabled/></el-form-item>
-              <el-form-item label="结算单元名称(atb931)"><el-input :model-value="boV(st.ic.view, 'atb931')" disabled/></el-form-item>
-              <el-form-item label="参加工作时间(aac007)"><el-input :model-value="boV(st.ic.view, 'aac007')" disabled/></el-form-item>
-              <el-form-item label="险金户头名称(aaa031)"><el-input :model-value="boV(st.ic.view, 'aaa031')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="bab305">户口所在地</span></template><el-input :model-value="boV(st.ic.view, 'bab305')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aab004">单位名称</span></template><el-input :model-value="boV(st.ic.view, 'aab004')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae005">联系电话</span></template><el-input :model-value="boV(st.ic.view, 'aae005')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atb931">结算单元名称</span></template><el-input :model-value="boV(st.ic.view, 'atb931')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac007">参加工作时间</span></template><el-input :model-value="boV(st.ic.view, 'aac007')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aaa031">险金户头名称</span></template><el-input :model-value="boV(st.ic.view, 'aaa031')" disabled/></el-form-item>
             </el-form>
             <div class="kv" style="font-weight:600;margin:6px 0 6px">退休信息</div>
             <el-form label-width="200px" size="small" @submit.prevent>
-              <el-form-item label="是否社保本单位退休(atc101)">
+              <el-form-item ><template #label><span title="atc101">是否社保本单位退休</span></template>
                 <el-select v-model="st.ic.row.atc101" clearable style="width:200px">
                   <el-option v-for="o in st.ic.o101" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="申请退休年月(atc102)"><el-input v-model="st.ic.row.atc102" placeholder="yyyyMM" style="width:200px"/></el-form-item>
-              <el-form-item label="审批退休标识(atc104)">
+              <el-form-item ><template #label><span title="atc102">申请退休年月</span></template><el-input v-model="st.ic.row.atc102" placeholder="yyyyMM" style="width:200px"/></el-form-item>
+              <el-form-item ><template #label><span title="atc104">审批退休标识</span></template>
                 <el-select v-model="st.ic.row.atc104" disabled style="width:200px">
                   <el-option v-for="o in st.ic.o104" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="是否医保本单位退休(atc107)">
+              <el-form-item ><template #label><span title="atc107">是否医保本单位退休</span></template>
                 <el-select v-model="st.ic.row.atc107" clearable style="width:200px">
                   <el-option v-for="o in st.ic.o107" :key="o.v" :value="o.v" :label="o.v + '-' + o.zh"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="备注(aae013)"><el-input v-model="st.ic.row.aae013"/></el-form-item>
-              <el-form-item label="经办日期(aae036)"><el-input :model-value="api.fmtDT(st.ic.row.aae036)" disabled/></el-form-item>
-              <el-form-item label="经办人(aae019)"><el-input :model-value="st.ic.row.aae019 == null ? '' : String(st.ic.row.aae019)" disabled/></el-form-item>
-              <el-form-item label="经办机构(aae020)"><el-input :model-value="st.ic.row.aae020 == null ? '' : String(st.ic.row.aae020)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae013">备注</span></template><el-input v-model="st.ic.row.aae013"/></el-form-item>
+              <el-form-item ><template #label><span title="aae036">经办日期</span></template><el-input :model-value="api.fmtDT(st.ic.row.aae036)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae019">经办人</span></template><el-input :model-value="st.ic.row.aae019 == null ? '' : String(st.ic.row.aae019)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae020">经办机构</span></template><el-input :model-value="st.ic.row.aae020 == null ? '' : String(st.ic.row.aae020)" disabled/></el-form-item>
             </el-form>
             <div style="display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="退休申报弹窗" btn="审批"
@@ -1588,29 +1588,29 @@
             </el-table>
             <div class="kv" style="font-weight:600;margin:2px 0 6px">人员信息</div>
             <el-form label-width="200px" size="small" @submit.prevent>
-              <el-form-item label="公民身份号码(aac002)"><el-input :model-value="st.tl.row.aac002 == null ? '' : String(st.tl.row.aac002)" disabled/></el-form-item>
-              <el-form-item label="姓名(aac003)"><el-input :model-value="st.tl.row.aac003 == null ? '' : String(st.tl.row.aac003)" disabled/></el-form-item>
-              <el-form-item label="性别(aac004)"><el-input :model-value="iwZhCode(st.tl.row.aac004)" disabled/></el-form-item>
-              <el-form-item label="出生日期(aac006)"><el-input :model-value="boDate(st.tl.row, 'aac006')" disabled/></el-form-item>
-              <el-form-item label="单位名称(aab004)"><el-input :model-value="boV(st.tl.row, 'aab004')" disabled/></el-form-item>
-              <el-form-item label="认定说明(aae013)"><el-input v-model="st.tl.row.aae013"/></el-form-item>
+              <el-form-item ><template #label><span title="aac002">公民身份号码</span></template><el-input :model-value="st.tl.row.aac002 == null ? '' : String(st.tl.row.aac002)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac003">姓名</span></template><el-input :model-value="st.tl.row.aac003 == null ? '' : String(st.tl.row.aac003)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac004">性别</span></template><el-input :model-value="iwZhCode(st.tl.row.aac004)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac006">出生日期</span></template><el-input :model-value="boDate(st.tl.row, 'aac006')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aab004">单位名称</span></template><el-input :model-value="boV(st.tl.row, 'aab004')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae013">认定说明</span></template><el-input v-model="st.tl.row.aae013"/></el-form-item>
             </el-form>
             <div class="kv" style="font-weight:600;margin:6px 0 6px">工伤认定项目信息</div>
             <el-form label-width="200px" size="small" @submit.prevent>
-              <el-form-item label="工伤初发日期(atc021)">
+              <el-form-item ><template #label><span title="atc021">工伤初发日期</span></template>
                 <el-date-picker v-model="st.tl.row.atc021" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
               </el-form-item>
-              <el-form-item label="工伤认定日期(atc022)">
+              <el-form-item ><template #label><span title="atc022">工伤认定日期</span></template>
                 <el-date-picker v-model="st.tl.row.atc022" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
               </el-form-item>
-              <el-form-item label="工伤报销日期(atc023)">
+              <el-form-item ><template #label><span title="atc023">工伤报销日期</span></template>
                 <el-date-picker v-model="st.tl.row.atc023" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
               </el-form-item>
-              <el-form-item label="工伤报销金额(atc024)"><el-input v-model="st.tl.row.atc024" style="width:200px"/></el-form-item>
-              <el-form-item label="认定说明(aae013·项目区二现)"><el-input v-model="st.tl.row.aae013"/></el-form-item>
-              <el-form-item label="经办日期(aae036)"><el-input :model-value="api.fmtDT(st.tl.row.aae036)" disabled/></el-form-item>
-              <el-form-item label="经办人(aae019)"><el-input :model-value="st.tl.row.aae019 == null ? '' : String(st.tl.row.aae019)" disabled/></el-form-item>
-              <el-form-item label="经办机构(aae020)"><el-input :model-value="st.tl.row.aae020 == null ? '' : String(st.tl.row.aae020)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc024">工伤报销金额</span></template><el-input v-model="st.tl.row.atc024" style="width:200px"/></el-form-item>
+              <el-form-item ><template #label><span title="aae013">认定说明·项目区二现</span></template><el-input v-model="st.tl.row.aae013"/></el-form-item>
+              <el-form-item ><template #label><span title="aae036">经办日期</span></template><el-input :model-value="api.fmtDT(st.tl.row.aae036)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae019">经办人</span></template><el-input :model-value="st.tl.row.aae019 == null ? '' : String(st.tl.row.aae019)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae020">经办机构</span></template><el-input :model-value="st.tl.row.aae020 == null ? '' : String(st.tl.row.aae020)" disabled/></el-form-item>
             </el-form>
             <div style="display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="工伤认定弹窗" btn="保存"
@@ -1627,31 +1627,31 @@
           <el-dialog v-if="t.key === 'tdim'" v-model="st.tm.open" title="工伤等级鉴定" width="720px" top="6vh" destroy-on-close>
             <div class="kv" style="font-weight:600;margin:2px 0 6px">人员信息</div>
             <el-form label-width="200px" size="small" @submit.prevent>
-              <el-form-item label="公民身份号码(aac002)"><el-input :model-value="st.tm.row.aac002 == null ? '' : String(st.tm.row.aac002)" disabled/></el-form-item>
-              <el-form-item label="姓名(aac003)"><el-input :model-value="st.tm.row.aac003 == null ? '' : String(st.tm.row.aac003)" disabled/></el-form-item>
-              <el-form-item label="性别(aac004)"><el-input :model-value="iwZhCode(st.tm.row.aac004)" disabled/></el-form-item>
-              <el-form-item label="出生日期(aac006)"><el-input :model-value="boDate(st.tm.row, 'aac006')" disabled/></el-form-item>
-              <el-form-item label="单位名称(aab004)"><el-input :model-value="boV(st.tm.row, 'aab004')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac002">公民身份号码</span></template><el-input :model-value="st.tm.row.aac002 == null ? '' : String(st.tm.row.aac002)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac003">姓名</span></template><el-input :model-value="st.tm.row.aac003 == null ? '' : String(st.tm.row.aac003)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac004">性别</span></template><el-input :model-value="iwZhCode(st.tm.row.aac004)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aac006">出生日期</span></template><el-input :model-value="boDate(st.tm.row, 'aac006')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aab004">单位名称</span></template><el-input :model-value="boV(st.tm.row, 'aab004')" disabled/></el-form-item>
             </el-form>
             <div class="kv" style="font-weight:600;margin:6px 0 6px">工伤认定信息</div>
             <el-form label-width="200px" size="small" @submit.prevent>
-              <el-form-item label="工伤初发日期(atc021)"><el-input :model-value="boDate(st.tm.row, 'atc021')" disabled/></el-form-item>
-              <el-form-item label="工伤认定日期(atc022)"><el-input :model-value="boDate(st.tm.row, 'atc022')" disabled/></el-form-item>
-              <el-form-item label="工伤报销日期(atc023)"><el-input :model-value="boDate(st.tm.row, 'atc023')" disabled/></el-form-item>
-              <el-form-item label="工伤报销金额(atc024)"><el-input :model-value="st.tm.row.atc024 == null ? '' : String(st.tm.row.atc024)" disabled/></el-form-item>
-              <el-form-item label="认定说明(aae013)"><el-input :model-value="st.tm.row.aae013 == null ? '' : String(st.tm.row.aae013)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc021">工伤初发日期</span></template><el-input :model-value="boDate(st.tm.row, 'atc021')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc022">工伤认定日期</span></template><el-input :model-value="boDate(st.tm.row, 'atc022')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc023">工伤报销日期</span></template><el-input :model-value="boDate(st.tm.row, 'atc023')" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc024">工伤报销金额</span></template><el-input :model-value="st.tm.row.atc024 == null ? '' : String(st.tm.row.atc024)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae013">认定说明</span></template><el-input :model-value="st.tm.row.aae013 == null ? '' : String(st.tm.row.aae013)" disabled/></el-form-item>
             </el-form>
             <div class="kv" style="font-weight:600;margin:6px 0 6px">工伤等级鉴定信息</div>
             <el-form label-width="200px" size="small" @submit.prevent>
-              <el-form-item label="劳动鉴定申报日期(atc031)">
+              <el-form-item ><template #label><span title="atc031">劳动鉴定申报日期</span></template>
                 <el-date-picker v-model="st.tm.row.atc031" type="date" value-format="YYYY-MM-DD" style="width:200px"/>
               </el-form-item>
-              <el-form-item label="伤残等级鉴定级别(atc032)"><el-input v-model="st.tm.row.atc032" style="width:200px"/></el-form-item>
-              <el-form-item label="一次性伤残补助金(atc033)"><el-input v-model="st.tm.row.atc033" style="width:200px"/></el-form-item>
-              <el-form-item label="鉴定说明(aae034)"><el-input v-model="st.tm.row.aae034" style="width:360px"/></el-form-item>
-              <el-form-item label="等级鉴定经办人(aae119)"><el-input :model-value="st.tm.row.aae119 == null ? '' : String(st.tm.row.aae119)" disabled/></el-form-item>
-              <el-form-item label="等级鉴定经办机构(aae120)"><el-input :model-value="st.tm.row.aae120 == null ? '' : String(st.tm.row.aae120)" disabled/></el-form-item>
-              <el-form-item label="等级鉴定经办日期(aae136)"><el-input :model-value="api.fmtDT(st.tm.row.aae136)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="atc032">伤残等级鉴定级别</span></template><el-input v-model="st.tm.row.atc032" style="width:200px"/></el-form-item>
+              <el-form-item ><template #label><span title="atc033">一次性伤残补助金</span></template><el-input v-model="st.tm.row.atc033" style="width:200px"/></el-form-item>
+              <el-form-item ><template #label><span title="aae034">鉴定说明</span></template><el-input v-model="st.tm.row.aae034" style="width:360px"/></el-form-item>
+              <el-form-item ><template #label><span title="aae119">等级鉴定经办人</span></template><el-input :model-value="st.tm.row.aae119 == null ? '' : String(st.tm.row.aae119)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae120">等级鉴定经办机构</span></template><el-input :model-value="st.tm.row.aae120 == null ? '' : String(st.tm.row.aae120)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae136">等级鉴定经办日期</span></template><el-input :model-value="api.fmtDT(st.tm.row.aae136)" disabled/></el-form-item>
             </el-form>
             <div style="display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="工伤等级鉴定弹窗" btn="保存"
@@ -1712,8 +1712,8 @@
           <el-dialog v-if="t.key === 'lx'" v-model="lxFp.open" title="发票信息新增" width="640px" top="6vh"
             destroy-on-close @closed="load('lx')">
             <el-form label-width="170px" size="small" style="max-width:560px" @submit.prevent>
-              <el-form-item label="发票抬头名称(atb99y)"><el-input v-model="lxFp.form.atb99y"/></el-form-item>
-              <el-form-item label="借发票/到账发票(atb991)">
+              <el-form-item ><template #label><span title="atb99y">发票抬头名称</span></template><el-input v-model="lxFp.form.atb99y"/></el-form-item>
+              <el-form-item ><template #label><span title="atb991">借发票/到账发票</span></template>
                 <wb-dsf-tip menu="人才派遣管理(资金管理)" :page="t.page" area="发票信息新增弹窗" btn="借发票/到账发票"
                   note="旧 jsp :49 codelist lemis_codelist_atb991 readonly='true'(默认'2' 到账发票=resetForm :59 verbatim·不可改)">
                   <el-select v-model="lxFp.form.atb991" disabled style="width:220px">
@@ -1721,15 +1721,15 @@
                   </el-select>
                 </wb-dsf-tip>
               </el-form-item>
-              <el-form-item label="专票/普票(atb992)">
+              <el-form-item ><template #label><span title="atb992">专票/普票</span></template>
                 <el-select v-model="lxFp.form.atb992" style="width:220px">
                   <el-option v-for="o in lxOpts(lxFp.codes2)" :key="o.v" :value="o.v" :label="o.v+'-'+o.zh"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="发票金额合计(atb994)">
+              <el-form-item ><template #label><span title="atb994">发票金额合计</span></template>
                 <el-input v-model="lxFp.form.atb994" readonly/>
               </el-form-item>
-              <el-form-item label="发票项目(atb993·多选)">
+              <el-form-item ><template #label><span title="atb993">发票项目·多选</span></template>
                 <el-select v-model="lxFp.form.atb993m" multiple style="width:340px">
                   <el-option v-for="o in lxOpts(lxFp.codes3)" :key="o.v" :value="o.v" :label="o.v+'-'+o.zh"/>
                 </el-select>
@@ -1737,10 +1737,10 @@
               <el-form-item v-for="c in FP_DETAIL" :key="c" :label="FP_DETAIL_ZH[c] + '(' + c + ')'">
                 <el-input v-model="lxFp.form[c]" style="width:220px"/>
               </el-form-item>
-              <el-form-item label="发票说明(aae013)"><el-input v-model="lxFp.form.aae013" type="textarea" :rows="2"/></el-form-item>
-              <el-form-item label="经办人(aae019)"><el-input v-model="lxFp.form.aae019" readonly/></el-form-item>
-              <el-form-item label="经办机构(aae020)"><el-input v-model="lxFp.form.aae020" readonly/></el-form-item>
-              <el-form-item label="经办日期(aae036)"><el-input v-model="lxFp.form.aae036" readonly/></el-form-item>
+              <el-form-item ><template #label><span title="aae013">发票说明</span></template><el-input v-model="lxFp.form.aae013" type="textarea" :rows="2"/></el-form-item>
+              <el-form-item ><template #label><span title="aae019">经办人</span></template><el-input v-model="lxFp.form.aae019" readonly/></el-form-item>
+              <el-form-item ><template #label><span title="aae020">经办机构</span></template><el-input v-model="lxFp.form.aae020" readonly/></el-form-item>
+              <el-form-item ><template #label><span title="aae036">经办日期</span></template><el-input v-model="lxFp.form.aae036" readonly/></el-form-item>
             </el-form>
             <div style="display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(资金管理)" :page="t.page" area="发票信息新增弹窗" btn="保存"
@@ -1770,7 +1770,7 @@
               <el-table-column prop="bbb001" label="工资帐号" min-width="110"/>
             </el-table>
             <el-form label-width="170px" size="small" @submit.prevent>
-              <el-form-item v-for="c in DAB_FIELDS" :key="c" :label="zh(c) + '(' + c + ')'">
+              <el-form-item v-for="c in DAB_FIELDS" :key="c"><template #label><span :title="c">{{ zh(c) }}</span></template>
                 <el-input :model-value="dabShow(c)" :disabled="c !== 'bbb001'"
                   @update:model-value="v => dabEdit.row[c] = v"/>
               </el-form-item>
@@ -1877,20 +1877,20 @@
           <!-- df 工资模板维护弹窗(305 批 I023 P3: 旧 tddf_dialog_addAa80.jsp 800×500 整面·仅新增支可达) -->
           <el-dialog v-if="t.key === 'df'" v-model="dfDlg.open" title="工资模板维护" width="800px" top="6vh" destroy-on-close @closed="dfDlgClosed">
             <el-form label-width="150px" size="small" style="max-width:640px" @submit.prevent>
-              <el-form-item label="模板名称(aaa801)">
+              <el-form-item ><template #label><span title="aaa801">模板名称</span></template>
                 <el-input v-model="dfDlg.row.aaa801" maxlength="50" placeholder="模板名称"/>
               </el-form-item>
-              <el-form-item label="是否默认模板(aaa802)">
+              <el-form-item ><template #label><span title="aaa802">是否默认模板</span></template>
                 <el-select v-model="dfDlg.row.aaa802" style="width:120px" placeholder="0/1">
                   <el-option value="1" label="1"/><el-option value="0" label="0"/>
                 </el-select>
               </el-form-item>
-              <el-form-item label="备注(aae013)">
+              <el-form-item ><template #label><span title="aae013">备注</span></template>
                 <el-input v-model="dfDlg.row.aae013" type="textarea" :rows="2" maxlength="100"/>
               </el-form-item>
-              <el-form-item label="经办人(aae019)"><el-input :model-value="dfFmt(dfDlg.row.aae019)" disabled/></el-form-item>
-              <el-form-item label="经办机构(aae020)"><el-input :model-value="dfFmt(dfDlg.row.aae020)" disabled/></el-form-item>
-              <el-form-item label="经办日期(aae036)"><el-input :model-value="dfFmt(dfDlg.row.aae036)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae019">经办人</span></template><el-input :model-value="dfFmt(dfDlg.row.aae019)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae020">经办机构</span></template><el-input :model-value="dfFmt(dfDlg.row.aae020)" disabled/></el-form-item>
+              <el-form-item ><template #label><span title="aae036">经办日期</span></template><el-input :model-value="dfFmt(dfDlg.row.aae036)" disabled/></el-form-item>
             </el-form>
             <div style="margin-top:8px;display:flex;gap:8px">
               <wb-dsf-tip menu="人才派遣管理(派遣费用管理)" :page="t.page" area="工资模板维护弹窗" btn="保存"
