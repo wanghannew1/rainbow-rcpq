@@ -34,6 +34,11 @@
   const bpRows = ref([]); const bpLog = ref("");
   const bjRows = ref([]); const bjLog = ref("");
   const dlg = reactive({ show: false, atc9w0: null, name: "", abp001: "", abp004: "", aaa001: "" });
+  // 单540 T1 六票读腿弹窗态: knbj=#11 跨年补缴名单(旧 tdcae_dialog_knbj.jsp form_1 两域
+  // 姓名 aac003/公民身份号码 aac002+grid_1 tc08 行集)·qf=#12 查看启封名单(旧 grid_4
+  // tc9u_bp02 行集 11 列·label=tc9u_bp02Store.ds.js metaData verbatim)
+  const knbjDlg = reactive({ show: false, aac003: "", aac002: "", rows: [] });
+  const qfDlg = reactive({ show: false, rows: [] });
 
   // ── 码表接线(单468 批7·直查尺 hit: tc9w_bp ace10a 值域⊆ACE10A 键域→接线显名;
   //    旧锚 grid tdcae_cont.jsp:299/:321 lemis_codelist_ace10a 亲读; PG+Oracle 备份库
@@ -296,6 +301,92 @@
   const yyCheck = () => procPair("异议校验", "异议回盘校验", gjBody(), r => `通过 ${r.pass ?? "-"} / 拒绝 ${r.reject ?? "-"}`);
   const yyCommit = () => procPair("异议提交", "异议回盘提交",
     { ...gjBody(), aae011: api.store.oper.aae011 }, r => `启封 ${r.hfApplied ?? 0} / 异议 ${r.yyApplied ?? 0}`);
+  /* 单540 T1 tdck 2b 六票读腿(东软 tdcae 员工公积金报增申请·页签折叠伪影组活键=539 课·
+     全读腿零写·connect jsid_export3/export4/print1/knbj/query_tab4/export6 :21-:45 全证活态):
+     逐键 verbatim 亲读(rainbowpq 实文铁律10): #8 doExport3(:803-826) #9 doExport4(:828-850)
+     #10 doPrint1(:67-79) #11 doKnbj(:1027-1043) #12 doQueryTab4(:1044-1060) #13 doExport6(:852-875)。 */
+  // 旧门 Oracle substr(aaa100,3,2) 为 1-based(第3-4字符); JS String.substr 是 0-based
+  // (substr(3,2)=第4-5字符 '90'≠'99' 恒 false——540 探针实锤), 用 slice(2,4) 同位对齐
+  const isSheng = () => (rp.aaa020 || "").slice(2, 4) === "99"; // 判省级同形(:809/:834)
+  // #10 情况说明(:67-79): 无门; para=表单实值拼装(:72-74 aaa030/aaa100/aae002+y/m/d);
+  // y/m/d 旧=服务器DB时间(lemis.util.getCurrentDBTime :68)→新=浏览器本地时点(承时基差异申报);
+  // window.open 直开→report-pilot 静态复刻 68bcefbd(正文人数/合计=TC9U_BP01 聚合·署名 aa03.aaa031)。
+  function bjsm() {
+    const d = new Date();
+    const q = "reportId=68bcefbd-cd26-4e71-ae65-095904877ed1" +
+      `&aaa030=${rp.aaa030 ?? ""}&aaa100=${encodeURIComponent(rp.aaa020)}&aae002=${rp.ym}` +
+      `&y=${d.getFullYear()}&m=${d.getMonth() + 1}&d=${d.getDate()}`;
+    window.open("/wb/report-pilot/static?" + q);
+  }
+  // 下载承载=tddyExport 范式(fetch+!ok throw+Content-Disposition filename* 解析+downloadBlob);
+  // 文件名=旧 filename 参数硬编码(无时间戳现状如实=UTC 候裁在案勿统一)。
+  async function dlExport(url, fallback) {
+    const resp = await fetch(url);
+    if (!resp.ok) throw new Error("HTTP " + resp.status);
+    const m = (resp.headers.get("Content-Disposition") || "").match(/filename\*=UTF-8''([^;]+)/);
+    api.downloadBlob(await resp.blob(), m ? decodeURIComponent(m[1]) : fallback);
+  }
+  // #8 导出省补缴信息(:803-826): 双门 verbatim 半角!(:805「请先选择险金户头名称!」/
+  // :809「请选择参保属地为省级!」); 16 列 hql 省级硬滤 substr(aaa100,3,2)='99'(:820);
+  // 注释行数门「无可导出数据!」(:812-816)=死支不搬(零行=仅标题行导出忠实)。
+  async function expSheng() {
+    if (!rp.aaa030) { ElementPlus.ElMessage.warning("请先选择险金户头名称!"); return; }
+    if (!isSheng()) { ElementPlus.ElMessage.warning("请选择参保属地为省级!"); return; }
+    try {
+      await dlExport(`/wb/hz/bp-sheng-export?ym=${rp.ym}&aaa030=${rp.aaa030}&aae011=${api.store.oper.aae011}`,
+        "省公积补缴记录.xls");
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+  // #9 导出市补缴信息(:828-850): 双门(:830 户头门/:834 反向门「请选择参保属地为市级!」);
+  // 5 列 hql con 含 aaa100=属地(:843)。
+  async function expShi() {
+    if (!rp.aaa030) { ElementPlus.ElMessage.warning("请先选择险金户头名称!"); return; }
+    if (isSheng()) { ElementPlus.ElMessage.warning("请选择参保属地为市级!"); return; }
+    try {
+      await dlExport(`/wb/hz/bp-shi-export?ym=${rp.ym}&aaa030=${rp.aaa030}&aaa100=${encodeURIComponent(rp.aaa020)}&aae011=${api.store.oper.aae011}`,
+        "市公积补缴记录.xls");
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+  // #13 导出基数申报(:852-875): 单户头门(:853 半角!); excelTitle 死变量不搬(:859 赋值零引用/
+  // filename :873 硬编码); 空属地旧 con 拼 aaa020=(空) 即 SQL 异常不可达/新=绑空串 0 行(承载差异申报);
+  // 省级(module tdcl_gjjsheng_export 14 列 tc0a 覆写三元 526/公司名/01)/市级(tdcl_gjjshi_export 4 列)双分支。
+  async function expJs() {
+    if (!rp.aaa030) { ElementPlus.ElMessage.warning("请先选择险金户头名称!"); return; }
+    try {
+      await dlExport(`/wb/hz/bp01-export?ym=${rp.ym}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}&aae011=${api.store.oper.aae011}`,
+        "公积金基数申报表.xls");
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+  // #11 跨年补缴名单(:1027-1043): 无门; DialogUtil 1200×550→el-dialog 承载; dialogData 三参
+  // {aae002,aaa030,aaa100}; 弹窗 page_init doQuery=开窗即查(tc08 aaa000='3'+三参等值+
+  // atc900 desc·REQ-72d644ba); onComplete→queryTc93() 全谱未定义=死 quirk 不搬(probe D4 实录)。
+  async function openKnbj() {
+    knbjDlg.aac003 = ""; knbjDlg.aac002 = ""; knbjDlg.rows = [];
+    knbjDlg.show = true;
+    await knbjQuery();
+  }
+  async function knbjQuery() { // 旧 doQuery: 三参等值+createCondition(form_1)(姓名/号码非空才进条件)
+    try {
+      const q = `ym=${rp.ym}&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}` +
+        (knbjDlg.aac003 ? `&aac003=${encodeURIComponent(knbjDlg.aac003)}` : "") +
+        (knbjDlg.aac002 ? `&aac002=${encodeURIComponent(knbjDlg.aac002)}` : "");
+      knbjDlg.rows = (await api.wb("/hz/knbj?" + q)) || [];
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+  function knbjReset() { // 旧 doReset verbatim: form_1.reset()+tc08Store.reset()=清表单+清行零重查
+    knbjDlg.aac003 = ""; knbjDlg.aac002 = ""; knbjDlg.rows = [];
+  }
+  // #12 查看启封名单(:1044-1060): 三件齐门(aaa030&&aaa100&&aae002 :1049)否则全角！文案
+  // 「请先选择险金户头和所属地！」; selectChild(tab1) 页签跳转=承载形变不搬; 条件 ace10a='1'
+  // (启封行)+三参查 TC9U_BP02(grid_4 重绑→新独立弹窗·fc 桶专查)。
+  async function openQf() {
+    if (!rp.aaa030 || !rp.aaa020 || !rp.ym) { ElementPlus.ElMessage.warning("请先选择险金户头和所属地！"); return; }
+    try {
+      qfDlg.rows = (await api.wb(`/hz/bp?ym=${rp.ym}&kind=housingfund&bucket=fc&ace10a=1` +
+        `&aaa030=${rp.aaa030}&aaa020=${encodeURIComponent(rp.aaa020)}`)) || [];
+      qfDlg.show = true;
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
   /* W2 省医保: 基数补差回盘(按 ace100 批次, tdcbm) + 省医保工资表(TC9W_BP07 重建, 调险金引擎) */
   async function bjCheck() {
     try {
@@ -595,6 +686,28 @@
             <el-button size="small" type="primary" plain @click="yyCheck">异议校验</el-button>
             <el-button size="small" type="danger" plain @click="yyCommit">异议提交</el-button>
           </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+            area="补缴信息页签(tab3)" btn="导出省补缴信息(doExport3)/导出市补缴信息(doExport4)"
+            note="539 页签折叠伪影组活键(connect :28/:29 活态·verbatim 亲读): #8 双门(:805/:809 半角!)+16 列 hql 省级硬滤 substr(aaa100,3,2)='99'(:820), #9 反向门(:834)+5 列 hql(:843); 注释行数门死支不搬(零行=仅标题行导出忠实); 文件名 省公积补缴记录.xls/市公积补缴记录.xls(旧无时间戳现状·UTC 候裁在案)">
+            <el-button size="small" type="success" plain @click="expSheng">导出省补缴信息</el-button>
+            <el-button size="small" type="success" plain @click="expShi">导出市补缴信息</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+            area="补缴信息页签(tab3)" btn="情况说明(doPrint1)/跨年补缴名单(doKnbj)"
+            note="#10 无门(:67-79) window.open→M22 报表 68bcefbd 静态复刻(正文人数/合计=TC9U_BP01 聚合·署名 aa03.aaa031·y/m/d 旧=服务器DB时间→新=浏览器本地时点承时基差异申报); #11 无门(:1027) DialogUtil 1200×550→弹窗开窗即查(tc08 aaa000='3' 跨年补缴行·atc900 desc·REQ-72d644ba); onComplete queryTc93 全谱未定义死 quirk 不搬">
+            <el-button size="small" type="warning" plain @click="bjsm">情况说明</el-button>
+            <el-button size="small" type="primary" plain @click="openKnbj">跨年补缴名单</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+            area="启封名单页签(tab4)" btn="查看启封名单(doQueryTab4)"
+            note="三件齐门(:1049 户头/属地/年月)否则全角！「请先选择险金户头和所属地！」; ace10a='1'(启封行)+三参查 TC9U_BP02(grid_4 重绑); selectChild(tab1) 页签跳转载承载形变不搬">
+            <el-button size="small" plain @click="openQf">查看启封名单</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+            area="基数申报页签(tab6)" btn="导出基数申报(doExport6)"
+            note="单户头门(:853 半角!); 省级(2299 prefix)/市级双分支(module=tdcl_gjjsheng_export 14 列 tc0a+覆写三元 526/公司名尾2/01 :2416·tdcl_gjjshi_export 4 列·模板字节在库); excelTitle 死变量不搬(:859); 空属地旧=SQL 异常不可达/新=0 行(承载差异申报); 文件名 公积金基数申报表.xls">
+            <el-button size="small" type="warning" plain @click="expJs">导出基数申报</el-button>
+          </wb-dsf-tip>
         </template>
         <template v-if="isSm()">
           <wb-dsf-tip menu="员工异动/补退费管理(市医保)" page="td/c/bm 医保基数调整补差回盘(10, 省工伤 tdcbs 复用)"
@@ -734,13 +847,63 @@
           <el-button type="primary" @click="saveOk">登记</el-button>
         </template>
       </el-dialog>
+
+      <!-- 单540 #11 跨年补缴名单弹窗(旧 tdcae_dialog_knbj.jsp 承载·grid_1 9 列 label=
+           tc08Store.ds.js metaData verbatim·查询条件区 form_1 姓名/公民身份号码两域+
+           doReset 清表单清行零重查) -->
+      <el-dialog v-model="knbjDlg.show" title="跨年补缴名单" width="1240px">
+        <el-form inline @submit.prevent>
+          <el-form-item label="姓名"><el-input v-model="knbjDlg.aac003" style="width:140px"/></el-form-item>
+          <el-form-item label="公民身份号码"><el-input v-model="knbjDlg.aac002" style="width:190px"/></el-form-item>
+          <el-form-item>
+            <el-button type="primary" @click="knbjQuery">查询</el-button>
+            <el-button @click="knbjReset">重置</el-button>
+          </el-form-item>
+        </el-form>
+        <el-table :data="knbjDlg.rows" size="small" border max-height="420">
+          <el-table-column prop="aac003" label="姓名" width="90"/>
+          <el-table-column prop="aac002" label="公民身份号码" width="130"/>
+          <el-table-column prop="aae000" label="补缴年份" width="90"/>
+          <el-table-column prop="ksny" label="补缴开始年月" width="100"/>
+          <el-table-column prop="jsny" label="补缴结束年月" width="100"/>
+          <el-table-column prop="aaa300" label="补缴基数" width="80"/>
+          <el-table-column prop="atb931" label="结算单元名称" width="170" show-overflow-tooltip/>
+          <el-table-column prop="aaa031" label="险金户头名称" width="170" show-overflow-tooltip/>
+          <el-table-column prop="aaa021" label="区划名称" width="170" show-overflow-tooltip/>
+        </el-table>
+        <template #footer>
+          <el-button @click="knbjDlg.show = false">关闭</el-button>
+        </template>
+      </el-dialog>
+
+      <!-- 单540 #12 查看启封名单弹窗(旧 grid_4 tc9u_bp02 11 列·label=tc9u_bp02Store.ds.js
+           metaData verbatim·列序=tdcae_cont.jsp grid_4 verbatim) -->
+      <el-dialog v-model="qfDlg.show" title="查看启封名单" width="1120px">
+        <el-table :data="qfDlg.rows" size="small" border max-height="420">
+          <el-table-column prop="ace10b" label="本地账户状态" width="100"/>
+          <el-table-column prop="aaa001" label="保险个人编号" width="100"/>
+          <el-table-column prop="aac003" label="姓名" width="80"/>
+          <el-table-column prop="aac002" label="身份证号码" width="120"/>
+          <el-table-column prop="abp002" label="账户状态" width="80"/>
+          <el-table-column prop="abp003" label="个人缴存基数" width="100"/>
+          <el-table-column prop="abp004" label="单位缴存比例" width="100"/>
+          <el-table-column prop="abp005" label="个人缴存比例" width="100"/>
+          <el-table-column prop="aae019" label="经办人" width="80"/>
+          <el-table-column prop="aae020" label="经办机构" width="120"/>
+          <el-table-column label="经办日期" width="95"><template #default="{row}">{{ row.aae036 }}</template></el-table-column>
+        </el-table>
+        <template #footer>
+          <el-button @click="qfDlg.show = false">关闭</el-button>
+        </template>
+      </el-dialog>
     </div>`,
     setup() {
       loadUnits(); loadHeads(); loadHzCodes();  // 顶层 onMounted 无实例=永不触发, 放 setup 内直调
       return { rp, rows, heads, units, bpRows, bpLog, dlg, selRows, ckGrid, bjRows, bjLog, fmtCol,
         isMed, isHf, fileInput, pickFile, uploadBp, push, pushLocked,
         loadHeads, loadRoster, openOk, saveOk, confirmNo, nextMonth, pass, loadBp, check,
-        commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit, gyHf, ckClear, ckReset };
+        commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit, gyHf, ckClear, ckReset,
+        knbjDlg, qfDlg, bjsm, expSheng, expShi, expJs, openKnbj, knbjQuery, knbjReset, openQf };
     },
   };
 })();

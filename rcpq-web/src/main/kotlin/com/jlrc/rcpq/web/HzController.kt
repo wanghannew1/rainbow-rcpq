@@ -718,14 +718,27 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
     @GetMapping("/bp")
     fun bp(@RequestParam ym: String, @RequestParam aaa030: Long,
            @RequestParam aaa020: String, @RequestParam(required = false) kind: String?,
-           @RequestParam(required = false) bucket: String?): List<Map<String, Any?>> {
+           @RequestParam(required = false) bucket: String?,
+           // 540 键⑫: 旧 tdcae doQueryTab4(:1044-1060)grid_4 重绑条件 ace10a='1' 的可选滤
+           @RequestParam(required = false) ace10a: String?): List<Map<String, Any?>> {
         if (!Regex("^\\d{6}$").matches(ym)) return emptyList()
         if (kind == "housingfund") return when (bucket ?: "hx") {
             // 封存桶(TC9U_BP02) 按 aaa100=属地 过滤(原过程同款); 异议桶(TC9U_BP03) 按 aaa020
-            "fc" -> jdbc.queryForList(
-                """SELECT atc9u0 AS id, abp002, aac002, aac003, aaa001, ace10a, ace10b
-                   FROM tc9u_bp02 WHERE aae002=? AND aaa030=? AND aaa100=? ORDER BY atc9u0""",
-                ym.toLong(), aaa030, aaa020)
+            // 540 键⑫: SELECT 增列至旧 grid_4 11 列全集(abp003-005/aae019/020/aae036·加性,
+            // 存量 fc 网格按名取字段零扰); aae036 timestamp→LocalDate(JSON 面日粒度同旧
+            // renderType 显示语义); 可选 ace10a 滤=旧 doQueryTab4 重绑条件 verbatim
+            "fc" -> {
+                val cond = if (ace10a.isNullOrBlank()) "" else " AND ace10a=?"
+                val args = mutableListOf<Any>(ym.toLong(), aaa030, aaa020)
+                if (!ace10a.isNullOrBlank()) args.add(ace10a)
+                jdbc.queryForList(
+                    """SELECT atc9u0 AS id, abp002, aac002, aac003, aaa001, abp003, abp004,
+                       abp005, aae019, aae020, aae036, ace10a, ace10b
+                       FROM tc9u_bp02 WHERE aae002=? AND aaa030=? AND aaa100=?$cond
+                       ORDER BY atc9u0""", *args.toTypedArray()).map { r ->
+                    r.toMutableMap().also { m -> m["aae036"] = toDate(m["aae036"]) }
+                }
+            }
             "yy" -> jdbc.queryForList(
                 """SELECT atc9u0 AS id, abp002, abp003, abp004, aaa004, aac002, aac003,
                    ace10a, ace10b, atc900 FROM tc9u_bp03
@@ -1062,5 +1075,201 @@ class HzController(private val jdbc: JdbcTemplate, private val tdck: TdckCases,
                 "msg" to ("导入完成：成功 $imported 行" +
                     (if (unmatched > 0) "，拒收 $unmatched 行（证件无对应推送名册行，未入台账）" else "")))
         }
+    }
+
+    // =====================================================================
+    // 单540 T1 tdck 2b 六票读腿(旧 tdcae 员工公积金报增申请·页签折叠伪影组活键·全读腿零写)。
+    // 导出通道服务端语义(rainbowpq 实文 verbatim·铁律10):
+    //   specialExport2→FileDownLoadServlet2 fields=""→IOUtil.object3Excel 默认支(:891):
+    //     tddb_export.xls sheet"sheet1"·createRow(0) 写 hqlTitle 全标题(红字 font10+填色52+
+    //     底边框)+createRow(i+1) 数据(null→"")·文件名=decode(filename)+"."+filetype 无
+    //     时间戳(UTC 候裁在案勿统一)。
+    //   specialExport1→FileDownLoadServlet module 分发(:81): tdcl_gjjsheng_export→
+    //     object2ExcelAa97gjjshengHtjcbaexp(IOUtilTxt:2399)·tdcl_gjjshi_export→
+    //     object2ExcelAa97gjjshiHtjcbaexp(:2451)。
+    // =====================================================================
+
+    /** 数值格串形: PG numeric 带小数位(6800.00)→剥尾零 plain(Oracle NUMBER String.valueOf
+     *  "6800" 同形·铁律3 compareTo 同族) */
+    private fun cellStr(v: Any?): String = when (v) {
+        null -> ""
+        is java.math.BigDecimal -> v.stripTrailingZeros().toPlainString()
+        else -> v.toString()
+    }
+
+    private fun sendFile(response: jakarta.servlet.http.HttpServletResponse,
+                         filename: String, contentType: String, bytes: ByteArray) {
+        response.contentType = contentType
+        response.setHeader("Content-Disposition",
+            "attachment; filename*=UTF-8''" + java.net.URLEncoder.encode(filename, "UTF-8"))
+        response.outputStream.use { it.write(bytes) }
+    }
+
+    /** tddb 形导出(旧 IOUtil.object3Excel 默认支 :891 同形): 行0=hqlTitle 全标题(红字+
+     *  填色52+底边框)·行1..N=数据(null→""·值格填色9)·模板 tddb_export.xls。
+     *  sheet 名申报: 旧实文 getSheet("sheet1")小写 vs 模板实名"Sheet1"——旧 POI 3.2 与新
+     *  POI 4.1.2 HSSFWorkbook.getSheet 字节码同为 String.equalsIgnoreCase(:30 偏移双证
+     *  2026-12-27 反编译)=大小写不敏感两代同形·旧端命中无 NPE; 新用模板实名"Sheet1"
+     *  行为等价且防未来 POI 升级翻敏感。 */
+    private fun tddbWrite(filename: String, titles: List<String>,
+                          rows: List<Map<String, Any?>>,
+                          response: jakarta.servlet.http.HttpServletResponse) {
+        val wb = javaClass.getResourceAsStream("/expfile/tddb_export.xls")!!.use {
+            org.apache.poi.ss.usermodel.WorkbookFactory.create(it) }
+        val sheet = wb.getSheet("Sheet1")
+        val tFont = wb.createFont().apply { color = 10.toShort() }
+        val tStyle = wb.createCellStyle().apply {
+            fillForegroundColor = 52.toShort()
+            setBorderBottom(org.apache.poi.ss.usermodel.BorderStyle.THIN)
+            setFont(tFont)
+        }
+        val vStyle = wb.createCellStyle().apply { fillForegroundColor = 9.toShort() }
+        val tr = sheet.createRow(0)
+        titles.forEachIndexed { j, t ->
+            tr.createCell(j).apply { cellStyle = tStyle; setCellValue(t) }
+        }
+        rows.forEachIndexed { i, row ->
+            val dr = sheet.createRow(i + 1)
+            (0 until titles.size).forEach { j ->
+                dr.createCell(j).apply {
+                    cellStyle = vStyle
+                    setCellValue(cellStr(row["c$j"]))
+                }
+            }
+        }
+        val baos = java.io.ByteArrayOutputStream()
+        wb.write(baos); wb.close()
+        sendFile(response, filename, "application/vnd.ms-excel", baos.toByteArray())
+    }
+
+    /** #8 导出省补缴信息(tdcae_cont.js:803-826 doExport3·:28 connect 活态·label verbatim)。
+     *  双门在前端逐字(:805 户头门/:809 省级门·半角！); 16 列 hql 省级硬滤
+     *  substr(aaa100,3,2)='99'(:820); 旧行序=rownum(无 ORDER BY=物理任意序)→新
+     *  ROW_NUMBER() OVER (ORDER BY atc9u0) 显式定序(277 先例族声明分歧); 注释态零行门
+     *  「无可导出数据!」=死支不搬(零行=仅标题行导出忠实); 文件名=省公积补缴记录.xls。 */
+    @GetMapping("/bp-sheng-export")
+    fun bpShengExport(@RequestParam ym: String, @RequestParam aaa030: Long,
+                      @RequestParam(required = false) aae011: String?,
+                      response: jakarta.servlet.http.HttpServletResponse) {
+        val rows = jdbc.queryForList(
+            """SELECT ROW_NUMBER() OVER (ORDER BY atc9u0) AS c0, aaa004 AS c1, aac003 AS c2,
+               abp001 AS c3, aac002 AS c4, abp002 AS c5, abp003 AS c6, abp004 AS c7,
+               abp005 AS c8, abp006 AS c9, abp007 AS c10, abp008 AS c11, abp009 AS c12,
+               abp00a AS c13, abp00b AS c14, abp00c AS c15
+               FROM tc9u_bp01 WHERE substr(aaa100, 3, 2) = '99' AND aae002=? AND aaa030=?""",
+            ym.toLong(), aaa030)
+        audit.log(aae011, "export:hz/bp-sheng", "ym=$ym aaa030=$aaa030",
+            mapOf("count" to rows.size))
+        tddbWrite("省公积补缴记录.xls", listOf("序号", "个人账号", "姓名", "证件类型", "证件号码",
+            "补缴原因", "补缴开始月份", "补缴结束月份", "单位补缴金额", "个人补缴金额",
+            "补缴合计金额", "公积金补贴", "住房补贴", "备注", "账户状态", "个人末次汇缴月"),
+            rows, response)
+    }
+
+    /** #9 导出市补缴信息(tdcae_cont.js:828-850 doExport4·:29 connect 活态·label verbatim)。
+     *  双门在前端逐字(:830 户头门/:834 市级反向门「请选择参保属地为市级!」); 5 列 hql
+     *  con 含 `aaa100={属地}`(:843 旧无引号=数字隐转, PG 绑参同结果集); 同 tddb 形;
+     *  文件名=市公积补缴记录.xls。⭐数据域双端分歧在案: 本地 PG 同条件=37 行 vs Oracle
+     *  备份库=23 行(引锚注端·Db540Count 2026-12-27 直查)——同步域差异如实申报勿改数。 */
+    @GetMapping("/bp-shi-export")
+    fun bpShiExport(@RequestParam ym: String, @RequestParam aaa030: Long,
+                    @RequestParam aaa100: String,
+                    @RequestParam(required = false) aae011: String?,
+                    response: jakarta.servlet.http.HttpServletResponse) {
+        val rows = jdbc.queryForList(
+            """SELECT aaa004 AS c0, aac003 AS c1, abp007 AS c2, abp003 AS c3, abp004 AS c4
+               FROM tc9u_bp01 WHERE aae002=? AND aaa030=? AND aaa100=?""",
+            ym.toLong(), aaa030, aaa100)
+        audit.log(aae011, "export:hz/bp-shi", "ym=$ym aaa030=$aaa030 aaa100=$aaa100",
+            mapOf("count" to rows.size))
+        tddbWrite("市公积补缴记录.xls", listOf("个人账号", "个人姓名", "补缴金额", "开始年月", "截止年月"),
+            rows, response)
+    }
+
+    /** #13 导出基数申报(tdcae_cont.js:852-875 doExport6·:30 connect 活态·label verbatim)。
+     *  单户头门在前端(:853 半角！); excelTitle="公积金基数上下限调整基数申报"=死变量
+     *  (:859 赋值后零引用·filename 硬编码"公积金基数申报表":873)申报; 属地无门: 空属地
+     *  旧 con 拼 `aaa020=`=SQL 异常不可达/新=绑空串 0 行(承载差异申报); 省级支(module
+     *  tdcl_gjjsheng_export→IOUtilTxt:2399): 14 列 tc0a·ROW_NUMBER() OVER(ORDER BY
+     *  aaa001) verbatim·aae002||'01'→aae002::text||'01'(PG || 数值需转·值同形)·
+     *  nvl→coalesce·模板行0-1 头保留 createRow(i+2)·覆写三元 j==1→"526"/j==2→"吉林省
+     *  彩虹人才开发咨询服务有限公司2"(尾"2" quirk verbatim)/j==5→"01"·全格四边框+水平
+     *  垂直居中(:2407-2413); 市级支(tdcl_gjjshi_export→:2451): 4 列·createRow(i+1)·
+     *  同样式·无覆写; 文件名=公积金基数申报表.xls。省级 tc0a 现网零行(Oracle 备份库
+     *  直查 2026-12-27)=0 行导出为数据域实况(两端同)。 */
+    @GetMapping("/bp01-export")
+    fun bp01Export(@RequestParam ym: String, @RequestParam aaa030: Long,
+                   @RequestParam(required = false) aaa020: String?,
+                   @RequestParam(required = false) aae011: String?,
+                   response: jakarta.servlet.http.HttpServletResponse) {
+        val sheng = aaa020 == "229900000000"
+        // 旧 con verbatim(:860): atc90w='0' and aae114='1' and aae002= and aaa030= and aaa020=
+        val rows = if (sheng) jdbc.queryForList(
+            """SELECT ROW_NUMBER() OVER (ORDER BY aaa001) AS c0, '' AS c1, '' AS c2,
+               aaa001 AS c3, aac003 AS c4, '' AS c5, aac002 AS c6, aae002::text||'01' AS c7,
+               coalesce(aaa303_1, 0) AS c8, atb90s_dw AS c9, atb90s_gr AS c10,
+               abp00d AS c11, abp00c AS c12, abp00e AS c13
+               FROM tc0a WHERE atc90w='0' AND aae114='1' AND aae002=? AND aaa030=? AND aaa020=?""",
+            ym.toLong(), aaa030, aaa020 ?: "")
+        else jdbc.queryForList(
+            """SELECT aaa001 AS c0, aac003 AS c1, aaa303 AS c2, aaa303_1 AS c3
+               FROM tc0a WHERE atc90w='0' AND aae114='1' AND aae002=? AND aaa030=? AND aaa020=?""",
+            ym.toLong(), aaa030, aaa020 ?: "")
+        audit.log(aae011, "export:hz/bp01",
+            "ym=$ym aaa030=$aaa030 aaa020=$aaa020 branch=${if (sheng) "sheng" else "shi"}",
+            mapOf("count" to rows.size))
+        val ncols = if (sheng) 14 else 4
+        val tpl = if (sheng) "tdcl_gjjsheng_export.xls" else "tdcl_gjjshi_export.xls"
+        val wb = javaClass.getResourceAsStream("/expfile/$tpl")!!.use {
+            org.apache.poi.ss.usermodel.WorkbookFactory.create(it) }
+        val sheet = wb.getSheet("Sheet1")
+        val st = wb.createCellStyle().apply {
+            setBorderTop(org.apache.poi.ss.usermodel.BorderStyle.THIN)
+            setBorderBottom(org.apache.poi.ss.usermodel.BorderStyle.THIN)
+            setBorderLeft(org.apache.poi.ss.usermodel.BorderStyle.THIN)
+            setBorderRight(org.apache.poi.ss.usermodel.BorderStyle.THIN)
+            alignment = org.apache.poi.ss.usermodel.HorizontalAlignment.CENTER
+            verticalAlignment = org.apache.poi.ss.usermodel.VerticalAlignment.CENTER
+        }
+        rows.forEachIndexed { i, row ->
+            val dr = sheet.createRow(i + if (sheng) 2 else 1)
+            (0 until ncols).forEach { j ->
+                val raw = cellStr(row["c$j"])
+                // 覆写三元 verbatim(:2416 求值序 j==5→j==1→j==2; 市级支无覆写)
+                val v = if (sheng) when (j) {
+                    5 -> "01"; 1 -> "526"; 2 -> "吉林省彩虹人才开发咨询服务有限公司2"
+                    else -> raw
+                } else raw
+                dr.createCell(j).apply { cellStyle = st; setCellValue(v) }
+            }
+        }
+        val baos = java.io.ByteArrayOutputStream()
+        wb.write(baos); wb.close()
+        sendFile(response, "公积金基数申报表.xls", "application/vnd.ms-excel", baos.toByteArray())
+    }
+
+    /** #11 跨年补缴名单弹窗数据源(tdcae_dialog_knbj.jsp+tdcae_dialog_knbj.js 考据)。
+     *  旧 doQuery(page_init 开窗即查): con=` aaa000='3' and aaa030= and aaa020={属地}
+     *  and aae002={年月}`(dialogData{aae002,aaa030,aaa100})+createCondition(form_1)
+     *  (姓名/公民身份号码可选等值·空字段不进条件)+setOrder("atc900 desc")
+     *  ·REQ-72d644ba35b44b8e9c2247778e8d5549; tc08 冗余名列 atb931/aaa031/aaa021 实值
+     *  在库(psql 实拍·tc08Store.ds.js rowSetName TC08 实体列)零 JOIN; 9 列 label=
+     *  tc08Store.ds.js metaData。旧 onComplete→queryTc93() 全谱未定义=死 quirk 不搬
+     *  (probe540_legacy D4 typeof=undefined 实录); 弹窗网格工具栏 export="1"=2c C14
+     *  在册票留池勿自扩(本端点零承载)。 */
+    @GetMapping("/knbj")
+    fun knbj(@RequestParam ym: String, @RequestParam aaa030: Long,
+             @RequestParam aaa020: String,
+             @RequestParam(required = false) aac003: String?,
+             @RequestParam(required = false) aac002: String?): List<Map<String, Any?>> {
+        if (!Regex("^\\d{6}$").matches(ym)) return emptyList()
+        val sql = StringBuilder(
+            """SELECT aac003, aac002, aae000, ksny, jsny, aaa300, atb931, aaa031, aaa021
+               FROM tc08 WHERE aaa000='3' AND aaa030=? AND aaa020=? AND aae002=?""")
+        val args = mutableListOf<Any>(aaa030, aaa020, ym.toLong())
+        if (!aac003.isNullOrBlank()) { sql.append(" AND aac003=?"); args.add(aac003) }
+        if (!aac002.isNullOrBlank()) { sql.append(" AND aac002=?"); args.add(aac002) }
+        sql.append(" ORDER BY atc900 DESC")
+        return jdbc.queryForList(sql.toString(), *args.toTypedArray())
     }
 }
