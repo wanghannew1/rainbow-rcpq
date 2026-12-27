@@ -568,6 +568,181 @@
     const g = st.grids[k];
     api.csvDownload(rows, g.show.slice(), g.show.map(c => WB.layoutKit.showZh(k, c)), "员工基本信息导出.csv");
   }
+  // ── hm 五查看键(单546 T5·旧 tdhm 五活键 C28/C31/C32/C34/C38 可见可用重建) ──
+  // 旧键位: id_zz 终止记录查看(tdhm_cont.jsp:226 网格上区)+statebar ButtonGroup
+  // layout="1,"(:305-317 单列纵排·历史合同信息:306/合同签订记录:307/结算单元信息:310/
+  // 费用结算信息:314)。C33 jsid_xj 历史险金查询(:309)/C35 jsid_tc91 折子信息(:311)不搬:
+  // tdhm_cont.js :41-47 七键 display="none" 静态隐藏×运行态 page_init :13 page_render()
+  // 内 dojo parse instantiation 期 postCreate 异常(Cannot read properties of undefined
+  // (reading 'getRowSet')·页归属 pageerror 全栈 probe546_tdhm_vis run1)=:14-:51 全体未
+  // 执行(十六 connects+七隐藏行全未跑·id_aac004_1(:114) 已实例化/id_ny2_1(:218) 未建=
+  // 解析中断于 :114-:218 间)→8091 运行态七键「可见死键」(inline display 全空+vis 7/7
+  // 实拍)——第三类「静态隐藏意图×运行态页面级异常豁免」·非页签折叠活键亦非 C8/C9 自隐
+  // 死支·处置按静态意图优先(自隐先例族)不搬·候裁申报在回执。其余五隐藏键(id_yj 应届生/
+  // id_wt 委托/jsid_tc97 档案信息/jsid_tc9f 大学生就业协议/id_hk 户口信息)=边缘 11 键挂起
+  // 段不动(勿自扩)。门文案「请选在一条数据进行查看!」十处 verbatim(tdhm_cont.js
+  // :135/:155/:181/:201/:221/:241/:261/:422/:444/:463 repr 直证·半角!)·showMsg→ElMessage
+  // 承载=query.js 既有形(hqDel 同款)。弹窗列=旧各 dialog jsp cell 序 verbatim·label=
+  // 各 store ds.js metaData columns label 权威源(JSP 显式 label 覆盖处单注)·码表列显示
+  // 原值=296 先例族。
+  const HM_GATE = "请选在一条数据进行查看!";
+  function hmSelWarn() { ElMessage.warning(HM_GATE); }
+  const HM_ZZ_COLS = [ // tdhm_dialog_tc90zz.jsp fixed 2(:27-28)+header 7(:31-37)·TitlePane 合同终止记录
+    { c: "aac002", l: "身份证" }, { c: "aac003", l: "姓名" },
+    { c: "aab004_1", l: "单位名称" }, // JSP :31 显式 label=单位名称(覆盖 ds「单位名称(部门)」)
+    { c: "atc90i", l: "终止时间", dt: 1 }, { c: "bae019", l: "终止解除经办人" },
+    { c: "bae036", l: "终止解除经办日期", dt: 1 }, { c: "aae019", l: "审核经办人" },
+    { c: "aae036", l: "审核经办时间", dt: 1 }, { c: "aae013", l: "备注" },
+  ];
+  const HM_HIS_COLS = [ // tdba_dialog_tc90List.jsp fixed 2(:27-28)+header 29(:31-59)·旧 title=合同历史查询
+    { c: "aab004", l: "单位名称" }, { c: "aab004_1", l: "部门" },
+    { c: "atc90x", l: "结算单元名称" }, { c: "aae013", l: "备注" }, { c: "aae00a", l: "职工号" },
+    { c: "aac013", l: "招工性质" }, { c: "aae00p", l: "用工性质" }, { c: "atc90a", l: "合同类别" },
+    { c: "atc909", l: "用工方式" }, { c: "atc90c", l: "合同开始日期", dt: 1 },
+    { c: "atc90d", l: "合同终止日期", dt: 1 }, { c: "atc904", l: "参保时间" },
+    { c: "atc905", l: "转正劳动报酬" }, { c: "atc907", l: "工时制度" }, { c: "atc908", l: "岗位" },
+    { c: "atc90e", l: "员工登记日期", dt: 1 }, { c: "atb904", l: "协议类别" },
+    { c: "atc90f", l: "合同签订类型" }, { c: "atc90g", l: "是否参保" },
+    { c: "atc90h", l: "在职人员参保类型" }, { c: "aaa001", l: "社保个人编号" },
+    { c: "aaa002", l: "养老编号" }, { c: "aaa003", l: "医保卡编号" }, { c: "aaa004", l: "公积金帐号" },
+    { c: "aaa101", l: "参保属地" }, { c: "aaa301", l: "养老缴费基数" }, { c: "aaa302", l: "医保缴费基数" },
+    { c: "aaa303", l: "公积金缴费基数" }, { c: "aaa304", l: "失业缴费基数" },
+    { c: "aaa305", l: "工伤缴费基数" }, { c: "aaa306", l: "生育缴费基数" },
+  ];
+  const HM_QD_COLS = [ // tdhm_dialog_tc90_qdls.jsp fixed 2(:121-122)+header 6(:125-130·末列:130 无
+    // renderType 空 cell=空列头 75px 照搬)·旧 title=合同签订记录查询·toolbar paging=1 export=1
+    // atc90f/atc90a 旧 cell :28/:29 codelist=lemis_codelist_atc90f/atc90a(296 族显示原值)
+    { c: "atc90f", l: "合同签订类型" }, { c: "atc90a", l: "合同类别" },
+    { c: "atc90c", l: "合同开始日期", dt: 1 }, { c: "atc90d", l: "合同终止日期", dt: 1 },
+    { c: "aae019", l: "经办人" }, { c: "aae020", l: "经办机构" },
+    { c: "aae036", l: "经办日期", dt: 1 },
+  ];
+  const HM_TB_COLS = [ // tdhm_dialog_tb93.jsp form_1 23 域全 readonly(:38-:293 行序·label=JSP desc
+    // 与 ds.js metaData label 逐对核同)·旧 title=结算单元信息详细·偶数行 &nbsp; 空行=布局间隔不搬
+    { c: "aab004", l: "单位名称", span: 3 }, { c: "aab00a", l: "单位编号" },
+    { c: "atb903", l: "协议编号" }, { c: "atb904", l: "协议类别" }, { c: "atb905", l: "协议签订日期", dt: 1 },
+    { c: "atb906", l: "协议开始日期", dt: 1 }, { c: "atb907", l: "协议终止日期", dt: 1 }, { c: "aaa021", l: "参保所属地" },
+    { c: "atb90d", l: "是否缴纳养老保险" }, { c: "atb90e", l: "是否缴纳医疗保险" }, { c: "atb90f", l: "是否缴纳失业保险" },
+    { c: "atb90g", l: "是否缴纳工伤保险" }, { c: "atb90h", l: "是否缴纳生育保险" }, { c: "atb90i", l: "是否缴纳公积金" },
+    { c: "atb90t", l: "协议类型" }, { c: "atb931", l: "结算单元名称", span: 3 },
+    { c: "atb934", l: "是否提前开票" }, { c: "atb935", l: "开票类别" }, { c: "atb937", l: "电话" },
+    { c: "atb90y", l: "是否代发工资" }, { c: "atb90aa", l: "代发情况" }, { c: "atb90ab", l: "工资发放日" },
+    { c: "atb90c", l: "是否个人社保单位承担" }, { c: "atb90a", l: "单位服务费月标准（元/人）" },
+    { c: "atb90b", l: "单位代收管理服务费月标准（元/人）" }, { c: "atb90ad", l: "结算方式" },
+    { c: "atb90r", l: "协议状态" }, { c: "bbb002", l: "发放银行" },
+  ];
+  const HM_C93_COLS = [ // tdhm_dialog_tc93.jsp fixed 2(:66-67)+header 34(:70-:103·末列:103 无
+    // renderType 空 cell=空列头 75px 照搬)·旧 title=费用结算信息详细·toolbar export=1(网格
+    // 导出腿=挂账域勿自扩)·aab004/atb931 双列 ds label 同名「结算单元名称」=旧网格双列同名照搬
+    // atc937 旧 cell :72 codelist=lemis_codelist_atc937(296 族显示原值)
+    { c: "aac003", l: "姓名" }, { c: "aac002", l: "公民身份号码" },
+    { c: "atc931", l: "工资所属年月" }, { c: "atc932", l: "社保所属年月" }, { c: "atc937", l: "工资发放次数" },
+    { c: "aab004", l: "结算单元名称" }, { c: "atb931", l: "结算单元名称" }, { c: "aae013", l: "备注" },
+    { c: "atc93x", l: "本次基本工资" }, { c: "atc93aa", l: "本次工资总额" }, { c: "atc93ab", l: "本次应税金额" },
+    { c: "atc93d", l: "本次个人所得税" }, { c: "atc93c", l: "本次实发金额" }, { c: "atc93g", l: "是否结算" },
+    { c: "atc933", l: "本次应发工资" }, { c: "atc938", l: "应发金额细项" }, { c: "atc934", l: "本次扣款" },
+    { c: "atc939", l: "扣款金额细项" }, { c: "atc935", l: "本次补发" }, { c: "atc93a", l: "补发金额细项" },
+    { c: "atc936", l: "本次免税" }, { c: "atc93b", l: "免税金额细项" }, { c: "atc93k", l: "本次年终奖" },
+    { c: "atc93h", l: "年终奖金额细项" }, { c: "atc93l", l: "本次事假" }, { c: "atc93i", l: "事假金额细项" },
+    { c: "atc93m", l: "本次经济补偿金" }, { c: "atc93j", l: "经济补偿金细项" }, { c: "atc93y", l: "本次病假" },
+    { c: "atc93z", l: "病假金额细项" }, { c: "bba200", l: "当月单位险金合计" }, { c: "baa200", l: "当月个人险金合计" },
+    { c: "bba300", l: "当月单位险金补结合计" }, { c: "baa300", l: "当月个人险金补结合计" },
+    { c: "atb90a", l: "管理费" },
+  ];
+  // C28 终止记录查看: 旧 doZz(tdhm_cont.js:226-244) 单选门→aac002 等值→REQ-1d860953(旧 :57
+  // setCondition "aac002 = 'X'")→弹「终止历史查询」(550/1200)·grid pageSize 10 分页
+  const hmZz = reactive({ open: false, busy: false, rows: [], page: 1, pageSize: 10, total: 0, aac002: "" });
+  async function hmZzLoad(p) {
+    const g = hmZz; g.page = p || 1; g.busy = true;
+    try {
+      const r = await api.iquery("REQ-1d860953acdc4e3aa82d7b38b78d0cda",
+        { store: "tc90_zzStore", aac002: g.aac002, page: String(g.page), pageSize: String(g.pageSize) });
+      g.rows = r.rows || []; g.total = r.totalCount || 0;
+    } catch (e) { ElMessage.error(e.message); } g.busy = false;
+  }
+  function hmZzOpen() {
+    const g = st.grids.hm;
+    if (!g.sel) { hmSelWarn(); return; } // 旧 doZz :241 单选门
+    hmZz.aac002 = String(g.sel.aac002); hmZz.open = true; hmZzLoad(1);
+  }
+  // C31 历史合同信息: 旧 doHistory(:404-425) 单选门→aac001(旧 :87 裸值无引号 condition
+  // "aac001="+aac001=数字直拼同效)→REQ-tdba_dialog_tc90List-tc90Store-query(旧 :89)·
+  // setOrder "ikey asc"(旧 :88)=sort=ikey&order=asc 承载·弹「合同历史查询」(500/body*0.9)
+  const hmHis = reactive({ open: false, busy: false, rows: [], page: 1, pageSize: 10, total: 0, aac001: "" });
+  async function hmHisLoad(p) {
+    const g = hmHis; g.page = p || 1; g.busy = true;
+    try {
+      const r = await api.iquery("REQ-tdba_dialog_tc90List-tc90Store-query",
+        { store: "tc90_listStore", aac001: g.aac001, sort: "ikey", order: "asc",
+          page: String(g.page), pageSize: String(g.pageSize) });
+      g.rows = r.rows || []; g.total = r.totalCount || 0;
+    } catch (e) { ElMessage.error(e.message); } g.busy = false;
+  }
+  function hmHisOpen() {
+    const g = st.grids.hm;
+    if (!g.sel) { hmSelWarn(); return; } // 旧 doHistory :422 单选门
+    hmHis.aac001 = String(g.sel.aac001); hmHis.open = true; hmHisLoad(1);
+  }
+  // C32 合同签订记录: 旧 doHistory1(:426-447) 单选门→atc900(旧 :158 裸值)→REQ-8267e0d2
+  // (旧 :160)·setOrder "atc900"(旧 :159 无方向=升序)=sort=atc900&order=asc 承载·弹「合同
+  // 签订记录查询」(500/body*0.9)
+  const hmQd = reactive({ open: false, busy: false, rows: [], page: 1, pageSize: 10, total: 0, atc900: "" });
+  async function hmQdLoad(p) {
+    const g = hmQd; g.page = p || 1; g.busy = true;
+    try {
+      const r = await api.iquery("REQ-8267e0d2b3954286b1881d6e2fb64b1a",
+        { store: "tc90_qdlsStore", atc900: g.atc900, sort: "atc900", order: "asc",
+          page: String(g.page), pageSize: String(g.pageSize) });
+      g.rows = r.rows || []; g.total = r.totalCount || 0;
+    } catch (e) { ElMessage.error(e.message); } g.busy = false;
+  }
+  function hmQdOpen() {
+    const g = st.grids.hm;
+    if (!g.sel) { hmSelWarn(); return; } // 旧 doHistory1 :444 单选门
+    hmQd.atc900 = String(g.sel.atc900); hmQd.open = true; hmQdLoad(1);
+  }
+  // C34 结算单元信息: 旧 doViewTb93(:246-264) 单选门→atb930(旧 :323 裸值)→REQ-tdhm_dialog_tb93_Q
+  // (旧 :324)→form.bind(getRow(store,0))(旧 :326 取首行绑表单)=pageSize 1 取 row0 同态·
+  // 弹「结算单元信息详细」(550/1200)·预填选中行先行=azadDetOpen/tdd 同形承载
+  const hmTb = reactive({ open: false, busy: false, row: {} });
+  async function hmTbOpen() {
+    const g = st.grids.hm;
+    if (!g.sel) { hmSelWarn(); return; } // 旧 doViewTb93 :261 单选门
+    hmTb.open = true; hmTb.row = g.sel; hmTb.busy = true;
+    try {
+      const r = await api.iquery("REQ-tdhm_dialog_tb93_Q",
+        { store: "v_ab01_tb90_tb93Store", atb930: String(g.sel.atb930), pageSize: "1" });
+      if ((r.rows || []).length) hmTb.row = r.rows[0];
+    } catch (e) { /* 保原行(azadDetOpen 同形) */ }
+    hmTb.busy = false;
+  }
+  // C38 费用结算信息: 旧 doViewTc93(:160-184) 门=getSelectedRowIndexs>0 多选(:161)→keys=
+  // aac001 逗号拼接(:163-168)→弹「费用结算信息详细」(650/1200)进窗即查(旧 page_init :126
+  // doQuery)·条件 " aac001 in (keys)"(旧 :140)=aac001__in 承载(上限 50=MAX_IN_VALUES 引擎
+  // 护栏·旧无上限=承载差异申报)+atc931>=from/<=to(旧 :142/:146 getText 非空才拼)=__fx ge/le
+  // 承载·tc93Store pageSize 50(旧 ds.js pageSize=50 同值)·月条件 aae002/aae003(旧 jsp :39/:45
+  // label 工资所属年月从/止)=month picker YYYYMM 承载
+  const hmC93 = reactive({ open: false, busy: false, rows: [], page: 1, pageSize: 50, total: 0, m1: "", m2: "", keys: "" });
+  async function hmC93Load(p) {
+    const g = hmC93; g.page = p || 1; g.busy = true;
+    try {
+      const q = { store: "tc93Store", aac001__in: g.keys, page: String(g.page), pageSize: String(g.pageSize) };
+      const fx = [];
+      if (g.m1) fx.push({ c: "atc931", o: "ge", v: g.m1 }); // 旧 :142 非空才拼同款
+      if (g.m2) fx.push({ c: "atc931", o: "le", v: g.m2 }); // 旧 :146 同款
+      if (fx.length) q.__fx = JSON.stringify(fx);
+      const r = await api.iquery("REQ-tdhm_dialog_tc93_Q", q);
+      g.rows = r.rows || []; g.total = r.totalCount || 0;
+    } catch (e) { ElMessage.error(e.message); } g.busy = false;
+  }
+  function hmC93Reset() { hmC93.m1 = ""; hmC93.m2 = ""; hmC93Load(1); } // 旧 doReset(:130-135) 同末态
+  function hmC93Open() {
+    const g = st.grids.hm;
+    const rs = g.selRows || [];
+    if (!rs.length) { hmSelWarn(); return; } // 旧 doViewTc93 :161 门>0
+    hmC93.keys = rs.map(r => String(r.aac001)).join(",");
+    hmC93.m1 = ""; hmC93.m2 = ""; hmC93.open = true; hmC93Load(1); // 进窗即查=旧 :126 同款
+  }
   async function hqDel() { // 71 tdhq 删除(批C 甲腿·旧 tdhq_cont.js:46-75 doDel 承载·铁律10 旧锚=实文亲读)
     const g = st.grids.hq;
     if (!g.sel) { ElMessage.warning("请先选择一条信息!"); return; } // 旧 :57 verbatim(单选门)
@@ -763,6 +938,29 @@
               note="东软: 员工信息查询面[勾选导出]键(tdhm_cont.jsp:308 btn_exp label=勾选导出·tdhm_cont.js:468-487 doExport: 门「无可导出数据!」:472→勾选行 atc900 IN→module tc90_exp specialExport1 xls 文件名=员工基本信息导出)→新: 勾选行客户端 CSV 同名(49列tc90_exp模板+码表转译不复刻=296 有意差异族·xls→CSV 收敛)">
               <el-button size="small" type="success" style="margin-left:8px" @click="expChecked(t.key)">勾选导出</el-button>
             </wb-dsf-tip>
+            <!-- 单546 T5: hm 五查看键(旧 tdhm 五活键 verbatim·C33/C35 不搬申报见 JS 段头注)·
+                 键序=旧 statebar layout="1," 纵排序(tdhm_cont.jsp:305-317)·C28 id_zz 原
+                 网格上区(:226)并入同排=承载形差异申报 -->
+            <wb-dsf-tip v-if="t.key === 'hm'" :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="终止记录查看"
+              note="东软: 员工信息查询面[终止记录查看]键(tdhm_cont.jsp:226 id_zz label=终止记录查看·tdhm_cont.js:226-244 doZz: 单选门「请选在一条数据进行查看!」:241→dialogData{aac002}→tdhm_dialog_tc90zz.jsp 弹窗「终止历史查询」550/1200·REQ-1d860953 aac002 等值)→新: 同门同 REQ 同列集">
+              <el-button size="small" style="margin-left:8px" @click="hmZzOpen">终止记录查看</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'hm'" :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="历史合同信息"
+              note="东软: 员工信息查询面[历史合同信息]键(tdhm_cont.jsp:306 jsid_history label=历史合同信息·tdhm_cont.js:404-425 doHistory: 单选门 :422→dialogData{aac001}→tdba_dialog_tc90List.jsp 弹窗「合同历史查询」500/width*0.9·REQ-tdba_dialog_tc90List-tc90Store-query setOrder ikey asc :88)→新: 同门同 REQ 同列集">
+              <el-button size="small" style="margin-left:8px" @click="hmHisOpen">历史合同信息</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'hm'" :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="合同签订记录"
+              note="东软: 员工信息查询面[合同签订记录]键(tdhm_cont.jsp:307 jsid_history1 label=合同签订记录·tdhm_cont.js:426-447 doHistory1: 单选门 :444→dialogData{atc900}→tdhm_dialog_tc90_qdls.jsp 弹窗「合同签订记录查询」·REQ-8267e0d2 setOrder atc900 :159)→新: 同门同 REQ 同列集">
+              <el-button size="small" style="margin-left:8px" @click="hmQdOpen">合同签订记录</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'hm'" :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="结算单元信息"
+              note="东软: 员工信息查询面[结算单元信息]键(tdhm_cont.jsp:310 jsid_tb93 label=结算单元信息·tdhm_cont.js:246-264 doViewTb93: 单选门 :261→dialogData{atb930}→tdhm_dialog_tb93.jsp 弹窗「结算单元信息详细」550/1200 form.bind(行0) :326·REQ-tdhm_dialog_tb93_Q)→新: 同门同 REQ 取行0 绑只读域·预填选中行先行(azadDetOpen 同形)">
+              <el-button size="small" style="margin-left:8px" @click="hmTbOpen">结算单元信息</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="t.key === 'hm'" :menu="'人才派遣管理(查询与事项)'" :page="t.page" area="查询" btn="费用结算信息"
+              note="东软: 员工信息查询面[费用结算信息]键(tdhm_cont.jsp:314 jsid_tc93 label=费用结算信息·tdhm_cont.js:160-184 doViewTc93: 多选门>0 :161「请选在一条数据进行查看!」→keys=勾选行 aac001 逗号拼接 :163-168→tdhm_dialog_tc93.jsp 弹窗「费用结算信息详细」650/1200 进窗即查 page_init doQuery :126·条件 aac001 in(keys)+atc931 月窗 :140-146·REQ-tdhm_dialog_tc93_Q)→新: 勾选集同门·aac001__in(上限50=MAX_IN_VALUES 承载差异申报)+月窗 __fx ge/le 同形">
+              <el-button size="small" style="margin-left:8px" @click="hmC93Open">费用结算信息</el-button>
+            </wb-dsf-tip>
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px"
             highlight-current-row @current-change="r => onGridSel(t.key, r)"
@@ -789,6 +987,77 @@
           <wb-pager :page="st.grids[t.key].page" :page-size="st.grids[t.key].pageSize" :total="st.grids[t.key].total"
             :hint="t.sort ? '按' + zh(t.sort) + '倒序, 最新在前 — 用条件定位最快' : '主键升序同旧系统, 新提交行在尾页 — 用条件定位最快'"
             @change="(p, s) => load(t.key, p, s)"/>
+          <!-- 单546 T5: hm 五弹窗(旧 tdhm 五 dialog jsp verbatim 形·列集见 JS 段 COLS 注)·
+               C28/C31/C32 网格+wb-pager 分页(C34 表单域+C38 网格进窗即查)·关闭键=EP 承载形 -->
+          <el-dialog v-if="t.key === 'hm'" v-model="hmZz.open" title="终止历史查询" width="1200px" append-to-body>
+            <el-table :data="hmZz.rows" size="small" border max-height="380" v-loading="hmZz.busy">
+              <el-table-column type="index" label="#" width="50"/>
+              <el-table-column v-for="c in HM_ZZ_COLS" :key="c.c" :prop="c.c" :label="c.l"
+                :formatter="c.dt ? fmtDT : undefined" min-width="110" show-overflow-tooltip/>
+            </el-table>
+            <wb-pager :page="hmZz.page" :page-size="hmZz.pageSize" :total="hmZz.total"
+              @change="(p, s) => { hmZz.pageSize = s; hmZzLoad(p); }"/>
+            <template #footer>
+              <el-button size="small" @click="hmZz.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+          <el-dialog v-if="t.key === 'hm'" v-model="hmHis.open" title="合同历史查询" width="1200px" append-to-body>
+            <el-table :data="hmHis.rows" size="small" border max-height="380" v-loading="hmHis.busy">
+              <el-table-column type="index" label="#" width="50"/>
+              <el-table-column v-for="c in HM_HIS_COLS" :key="c.c" :prop="c.c" :label="c.l"
+                :formatter="c.dt ? fmtDT : undefined" min-width="110" show-overflow-tooltip/>
+            </el-table>
+            <wb-pager :page="hmHis.page" :page-size="hmHis.pageSize" :total="hmHis.total"
+              @change="(p, s) => { hmHis.pageSize = s; hmHisLoad(p); }"/>
+            <template #footer>
+              <el-button size="small" @click="hmHis.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+          <el-dialog v-if="t.key === 'hm'" v-model="hmQd.open" title="合同签订记录查询" width="900px" append-to-body>
+            <el-table :data="hmQd.rows" size="small" border max-height="380" v-loading="hmQd.busy">
+              <el-table-column type="index" label="#" width="50"/>
+              <el-table-column v-for="c in HM_QD_COLS" :key="c.c" :prop="c.c" :label="c.l"
+                :formatter="c.dt ? fmtDT : undefined" min-width="110" show-overflow-tooltip/>
+            </el-table>
+            <wb-pager :page="hmQd.page" :page-size="hmQd.pageSize" :total="hmQd.total"
+              @change="(p, s) => { hmQd.pageSize = s; hmQdLoad(p); }"/>
+            <template #footer>
+              <el-button size="small" @click="hmQd.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+          <el-dialog v-if="t.key === 'hm'" v-model="hmTb.open" title="结算单元信息详细" width="900px" append-to-body>
+            <el-descriptions v-loading="hmTb.busy" :column="3" border size="small">
+              <el-descriptions-item v-for="c in HM_TB_COLS" :key="c.c" :label="c.l"
+                :span="c.span || 1">{{ boV(hmTb.row, c.c) }}</el-descriptions-item>
+            </el-descriptions>
+            <template #footer>
+              <el-button size="small" @click="hmTb.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
+          <el-dialog v-if="t.key === 'hm'" v-model="hmC93.open" title="费用结算信息详细" width="1400px" append-to-body>
+            <!-- 旧 jsp :39/:45 月条件 label 工资所属年月 从/止(doQuery 非空才拼 :142/:146)·
+                 进窗即查+查询/重置键=旧工具栏 同末态 -->
+            <el-form inline size="small" @submit.prevent>
+              <el-form-item label="工资所属年月从">
+                <el-date-picker v-model="hmC93.m1" type="month" value-format="YYYYMM" placeholder="年月" style="width:120px"/>
+              </el-form-item>
+              <el-form-item label="止">
+                <el-date-picker v-model="hmC93.m2" type="month" value-format="YYYYMM" placeholder="年月" style="width:120px"/>
+              </el-form-item>
+              <el-button size="small" type="primary" @click="hmC93Load(1)">查询</el-button>
+              <el-button size="small" @click="hmC93Reset">重置</el-button>
+            </el-form>
+            <el-table :data="hmC93.rows" size="small" border max-height="380" v-loading="hmC93.busy">
+              <el-table-column type="index" label="#" width="50"/>
+              <el-table-column v-for="c in HM_C93_COLS" :key="c.c" :prop="c.c" :label="c.l"
+                :formatter="c.dt ? fmtDT : undefined" min-width="110" show-overflow-tooltip/>
+            </el-table>
+            <wb-pager :page="hmC93.page" :page-size="hmC93.pageSize" :total="hmC93.total"
+              @change="(p, s) => { hmC93.pageSize = s; hmC93Load(p); }"/>
+            <template #footer>
+              <el-button size="small" @click="hmC93.open = false">关闭</el-button>
+            </template>
+          </el-dialog>
           <!-- bl 调转操作整面(325 批 I009 P4·旧 tdbl_cont.js :64-216 亲读) -->
           <div v-if="t.key === 'bl'" style="margin-top:8px">
             <div class="kv">调转后结算单元与操作 — 左上网格勾选员工经「调转>>」迁入下方待调转清单, 提交到审核后生成 TB91 '26' 申请＋TC90_LIST 克隆行(送审态), 审核台通过后方生效</div>
@@ -1450,7 +1719,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, fmtDT, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, fmtDT, EXPORT_EMPTY, FY96_FIXED, FY96_HDR, OPS, advAdd, advClear, advCount, advDel, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expChecked, expClient, expCols, expServer, fy96, fy96Load, fy96Open, hac, hacInitPage, hacQsClear, hacQsPick, hacQsSearch, hacReset, hacTj, hacValidate, hqDel, hmC93, hmC93Load, hmC93Open, hmC93Reset, hmHis, hmHisLoad, hmHisOpen, hmQd, hmQdLoad, hmQdOpen, hmTb, hmTbOpen, hmZz, hmZzLoad, hmZzOpen, HM_C93_COLS, HM_HIS_COLS, HM_QD_COLS, HM_TB_COLS, HM_ZZ_COLS, load, loadUnits, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, pickAll, pickDef, saveCols, tdd, TDD_COLS, tddOpen, api };
     },
   };
 })();
