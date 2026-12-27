@@ -179,7 +179,7 @@
   // ── 键1 费用清单确认(旧 doConfirm :64-100) ──
   async function feeConfirm() {
     try {  // :77-79 文案字节级 verbatim: 全角逗号+半角问号·title=提示信息
-      await ElementPlus.ElMessageBox.confirm("确认后将不能再变更结算数据，是否继续?", "提示信息", { type: "warning" });
+      await ElementPlus.ElMessageBox.confirm("确认后将不能再变更结算数据,是否继续?", "提示信息", { type: "warning" });
     } catch { return; }  // :86-87 no=静默返回
     try {
       await api.proc("PKG_费用结算.PRC_生成费用清单", {
@@ -198,9 +198,9 @@
       const g = await api.wb(`/feelist-gate?atb930=${fd.atb930}&atc931=${fd.atc931}` +
         `&atc937=${encodeURIComponent(String(fd.atc937))}&aae002=${fd.aae002}`);
       if (Number(g.aae314_cnt) > 0) {
-        ElementPlus.ElMessage.warning("已经过月，不能撤销清单确认!"); return; }  // :38 全角逗号+半角! verbatim
+        ElementPlus.ElMessage.warning("已经过月,不能撤销清单确认!"); return; }  // :38 半角逗号+半角! verbatim(单545 勘误: 旧串逗号=半角 0x2C repr 直证·601 全角误记反置)
       if (Number(g.tc8v_cnt) > 0) {
-        ElementPlus.ElMessage.warning("当月费用已经发生冲减，不能撤销!"); return; }  // :43 同
+        ElementPlus.ElMessage.warning("当月费用已经发生冲减,不能撤销!"); return; }  // :43 同(半角逗号+半角!·单545 勘误)
       await api.proc("PKG_费用结算.PRC_生成费用清单", {
         atb930: String(fd.atb930), atc931: String(fd.atc931), atc937: String(fd.atc937),
         aae002: String(fd.aae002),  // :48 quirk Q1: 第4参 doCancle=aae002
@@ -287,8 +287,8 @@
     view: "旧 btn_view1(:2585)→doView1 :1919-1975: 行选门「请选择一条数据。」:1921+checkIsHave atc93p='1' 门 :1932(hql order by 冗余尾=引擎冗余不搬)→「有未审核通关的工资信息,不能导出费用清单。」:1936 半角逗号 verbatim→DialogUtil 弹 tddd_dialog(600 高全宽)→新=只读弹窗 iframe(bdeb761c M22 静态复刻+行值原样+aab004_1=(1,2))",
     export: "旧 grid_8 toolbar export=\"1\"(:2581) unieap 客户端导出: 空行集门「无可导出数据，请重新设置查询条件后再导出」(comps-all.js 框架链 verbatim 全角逗号)→新=/wb/feelist-export .xlsx 40 列 JSP 序 verbatim(可用重建申报·文件名自拟)",
     dlg: "旧 tddd_dialog 三键 jsid_comfirm「费用清单确认」/jsid_cancle「撤销确认」/id_qd「费用清单说明维护」=写腿已落(单543·用户直令 2026-12-27「旧系统有就补」): 走在役 PROC PKG_费用结算.PRC_生成费用清单(317 批移植·dump 定谳 PRC_生成费用清单 不在 INVALID 错误行=依赖型 INVALID 源码可信)+gate 撤销双门; aab004_1=(1,2)=旧 tddd_dialog.js :111 参数面板残参原样透传(M22 不含参数面板=同 salary 287 批申报)",
-    confirm: "旧 doConfirm :64-100: MessageBox.confirm「确认后将不能再变更结算数据，是否继续?」(全角逗号+半角问号·title=提示信息)→PROC paraIn=[atb930,atc931,atc937,atc931,\"1\",aae011](:84 第4参=atc931 quirk Q1)→appCode==-1 alert errMsg→成功「确认成功!」+initPage 报表重载; :65-76 三注释死门+:85 PKG_RCPQ_FZ.PRC_CONFIRM_TJ02 注释备选=死支不搬",
-    cancle: "旧 doCancle :35-62: 双门(:37 TC93 aae314='1'→「已经过月，不能撤销清单确认!」:38/:42 TC8V→「当月费用已经发生冲减，不能撤销!」:43·全角逗号+半角!)→paraIn=[atb930,atc931,atc937,aae002,\"2\",aae011](:48 第4参=aae002)→「撤销成功!」+initPage; 无 confirm 弹窗直接门链 verbatim; 新=gate 一次带全参同取双门计数(旧两次独立取数·判定序不变)",
+    confirm: "旧 doConfirm :64-100: MessageBox.confirm「确认后将不能再变更结算数据,是否继续?」(半角逗号+半角问号·单545 勘误·title=提示信息)→PROC paraIn=[atb930,atc931,atc937,atc931,\"1\",aae011](:84 第4参=atc931 quirk Q1)→appCode==-1 alert errMsg→成功「确认成功!」+initPage 报表重载; :65-76 三注释死门+:85 PKG_RCPQ_FZ.PRC_CONFIRM_TJ02 注释备选=死支不搬",
+    cancle: "旧 doCancle :35-62: 双门(:37 TC93 aae314='1'→「已经过月,不能撤销清单确认!」:38/:42 TC8V→「当月费用已经发生冲减,不能撤销!」:43·半角逗号+半角!·单545 勘误)→paraIn=[atb930,atc931,atc937,aae002,\"2\",aae011](:48 第4参=aae002)→「撤销成功!」+initPage; 无 confirm 弹窗直接门链 verbatim; 新=gate 一次带全参同取双门计数(旧两次独立取数·判定序不变)",
     qd: "旧 doQdwh :24-34 DialogUtil 弹 tddd_dialog_sm(「维护费用清单说明」)→新=二级弹窗叠加两页签: tab_1 通用配置(aa04Store type='1' 全局行·sm.js doQuery :52-59)+tab_2 单位个性化(v_ab01 反提展示域+aa04Store_1 atb930+aae001 双等值·零行 addRow{type:'2',atb930,aae001} Jsdy :28-49)",
     smSave: "旧 sm.js doSave :51-61/doSaveDw :41-49: isModified→REQ-fea6979ce1c94df8bb7c167c6967751b save→「保存成功。」(全角句号)→新=快照 diff 同形; doSaveDw 旧无未选单元门=不加; atb904 codelist 码转义→新直显(承载形差异)",
   };
