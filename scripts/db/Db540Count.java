@@ -1,9 +1,11 @@
 import java.sql.*;
 public class Db540Count {
     public static void main(String[] a) throws Exception {
+        // 凭据 env 必填 fail fast(回执598 整改令: 默认值出仓·凭据不入仓恒守·先于驱动加载)
+        String u = System.getenv("ORA_USER"), p = System.getenv("ORA_PASS");
+        if (u == null || p == null) throw new IllegalStateException("ORA_USER/ORA_PASS env 必填(凭据不入仓)");
         Class.forName("oracle.jdbc.driver.OracleDriver");
-        Connection c = DriverManager.getConnection("jdbc:oracle:thin:@172.16.0.60:1521:orcl",
-            System.getenv().getOrDefault("ORA_USER", "ccrcpq"), System.getenv().getOrDefault("ORA_PASS", "ccrc"));
+        Connection c = DriverManager.getConnection("jdbc:oracle:thin:@172.16.0.60:1521:orcl", u, p);
         String[] qs = {
             "-- #8 export3 域: bp01 省级 202609 户头1",
             "select count(*) from tc9u_bp01 where substr(aaa100,3,2)='99' and aae002=202609 and aaa030=1",
