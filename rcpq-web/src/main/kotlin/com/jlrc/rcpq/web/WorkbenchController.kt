@@ -37,9 +37,11 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
      *  单455 批A2: +31 可录域扩列(旧 tdba_cont.jsp 九组可录族·bp 列集∩校验/提交消费集·
      *  jsp_fields_tdba.md 逐域行号锚·aab004_1 部门=PRC 直引 :673/旧 qs 挂接已注释等效裸输入)——
      *  员工基本 ac01 带出族(aac004/aac006/aac017/aac024/aac033/
-     *  aab299/aae006/aac180-185/aca111/aac014/aac007/aac015/atc901)不在 tc90_bp 列集=批次通路
+     *  aae006/aac180-185/aca111/aac014/aac007/aac015/atc901)不在 tc90_bp 列集=批次通路
      *  服务端提交段 ac01 带出承载(TdbpImportCases :652-655)·前端不录不传。三默认值(aac005/aac012/
-     *  aac009)改真录·null 旧默认兜底(裁②)。经办戳 aae019/020/036 服务端填(旧面工资账号组自动带)。 */
+     *  aac009)改真录·null 旧默认兜底(裁②)。经办戳 aae019/020/036 服务端填(旧面工资账号组自动带)。
+     *  单538 勘正: 原注 aab299 名列「不在 tc90_bp 列集」族=考据误(PG information_schema 实拍
+     *  tc90_bp/tc90 12 列全在 2026-12-27)·aab299 已入本单挂账 11 域扩形·其余族零动。 */
     data class HireRow(
         val aac002: String, val aac003: String, val aae00p: String,
         val atb930: Long, val atb900: Long, val aab001: Long,
@@ -66,6 +68,14 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         val aaa603: String?, val aaa503: String?, val atc90r: String?,
         val aaa302: String?, val aaa303: String?, val atb90s: String?,
         val bbb001: String?, val bbb002: String?,
+        // 单538 挂账12域入口补齐: 11 字段扩形(bbb002 上行本已·批A2 漏网 11 域)——全可空 String?
+        // (存量 payload 兼容=缺字段不炸 Jackson·487 五键形零触)·基数三域 tc90_bp 列型 varchar
+        // (实拍·普通 ? 占位)·aab299 值形「ID-名称」(批A2 注「不在 tc90_bp 列集」考据误勘正:
+        // tc90_bp/tc90 12 列全在=PG information_schema 实拍 2026-12-27)
+        val aaa403: String?, val aaa404: String?, val aaa405: String?,
+        val aaa304: String?, val aaa305: String?, val aaa306: String?,
+        val atc90p: String?, val atc90pa: String?, val atc90w: String?,
+        val aaa605: String?, val aab299: String?,
         val aae011: String?,
     )
 
@@ -91,6 +101,7 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                aac011, aac013, atc902, aae013, aae00b, aae00a, atc907, atc908, atc909,
                atb90c, atc90ah, atc90aj, atc90ak, atc90al, atc90am, atc90an, atc90zb, atc90za,
                aaa402, aaa603, aaa407, aaa503, aaa110, aaa120, aaa302, aaa303, atb90s, atc90r, bbb001, bbb002,
+               aaa403, aaa404, aaa405, aaa304, aaa305, aaa306, atc90p, atc90pa, atc90w, aaa605, aab299,
                aae019, aae020, aae036)
                VALUES (nextval('seq_tc90_id'), ?, ?, ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?, ?, ?, ?,
@@ -98,7 +109,8 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
                ?, ?, ?, ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?, ?, ?, ?, ?,
                ?, ?, ?, ?, ?, ?, ?::numeric, ?::numeric, ?, ?, ?, ?,
-               ?, ?, to_char(localtimestamp,'YYYY-MM-DD HH24:MI:SS.MS'))""", // 单477 裁②: to_char 保旧形(旧库 Java 格式串「yyyy-MM-dd HH:mm:ss.SSS」逐字同构·localtimestamp 无偏移·MS=3 位毫秒·勿裸 now() 落 varchar)·单478: 列 57→60 占位符 55→58(aaa603/aaa503/atc90r)
+               ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+               ?, ?, to_char(localtimestamp,'YYYY-MM-DD HH24:MI:SS.MS'))""", // 单477 裁②: to_char 保旧形(旧库 Java 格式串「yyyy-MM-dd HH:mm:ss.SSS」逐字同构·localtimestamp 无偏移·MS=3 位毫秒·勿裸 now() 落 varchar)·单478: 列 57→60 占位符 55→58(aaa603/aaa503/atc90r)·单538: 列 60→71 占位符 58→69(挂账12域 11 列·tc90_bp 列型全 varchar=普通 ? 占位·bbb002 列本已在)
             ace, r.aac002, r.aac003,
             // 三默认值 null 兜底(裁②: 旧硬编码 '01-汉族'/'91-其他人员'/'10-城镇失业' 改真录)
             r.aac005 ?: "01-汉族", r.aac012 ?: "91-其他人员", r.aae00p, r.aac009 ?: "10-城镇失业",
@@ -108,6 +120,9 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             r.aac011, r.aac013, r.atc902, r.aae013, r.aae00b, r.aae00a, r.atc907, r.atc908, r.atc909,
             r.atb90c, r.atc90ah, r.atc90aj, r.atc90ak, r.atc90al, r.atc90am, r.atc90an, r.atc90zb, r.atc90za,
             r.aaa402, r.aaa603, r.aaa407, r.aaa503, r.aaa110, r.aaa120, r.aaa302, r.aaa303, r.atb90s, r.atc90r, r.bbb001, r.bbb002,
+            // 单538: 挂账11域绑定(列序=bbb002 后 aae019 前·占位符逐位对齐·单477 课 INSERT 列清单↔实参表同步律)
+            r.aaa403, r.aaa404, r.aaa405, r.aaa304, r.aaa305, r.aaa306,
+            r.atc90p, r.atc90pa, r.atc90w, r.aaa605, r.aab299,
             oper["aae019"], oper["aae020"]) // 单477 修: 删尾孤儿 null(56→55 对齐·22023 绑定越界根因·aae036=内联 now() 服务端经办戳保形)
         return mapOf("ace100" to ace)
     }
@@ -507,7 +522,9 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // ATC90AW 2/ATC90L 2/ATC90M 2/ATC90N 2/ATC90R 2·工伤参保状态 ATC90PB 5·合同年度
             // ATC90T1-T6 各 2·工时制度 ATC9WC 11 行(PG aa10 实拍 2026-12-14;
             // AAE002 零行不在册=弹窗原码直显如实申报)
-            "AAA401", "AAA402", "AAA403", "AAA404", "AAA405", "AAA406", "AAA407", "AAA803",
+            "AAA401", "AAA402", "AAA403", "AAA404", "AAA405", "AAA406", "AAA407", "AAA803", "AAA605",
+            // 单538: AAA605 是否存在职业病危害(hire 挂账12域 hireLoadCodes 同步律——aa10 实拍
+            // 2 行 1=是/0=否 2026-12-27; 旧源提交段 :1483 空值兜 '0' 语义在册)
             "AAC017", "AAC024", "AAC033", "ATB90D", "ATB90E", "ATB90F", "ATB90G", "ATB90H",
             "ATB90I", "ATB90J", "ATB935", "ATC907", "ATC90AA", "ATC90AF", "ATC90AG", "ATC90AH",
             "ATC90AI", "ATC90AJ", "ATC90AM", "ATC90AS", "ATC90AT", "ATC90AW", "ATC90F", "ATC90G",

@@ -209,3 +209,17 @@ COMMENT ON COLUMN ac01.bae_void IS '逻辑删作废标记(345批铁律8列改造
 
 -- ===== 逻辑删作废标记 tc40.bae_void(349批铁律8列改造 2026-12-10; 出处=单349/回执350 列改造清单; 值含义经 TdiwCases.deleteTc40Logical 实现验证; 345 批 ac01 形) =====
 COMMENT ON COLUMN tc40.bae_void IS '逻辑删作废标记(349批铁律8列改造,2026-12-10): 0=有效(默认) 1=作废; 写面唯一入口=REQ-3e6e79c3+tc40Store deleted 行拦截→TdiwCases.deleteTc40Logical(tdiw 删除腿, 旧 doDel tdiw_cont.js :76-98 物理删改造); 物理行保留=旧物理删等价面(查询不见+COUNT不减); 出处=单349/回执350 列改造清单';
+
+-- ===== 单538 挂账12域 tc90_bp 列值含义(2026-12-27; 值含义经 aa10 codelist 实拍+旧 tc90Store_grid.ds.js label 验证; 新签导入链 hireBatch 入口+校验/提交 proc 消费链在案) =====
+COMMENT ON COLUMN tc90_bp.atc90p IS '社保状态(tc90Store_grid.ds.js label verbatim): 0=参保 1=停保 2=异议 3=变更单位,维持现状 4=合同续签,维持现状(aa10 ATC90P 5行实拍); 校验段有值才 codeItem(TdbpImportCases 校验腿)/提交段 codeItem+历史行「历史数据」判定(:783)';
+COMMENT ON COLUMN tc90_bp.atc90pa IS '医保状态: 0=参保 1=停保 2=异议 3=变更单位,维持现状 4=合同续签,维持现状(aa10 ATC90PA 5行实拍·同 atc90p 值族); 校验段有值才 codeItem/提交段 codeItem';
+COMMENT ON COLUMN tc90_bp.atc90w IS '公积金状态: 同 atc90p 值族 5 行(aa10 ATC90W 实拍); 校验段有值才 codeItem/提交段 codeItem(:750)';
+COMMENT ON COLUMN tc90_bp.aaa403 IS '是否参加失业保险: 0=否 1=是(aa10 AAA403 2行实拍); 校验段零校验=域无值不拦·提交段拷贝派生 aaa403=aaa401(养老) 忠实(:705·旧源提交 proc 同形)';
+COMMENT ON COLUMN tc90_bp.aaa404 IS '是否参加工伤保险: 0=否 1=是(aa10 实拍); 提交段拷贝派生 aaa404=aaa401(:705)·bgq 合同工资导入支 :849 独立带出';
+COMMENT ON COLUMN tc90_bp.aaa405 IS '是否参加生育保险: 0=否 1=是(aa10 实拍); 提交段拷贝派生 aaa405=aaa402(医保)(:712)';
+COMMENT ON COLUMN tc90_bp.aaa304 IS '失业缴费基数(ds.js label verbatim); tc90_bp 列型 varchar·tc90 列型 numeric(f9 information_schema 先证); 校验段 UPDATE 无条件拷贝覆盖 aaa304=aaa301(养老) (旧源 PRC_员工导入校验 :1213 AAA304=REC.AAA301 verbatim·移植版 :558 复刻·提交段 :752 同形)——录入值被拷贝覆盖=旧链 Excel 模板同形忠实';
+COMMENT ON COLUMN tc90_bp.aaa305 IS '工伤缴费基数(ds.js label verbatim); 校验段拷贝覆盖 aaa305=aaa302(医保)(旧源 :1214 verbatim·移植版 :558 复刻·提交段 :752 形 aaa305=aaa301=旧形分叉 f9 裁维持)';
+COMMENT ON COLUMN tc90_bp.aaa306 IS '生育缴费基数(ds.js label verbatim); 校验段拷贝覆盖 aaa306=aaa302(医保)(旧源 :1215 verbatim·移植版 :558 复刻·提交段 :752 同形)';
+COMMENT ON COLUMN tc90_bp.aaa605 IS '是否存在职业病危害(ds.js label verbatim): 0=否 1=是(aa10 AAA605 2行实拍); 校验段有值才 codeItem/提交段 codeItem ?: "0" 兜底(:683)';
+COMMENT ON COLUMN tc90_bp.aab299 IS '户口所在地编码(ds.js label verbatim); 值形贴旧「ID-名称」(旧源校验 :303 SUBSTR 取 INSTR 减号前查 region·移植版校验无此段=缺口申报候裁); 提交段 ac01 装载硬编码 220000000000(吉林省·旧源 :1376 R_AC01.AAB299 同源)——bp 值两链均弃用忠实';
+COMMENT ON COLUMN tc90_bp.bbb002 IS '发放银行(ds.js label verbatim·旧 import2.jsp :84 codelist BBB002): aa10 BBB002 714 行银行码表; 校验段有值才 codeItem/提交段 codeItem null 兜 02000(:755-759)';

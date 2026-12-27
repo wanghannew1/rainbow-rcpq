@@ -75,6 +75,11 @@ SEC2C = [
     "是否参加医疗保险|AAA402", "医保参保属地|AAA110", "医保参保年月|AAA603", "医保缴费基数|AAA302",
     "是否缴纳公积金|AAA407", "公积金参保属地|AAA120", "公积金参保年月|AAA503",
     "公积金缴费基数|AAA303", "默认公积金比例(%)|ATB90S",
+    # 单538 随动勘正(512 恒行形·断言清单随刀面扩面过时非行为回归·2026-12-27):
+    # 挂账12域 三行组 9 框插在公积金簇后组尾通用行前(hire.js ②c 组尾插·顺序=开关3→基数3→状态3)
+    "是否参加失业保险|AAA403", "是否参加工伤保险|AAA404", "是否参加生育保险|AAA405",
+    "失业缴费基数|AAA304", "工伤缴费基数|AAA305", "生育缴费基数|AAA306",
+    "社保状态|ATC90P", "医保状态|ATC90PA", "公积金状态|ATC90W",
     "跨年缴费基数标识|ATC90R", "是否参加工会|ATC90ZB", "工会会费扣除|ATC90ZA",
 ]
 SEC2_HEAD, SEC2_TAIL = "身份证|AAC002", "是否个人社保单位承担|ATB90C"
@@ -98,7 +103,7 @@ with sync_playwright() as pw:
     # L1 ②c 四簇序(初始态实拍·DOM 序=视觉序)
     labels0 = page_labels(pg)
     s2c = slice_between(labels0, SEC2C[0], SEC2C[-1])
-    ok("L1a ②c 四簇序逐框(16 框含 atc90za 勘微)", s2c == SEC2C,
+    ok("L1a ②c 簇序逐框(25 框·单538 扩 9=16+挂账12域三行组)", s2c == SEC2C,
        f"got={json.dumps(s2c, ensure_ascii=False)[:300]}")
     ok("L1b 养老簇 4 序(开关→属地→年月→基数·三域归组)", s2c is not None and s2c[:4] == SEC2C[:4],
        f"got={json.dumps(s2c[:4] if s2c else None, ensure_ascii=False)}")
@@ -106,7 +111,7 @@ with sync_playwright() as pw:
        f"got={json.dumps(s2c[4:8] if s2c else None, ensure_ascii=False)}")
     ok("L1d 公积金簇 5 序", s2c is not None and s2c[8:13] == SEC2C[8:13],
        f"got={json.dumps(s2c[8:13] if s2c else None, ensure_ascii=False)}")
-    ok("L1e 组尾 3(ATC90R→ATC90ZB→atc90za 维持)", s2c is not None and s2c[13:] == SEC2C[13:],
+    ok("L1e 单538 扩 9+组尾 3(ATC90R→ATC90ZB→atc90za 维持·新 9 框组尾前)", s2c is not None and s2c[13:] == SEC2C[13:],
        f"got={json.dumps(s2c[13:] if s2c else None, ensure_ascii=False)}")
 
     # L2 ② 18 框+三域不在②+AAA100 显示名
@@ -122,7 +127,7 @@ with sync_playwright() as pw:
     resid = [t.split("|")[0] for t in labels0 if re.search(r'\s[A-Za-z][A-Za-z0-9_]{2,}$', t.split("|")[0])]
     ok("L3a 全页 label 文本域码残留=0", not resid, f"残留={resid[:5]}")
     titles = pg.locator("label span[title]").evaluate_all("els => els.map(e => e.getAttribute('title'))")
-    ok("L3b 带码 label 恰 53·码集唯一全落 title", len(titles) == 53 and len(set(titles)) == 53,
+    ok("L3b 带码 label 恰 65·码集唯一全落 title(单538 扩 12=53+新三行组9+②b2+②e1)", len(titles) == 65 and len(set(titles)) == 65,
        f"n={len(titles)} unique={len(set(titles))}")
     th_t = pg.locator(".el-table th span[title]").count()
     btn_in = pg.locator("button", has_text="退休三方协议").count()

@@ -25,6 +25,15 @@
     // 校验 proc 派遣+参保必拦·批A2 118 域补齐漏网·界面无从补救=功能锁死)
     aaa603: "", aaa503: "", atc90r: "",
     aaa302: null, aaa303: null, atb90s: "", bbb001: "",
+    // 单538 挂账12域新链入口(tc90_impnew 模板列 31/35/36/44/46/47/9/51/52/53/54+tc90_imp 6 在册·
+    // 旧 tc90Store_grid.ds.js label verbatim·域无值不拦=校验段 if(rec[x]!=null) 有值才校验):
+    // 三险开关 aaa403/404/405+三险基数 aaa304/305/306(旧链校验 proc 拷贝覆盖忠实申报)+参保状态
+    // atc90p/pa/w+职业病 aaa605+户口所在地 aab299+发放银行 bbb002(hireBatch INSERT 列/HireRow 本已
+    // 在=仅前端缺)
+    aaa403: "", aaa404: "", aaa405: "",
+    aaa304: null, aaa305: null, aaa306: null,
+    atc90p: "", atc90pa: "", atc90w: "",
+    aaa605: "", aab299: "", bbb002: "",
     log: "", busy: false,
   });
   const ygCodes = ref([]); const htCodes = ref([]);
@@ -149,7 +158,10 @@
       "AAA401", "AAA402", "AAA407", "AAE00A", "ATB90S", "ATC90R",
       // 单481: 结算单元带出 7 码值域(白名单: 单481 段新扩 ATB934/ATB935/ATB90AD 3 类+
       // 单299 池② ATB904/ATB90Y/ATB90AA+单468 批6 ATB90AE 4 类已在册)
-      "ATB904", "ATB934", "ATB935", "ATB90AD", "ATB90Y", "ATB90AA", "ATB90AE"];
+      "ATB904", "ATB934", "ATB935", "ATB90AD", "ATB90Y", "ATB90AA", "ATB90AE",
+      // 单538: 挂账12域码表 8 类(三险开关 AAA403/404/405+参保状态 ATC90P/PA/W+职业病 AAA605+
+      // 发放银行 BBB002·aa10 实拍 2/2/2/5/5/5/2/714 行在案·aab299=ID-名称文本无码表)
+      "AAA403", "AAA404", "AAA405", "ATC90P", "ATC90PA", "ATC90W", "AAA605", "BBB002"];
     await Promise.all(CATS.map(async c => { try { hireCodes[c] = await api.codes(c); } catch (e) { hireCodes[c] = []; } }));
     // 单481: 结算单元带出 7 码值域显示层翻译注册(旧 tdba_cont.jsp :58/:100/:106/:112/:120/
     // :126/:132 meta codelist 绑定=旧渲染器译码·批A2 复刻漏翻译层=裸码直显)——WB.codeFmt
@@ -215,6 +227,16 @@
         aaa302: hire.aaa302 == null ? null : String(hire.aaa302),
         aaa303: hire.aaa303 == null ? null : String(hire.aaa303),
         atb90s: hire.atb90s || null, bbb001: hire.bbb001 || null,
+        // 单538 挂账12域 payload 贯通(空串→null=aac005 族同形·域无值不拦=校验段 if(rec[x]!=null)):
+        // 基数三域 tc90_bp 列型 varchar(实拍·非 : :numeric)·aab299 值形贴旧「ID-名称」(校验段旧源
+        // :303 INSTR 取 '-' 前查 region·移植版校验无此段=缺口申报·提交段 ac01 硬编码默认弃用=旧源
+        // :1376 同形忠实)
+        aaa403: hire.aaa403 || null, aaa404: hire.aaa404 || null, aaa405: hire.aaa405 || null,
+        aaa304: hire.aaa304 == null ? null : String(hire.aaa304),
+        aaa305: hire.aaa305 == null ? null : String(hire.aaa305),
+        aaa306: hire.aaa306 == null ? null : String(hire.aaa306),
+        atc90p: hire.atc90p || null, atc90pa: hire.atc90pa || null, atc90w: hire.atc90w || null,
+        aaa605: hire.aaa605 || null, aab299: hire.aab299 || null, bbb002: hire.bbb002 || null,
         aae011: api.store.oper.aae011 });
       hire.log = "批次 " + ace + "\n";
       let rejected = false;
@@ -374,6 +396,16 @@
           <el-col :span="8"><el-form-item><template #label><span title="AAE00A">职工号</span></template><el-input v-model="hire.aae00a" maxlength="20"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item><template #label><span title="ATC902">联系地址</span></template><el-input v-model="hire.atc902" maxlength="200"/></el-form-item></el-col>
           <el-col :span="8"><el-form-item><template #label><span title="AAE013">备注</span></template><el-input v-model="hire.aae013" maxlength="300"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAB299">户口所在地编码</span></template>
+            <!-- 单538: 旧 tc90_imp 模板列 6 在册·label=tc90Store_grid.ds.js verbatim·值形贴旧
+                 「ID-名称」(旧校验 :303 INSTR 取'-'前查 region·移植版校验无此段=缺口申报·
+                 提交段 ac01 硬编码 '220000000000' 弃用 bp 值=旧源 :1376 同形忠实) -->
+            <el-input v-model="hire.aab299" maxlength="60" placeholder="220000000000-吉林省(选填)"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAA605">是否存在职业病危害</span></template>
+            <!-- 单538: 旧 tc90_impnew 模板列 9 在册·label=ds.js verbatim·域无值不拦 -->
+            <el-select v-model="hire.aaa605" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAA605||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
         </el-row>
         <h4>②c 险金参保(单482 按险种四簇重排·簇内序=开关→属地→参保年月→缴费基数·养老三域自②归组·旧 tdba 险金组可录族·40+ onChange 计算族=服务端改铸维持不搬)</h4>
         <!-- 养老簇: 单482 自② 归组 AAA100/AAA203/AAA301(481 锁形/联动注释原样随迁) -->
@@ -438,6 +470,49 @@
               <el-option v-for="c in (hireCodes.ATB90S||[])" :key="c" :value="c" :label="c"/>
             </el-select></el-form-item></el-col>
         </el-row>
+        <!-- 单538 三险扩面行组(tc90_impnew 模板列序语义: 开关族 31/35/36→基数族 44/46/47→状态族
+             52/53/54·label=tc90Store_grid.ds.js verbatim·域无值不拦)·基数三域录入值贴旧模板可录形,
+             校验链拷贝覆盖=忠实申报(旧源校验 proc :1213-1215 AAA304=REC.AAA301/AAA305=REC.AAA302/
+             AAA306=REC.AAA302·移植版 :558-559 同形复刻·提交段 :752 同形) -->
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA403">是否参加失业保险</span></template>
+            <el-select v-model="hire.aaa403" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAA403||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAA404">是否参加工伤保险</span></template>
+            <el-select v-model="hire.aaa404" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAA404||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAA405">是否参加生育保险</span></template>
+            <el-select v-model="hire.aaa405" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.AAA405||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+        </el-row>
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item><template #label><span title="AAA304">失业缴费基数</span></template>
+            <el-input-number v-model="hire.aaa304" :min="0" :precision="2" :controls="false"
+                             placeholder="校验按养老基数自动拷贝" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAA305">工伤缴费基数</span></template>
+            <el-input-number v-model="hire.aaa305" :min="0" :precision="2" :controls="false"
+                             placeholder="校验按医保基数自动拷贝" style="width:100%"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="AAA306">生育缴费基数</span></template>
+            <el-input-number v-model="hire.aaa306" :min="0" :precision="2" :controls="false"
+                             placeholder="校验按医保基数自动拷贝" style="width:100%"/></el-form-item></el-col>
+        </el-row>
+        <el-row :gutter="8">
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90P">社保状态</span></template>
+            <el-select v-model="hire.atc90p" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90P||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90PA">医保状态</span></template>
+            <el-select v-model="hire.atc90pa" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90PA||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="ATC90W">公积金状态</span></template>
+            <el-select v-model="hire.atc90w" clearable style="width:100%">
+              <el-option v-for="c in (hireCodes.ATC90W||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
+        </el-row>
         <!-- 组尾通用(单482 勘微申报: atc90za 单文称「隐载无框」与现文有框偏差·批A2 三层现态维持零动·回执显名候裁) -->
         <el-row :gutter="8">
           <el-col :span="8"><el-form-item><template #label><span title="ATC90R">跨年缴费基数标识</span></template>
@@ -486,9 +561,15 @@
           <el-col :span="8"><el-form-item><template #label><span title="ATC90AN">代办退休服务费</span></template>
             <el-input-number v-model="hire.atc90an" :min="0" :precision="2" :controls="false" style="width:100%"/></el-form-item></el-col>
         </el-row>
-        <h4>②e 工资帐号(批A2 补域·bbb002 银行账号不在 118 清单不建域=INSERT 列保留)</h4>
+        <h4>②e 工资帐号(批A2 补域·单538: bbb002 发放银行补建域——批A2「不在 118 清单不建域」注作废,
+          tc90_impnew 模板列 51+旧 import2.jsp :84 codelist bbb002 在册·HireRow/INSERT 列本已·提交段
+          codeItem 校验兜 '02000' 链上已在)</h4>
         <el-row :gutter="8">
           <el-col :span="8"><el-form-item><template #label><span title="BBB001">工资帐号</span></template><el-input v-model="hire.bbb001" maxlength="100"/></el-form-item></el-col>
+          <el-col :span="8"><el-form-item><template #label><span title="BBB002">发放银行</span></template>
+            <el-select v-model="hire.bbb002" clearable filterable style="width:100%">
+              <el-option v-for="c in (hireCodes.BBB002||[])" :key="c" :value="c" :label="c"/>
+            </el-select></el-form-item></el-col>
         </el-row>
         <h4>②f 结算单元带出回显(readonly·旧 doSelectTb93 tdba_cont.js :1803-1936 带出 13 域·aae008 邮编数据源缺口不回显=申报)</h4>
         <el-row :gutter="8">
