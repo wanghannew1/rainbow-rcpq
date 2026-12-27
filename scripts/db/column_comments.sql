@@ -223,3 +223,6 @@ COMMENT ON COLUMN tc90_bp.aaa306 IS '生育缴费基数(ds.js label verbatim); �
 COMMENT ON COLUMN tc90_bp.aaa605 IS '是否存在职业病危害(ds.js label verbatim): 0=否 1=是(aa10 AAA605 2行实拍); 校验段有值才 codeItem/提交段 codeItem ?: "0" 兜底(:683)';
 COMMENT ON COLUMN tc90_bp.aab299 IS '户口所在地编码(ds.js label verbatim); 值形贴旧「ID-名称」(旧源校验 :303 SUBSTR 取 INSTR 减号前查 region·移植版校验无此段=缺口申报候裁); 提交段 ac01 装载硬编码 220000000000(吉林省·旧源 :1376 R_AC01.AAB299 同源)——bp 值两链均弃用忠实';
 COMMENT ON COLUMN tc90_bp.bbb002 IS '发放银行(ds.js label verbatim·旧 import2.jsp :84 codelist BBB002): aa10 BBB002 714 行银行码表; 校验段有值才 codeItem/提交段 codeItem null 兜 02000(:755-759)';
+COMMENT ON COLUMN tc93.aae214 IS '费用清单确认标志: 0=未确认(撤销复位值) 1=已确认; 确认=PRC_生成费用清单 LB=1 SET AAE214=''1''(旧体 dump 真实行 :9476·同时写 AAE211 经办/AAE217 机构/AAE236 时间/AAE219-222 经办印记·撤销 LB=2 复位 ''0'' 旧体 :9727 同写印记=撤销也覆盖确认六件); 新源 TdSettleLegs.kt genFeeList :132-139/:261-263(单543 库证 probe543 L2b/L5c)';
+COMMENT ON COLUMN tc93.aae314 IS '撤销过月门标志: 1=已经过月(撤销清单确认门拦「已经过月，不能撤销清单确认!」tddd_dialog.js doCancle :37-39+feelist-gate aae314_cnt 计数源); 写点未考据(本单 dump PRC_生成费用清单 全文无 AAE314 写点=他过程写·含义经读点代码验证)';
+COMMENT ON COLUMN tb96.atb96z IS '费用清单欠费标识: 1=确认生成即置1(旧体 dump :9585 R_TB96.ATB96Z:=''1'' 注「欠费标识」verbatim·INSERT 固定值非动态); 新源 TdSettleLegs.kt :178 atb96z="1"';

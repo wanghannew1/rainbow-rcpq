@@ -141,7 +141,22 @@
       `&aae011=${api.store.oper.aae011}`;
     window.open("/wb/feelist-export?" + q);
   }
-  const fd = reactive({ dlg: false, atb930: null, atc931: "", atc932: "", atc937: "", aae002: "" });
+  const fd = reactive({ dlg: false, atb930: null, atc931: "", atc932: "", atc937: "", aae002: "", ts: 0 });
+  // ── 费用清单写腿三键(单543·旧 tddd_dialog.js :24-121 忠实直译·用户直令 2026-12-27「旧系统有就补」) ──
+  // 费用清单说明维护二级弹窗(旧 tddd_dialog_sm.jsp+sm.js 两页签两 form 双 store 双 interaction 键)
+  const GEN_LINK = [  // sm.jsp tab_1 aaa043-048 A-F 组联系方式 desc verbatim
+    { k: "aaa043", t: "A组联系方式" }, { k: "aaa044", t: "B组联系方式" },
+    { k: "aaa045", t: "C组联系方式" }, { k: "aaa046", t: "D组联系方式" },
+    { k: "aaa047", t: "E组联系方式" }, { k: "aaa048", t: "F组联系方式" }];
+  const sm = reactive({
+    dlg: false, tab: "gen",
+    // tab_1 通用配置: aa04Store type='1' 全局行(sm.js doQuery :52-59)
+    gen: { aaa041: "", aaa042: "", aaa043: "", aaa044: "", aaa045: "", aaa046: "", aaa047: "", aaa048: "" },
+    genRow: null, genSnap: "",
+    // tab_2 单位个性化: 选择器+展示域(旧 id_form bind v_ab01)+说明2 输入(旧 id_form_2 bind aa04Store_1)
+    dwAtb930: null, dw: { atb904: "", aab004: "", aab00a: "", atb905: "", atb906: "", atb907: "", aaa042: "" },
+    dwRow: null, dwSnap: "", dwAae001: "", dwPicked: null,
+  });
   async function viewFee() {  // doView1 :1919-1975 门序 verbatim
     const r = flRow.value;
     if (!r) { ElementPlus.ElMessage.warning("请选择一条数据。"); return; }  // :1921-1924
@@ -159,14 +174,123 @@
   function feeChannel() {  // 旧 tddd_dialog.js :111 通道串(行值原样+aab004_1=(1,2)·旧开
     return `/wb/report-pilot/static?reportId=bdeb761c-8e76-42c0-801f-53fa79b0fcac` +  // tddd_dialog.jsp 同 salary tddd 侧)→同参替换
       `&atb930=${fd.atb930}&atc931=${fd.atc931}&atc937=${fd.atc937}&atc932=${fd.atc932}&aae002=${fd.aae002}` +
-      `&aab004_1=(1,2)`;
+      `&aab004_1=(1,2)&ts=${fd.ts}`;  // ts=确认/撤销后 iframe 重载(旧 initPage :102-121 iframe.setSrc 同 URL 重载→EP :src 同值不触发=防缓存戳·承载形差异)
+  }
+  // ── 键1 费用清单确认(旧 doConfirm :64-100) ──
+  async function feeConfirm() {
+    try {  // :77-79 文案字节级 verbatim: 全角逗号+半角问号·title=提示信息
+      await ElementPlus.ElMessageBox.confirm("确认后将不能再变更结算数据，是否继续?", "提示信息", { type: "warning" });
+    } catch { return; }  // :86-87 no=静默返回
+    try {
+      await api.proc("PKG_费用结算.PRC_生成费用清单", {
+        atb930: String(fd.atb930), atc931: String(fd.atc931), atc937: String(fd.atc937),
+        aae002: String(fd.atc931),  // :84 quirk Q1: 第4参 doConfirm=atc931(doCancle=aae002 两变量值独立·旧两支 verbatim)
+        lb: "1", aae011: String(api.store.oper.aae011) });
+      ElementPlus.ElMessage.success("确认成功!");  // :93 半角!
+      fd.ts++;  // initPage :102-121 报表重载
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }  // A54 族裁先例(salary 同族): appCode=-1 errMsg 透出 toast(旧=MessageBox.alert{message}=弹窗形·同族两形申报)
+  }
+  // ── 键2 撤销确认(旧 doCancle :35-62·无 confirm 弹窗直接门链) ──
+  async function feeCancle() {
+    try {
+      // 门1 :37 TC93 aae314='1' 过月门(不带 aae002 条件)+门2 :42 TC8V 当月冲减门(带 aae002)——
+      // 旧=两次独立取数→新=gate 一次带全参同取(判定序不变·承载形差异申报)
+      const g = await api.wb(`/feelist-gate?atb930=${fd.atb930}&atc931=${fd.atc931}` +
+        `&atc937=${encodeURIComponent(String(fd.atc937))}&aae002=${fd.aae002}`);
+      if (Number(g.aae314_cnt) > 0) {
+        ElementPlus.ElMessage.warning("已经过月，不能撤销清单确认!"); return; }  // :38 全角逗号+半角! verbatim
+      if (Number(g.tc8v_cnt) > 0) {
+        ElementPlus.ElMessage.warning("当月费用已经发生冲减，不能撤销!"); return; }  // :43 同
+      await api.proc("PKG_费用结算.PRC_生成费用清单", {
+        atb930: String(fd.atb930), atc931: String(fd.atc931), atc937: String(fd.atc937),
+        aae002: String(fd.aae002),  // :48 quirk Q1: 第4参 doCancle=aae002
+        lb: "2", aae011: String(api.store.oper.aae011) });
+      ElementPlus.ElMessage.success("撤销成功!");  // :57 半角!
+      fd.ts++;
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }  // A54 族同上(旧 :29-31 alert 形·同族两形申报)
+  }
+  // ── 键3 费用清单说明维护(旧 doQdwh :24-34 DialogUtil 弹 tddd_dialog_sm) ──
+  async function openSm() {
+    sm.dlg = true;
+    try {
+      // id_aae001 当月=旧 Jsdy :17 getDateByHql sysdate→gate db_ym 同源(now()·开窗拍一次=承载形差异申报:旧每次选中单元重取)
+      const g = await api.wb(`/feelist-gate?atb930=${fd.atb930}&atc931=${fd.atc931}` +
+        `&atc937=${encodeURIComponent(String(fd.atc937))}&aae002=${fd.aae002}`);
+      sm.dwAae001 = g.db_ym || "";
+      await smLoadGen();
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+  async function smLoadGen() {  // sm.js doQuery :52-59: type='1' 查全局行 bind row0
+    const r = await api.iquery("REQ-322f3f603e634e8db988208b4ce28fde", { store: "aa04Store", type: "1" });
+    const row = (r.rows || [])[0] || {};
+    sm.gen = { aaa041: row.aaa041 || "", aaa042: row.aaa042 || "", aaa043: row.aaa043 || "",
+      aaa044: row.aaa044 || "", aaa045: row.aaa045 || "", aaa046: row.aaa046 || "",
+      aaa047: row.aaa047 || "", aaa048: row.aaa048 || "" };
+    sm.genRow = row.aaa040 != null ? row : null;
+    sm.genSnap = JSON.stringify(sm.gen);  // isModified 快照基线
+  }
+  function smClrDw() {  // sm.js clrJsdy :19-27: 清空选择→两 form 复位空行
+    sm.dwAtb930 = null; sm.dwPicked = null;
+    sm.dw = { atb904: "", aab004: "", aab00a: "", atb905: "", atb906: "", atb907: "", aaa042: "" };
+    sm.dwRow = null; sm.dwSnap = "";
+  }
+  async function smPickDw(u) {  // sm.js Jsdy :28-49: 选中→v_ab01 反提展示域+aa04Store_1 atb930+aae001 查
+    if (!u) { smClrDw(); return; }  // onClear→clrJsdy :11
+    sm.dwPicked = u;
+    try {
+      // v_ab01_tb90_tb93Store atb930=X 等值(旧 setCondition atb930=X + REQ-322f :31-36 同源)
+      const r = await api.iquery("REQ-322f3f603e634e8db988208b4ce28fde",
+        { store: "v_ab01_tb90_tb93Store", atb930: String(u.atb930) });
+      const row = (r.rows || [])[0] || u;
+      sm.dw = { atb904: row.atb904 || "", aab004: row.aab004 || "",
+        aab00a: row.aab00a == null ? "" : String(row.aab00a),
+        atb905: row.atb905 || "", atb906: row.atb906 || "", atb907: row.atb907 || "",
+        aaa042: sm.dw.aaa042 };
+      // aa04Store_1 atb930+aae001 双等值(:37-39); 零行=addRow{type:'2',atb930,aae001}(:40-45)
+      const r2 = await api.iquery("REQ-322f3f603e634e8db988208b4ce28fde",
+        { store: "aa04Store_1", atb930: String(u.atb930), aae001: sm.dwAae001 });
+      const w = (r2.rows || [])[0];
+      sm.dwRow = w || null;
+      sm.dw.aaa042 = w ? (w.aaa042 || "") : "";
+      sm.dwSnap = JSON.stringify(sm.dw);
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+  async function smSaveGen() {  // sm.js doSave :51-61: isModified→save type='1' 全局
+    if (JSON.stringify(sm.gen) === sm.genSnap) return;  // 无改动零动作零消息(旧同形)
+    try {
+      const row = { ...(sm.genRow || {}) };
+      for (const k of ["aaa041", "aaa042", "aaa043", "aaa044", "aaa045", "aaa046", "aaa047", "aaa048"])
+        row[k] = sm.gen[k];
+      row.type = "1";
+      row.__state = sm.genRow ? "modified" : "new";
+      await api.interaction("REQ-fea6979ce1c94df8bb7c167c6967751b", { store: "aa04Store", rows: [row] });
+      ElementPlus.ElMessage.success("保存成功。");  // 全角句号 verbatim
+      await smLoadGen();
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+  async function smSaveDw() {  // sm.js doSaveDw :41-49: isModified→save type='2' 单位个性化(旧无未选单元门=不加)
+    if (JSON.stringify(sm.dw) === sm.dwSnap) return;
+    try {
+      const row = { ...(sm.dwRow || {}) };
+      row.type = "2";
+      if (sm.dwPicked) { row.atb930 = sm.dwPicked.atb930; row.aae001 = sm.dwAae001; }
+      row.aaa042 = sm.dw.aaa042;
+      row.__state = sm.dwRow ? "modified" : "new";
+      await api.interaction("REQ-fea6979ce1c94df8bb7c167c6967751b", { store: "aa04Store_1", rows: [row] });
+      ElementPlus.ElMessage.success("保存成功。");
+      if (sm.dwPicked) await smPickDw(sm.dwPicked);  // 重查回填(行值回读)
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
   }
   const FEE_NOTES = {
     query: "旧 doQuery7 tdhy_cont.js:1689-1698: form_8 createCondition「1=1 order by atc930」+REQ-tdhy_cont-tc93Store-query(POJODS 泛型行集)→新=/wb/feelist-rows 同形(四模糊域 like+order atc930+cap 200); :1690 aae002_bx 死变量不搬",
     reset: "旧 btn_reset7→resetForm7 :1699-1703: getRS reset+addRow+rebind 仅清条件不重查 verbatim",
     view: "旧 btn_view1(:2585)→doView1 :1919-1975: 行选门「请选择一条数据。」:1921+checkIsHave atc93p='1' 门 :1932(hql order by 冗余尾=引擎冗余不搬)→「有未审核通关的工资信息,不能导出费用清单。」:1936 半角逗号 verbatim→DialogUtil 弹 tddd_dialog(600 高全宽)→新=只读弹窗 iframe(bdeb761c M22 静态复刻+行值原样+aab004_1=(1,2))",
     export: "旧 grid_8 toolbar export=\"1\"(:2581) unieap 客户端导出: 空行集门「无可导出数据，请重新设置查询条件后再导出」(comps-all.js 框架链 verbatim 全角逗号)→新=/wb/feelist-export .xlsx 40 列 JSP 序 verbatim(可用重建申报·文件名自拟)",
-    dlg: "旧 tddd_dialog 三键 jsid_comfirm「费用清单确认」/jsid_cancle「撤销确认」/id_qd「费用清单说明维护」=写腿(doConfirm/doCancle/doQdwh)不搬呈报候裁; aab004_1=(1,2)=旧 tddd_dialog.js :111 参数面板残参原样透传(M22 不含参数面板=同 salary 287 批申报)",
+    dlg: "旧 tddd_dialog 三键 jsid_comfirm「费用清单确认」/jsid_cancle「撤销确认」/id_qd「费用清单说明维护」=写腿已落(单543·用户直令 2026-12-27「旧系统有就补」): 走在役 PROC PKG_费用结算.PRC_生成费用清单(317 批移植·dump 定谳 PRC_生成费用清单 不在 INVALID 错误行=依赖型 INVALID 源码可信)+gate 撤销双门; aab004_1=(1,2)=旧 tddd_dialog.js :111 参数面板残参原样透传(M22 不含参数面板=同 salary 287 批申报)",
+    confirm: "旧 doConfirm :64-100: MessageBox.confirm「确认后将不能再变更结算数据，是否继续?」(全角逗号+半角问号·title=提示信息)→PROC paraIn=[atb930,atc931,atc937,atc931,\"1\",aae011](:84 第4参=atc931 quirk Q1)→appCode==-1 alert errMsg→成功「确认成功!」+initPage 报表重载; :65-76 三注释死门+:85 PKG_RCPQ_FZ.PRC_CONFIRM_TJ02 注释备选=死支不搬",
+    cancle: "旧 doCancle :35-62: 双门(:37 TC93 aae314='1'→「已经过月，不能撤销清单确认!」:38/:42 TC8V→「当月费用已经发生冲减，不能撤销!」:43·全角逗号+半角!)→paraIn=[atb930,atc931,atc937,aae002,\"2\",aae011](:48 第4参=aae002)→「撤销成功!」+initPage; 无 confirm 弹窗直接门链 verbatim; 新=gate 一次带全参同取双门计数(旧两次独立取数·判定序不变)",
+    qd: "旧 doQdwh :24-34 DialogUtil 弹 tddd_dialog_sm(「维护费用清单说明」)→新=二级弹窗叠加两页签: tab_1 通用配置(aa04Store type='1' 全局行·sm.js doQuery :52-59)+tab_2 单位个性化(v_ab01 反提展示域+aa04Store_1 atb930+aae001 双等值·零行 addRow{type:'2',atb930,aae001} Jsdy :28-49)",
+    smSave: "旧 sm.js doSave :51-61/doSaveDw :41-49: isModified→REQ-fea6979ce1c94df8bb7c167c6967751b save→「保存成功。」(全角句号)→新=快照 diff 同形; doSaveDw 旧无未选单元门=不加; atb904 codelist 码转义→新直显(承载形差异)",
   };
 
   WB.pages.social = {
@@ -310,8 +434,68 @@
                   title="费用清单报表(bdeb761c·M22 静态复刻)"></iframe>
         </div>
         <template #footer>
+          <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/h/y 新增员工查询(tdhy)"
+            area="费用清单弹窗(tddd_dialog)" btn="撤销确认(jsid_cancle→doCancle)" :note="FEE_NOTES.cancle">
+            <el-button @click="feeCancle">撤销确认</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/h/y 新增员工查询(tdhy)"
+            area="费用清单弹窗(tddd_dialog)" btn="费用清单确认(jsid_comfirm id_tj→doConfirm)" :note="FEE_NOTES.confirm">
+            <el-button type="primary" @click="feeConfirm">费用清单确认</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/h/y 新增员工查询(tdhy)"
+            area="费用清单弹窗(tddd_dialog)" btn="费用清单说明维护(id_qd→doQdwh)" :note="FEE_NOTES.qd">
+            <el-button @click="openSm">费用清单说明维护</el-button>
+          </wb-dsf-tip>
           <el-button @click="fd.dlg = false">关 闭</el-button>
         </template>
+      </el-dialog>
+
+      <el-dialog v-model="sm.dlg" title="维护费用清单说明" width="780px" top="6vh" append-to-body>
+        <el-tabs v-model="sm.tab">
+          <el-tab-pane label="通用配置" name="gen">
+            <el-form label-width="200px">
+              <el-form-item label="缴费基数及公积金缴费比例">
+                <el-input v-model="sm.gen.aaa041" type="textarea" :rows="3"/>
+              </el-form-item>
+              <el-form-item label="政策说明">
+                <el-input v-model="sm.gen.aaa042" type="textarea" :rows="3"/>
+              </el-form-item>
+              <el-form-item v-for="g in GEN_LINK" :key="g.k" :label="g.t">
+                <el-input v-model="sm.gen[g.k]"/>
+              </el-form-item>
+            </el-form>
+            <div style="text-align:center;margin-top:8px">
+              <el-button type="primary" @click="smSaveGen">保 存</el-button>
+              <el-button @click="sm.dlg = false">关 闭</el-button>
+            </div>
+          </el-tab-pane>
+          <el-tab-pane label="单位个性化设置" name="dw">
+            <el-form label-width="110px">
+              <el-form-item label="结算单元名称">
+                <el-select v-model="sm.dwAtb930" filterable clearable style="width:100%"
+                           @change="u => smPickDw(units.find(x => x.atb930 === u) || null)" @clear="smClrDw">
+                  <el-option v-for="u in units" :key="u.atb930" :value="u.atb930" :label="u.atb931"/>
+                </el-select>
+              </el-form-item>
+              <el-form-item label="协议类别"><el-input v-model="sm.dw.atb904" readonly/></el-form-item>
+              <el-form-item label="单位名称"><el-input v-model="sm.dw.aab004" readonly/></el-form-item>
+              <el-form-item label="单位编号"><el-input v-model="sm.dw.aab00a" readonly/></el-form-item>
+              <el-form-item label="协议签订日期"><el-input v-model="sm.dw.atb905" readonly/></el-form-item>
+              <el-form-item label="协议开始日期"><el-input v-model="sm.dw.atb906" readonly/></el-form-item>
+              <el-form-item label="协议终止日期"><el-input v-model="sm.dw.atb907" readonly/></el-form-item>
+            </el-form>
+            <el-form label-width="110px" style="margin-top:8px;border-top:1px dashed #dcdfe6;padding-top:8px">
+              <el-form-item label="结算年月"><el-input :model-value="sm.dwAae001" readonly/></el-form-item>
+              <el-form-item label="说明2">
+                <el-input v-model="sm.dw.aaa042" type="textarea" :rows="3"/>
+              </el-form-item>
+            </el-form>
+            <div style="text-align:center;margin-top:8px">
+              <el-button type="primary" @click="smSaveDw">保 存 设 置</el-button>
+              <el-button @click="sm.dlg = false">关 闭</el-button>
+            </div>
+          </el-tab-pane>
+        </el-tabs>
       </el-dialog>
     </div>`,
     setup() {
@@ -319,7 +503,8 @@
       loadZpBase();
       return { rp, cols, rows, units, load, exportXls,
         ZK, zp, zpHeads, zpDistricts, zkmxPrint,
-        FL_COLS, fq, flRow, feeQuery, feeReset, feeExport, viewFee, feeChannel, fd, FEE_NOTES };
+        FL_COLS, fq, flRow, feeQuery, feeReset, feeExport, viewFee, feeChannel, fd, FEE_NOTES,
+        GEN_LINK, sm, feeConfirm, feeCancle, openSm, smLoadGen, smClrDw, smPickDw, smSaveGen, smSaveDw };
     },
   };
 })();
