@@ -1317,7 +1317,8 @@
   // P3 查询键文案对齐: 刷新结果(P12 弱新增)→查询(jsid_query verbatim)承载条件查询。
   const tdix = reactive({ atb930: null, ksnyV: "", jsnyV: "", nzj: "0",
     q: { dbegin: "", dend: "", aac002: "", aac003: "" },
-    rows: [], busy: false, log: "", page: 1, total: 0, pageSize: 10 });
+    rows: [], busy: false, log: "", page: 1, total: 0, pageSize: 10,
+    sel: null, gz: { visible: false, busy: false, rows: [], q: {}, q0: {} } }); // sel=行选(#38 门2)·gz=工资明细弹窗
   const tdixUnits = ref([]);
   tdix.ksnyV = _now(); tdix.jsnyV = _now();
   async function tdixLoadUnits() { // I064 P8(↑)
@@ -1329,6 +1330,38 @@
   function tdixReset() { // I064 P6(↑)
     tdix.q = { dbegin: "", dend: "", aac002: "", aac003: "" };
     tdix.nzj = "0"; tdix.atb930 = null; tdix.rows = []; tdix.total = 0;
+  }
+  // ---- 单542 #38 工资明细弹窗(旧 tdix_cont.js doView :129-154+tdix_dialog.js 全文 35 行同构) ----
+  // 九列 label=v_tc93_tc9aaStore.ds.js verbatim(ds 列序·atc9aab 空 label 列不入网格=申报);
+  // store=v_tc93_tc9aaStore(REQ-9e803f44 同号直用·xa-metadata 9 列)。
+  const TDIX_GZ_COLS = [["aae002", "工资年月"], ["aab004", "单位名称"], ["aac003", "姓名"],
+    ["aac002", "身份证号码"], ["atc937", "工资次数"], ["atc93aa", "应发工资"],
+    ["atc93c", "实发工资"], ["caa002", "公积金个人缴存"], ["lx", "工资来源"]];
+  function tdixGzmx() {
+    if (!tdix.atb930 || !tdix.q.dbegin || !tdix.q.dend) { ElMessage.warning("请校验必录项!"); return; }
+    // 门1 verbatim 半角!(doView :130 form_1.validate()·r3 实拍 required 三域=jsid_atb931/jsid_begin/jsid_end)
+    if (!tdix.sel) { ElMessage.warning("请选择一条人员信息！"); return; }
+    // 门2 verbatim 全角!(doView :132 行选门)
+    const q = { aac003: tdix.sel.aac003 || "", aac002: tdix.sel.aac002 || "",
+      dbegin: tdix.q.dbegin, dend: tdix.q.dend }; // dialogData 四值 verbatim(doView :140-143)
+    tdix.gz = { visible: true, busy: false, rows: [], q, q0: { ...q } };
+    tdixGzmxQuery(); // 旧 page_init→doQuery 开窗即查(tdix_dialog.js :11); onComplete→queryTc93 死 quirk 不搬(申报)
+  }
+  async function tdixGzmxQuery() { // 旧 doQuery(:13-33): 条件 aae002 范围+aac003/aac002 等值·con 残缺引号 quirk 参数化申报(I064 P5 红线先例)
+    tdix.gz.busy = true;
+    try {
+      const q = { store: "v_tc93_tc9aaStore", page: "1", pageSize: "200", sort: "atc900", order: "desc" }; // 旧 setOrder("atc900 desc") verbatim
+      let i = 0;
+      const add = (c, o, v) => { if (v) { q["__f" + i + "c"] = c; q["__f" + i + "o"] = o; q["__f" + i + "v"] = v; i++; } };
+      add("aae002", "ge", tdix.gz.q.dbegin); add("aae002", "le", tdix.gz.q.dend);
+      add("aac003", "eq", tdix.gz.q.aac003); add("aac002", "eq", tdix.gz.q.aac002);
+      const r = await api.iquery("REQ-9e803f44e8564eff9b99ad414e333c6b", q);
+      tdix.gz.rows = r.rows || [];
+    } catch (e) { ElMessage.error(e.message); } finally { tdix.gz.busy = false; }
+  }
+  function tdixGzmxReset() { // 旧 doReset(tdix_dialog.js :35-38 form_1.reset+重绑): 条件复位打开时快照并重查
+    tdix.gz.q = { ...tdix.gz.q0 };
+    tdixGzmxQuery();
   }
   async function tdixRun(lb) {
     if (!tdix.atb930) { ElMessage.warning("先选结算单元"); return; }
@@ -2259,10 +2292,15 @@
             note="jsid_reset→resetForm(:55-61): 清条件+nzj 复位'0'+清单元">
             <el-button @click="tdixReset">重置</el-button>
           </wb-dsf-tip>
+          <wb-dsf-tip menu="人才派遣管理›事项管理›平均工资（按结算单元）" page="td/i/x tdix_cont" area="查询结果" btn="工资明细"
+            note="doView(:129-154): 门1 validate「请校验必录项!」(半角!:130·required 三域 atb931/begin/end r3 实拍)+门2 行选「请选择一条人员信息！」(全角!:132)→DialogUtil tdix_dialog.jsp 1200×550 dialogData 四值→page_init 即查 REQ-9e803f44(setOrder atc900 desc verbatim); 新: EP dialog 同参+打开即查同形">
+            <el-button type="primary" plain @click="tdixGzmx">工资明细</el-button>
+          </wb-dsf-tip>
         </el-form>
         <pre class="log" v-if="tdix.log">{{ tdix.log }}</pre>
                           <wb-cols-panel v-if="!legacyOn()" :k="'salary|tdix' + '#0'" :all="['aab004','aac003','aac002','dbegin','dend','pjgz','gzze','gzys']"></wb-cols-panel>
-<el-table v-if="!legSwap('salary|tdix', 0)" :data="tdix.rows" size="small" border :height="tH(340)">
+<el-table v-if="!legSwap('salary|tdix', 0)" :data="tdix.rows" size="small" border :height="tH(340)"
+            highlight-current-row @current-change="r => tdix.sel = r">
           <!-- I064 P7: aab004 单位名称列补挂(TC93_PJGZ 在册) -->
           <el-table-column v-for="c in colShow('salary|tdix' + '#0', ['aab004','aac003','aac002','dbegin','dend','pjgz','gzze','gzys'])" :key="c" :prop="c" min-width="90">
               <template #header>
@@ -2276,6 +2314,21 @@
                   <wb-legacy-table v-if="legSwap('salary|tdix', 0)" :face="'salary|tdix'" :ti="0" :rows="tdix.rows" :height="tH(340)"></wb-legacy-table>
 
         <wb-pager :page="tdix.page" :page-size="tdix.pageSize" :total="tdix.total" @change="(p, s) => tdixLoad(p, s)"/>
+        <!-- 单542 #38: 工资明细弹窗(旧 tdix_dialog.jsp 1200×550 承载·v_tc93_tc9aaStore 九列) -->
+        <el-dialog v-model="tdix.gz.visible" title="工资明细" width="1200px" :close-on-click-modal="false" append-to-body>
+          <el-form inline size="small" @submit.prevent>
+            <el-form-item label="姓名"><el-input v-model="tdix.gz.q.aac003" style="width:110px"/></el-form-item>
+            <el-form-item label="身份证号"><el-input v-model="tdix.gz.q.aac002" style="width:150px"/></el-form-item>
+            <el-form-item label="开始年月"><el-date-picker v-model="tdix.gz.q.dbegin" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+            <el-form-item label="结束年月"><el-date-picker v-model="tdix.gz.q.dend" type="month" value-format="YYYYMM" style="width:110px"/></el-form-item>
+            <el-button type="primary" plain size="small" :loading="tdix.gz.busy" @click="tdixGzmxQuery">查询</el-button>
+            <el-button size="small" @click="tdixGzmxReset">重置</el-button>
+            <el-button size="small" @click="tdix.gz.visible = false">关闭</el-button>
+          </el-form>
+          <el-table :data="tdix.gz.rows" size="small" border max-height="380" style="margin-top:6px" v-loading="tdix.gz.busy">
+            <el-table-column v-for="cl in TDIX_GZ_COLS" :key="cl[0]" :prop="cl[0]" :label="cl[1]" min-width="100"/>
+          </el-table>
+        </el-dialog>
       </el-tab-pane>
 
       <el-tab-pane name="tddx" label="经济补偿金">
@@ -2471,7 +2524,7 @@
         tddgAllPass, xm, xmOpen, xmSave, xmClose, XM_TABS, xmd, xmdOpen, xmdSave, xmdClose, XMD_TABS, jexp,
         tddb, tddbLoad, tddbDlg, tddbExport, tddbExportNew, tddbExportAll, tddbExpServer, tddbExpClient,
         tddbCheckSel, tddbC90View, tddbCodes, tddbReset, TDDB13_COLS, TDDB13_DATE_COLS, // I025 P13 选行带出+P18 显示面谓词+P11 码表+P20 带出区 13 字段(303)+409w4 M族重置+批5 P0-① 日期池(漏挂=批7 课 ReferenceError)
-        tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, // I064 P6 重置+P8 leader 收敛单元源
+        tdix, tdixRun, tdixLoad, tdixReset, tdixUnits, TDIX_GZ_COLS, tdixGzmx, tdixGzmxQuery, tdixGzmxReset, // I064 P6 重置+P8 leader 收敛单元源+单542 #38 工资明细弹窗
         tddx, tddxLoad, tddxPick, tddxSave, tddxCalc, TD04COLS, TDDX_BACKFILL, tddxAdd, tddxConfirm, tddxReset, tddxQsSearch, tddxQsPick, tddxExp,
         tddae, tddaeLoad, tddaeReset, tddaeCreate, tddaeUpdate, tddaeProc,
         tddaeExport, tddaeFeelist, TDDAECOLS, ATC8M3ZH,

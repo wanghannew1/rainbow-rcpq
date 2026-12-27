@@ -266,6 +266,35 @@
     const cols = expCols(k);
     api.csvDownload(g.rows, cols, cols.map(c => WB.zh(c)));
   }
+  // ═══ 单542 C16-C18: bo 页签三打印键(旧 tdbo_cont.js doPrint :143-178/doPrint1 :284-307/
+  //     doPrintSY :310-318 同构·通道 /wb/report-pilot/static 同参替换 541 social 先例形) ═══
+  function boPrint(r) { // C16 打印解除证明书(M22 89d166e1)
+    if (!r) { ElementPlus.ElMessage.warning("请选择一条员工信息!"); return; } // 门1 verbatim 半角!(doPrint :177)
+    if (!(String(r.atc909) === "01" || String(r.atc909) === "02")) {
+      // 门2 verbatim 半角逗号半角!(doPrint :170——旧 count 本地计数=atc909∈{01,02} 才置 1·无服务端查询)
+      ElementPlus.ElMessage.warning("合同终止尚未审核通过,不能进行打印!"); return;
+    }
+    // para verbatim "&zzid= "+zzid(doPrint :159 空格 quirk 复刻——URL 空格编码 %20·dispatch String trim 归真已兼容);
+    // 死支不搬: keys 拼接/tj 死变量(:160)/606d8301 注释支(:163-168)
+    window.open(`/wb/report-pilot/static?reportId=89d166e1-dca9-4b70-b56d-72079aa1d1d5&zzid= ${r.zzid}`, "a");
+  }
+  function boPrint1() { // C17 打印生活补助表(M22 2ce3db7c·恒首行 rows[0] 形=541 邻键先例)
+    const row0 = st.grids.bo.rows[0];
+    if (!row0) return; // 旧 getRow(store,0) 空集=undefined→getItemValue throw JS 异常无窗口(无门)·新静默 return 结果同形(申报)
+    if (["10", "11", "12", "30", "40"].includes(String(row0.aac009))) {
+      ElementPlus.ElMessage.warning("非农村户籍无法打印!"); return; // 一级门 verbatim 半角!(doPrint1 :286)
+    }
+    if (String(row0.atc90l) !== "1") {
+      ElementPlus.ElMessage.warning("不享受失业金无法打印!"); return; // 二级门 verbatim 半角!(doPrint1 :290)
+    }
+    // para verbatim &atc900(doPrint1 :294)·7c962c01 注释支死支不搬(:298-300)
+    window.open(`/wb/report-pilot/static?reportId=2ce3db7c-77ba-4208-abec-08a3c4d37bc3&atc900=${row0.atc900}`, "a");
+  }
+  function boPrintSY() { // C18 打印失业登记证明书(M22 9e445be4·零门恒首行 doPrintSY :310-318)
+    const row0 = st.grids.bo.rows[0];
+    if (!row0) return; // 旧空集 JS 异常无窗口同上(申报)
+    window.open(`/wb/report-pilot/static?reportId=9e445be4-bc87-499c-9462-e4d09541f874&atc900=${row0.atc900}`, "a");
+  }
   // 字段配置: 勾选即存 localStorage(wb.qcols.<页签>; 单397 仿旧模式=wb.qcols.legacy.<页签> 分模式记忆), 下次进入保持
   function saveCols(k) { localStorage.setItem(WB.layoutKit.qkey(k, WB.layoutState.mode === "legacy"), JSON.stringify(st.grids[k].show)); }
   function pickAll(k) { const g = st.grids[k]; g.show = [...g.allCols]; saveCols(k); }
@@ -918,6 +947,20 @@
                 </template>
               </el-dropdown>
             </wb-dsf-tip>
+            <template v-if="t.key === 'bo'">
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="查询结果" btn="打印解除证明书"
+                note="tdbo_cont.js doPrint(:143-178): 门1 行选「请选择一条员工信息!」(半角!:177)+门2 atc909∉{01,02}「合同终止尚未审核通过,不能进行打印!」(半角逗号:170·旧 count 本地计数无服务端查询)→89d166e1 para=&quot;zzid= &quot;+zzid(:159 空格 quirk verbatim 复刻·服务端 trim 归真); 新: /wb/report-pilot/static 同参">
+                <el-button size="small" type="primary" @click="boPrint(st.grids.bo.sel)">打印解除证明书</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="查询结果" btn="打印生活补助表"
+                note="tdbo_cont.js doPrint1(:284-307): 零行选门恒首行 rows[0]·aac009∈{10,11,12,30,40}「非农村户籍无法打印!」(:286)+atc90l!='1'「不享受失业金无法打印!」(:290)两级门→2ce3db7c para=&amp;atc900(:294); 新: 同参替换">
+                <el-button size="small" type="primary" plain @click="boPrint1">打印生活补助表</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip menu="人才派遣管理(查询与事项)" :page="t.page" area="查询结果" btn="打印失业登记证明书"
+                note="tdbo_cont.js doPrintSY(:310-318): 零门恒首行 rows[0]→9e445be4 para=&amp;atc900(:312); 新: 同参替换">
+                <el-button size="small" type="primary" plain @click="boPrintSY">打印失业登记证明书</el-button>
+              </wb-dsf-tip>
+            </template>
           </el-form>
           <el-table :data="st.grids[t.key].rows" size="small" border :height="tH(220)" style="margin-top:4px"
             highlight-current-row @current-change="r => onGridSel(t.key, r)"
@@ -1541,7 +1584,7 @@
     setup() {
       onMounted(onMountedAll);
       onUnmounted(WB.layoutKit.hook(relayout397)); // 单397 模式切换即时重算已载网格列
-      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, fmtDT, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, api };
+      return { st, TABS, gridTabs: TABS.filter(t => !t.form), zh: WB.zh, fmtCol, fmtDT, BOD_G1, BOD_G2, BOD_G3, BOD_G4, BOD_G5, BOD_TB93, EXPORT_EMPTY, HTB_DUALS, HTB_GROUPS, HTB_LEADER_OFF, JBX_G1, JBX_G2, JBX_G3, JBX_G4, OPS, advAdd, advClear, advCount, advDel, bl, blCodeLoad, blConfirm, blOldName, blResetFace, blToNew, blToNewAll, blToOld, blToOldAll, blZh, boDetOpen, boV, buildQ, clearF, condExport, condImportFile, condPick, curYm, defCols, expClient, expCols, expServer, htbOpen, htbSave, jbxAge, jbxDirty, jbxOpen, jbxSave, load, loadUnits, lxOpts, mod1IdBlur, mod1NameChange, mod1Open, mod1Save, onDbl, onGridSel, onGridSelAll, onMountedAll, onSave, onUnitChange, pickAll, pickDef, saveCols, boPrint, boPrint1, boPrintSY, api }; // 单542 C16-C18 bo 三打印键
     },
   };
 })();

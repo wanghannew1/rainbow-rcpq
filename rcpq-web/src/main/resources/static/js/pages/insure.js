@@ -10,7 +10,8 @@
     setup() {
       const api = window.WB.api;
       const rp = reactive({ busy: false, msg: "", q: "", contracts: [], cur: null, last: "",
-                            districts: [], bgXz: "3", bgAaa020: "229900000000" });
+                            districts: [], bgXz: "3", bgAaa020: "229900000000",
+                            tc08Q: "", tc08Rows: [], tc08Total: 0, tc08Busy: false, tc08Log: "" });
 
       async function search() {
         if (!rp.q) { ElementPlus.ElMessage.warning("输入姓名/身份证/合同号"); return; }
@@ -82,6 +83,38 @@
             { atc900: rp.cur.atc900, xz: rp.bgXz, aaa020: rp.bgAaa020 });
           rp.last = `变更参保地完成: 新合同 ATC900=${r.newAtc900}(旧合同置 ATB90R='5', 跨险种状态列 '0'→'4')`;
         } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.busy = false; }
+      }
+
+      // ═══ 单542 #37 补收基数明细查询(旧 tdbr_cont.js doQuery :67-84 同构·REQ-122962a5 同号直用
+      //      store=tc08Store(REQ stores 第 2 位·emplq :595 store 显式传先例)) ═══
+      // 旧 form_1 条件域=jsid_aac002 QuickSearch 唯一活域(aac003/atb931 readonly 回显·tdbr_cont.jsp
+      // :39-56)→新=证号等值条件; 旧 form_1.validate() else「请校验必录项！」(全角! verbatim)=域无
+      // required 实锚(jsp :39-56)结构性恒过防御支→同 tdce 族先例不建死门。
+      const TC08_COLS = [["aac003", "姓名"], ["aac002", "公民身份号码"], ["aae000", "补缴年份"],
+        ["aaa000", "险种"], ["aaa300", "补缴基数"], ["atb931", "结算单元名称"],
+        ["aaa031", "险金户头名称"], ["aae019", "经办人"], ["aae036", "经办日期"]]; // 9 cells verbatim(tdbr_cont.jsp :73-83)+label(tc08Store.ds.js 同源)
+      const tc08Q = () => {
+        const q = { store: "tc08Store", page: "1", pageSize: "200" };
+        if (rp.tc08Q) { q.__f0c = "aac002"; q.__f0o = "eq"; q.__f0v = rp.tc08Q; } // 旧 createCondition("form_1") 等值同语义
+        return q;
+      };
+      async function tc08Load() {
+        rp.tc08Busy = true;
+        try {
+          const r = await api.iquery("REQ-122962a54ee5478cbbbd24ec79bbafb8", tc08Q());
+          rp.tc08Rows = r.rows || []; rp.tc08Total = r.totalCount || 0;
+          rp.tc08Log = `补收基数明细 ${rp.tc08Rows.length} 行`;
+        } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.tc08Busy = false; }
+      }
+      // 导出(旧 tdbr_cont.jsp :85 toolbar export="1" 下拉两件同 tdce 族): 服务端全量/客户端当前页
+      const TC08_EMPTY = "无可导出数据，请重新设置查询条件后再导出"; // lemis/rpc.js:767-773 文案逐字(emplq EXPORT_EMPTY 同源)
+      function tc08ExpServer() {
+        if (!rp.tc08Total) { ElementPlus.ElMessage.warning(TC08_EMPTY); return; }
+        api.exportCsv("REQ-122962a54ee5478cbbbd24ec79bbafb8", tc08Q(), TC08_COLS.map(c => c[0]), TC08_COLS.map(c => c[1]));
+      }
+      function tc08ExpClient() {
+        if (!rp.tc08Rows.length) { ElementPlus.ElMessage.warning(TC08_EMPTY); return; }
+        api.csvDownload(rp.tc08Rows, TC08_COLS.map(c => c[0]), TC08_COLS.map(c => c[1]), "补收基数明细.csv");
       }
 
       // ═══ 409w4 批1②: TC10 退休审批台账写入腿(406 账面 5 行为收窄补齐·xa-metadata tc10Store
@@ -189,7 +222,8 @@
       }
 
       return { api, rp, tc, search, pick, sbStop, ybStop, bushou, biangeng, fmtCol,
-        tcLoad, sbLeader, medLeader, sbPass, medPass, zh: WB.zh };
+        tcLoad, sbLeader, medLeader, sbPass, medPass, zh: WB.zh,
+        TC08_COLS, tc08Load, tc08ExpServer, tc08ExpClient };
     },
     template: `
     <div class="page">
@@ -259,6 +293,37 @@
           </el-form-item>
         </el-form>
         <div v-if="rp.last" class="kv">{{ rp.last }}</div>
+      </div>
+
+      <!-- ═══ 单542 #37: 补收基数明细网格(旧 tdbr(48) grid_1 九列承载·tc08Store·
+           独立区=旧 tdbr 独立页无行选依赖, 不入 rp.cur v-if) ═══ -->
+      <div style="margin-top:12px">
+        <h4>补收基数明细 (TC08, tdbr:48 保险补收基数)</h4>
+        <el-form inline size="small" @submit.prevent>
+          <el-form-item label="公民身份号码"><el-input v-model="rp.tc08Q" style="width:180px" placeholder="空=全量"/></el-form-item>
+          <el-form-item>
+            <el-button type="primary" plain :loading="rp.tc08Busy" @click="tc08Load">查询明细</el-button>
+          </el-form-item>
+          <el-form-item>
+            <wb-dsf-tip menu="员工管理 · 保险补收基数" page="td/b/r 补收基数 (48)" area="查询结果" btn="导出"
+              note="tdbr_cont.jsp:85 toolbar export=1 下拉两件(tdbp_cont.jsp:119 族·toolbar.js:278); 新: 服务端=/interaction/export-csv 全量(UTF-8 BOM 有意差异)·客户端=当前页 Blob; 九列 verbatim(grid_1 renderType 序 :73-83+tc08Store.ds.js label)">
+              <el-dropdown split-button size="small" type="success" @click="tc08ExpServer" @command="c => c === 'c' ? tc08ExpClient() : tc08ExpServer()">
+                导出
+                <template #dropdown>
+                  <el-dropdown-menu>
+                    <el-dropdown-item command="s">服务端导出(全量)</el-dropdown-item>
+                    <el-dropdown-item command="c">客户端导出(当前页)</el-dropdown-item>
+                  </el-dropdown-menu>
+                </template>
+              </el-dropdown>
+            </wb-dsf-tip>
+          </el-form-item>
+        </el-form>
+        <div v-if="rp.tc08Log" class="kv">{{ rp.tc08Log }}</div>
+        <el-table :data="rp.tc08Rows" size="small" border max-height="260" style="margin-top:4px">
+          <el-table-column v-for="(cl, i) in TC08_COLS" :key="cl[0]" :prop="cl[0]" :label="cl[1]"
+            :width="i < 2 ? 150 : (cl[0] === 'atb931' || cl[0] === 'aaa031' ? 170 : 110)"/>
+        </el-table>
       </div>
 
       <!-- ═══ 409w4 批1②: TC10 退休审批台账(旧 tdit 社保/tdiv 医保两独立页→工作台区段承载·

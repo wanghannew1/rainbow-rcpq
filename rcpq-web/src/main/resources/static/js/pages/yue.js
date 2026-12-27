@@ -26,7 +26,7 @@
   const rp = reactive({ ym: "202611", kind: "social", aab001: null, aaa030: null, bqOnly: false,
     aaa020: "", log: "", busy: false,
     tjf: { aac002: "", aac003: "" },   // 299 批 I107 P3: tj06 行级过滤域(姓名/身份证, 旧 form_1 五条件之二)
-    dfRows: [], dfBusy: false, dfLog: "" });
+    dfRows: [], dfBusy: false, dfLog: "", dft: "" });   // dft=月转款类别(旧 tdce jsid_ttype·#35 打印门2)
   const units = ref([]); const heads = ref([]); const heads2 = ref([]);
   const headsMaster = ref([]);   // 户头主档案兜底(hz/heads 未推送月时合并源)
   const rows = ref([]); const detailRows = ref([]);
@@ -144,6 +144,27 @@
       rp.dfRows = (await api.wb(`/yue/df?ym=${rp.ym}&aaa030=${rp.aaa030}`)) || [];
       rp.dfLog = `垫付台账 ${rp.dfRows.length} 行(垫付 ${rp.dfRows.filter(r => r.dfsign === "1").length})`;
     } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+
+  // ---- 单542 #35 垫付汇总表打印(旧 tdce_cont.js doPrint :143-159 同构·M22 38377d9d→renderYdfqk) ----
+  function dfPrint() {
+    if (!rp.ym || !rp.aaa030) { ElementPlus.ElMessage.warning("请校验必录项!"); return; }
+    // 门1 文案 verbatim 半角!(doPrint :146 form_1.validate() 弹文)——旧 tdce_cont.jsp :42-54 域无 required
+    // 实锚=validate 结构性恒过(tdcba 同族先例), 承载域空态弹同文案不丢门形
+    if (!rp.dft) { ElementPlus.ElMessage.warning("请选择月转款类别!"); return; } // 门2 verbatim 半角!(doPrint :149 jsid_ttype 空)
+    // para 序 verbatim &aaa030&aae002&ttype(doPrint :152-154)·旧 Report-ResultAction.do → /wb/report-pilot/static 同参替换(541 social 先例形)
+    window.open(`/wb/report-pilot/static?reportId=38377d9d-ba4e-492e-be7b-629a296ae34f&aaa030=${rp.aaa030}&aae002=${rp.ym}&ttype=${rp.dft}`);
+  }
+  // ---- 单542 #36 网格导出(旧 tdce grid_1 toolbar export="1" 客户端件·列=grid_1 18 cells verbatim
+  //      tdce_cont.jsp renderType 序·label=tj0zStore_1.ds.js 同源; 与 #35 报表打印异链分立=恒行⑦防虚增) ----
+  function dfExport() {
+    const COLS = [["xh", "序号"], ["ttype", "月转款类别"], ["atb931", "结算单元名称"], ["aaa031", "险金户头名称"],
+      ["zzz019", "业务员名称"], ["pnum_z", "缴费人数"], ["mnum_sum_z", "缴费合计"], ["pnum_b", "补缴人数"],
+      ["mnum_sum_b", "补缴合计"], ["mnum_sum", "转款合计"], ["dfmoney", "垫付金额"], ["dfmsg", "未到账原因"],
+      ["dftime", "预计到账时间"], ["aae319", "说明经办人"], ["aae336", "说明经办日期"], ["aaezzz", "确认标识"],
+      ["aae119", "确认经办人"], ["aae136", "确认经办日期"]];
+    // 旧 client 导出空行集=空文件无门(toolbar 内建·无拦截证据), 同形零门
+    api.csvDownload(rp.dfRows, COLS.map(c => c[0]), COLS.map(c => c[1]), "月垫付台账.csv");
   }
 
   // ---- 299 池② I093 P4: 保险差异说明查询面(旧 tdcba tab1·doQuerySb tdcba_cont.js :135-167) ----
@@ -289,6 +310,19 @@
           <el-button type="warning" :loading="rp.dfBusy" @click="dfCreate">生成垫付台账</el-button>
         </wb-dsf-tip>
         <el-button size="small" @click="dfLoad">查询垫付台账</el-button>
+        <el-form-item label="月转款类别" style="margin-bottom:0"><!-- #35 ttype=旧 tdce jsid_ttype codelist·lemis_codelist_ttype 七类·门2 承载 -->
+          <el-select v-model="rp.dft" placeholder="月转款类别" style="width:130px" size="small">
+            <el-option v-for="(lbl, tv) in TTYPE_LABEL" :key="tv" :value="tv" :label="lbl"/>
+          </el-select>
+        </el-form-item>
+        <wb-dsf-tip menu="员工管理" page="tdce(53) 保险月垫付情况" area="月垫付" btn="打印"
+          note="tdce_cont.js doPrint(:143-159): 门1 validate「请校验必录项!」+门2 ttype 空「请选择月转款类别!」(均半角!·:146/:149 verbatim)→Report-ResultAction.do reportId=38377d9d para=&amp;aaa030&amp;aae002&amp;ttype(:152-154 verbatim)→M22 引擎; 新: /wb/report-pilot/static 同参替换(541 social 先例形)">
+          <el-button size="small" type="primary" @click="dfPrint">打印汇总表</el-button>
+        </wb-dsf-tip>
+        <wb-dsf-tip menu="员工管理" page="tdce(53) 保险月垫付情况" area="月垫付" btn="导出"
+          note="grid_1 toolbar export=1(tdbp_cont.jsp:119 族·toolbar.js:278)→客户端导出=当前页 Blob; 新: api.csvDownload 18 列 verbatim(grid_1 renderType 序+ds.js label·与打印异链分立)">
+          <el-button size="small" @click="dfExport">导出台账</el-button>
+        </wb-dsf-tip>
       </div>
       <div v-if="rp.dfLog" class="kv">{{ rp.dfLog }}</div>
                       <wb-cols-panel v-if="!legacyOn()" :k="'yue|' + '#0'" :all="tsAll('yue|' + '#0', YUE_COLS)" :def="YUE_COLS"></wb-cols-panel>
@@ -355,9 +389,9 @@
       const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
       return { rp, LINES, units, heads, districts, rows, detailRows, cur,
         loadHeads, rebuild, load, loadDetail, confirm, stTag,
-        bqNum, bqSum, bqRows, dfCreate, dfLoad,
+        bqNum, bqSum, bqRows, dfCreate, dfLoad, dfPrint, dfExport,
         sb, SB_COLS, sbQuery, sbReset,
-        ttypeLabel: (t) => TTYPE_LABEL[t] || (t || "-") , zh: WB.zh, YUE_COLS, tsAll, tsCols, tsFmt };
+        ttypeLabel: (t) => TTYPE_LABEL[t] || (t || "-") , TTYPE_LABEL, zh: WB.zh, YUE_COLS, tsAll, tsCols, tsFmt };
     },
   };
 })();

@@ -15,7 +15,12 @@ object ReportPilotLayout {
     // Indent 属性 → 旧产物 &nbsp;×n 前缀实拍(work/ddcp291/ora_0d265e32.html Row4/8/9/10)。
     data class CellDef(val l: Int, val cs: Int, val rs: Int, val value: String?,
                        val fmt: String?, val ha: String?, val va: String?, val fs: String?,
-                       val bold: String, val borders: String, val indent: Int = 0)
+                       val bold: String, val borders: String, val indent: Int = 0,
+                       // 542 批新增第 12 参(默认 false·既有 11 支转译数据零改动): 格级
+                       // Visible=false → 产物 td 带 hidden 属性(2ce3db7c 七锚格/9e445be4
+                       // 三锚格 CMP 基准实拍 <td class="u_r02" hidden="true"></td> 同形;
+                       // 与列级 gate="!"(vis 收缩不渲染 td)分立两形)。
+                       val hidden: Boolean = false)
 
     val COLS: List<ColDef> = listOf(
         ColDef(1, "19", "!"),
