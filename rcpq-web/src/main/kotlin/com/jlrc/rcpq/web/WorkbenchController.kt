@@ -1519,6 +1519,53 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
         sendFile(response, "省医保新参保报盘.xls", "application/vnd.ms-excel", baos.toByteArray())
     }
 
+    /** 社保新参保报盘导出(单547 #1 a 导出新参保·jsid_export 通道重建)。调用面锚:
+     *  tdca_cont.js :20→doExport 活态 :337-368(回源亲读 2026-12-28): 行数门「无可导出数据!」
+     *  :341 半角(前端承载·doExport 无户头门=doExport1/2/3 才有, 如实分立)→39 列 hql :417
+     *  (abp001..abp012·**裸 null col34=「是否参加商业意外险」恒空 quirk verbatim=SQL NULL
+     *  AS c34**)·allcon=doQuery :534 固定 atc9w1='1' and aae002+aaa030(+可选域 aac002/atc9w2/
+     *  ifsyb/当月=导出跟随查询屏·前端两实参承载申报)+order by atc9w0(allcon 末拼 :549);
+     *  module tdca_export_xcb→FileDownLoadServlet :81 分发→IOUtilTxt.object2ExcelTc9wHtjcbaexp
+     *  (:1569): 模板 impTemplate/tdca_export_xcb.xls(md5 f48690ca06e4de41765f8aacc383a9c5
+     *  字节级拷贝 expfile/ 在册)·sheet1(实名 Sheet1·getSheetAt(0) 等义)·**createRow(i+1)=
+     *  行0 模板表头保留·行1 起覆行重建**·全列 39(=模板表头 39 列逐位对齐·xlrd 解出在档);
+     *  filename=社保新参保报盘(:416)。差异: hql JS 拼→参数化(注入面·tdla 先例)。 */
+    @GetMapping("/a-xcb-export")
+    fun aXcbExport(@RequestParam aae002: String, @RequestParam aaa030: Long,
+                   @RequestParam(required = false) aae011: String?,
+                   response: jakarta.servlet.http.HttpServletResponse) {
+        val rows = jdbcTemplate.queryForList(
+            """SELECT t.abp001 AS c0, t.aac002 AS c1, t.aac003 AS c2, t.abp002 AS c3,
+               t.abp003 AS c4, t.abp004 AS c5, t.abp005 AS c6, t.abp006 AS c7, t.abp007 AS c8,
+               t.abp008 AS c9, t.abp009 AS c10, t.abp00a AS c11, t.abp00b AS c12,
+               t.abp00c AS c13, t.abp00d AS c14, t.abp00e AS c15, t.abp00f AS c16,
+               t.abp00g AS c17, t.abp00h AS c18, t.abp00i AS c19, t.abp00j AS c20,
+               t.abp00k AS c21, t.abp00l AS c22, t.abp00m AS c23, t.abp00n AS c24,
+               t.abp00o AS c25, t.abp00p AS c26, t.abp00q AS c27, t.abp00r AS c28,
+               t.abp00s AS c29, t.abp00t AS c30, t.abp00u AS c31, t.abp00v AS c32,
+               t.abp00w AS c33, NULL AS c34, t.abp00x AS c35, t.abp010 AS c36,
+               t.abp011 AS c37, t.abp012 AS c38
+               FROM tc9w t
+               WHERE t.atc9w1='1' AND t.aae002=?::numeric AND t.aaa030=?::numeric
+               ORDER BY t.atc9w0""",
+            aae002.toBigDecimal(), aaa030)
+        audit.log(aae011, "export:a-xcb", "aae002=$aae002 aaa030=$aaa030",
+            mapOf("count" to rows.size))
+        val wb = javaClass.getResourceAsStream("/expfile/tdca_export_xcb.xls")!!.use { ins ->
+            org.apache.poi.ss.usermodel.WorkbookFactory.create(ins) }
+        val sheet = wb.getSheetAt(0)
+        rows.forEachIndexed { i, row ->
+            val dr = sheet.createRow(i + 1)   // 覆行重建(旧 IOUtilTxt :1583 createRow(i+1) 同·行0 表头保留)
+            for (j in 0 until 39) {
+                val v = row.values.toList()[j]
+                dr.createCell(j).setCellValue(if (v == null) "" else v.toString())
+            }
+        }
+        val baos = java.io.ByteArrayOutputStream()
+        wb.write(baos); wb.close()
+        sendFile(response, "社保新参保报盘.xls", "application/vnd.ms-excel", baos.toByteArray())
+    }
+
     // ═══ 单313 池④波4 弹窗域族六行(旧源亲读 work/ddcp313/313_kanA_dialog_family.md) ═══
     // 服务端等价重建(HQL checkIsHave 直拼不搬=注入面; 循 852 /tddb-confirm-gate 先例族)。
     // 门谓词列值语义(2026-12-10 psql 实拍): aa94.aaa946/947·aa98.aaa987/988·aa99.aaa996/997

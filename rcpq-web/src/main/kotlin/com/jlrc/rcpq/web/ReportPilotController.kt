@@ -67,6 +67,12 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
          *  :351-375(para=&aaa030&aae002&aaa100&abp016=1&atc9w1=3 字面量·window.open 直开·
          *  无 PRC 前置); 8091 运行态 29 页实拍(work/ddcp492/ora_788f40a5_202110_*.html)。 */
         const val YB_XZRY_REPORT_ID = "788f40a5-a063-4085-9802-5dd1e8eba01f"
+        /** d5506e60(tdca 增员申报表·单547 键③)定义主键 — tdca_cont.js:393-408 doPrint 活态
+         *  (:22 connect jsid_export2·户头门「请先选择险金户头名称!」半角 :398·tc9wStore_query
+         *  行0 取参·para=&aaa030&aae002·window.open 直开·无 PRC 前置); 定义 dump
+         *  work/ddcp547/report_define_d5506e60.xml 142907B EXACT MATCH·转译数据
+         *  ReportPilotTdcaLayout(COLS 16+BANDS 13 带·quirk 申报 8 件在 KDoc)。 */
+        const val TDCA_ZYSB_REPORT_ID = "d5506e60-c25d-43ab-abbb-99214de8a71b"
         /** 02c4dbaa(gzb_syb·省医保工资表打印版 492 键④)定义主键 — tdcax_cont.js:51 doPrint
          *  活态 :505-529(PRC_省医保工资表 四参·appCode==-1 alert·成功支无 alert 无刷新→
          *  window.open 五参 &aaa020={aaa100}&y={aae002.substring(0,4)}&m={substr(4,6)});
@@ -312,6 +318,11 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                 abp016 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "abp016 required for 788f40a5"),
                 atc9w1 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atc9w1 required for 788f40a5"),
                 response)
+            // 单547 键③: tdca 增员申报表(旧 doPrint 两参 &aaa030&aae002·必需参自校同形)
+            TDCA_ZYSB_REPORT_ID -> return renderTdcaZysb(
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for d5506e60"),
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for d5506e60"),
+                response)
             GZB_SYB_REPORT_ID -> return renderGzbSyb(
                 aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for 02c4dbaa"),
                 aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for 02c4dbaa"),
@@ -524,6 +535,50 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         val ms = System.currentTimeMillis() - t0
         audit.log(null, "report:pilot-static",
             "reportId=788f40a5 aaa030=$aaa030 aae002=$aae002 aaa100=$aaa100 abp016=$abp016 atc9w1=$atc9w1",
+            mapOf("rows" to ds1.size, "ms" to ms))
+        response.contentType = "text/html;charset=UTF-8"
+        response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
+    }
+
+    /** d5506e60 支(tdca 增员申报表·单547 键③ M22 转译接线)。调用面锚:
+     *  tdca_cont.js:393-408 doPrint 活态(:22 connect jsid_export2·户头门「请先选择险金户头
+     *  名称!」半角 :398·tc9wStore_query 行0 取 aaa030/aae002·window.open
+     *  Report-ResultAction.do?reportId=d5506e60…&aaa030&aae002 直开无 PRC 前置)。
+     *  定义 verbatim(work/ddcp547/report_define_d5506e60.xml):
+     *  ds1=tc9w 14 列 where atc9w8='1' and atc9w1='1' and aae002/$aaa030 order by atc9w0
+     *      (:3113)——RM=旧 ROWNUM 排序前赋值物理序(老库物理删后可跳变)→新 row_number()
+     *      OVER (ORDER BY atc9w0) 排序后连续序(GZB 02c4dbaa 裁定⑩同族分歧申报);
+     *  ds2=sysdate 填报日期(:3165 AAE001=年月日串+sj=yyyy-mm-dd·sj 无引用格照录)——
+     *      旧 substr(...,0,4) Oracle 0 起点归一 1(449 课实拍形·PG substr 0 起点会丢首
+     *      字符=有意归真申报)→now() 同形(492 裁⑤);
+     *  ds3=AAE019 首行(:3181 rownum='1' 字符串比较 quirk=Oracle 隐式转换实义首行→
+     *      LIMIT 1 同义); 列型 psql 实拍: abp102/abp203 等全 varchar→fmt=null(492 课)
+     *  等义实拍(CMP): 8091 重放 ora_d5506e60(基线在册·探针腿照 492 双点形)。 */
+    private fun renderTdcaZysb(aaa030: Long, aae002: String, response: HttpServletResponse) {
+        val t0 = System.currentTimeMillis()
+        val ds1 = jdbcTemplate.queryForList(
+            """SELECT to_char(row_number() OVER (ORDER BY atc9w0)) AS "RM",
+               to_char(atc9w0) AS "ATC9W0", aac001 AS "AAC001", aac003 AS "AAC003",
+               aac002 AS "AAC002", abp003 AS "ABP003", abp107 AS "ABP107",
+               abp108 AS "ABP108", abp109 AS "ABP109", abp104 AS "ABP104",
+               abp203 AS "ABP203", abp102 AS "ABP102", abp00b AS "ABP00B"
+               FROM tc9w WHERE atc9w8='1' AND atc9w1='1'
+                 AND aae002=?::numeric AND aaa030=?::numeric ORDER BY atc9w0""",
+            aae002.toBigDecimal(), aaa030).map { normRow(it) }
+        val ds2 = normRow(jdbcTemplate.queryForList(
+            """SELECT to_char(now(),'yyyy')||'年'||to_char(now(),'mm')||'月'||
+               to_char(now(),'dd')||'日' AS "AAE001", to_char(now(),'yyyy-mm-dd') AS "SJ" """
+        ).firstOrNull())
+        val ds3 = normRow(jdbcTemplate.queryForList(
+            """SELECT aae019 AS "AAE019" FROM tc9w WHERE atc9w8='1' AND atc9w1='1'
+               AND aae002=?::numeric AND aaa030=?::numeric LIMIT 1""",
+            aae002.toBigDecimal(), aaa030).firstOrNull())
+        val vis = ReportPilotTdcaLayout.COLS.associate { c -> c.idx to (c.gate == null) }
+        val single = mapOf("ds1" to ds1.firstOrNull(), "ds2" to ds2, "ds3" to ds3)
+        val html = renderGrid(TDCA_ZYSB_DEF, vis, single, mapOf(6 to ds1))
+        val ms = System.currentTimeMillis() - t0
+        audit.log(null, "report:pilot-static",
+            "reportId=d5506e60 aaa030=$aaa030 aae002=$aae002",
             mapOf("rows" to ds1.size, "ms" to ms))
         response.contentType = "text/html;charset=UTF-8"
         response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
@@ -1297,6 +1352,11 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         "Report Pilot 492 (M22 静态复刻·788f40a5 市医保减员表格)",
         ReportPilotYbXzryLayout.COLS, ReportPilotYbXzryLayout.BANDS,
         ReportPilotYbXzryLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    private val TDCA_ZYSB_DEF = GridDef(
+        "Report Pilot 547 (M22 静态复刻·d5506e60 tdca 增员申报表)",
+        ReportPilotTdcaLayout.COLS, ReportPilotTdcaLayout.BANDS,
+        ReportPilotTdcaLayout.ROW_HEIGHTS, emptyMap(), null, true)
 
     private val GZB_SYB_DEF = GridDef(
         "Report Pilot 492 (M22 静态复刻·02c4dbaa 省医保工资表打印版)",
