@@ -77,6 +77,39 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
          *  实值)+&y&m&d(服务器DB时间 y/M/d)·window.open 直开; 8091 运行态 M22 全渲染
          *  双点互洽实拍(work/ddcp540/bjsm_A_browser.html+bjsm_B_202612_browser.html)。 */
         const val BJS_REPORT_ID = "68bcefbd-cd26-4e71-ae65-095904877ed1"
+        // ── 541 social 八票读腿·转款汇总表六键(单541 T2·ticket #27-#32) ──
+        // 六定义主键源=tdhy_cont.js 六 print 函数 window.open URL verbatim
+        // (work/ddcp541/probe541_legacy.py run7 30/30 实拍+dump work/ddcp541/report_define_*.xml)
+        /** 6a11ded6(社保转款明细 tj0a·#27 btn_tab4_print 旧键名「转款汇总表」→connect
+         *  tdhy_cont.js:44→doTab4Print :430·三门: 请先录入业务年月/请先选择区划名称/
+         *  请先选择险金户头名称!(半角叹号 cat -A 实证 :443)) — para=&aaa030&aae002&aaa020
+         *  三参(atj000 不传=定义内 atj000='1' 硬编码·ds3 标题'社保'…互洽三证=页签
+         *  「社保月转款情况」:462+jsid tab_sheb+ds3 verbatim)。 */
+        const val ZKMXSHEB_REPORT_ID = "6a11ded6-4677-44db-a2a7-3921a426352b"
+        /** 64fbe1a4(省医保转账明细 tj0b·#28 btn_tab5_print→connect :82→doTab5Print :677·
+         *  四门含数据来源门「请先选数据来源!」:695) — para=&aaa030&aae002&aaa020&atj000
+         *  四参(ds3 标题'省医保'…页签「省医保月转款情况」:867+jsid tab_shengyib)。 */
+        const val ZKMXSHENGYIB_REPORT_ID = "64fbe1a4-6d5b-4fff-a111-a2a9b43f0259"
+        /** a96e2fdd(市医保明细 tj0c·#29 btn_tab6_print→connect :120→doTab6Print :920·四门) —
+         *  para 四参同上; 定义 quirk: ds1 WHERE atj000='1' AND atj000=? 双条件(传'2'恒零行)
+         *  +ds3 AAE002+1(制表人带挂·标题列名 AAE002_1); 页签「市医保月转款情况」:1261+
+         *  jsid tab_shiyib+ds3'市医保'。 */
+        const val ZKMXSHIYIB_REPORT_ID = "a96e2fdd-0dd0-4665-a47f-d1f437e8122e"
+        /** da5702c7(省公积金转款明细 tj0d·#30 btn_tab7_print→connect :164→doTab7Print :1282·
+         *  四门) — T8-T11 转账五带硬编码字面量 verbatim(长春省直住房公积金管理分中心等);
+         *  页签「省公积金月转款情况」:1748+jsid tab_shenggjj+ds3'省公积金'(定义 root id
+         *  gjjzkmx_shi 与省市反挂=定义内命名 quirk 不涉行为)。 */
+        const val ZKMXSGJJ_REPORT_ID = "da5702c7-e4a7-4cdc-8975-bb614ab3febb"
+        /** 712a72fd(市公积金转款明细 tj0e·#31 btn_tab8_print→connect :195→doTab8Print :1497·
+         *  四门) — T8-T12 数据驱动(ds5=aa03 AAA033 族+AAE013·ds6=SUM(ATJ0E5)); 页签
+         *  「市公积金月转款情况」:2116+jsid tab_shigjj+ds3'市公积金'(root id gjjzkmx_sheng
+         *  同上反挂 quirk)。 */
+        const val ZKMXXGJJ_REPORT_ID = "712a72fd-9cde-41ff-9ec9-f6ac60d44e64"
+        /** cfc84eb3(省工伤转账明细 tj0f·#32 btn_tab11_print→connect :235→doTab11Print :1753·
+         *  三门 para 三参无 atj000→NULL 绑=ds1 'atj000=?' 恒零行=空骨架渲染忠实;
+         *  带 atj000="2" 的是邻键 doTab11Print1 :1775→e984ac68 基数调整不搬)。
+         *  页签「工伤月转款情况」:2590+jsid tab_gongs+ds3'省工伤'。 */
+        const val ZKMXGS_REPORT_ID = "cfc84eb3-5289-4495-a815-13117441ff74"
         const val UPSTREAM_ENV = "REPORT_PILOT_UPSTREAM"
         const val USER_ENV = "REPORT_PILOT_USER"
         const val PASS_ENV = "REPORT_PILOT_PASS"
@@ -220,6 +253,9 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                           @RequestParam(required = false) m: String?,
                           // 540 键⑩ 68bcefbd 落款日参(doPrint1 para &d; 其余五支不读)
                           @RequestParam(required = false) d: String?,
+                          // 541 social 八票·数据来源参(#28-32 四门 doPrint para &atj000;
+                          // #27 社保定义内 atj000='1' 硬编码不传参)
+                          @RequestParam(required = false) atj000: String?,
                           response: HttpServletResponse) {
         // 289 池① 第二支: reportId 分发(旧 Report-ResultAction.do 单通道按 reportId 分发同形;
         // 缺省=bdeb761c=287 接线面兼容·salary.js feelistChannel 原样传参零改动);
@@ -261,6 +297,44 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
             // 540 键⑩: 无门无必需参(旧 doPrint1 空选=空串/缺参同 0 行渲染·renderBjsm KDoc)
             BJS_REPORT_ID -> return renderBjsm(
                 aaa030, aaa100, aae002, y ?: "", m ?: "", d ?: "", response)
+            // 541 social 八票·转款汇总表六键(#27-#32·必需参自校同形; #27 三参无 atj000)
+            ZKMXSHEB_REPORT_ID -> return renderZkmxSheb(
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for 6a11ded6"),
+                aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for 6a11ded6"),
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for 6a11ded6"),
+                response)
+            ZKMXSHENGYIB_REPORT_ID -> return renderZkmxShengyib(
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for 64fbe1a4"),
+                aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for 64fbe1a4"),
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for 64fbe1a4"),
+                atj000 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atj000 required for 64fbe1a4"),
+                response)
+            ZKMXSHIYIB_REPORT_ID -> return renderZkmxShiyib(
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for a96e2fdd"),
+                aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for a96e2fdd"),
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for a96e2fdd"),
+                atj000 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atj000 required for a96e2fdd"),
+                response)
+            ZKMXSGJJ_REPORT_ID -> return renderZkmxSgjj(
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for da5702c7"),
+                aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for da5702c7"),
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for da5702c7"),
+                atj000 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atj000 required for da5702c7"),
+                response)
+            ZKMXXGJJ_REPORT_ID -> return renderZkmxXgjj(
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for 712a72fd"),
+                aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for 712a72fd"),
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for 712a72fd"),
+                atj000 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atj000 required for 712a72fd"),
+                response)
+            ZKMXGS_REPORT_ID -> return renderZkmxGs(
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for cfc84eb3"),
+                aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for cfc84eb3"),
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for cfc84eb3"),
+                // atj000 可空=旧 doTab11Print 三门形忠实(tdhy_cont.js:1753 亲读: para 三参无
+                // atj000·带 atj000="2" 的是 doTab11Print1→e984ac68 邻键不搬)→NULL 绑=零行
+                // 骨架(Oracle atj000=''≡NULL 同形·定义 Required=false 无默认值亲读)
+                atj000, response)
             else -> throw ResponseStatusException(HttpStatus.BAD_REQUEST, "unknown reportId: $reportId")
         }
     }
@@ -485,6 +559,258 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
             mapOf("ms" to ms))
         response.contentType = "text/html;charset=UTF-8"
         response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
+    }
+
+    // =====================================================================
+    // 541 social 八票读腿·转款汇总表六键(#27-#32 六支·tdhy 转款汇总区 M22 转译接线)
+    // =====================================================================
+    // 六支共用 SQL 转译规则(verbatim 底稿=define_decode_census.log·出处见各支 KDoc):
+    // ① ds2 sum(TO_CHAR(col))→PG sum(col)+normRow 剥尾零(TO_CHAR(NUMBER) 剥尾零同形·
+    //    285 ds9 先例; 数据列全 numeric·pg541_coltype.log 实拍, 零 nullif 需求);
+    //    聚合 SQL 尾 order by xh(Oracle 聚合恒单行, 死序)=声明不搬。
+    // ② ds1 TO_CHAR(col) 全列→PG 原值列+normRow 同形(numeric ::text 原值尾零
+    //    stripTrailingZeros 同剥·bdeb ds2 ::text 先例)。
+    // ③ rownum='1'→LIMIT 1(285 ds10 先例); 标题数据集取首行=引擎数据集首行语义。
+    // ④ 族A 标题 substr(AAE002,1,4)/(5,2)→substr(aae002::text,…)(aae002 numeric(6,0)
+    //    ::text='202612' 同位; TO_CHAR 包裹=数值→串恒等式声明)。
+    // ⑤ 族B 标题 add_months(to_date(aae002,'YYYY-MM'),1)→to_date(aae002::text,'YYYYMM')
+    //    +interval '1 month'——PG 无 Oracle 宽松日期形(to_date('2026-11','YYYYMM')
+    //    直接 ERROR·Db541DateFmtProbe 实测); 输入恒 YYYYMM 数字形时两形结果等价=
+    //    有意差异申报(回执对照表)。无 add_months 月底钳位差异面(月初+1 月同形)。
+    // ⑥ decode(atj000,'1','转账','补缴')→CASE WHEN(同值域两支)。
+    // ⑦ 死数据集(定义在册布局零格引用)=不执行, 渲染面不可达(bdeb761c ds4/ds7 同形
+    //    申报): #27 ds5-ds9(AAA032 族+ds8 SUM 对+AAA036)/#28 ds5(非零行计数)/
+    //    #30 ds5-ds7(AAA033 族·转账五带硬编码字面量替代)/#32 ds5(非零行计数)。
+    // ⑧ ds4=aa03 aaa031 户头名(引擎数据集首行→firstOrNull·renderBjsm ds2 同形)。
+    // ⑨ 扩展带形=renderGrid expandBands 双键(数据行带 ds1+合计行带 ds2 聚合单行)·
+    //    expandEmpty=true: 组零行=数据带整带不渲染/合计带 SUM 恒 1 行恒渲染(引擎
+    //    Extend 同形); SeqNum 无引用=seq 恒 0 形(六件布局零 SeqNum 引用·生成码核)。
+    private fun renderZkmx(reportId: String, def: GridDef, dataBand: Int, sumBand: Int,
+                           sqlDs1: String, args1: List<Any?>,
+                           sqlDs2: String, args2: List<Any?>,
+                           sqlDs3: String, args3: List<Any?>,
+                           aaa030: Long, auditCtx: String,
+                           extraSingle: Map<String, Map<String, String?>?> = emptyMap(),
+                           response: HttpServletResponse) {
+        val t0 = System.currentTimeMillis()
+        val ds1 = jdbcTemplate.queryForList(sqlDs1, *args1.toTypedArray()).map { normRow(it) }
+        val ds2 = normRow(jdbcTemplate.queryForList(sqlDs2, *args2.toTypedArray()).firstOrNull())
+        val ds3 = normRow(jdbcTemplate.queryForList(sqlDs3, *args3.toTypedArray()).firstOrNull())
+        val ds4 = normRow(jdbcTemplate.queryForList(
+            """SELECT aaa031 AS "AAA031" FROM aa03 WHERE aaa030=?""", aaa030).firstOrNull())
+        val vis = def.cols.associate { c -> c.idx to (c.gate == null) }
+        val single = mapOf("ds1" to ds1.firstOrNull(), "ds2" to ds2, "ds3" to ds3,
+            "ds4" to ds4) + extraSingle
+        val html = renderGrid(def, vis, single,
+            mapOf(dataBand to ds1, sumBand to listOf(ds2)))
+        val ms = System.currentTimeMillis() - t0
+        audit.log(null, "report:pilot-static", "reportId=$reportId $auditCtx",
+            mapOf("rows" to ds1.size, "ms" to ms))
+        response.contentType = "text/html;charset=UTF-8"
+        response.outputStream.use { it.write(html.toByteArray(Charsets.UTF_8)) }
+    }
+
+    /** 6a11ded6 支(社保转款明细 tj0a·#27 btn_tab4_print 旧键名「转款汇总表」→connect tdhy_cont.js:44→doTab4Print :430)。
+     *  调用面: tab4 三门 verbatim(请先录入业务年月/请先选择区划名称/请先选择险金户头
+     *  名称!)→para=&aaa030&aae002&aaa020 三参。定义 verbatim(work/ddcp541/
+     *  report_define_6a11ded6.xml): ds1 16 列 WHERE t.atj000='1'(无 $atj000 参=定义
+     *  硬编码, 与 tab4 无数据来源门同形) ORDER BY xh; ds3 标题='社保'||…||'月转款明细'。 */
+    private fun renderZkmxSheb(aae002: String, aaa020: String, aaa030: Long,
+                             response: HttpServletResponse) {
+        val args = listOf<Any?>(aaa030, aaa020, aae002.toBigDecimal())
+        renderZkmx(ZKMXSHEB_REPORT_ID, ZKMXSHEB_DEF, 6, 7,
+            """SELECT atb930 AS "ATB930", xh AS "XH", atb931 AS "ATB931",
+               atj0a2 AS "ATJ0A2", atj0a3 AS "ATJ0A3", atj0a4 AS "ATJ0A4", atj0a7 AS "ATJ0A7",
+               atj0a2_b AS "ATJ0A2_B", atj0a3_b AS "ATJ0A3_B", atj0a4_b AS "ATJ0A4_B",
+               atj0a5 AS "ATJ0A5", atj0a6 AS "ATJ0A6", atj0a7_b AS "ATJ0A7_B",
+               atj0a3_z AS "ATJ0A3_Z", atj0a4_z AS "ATJ0A4_Z", atj0a7_z AS "ATJ0A7_Z"
+               FROM tj0a WHERE atj000='1' AND aaa030=?::numeric AND aaa020=? AND aae002=?::numeric
+               ORDER BY xh""",
+            args,
+            """SELECT sum(atj0a2) AS "ATJ0A2", sum(atj0a3) AS "ATJ0A3", sum(atj0a4) AS "ATJ0A4",
+               sum(atj0a7) AS "ATJ0A7", sum(atj0a2_b) AS "ATJ0A2_B", sum(atj0a3_b) AS "ATJ0A3_B",
+               sum(atj0a4_b) AS "ATJ0A4_B", sum(atj0a5) AS "ATJ0A5", sum(atj0a6) AS "ATJ0A6",
+               sum(atj0a7_b) AS "ATJ0A7_B", sum(atj0a3_z) AS "ATJ0A3_Z", sum(atj0a4_z) AS "ATJ0A4_Z",
+               sum(atj0a7_z) AS "ATJ0A7_Z"
+               FROM tj0a WHERE atj000='1' AND aaa030=?::numeric AND aaa020=? AND aae002=?::numeric""",
+            args,
+            """SELECT '社保'||substr(aae002::text,1,4)||'年'||substr(aae002::text,5,2)||'月转款明细'
+               AS "AAE002", aae019 AS "AAE019"
+               FROM tj0a WHERE atj000='1' AND aaa030=?::numeric AND aaa020=? AND aae002=?::numeric
+               LIMIT 1""",
+            args,
+            aaa030, "aae002=$aae002 aaa020=$aaa020 aaa030=$aaa030", response = response)
+    }
+
+    /** 64fbe1a4 支(省医保转账明细 tj0b·#28 btn_tab5_print→connect :82→doTab5Print :677)。
+     *  调用面: tab5 四门(+请先选数据来源!)→para 四参 &aaa030&aae002&aaa020&atj000。
+     *  定义 verbatim(report_define_64fbe1a4.xml): ds1 22 列 TO_CHAR 全列(规则②);
+     *  ds3 标题='省医保'||add_months…(族B 规则⑤); ds5 非零行计数七列=死数据集(规则⑦)。 */
+    private fun renderZkmxShengyib(aae002: String, aaa020: String, aaa030: Long, atj000: String,
+                              response: HttpServletResponse) {
+        val args = listOf<Any?>(aaa030, aaa020, aae002.toBigDecimal(), atj000)
+        renderZkmx(ZKMXSHENGYIB_REPORT_ID, ZKMXSHENGYIB_DEF, 6, 7,
+            """SELECT atb930 AS "ATB930", xh AS "XH", atb931 AS "ATB931",
+               atj0b2 AS "ATJ0B2", baa002 AS "BAA002", bba002 AS "BBA002", atb90t AS "ATB90T",
+               bba004 AS "BBA004", bba005 AS "BBA005", daa001 AS "DAA001", atj0b6 AS "ATJ0B6",
+               atj0b5 AS "ATJ0B5", atj0b2_b AS "ATJ0B2_B", baa002_b AS "BAA002_B",
+               bba002_b AS "BBA002_B", atb90t_b AS "ATB90T_B", bba004_b AS "BBA004_B",
+               bba005_b AS "BBA005_B", daa001_b AS "DAA001_B", atj0b6_b AS "ATJ0B6_B",
+               atj0b5_b AS "ATJ0B5_B", atj0b5_z AS "ATJ0B5_Z"
+               FROM tj0b WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?
+               ORDER BY xh""",
+            args,
+            """SELECT sum(atj0b2) AS "ATJ0B2", sum(baa002) AS "BAA002", sum(bba002) AS "BBA002",
+               sum(atb90t) AS "ATB90T", sum(bba004) AS "BBA004", sum(bba005) AS "BBA005",
+               sum(daa001) AS "DAA001", sum(atj0b6) AS "ATJ0B6", sum(atj0b5) AS "ATJ0B5",
+               sum(atj0b2_b) AS "ATJ0B2_B", sum(baa002_b) AS "BAA002_B", sum(bba002_b) AS "BBA002_B",
+               sum(atb90t_b) AS "ATB90T_B", sum(bba004_b) AS "BBA004_B", sum(bba005_b) AS "BBA005_B",
+               sum(daa001_b) AS "DAA001_B", sum(atj0b6_b) AS "ATJ0B6_B", sum(atj0b5_b) AS "ATJ0B5_B",
+               sum(atj0b5_z) AS "ATJ0B5_Z"
+               FROM tj0b WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?""",
+            args,
+            """SELECT '省医保'||to_char(to_date(aae002::text,'YYYYMM') + interval '1 month','YYYY')
+               ||'年'||to_char(to_date(aae002::text,'YYYYMM') + interval '1 month','MM')||'月转账明细'
+               AS "AAE002", aae019 AS "AAE019"
+               FROM tj0b WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?
+               LIMIT 1""",
+            args,
+            aaa030, "aae002=$aae002 aaa020=$aaa020 aaa030=$aaa030 atj000=$atj000",
+            response = response)
+    }
+
+    /** a96e2fdd 支(市医保明细 tj0c·#29 btn_tab6_print→connect :120→doTab6Print :920·四门)。
+     *  定义 quirk verbatim(report_define_a96e2fdd.xml): ①ds1/ds2 WHERE atj000='1' AND
+     *  atj000=? 双条件(传≠'1'=零行·旧同形忠实); ②ds3 尾 AAE002+1 AS "AAE002" 数字加一
+     *  (202612+1=202613·制表人带尾挂引用=活引用非死列·layout band8 L7); ③标题列名
+     *  AAE002_1(与 AAE002 并存)。 */
+    private fun renderZkmxShiyib(aae002: String, aaa020: String, aaa030: Long, atj000: String,
+                             response: HttpServletResponse) {
+        val args = listOf<Any?>(aaa030, aaa020, aae002.toBigDecimal(), atj000)
+        renderZkmx(ZKMXSHIYIB_REPORT_ID, ZKMXSHIYIB_DEF, 6, 7,
+            """SELECT atb930 AS "ATB930", xh AS "XH", atb931 AS "ATB931", atj0c2 AS "ATJ0C2",
+               bba002 AS "BBA002", baa002 AS "BAA002", bba004 AS "BBA004", bba005 AS "BBA005",
+               daa001 AS "DAA001", atj0c5 AS "ATJ0C5"
+               FROM tj0c WHERE atj000='1' AND aaa030=?::numeric AND aaa020=? AND aae002=?::numeric
+                 AND atj000=? ORDER BY xh""",
+            args,
+            """SELECT sum(atj0c2) AS "ATJ0C2", sum(bba002) AS "BBA002", sum(baa002) AS "BAA002",
+               sum(bba004) AS "BBA004", sum(bba005) AS "BBA005", sum(daa001) AS "DAA001",
+               sum(atj0c5) AS "ATJ0C5"
+               FROM tj0c WHERE atj000='1' AND aaa030=?::numeric AND aaa020=? AND aae002=?::numeric
+                 AND atj000=?""",
+            args,
+            """SELECT '市医保'||to_char(to_date(aae002::text,'YYYYMM') + interval '1 month','YYYY')
+               ||'年'||to_char(to_date(aae002::text,'YYYYMM') + interval '1 month','MM')
+               ||'月医疗保险明细' AS "AAE002_1", aae019 AS "AAE019", aae002 + 1 AS "AAE002"
+               FROM tj0c WHERE atj000='1' AND aaa030=?::numeric AND aaa020=? AND aae002=?::numeric
+                 AND atj000=? LIMIT 1""",
+            args,
+            aaa030, "aae002=$aae002 aaa020=$aaa020 aaa030=$aaa030 atj000=$atj000",
+            response = response)
+    }
+
+    /** da5702c7 支(省公积金转款明细 tj0d·#30 btn_tab7_print→connect :164→doTab7Print :1282
+     *  doTab7Print·四门)。定义 verbatim(report_define_da5702c7.xml): ds3 标题=
+     *  '省公积金'||…||decode(atj000,'1','转账','补缴')||'明细'(规则⑥); T8-T11 转账
+     *  四带=硬编码字面量 verbatim(长春省直住房公积金管理分中心/账号 2200 1480 4000
+     *  5252 6269/建行大经路支行/单位编码 526·layout 转写件在册); T12 转账金额=
+     *  select('ds8','SUM(ATJ0D5)')+'元'(PG 别名引号含括号·normRow 键大写同形);
+     *  ds5-ds7(AAA033 族)=死数据集(规则⑦·硬编码替代)。 */
+    private fun renderZkmxSgjj(aae002: String, aaa020: String, aaa030: Long, atj000: String,
+                               response: HttpServletResponse) {
+        val args = listOf<Any?>(aaa030, aaa020, aae002.toBigDecimal(), atj000)
+        val ds8 = normRow(jdbcTemplate.queryForList(
+            """SELECT sum(atj0d5) AS "SUM(ATJ0D5)" FROM tj0d
+               WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?""",
+            aaa030, aaa020, aae002.toBigDecimal(), atj000).firstOrNull())
+        renderZkmx(ZKMXSGJJ_REPORT_ID, ZKMXSGJJ_DEF, 5, 6,
+            """SELECT atb930 AS "ATB930", xh AS "XH", atb931 AS "ATB931", atj0d2 AS "ATJ0D2",
+               caa001 AS "CAA001", caa002 AS "CAA002", atj0d5 AS "ATJ0D5"
+               FROM tj0d WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?
+               ORDER BY xh""",
+            args,
+            """SELECT sum(atj0d2) AS "ATJ0D2", sum(caa001) AS "CAA001", sum(caa002) AS "CAA002",
+               sum(atj0d5) AS "ATJ0D5"
+               FROM tj0d WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?""",
+            args,
+            """SELECT '省公积金'||substr(aae002::text,1,4)||'年'||substr(aae002::text,5,2)||'月'
+               ||(CASE WHEN atj000='1' THEN '转账' ELSE '补缴' END)||'明细' AS "AAE002",
+               aae019 AS "AAE019"
+               FROM tj0d WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?
+               LIMIT 1""",
+            args,
+            aaa030, "aae002=$aae002 aaa020=$aaa020 aaa030=$aaa030 atj000=$atj000",
+            extraSingle = mapOf("ds8" to ds8), response = response)
+    }
+
+    /** 712a72fd 支(市公积金转款明细 tj0e·#31 btn_tab8_print→connect :195→doTab8Print :1497
+     *  doTab8Print·四门)。定义 verbatim(report_define_712a72fd.xml): ds3 同 #30
+     *  '市公积金'||…decode…; T8-T12 转账五带=数据驱动(ds5=aa03 AAA033_1 转账名称/
+     *  AAA033 账号/AAA033_2 开户银行/AAE013 备注·ds6=SUM(ATJ0E5)); 布局值引用四列
+     *  与 SUM(ATJ0E5)(layout_kt_712a72fd.txt 在册)。 */
+    private fun renderZkmxXgjj(aae002: String, aaa020: String, aaa030: Long, atj000: String,
+                               response: HttpServletResponse) {
+        val args = listOf<Any?>(aaa030, aaa020, aae002.toBigDecimal(), atj000)
+        val ds5 = normRow(jdbcTemplate.queryForList(
+            """SELECT aaa033_1 AS "AAA033_1", aaa033_2 AS "AAA033_2", aaa033 AS "AAA033",
+               aae013 AS "AAE013" FROM aa03 WHERE aaa030=?""",
+            aaa030).firstOrNull())
+        val ds6 = normRow(jdbcTemplate.queryForList(
+            """SELECT sum(atj0e5) AS "SUM(ATJ0E5)" FROM tj0e
+               WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?""",
+            aaa030, aaa020, aae002.toBigDecimal(), atj000).firstOrNull())
+        renderZkmx(ZKMXXGJJ_REPORT_ID, ZKMXXGJJ_DEF, 5, 6,
+            """SELECT atb930 AS "ATB930", xh AS "XH", atb931 AS "ATB931", atj0e2 AS "ATJ0E2",
+               caa001 AS "CAA001", caa002 AS "CAA002", atj0e5 AS "ATJ0E5"
+               FROM tj0e WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?
+               ORDER BY xh""",
+            args,
+            """SELECT sum(atj0e2) AS "ATJ0E2", sum(caa001) AS "CAA001", sum(caa002) AS "CAA002",
+               sum(atj0e5) AS "ATJ0E5"
+               FROM tj0e WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?""",
+            args,
+            """SELECT '市公积金'||substr(aae002::text,1,4)||'年'||substr(aae002::text,5,2)||'月'
+               ||(CASE WHEN atj000='1' THEN '转账' ELSE '补缴' END)||'明细' AS "AAE002",
+               aae019 AS "AAE019"
+               FROM tj0e WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?
+               LIMIT 1""",
+            args,
+            aaa030, "aae002=$aae002 aaa020=$aaa020 aaa030=$aaa030 atj000=$atj000",
+            extraSingle = mapOf("ds5" to ds5, "ds6" to ds6), response = response)
+    }
+
+    /** cfc84eb3 支(省工伤转账明细 tj0f·#32 btn_tab11_print connect tdhy_cont.js:235→
+     *  doTab11Print :1753·三门 para 三参)。定义 verbatim(report_define_cfc84eb3.xml):
+     *  ds1 12 列 TO_CHAR 全列(规则②); ds3 标题='省工伤'||…add_months…(族B 规则⑤);
+     *  ds5 非零行计数=死数据集(规则⑦)。atj000 形=可空(不传→NULL 绑→数据集零行=
+     *  旧引擎缺参同形·空骨架渲染·declare 回执对照表)。 */
+    private fun renderZkmxGs(aae002: String, aaa020: String, aaa030: Long, atj000: String?,
+                             response: HttpServletResponse) {
+        val args = listOf<Any?>(aaa030, aaa020, aae002.toBigDecimal(), atj000)
+        renderZkmx(ZKMXGS_REPORT_ID, ZKMXGS_DEF, 6, 7,
+            """SELECT atb930 AS "ATB930", xh AS "XH", atb931 AS "ATB931", atj0f2 AS "ATJ0F2",
+               atj0f5 AS "ATJ0F5", atj0f2_b1 AS "ATJ0F2_B1", bba004_b1 AS "BBA004_B1",
+               atj0f6_b1 AS "ATJ0F6_B1", atj0f5_b1 AS "ATJ0F5_B1", atj0f2_b2 AS "ATJ0F2_B2",
+               atj0f5_b2 AS "ATJ0F5_B2", atj0f5_z AS "ATJ0F5_Z"
+               FROM tj0f WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?
+               ORDER BY xh""",
+            args,
+            """SELECT sum(atj0f2) AS "ATJ0F2", sum(atj0f5) AS "ATJ0F5",
+               sum(atj0f2_b1) AS "ATJ0F2_B1", sum(bba004_b1) AS "BBA004_B1",
+               sum(atj0f6_b1) AS "ATJ0F6_B1", sum(atj0f5_b1) AS "ATJ0F5_B1",
+               sum(atj0f2_b2) AS "ATJ0F2_B2", sum(atj0f5_b2) AS "ATJ0F5_B2",
+               sum(atj0f5_z) AS "ATJ0F5_Z"
+               FROM tj0f WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?""",
+            args,
+            """SELECT '省工伤'||to_char(to_date(aae002::text,'YYYYMM') + interval '1 month','YYYY')
+               ||'年'||to_char(to_date(aae002::text,'YYYYMM') + interval '1 month','MM')||'月转账明细'
+               AS "AAE002", aae019 AS "AAE019"
+               FROM tj0f WHERE aaa030=?::numeric AND aaa020=? AND aae002=?::numeric AND atj000=?
+               LIMIT 1""",
+            args,
+            aaa030, "aae002=$aae002 aaa020=$aaa020 aaa030=$aaa030 atj000=$atj000",
+            response = response)
     }
 
     private fun reportPilotStaticBde(atb930: Long, atc931: String, atc937: String,
@@ -751,6 +1077,38 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         "Report Pilot 540 (M22 静态复刻·68bcefbd 情况说明)",
         ReportPilotBjsmLayout.COLS, ReportPilotBjsmLayout.BANDS,
         ReportPilotBjsmLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    // 541 六转款明细(数据行带+合计行带双扩展·扩展带号: 6a11ded6/64fbe1a4/a96e2fdd/
+    // cfc84eb3=6/7·da5702c7/712a72fd=5/6 — layout_kt_*.txt 带内容核对在案)
+    private val ZKMXSHEB_DEF = GridDef(
+        "Report Pilot 541 (M22 静态复刻·6a11ded6 社保转款明细)",
+        ReportPilotZkmxShebLayout.COLS, ReportPilotZkmxShebLayout.BANDS,
+        ReportPilotZkmxShebLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    private val ZKMXSHENGYIB_DEF = GridDef(
+        "Report Pilot 541 (M22 静态复刻·64fbe1a4 省医保转账明细)",
+        ReportPilotZkmxShengyibLayout.COLS, ReportPilotZkmxShengyibLayout.BANDS,
+        ReportPilotZkmxShengyibLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    private val ZKMXSHIYIB_DEF = GridDef(
+        "Report Pilot 541 (M22 静态复刻·a96e2fdd 市医保明细)",
+        ReportPilotZkmxShiyibLayout.COLS, ReportPilotZkmxShiyibLayout.BANDS,
+        ReportPilotZkmxShiyibLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    private val ZKMXSGJJ_DEF = GridDef(
+        "Report Pilot 541 (M22 静态复刻·da5702c7 省公积金转款明细)",
+        ReportPilotZkmxSgjjLayout.COLS, ReportPilotZkmxSgjjLayout.BANDS,
+        ReportPilotZkmxSgjjLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    private val ZKMXXGJJ_DEF = GridDef(
+        "Report Pilot 541 (M22 静态复刻·712a72fd 市公积金转款明细)",
+        ReportPilotZkmxXgjjLayout.COLS, ReportPilotZkmxXgjjLayout.BANDS,
+        ReportPilotZkmxXgjjLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    private val ZKMXGS_DEF = GridDef(
+        "Report Pilot 541 (M22 静态复刻·cfc84eb3 省工伤转账明细)",
+        ReportPilotZkmxGsLayout.COLS, ReportPilotZkmxGsLayout.BANDS,
+        ReportPilotZkmxGsLayout.ROW_HEIGHTS, emptyMap(), null, true)
 
     // ---- 网格渲染: 可见列 + 定义跨距(隐藏列收缩) + rowspan 占位 ----
     // 289 参数化面: 列数/带数/行门/扩展带改由 GridDef 驱动; bdeb761c 全参数原值传入

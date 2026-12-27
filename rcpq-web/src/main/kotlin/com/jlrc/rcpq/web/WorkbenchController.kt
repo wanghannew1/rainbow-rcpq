@@ -1149,6 +1149,108 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             "db_ym" to jdbcTemplate.queryForObject("SELECT to_char(now(),'yyyyMM')", String::class.java))
     }
 
+    /** 费用清单 TC93 网格行集(单541 #33·tdhy tab10 费用清单区 grid_8 查询链移植)。
+     *  旧链 verbatim(tdhy_cont.js:1688-1698 亲读): getDS("tc93Store_grid").setCondition(
+     *  getDS("tc93Store_form").createCondition("form_8","1=1 order by atc930"))+
+     *  useTableAlias(false)+setInteraction("REQ-tdhy_cont-tc93Store-query")+query——
+     *  泛型 InteractionBean(applicationContext-tdhy_cont.jsp.xml :95-140
+     *  LemisBusinessMgrPoJo.query·POJODS 行集)。form_8 四域(aab004/aac002/aac003/atb931
+     *  ·tdhy_cont.jsp form_8 :2484)=createCondition 非空列 like '%v%' 同形; ORDER BY
+     *  atc930 verbatim。列集=grid_8 fixed 三列+header 列族(tdhy_cont.jsp :2536-2594
+     *  renderType 逐列 verbatim·label=tc93Store_grid.ds.js metaData columns·
+     *  work/ddcp541/grid8_labels.log)+行选键族(doView1 :1923-1934 取值列); 列存在性=
+     *  在役 bdeb761c ds1 SELECT 同表同列覆盖(零 DDL 面)。cap 200(交互面 MAX_PAGE_SIZE
+     *  同形)。只读无审计(铁律 8)。 */
+    @GetMapping("/feelist-rows")
+    fun feelistRows(@RequestParam(required = false) aab004: String?,
+                    @RequestParam(required = false) aac002: String?,
+                    @RequestParam(required = false) aac003: String?,
+                    @RequestParam(required = false) atb931: String?): Map<String, Any?> =
+        mapOf("rows" to feelistQuery(aab004, aac002, aac003, atb931))
+
+    /** grid_8 40 列展示序 verbatim(tdhy_cont.jsp :2536-2594 renderType 逐列·fixed 三列+
+     *  cells 37; label=tc93Store_grid.ds.js metaData columns·work/ddcp541/grid8_labels.log;
+     *  cell5/cell28 同列 atc93y1=旧网格双头重复列 verbatim)。 */
+    private val FEELIST_GRID_COLS = listOf(
+        "aac003" to "姓名", "aac002" to "公民身份号码", "aae00b" to "员工号",
+        "atc93aa" to "本次工资总额", "atc93y1" to "扣款-单位工会经费",
+        "bba200" to "当月单位险金合计", "atb90a" to "单位代理费", "atc93bf" to "转款合计",
+        "aaa301" to "当月社保缴费基数", "aaa302" to "当月医保缴费基数", "aaa303" to "当月公积金缴费基数",
+        "bba001" to "当月养老单位缴", "baa001" to "当月养老个人缴",
+        "bba003" to "当月失业单位缴", "baa003" to "当月失业个人缴",
+        "bba002" to "当月医疗单位缴", "baa002" to "当月医疗个人缴",
+        "bba005" to "当月生育单位缴", "bba004" to "当月工伤单位缴",
+        "caa001" to "当月单位公积金月缴存额", "caa002" to "个人公积金月缴存额",
+        "atb90t" to "当月公务员医疗补助单位缴",
+        "atc93ba" to "补缴及退款保险差额（单位）", "atc93be" to "补缴及退款保险差额（个人）",
+        "atc93bc" to "大病险（单位承担）", "atc93bd" to "大病险（个人承担）",
+        "atc93y2" to "扣款-大病险", "atc93y1" to "扣款-单位工会经费",
+        "atc93y3" to "扣款-单位代理费", "atc93bb" to "意外险（单位承担）",
+        "atc93x1" to "返还单位费用", "atc93x3" to "个人交纳现金", "atc93yz" to "扣款合计",
+        "atc93ab" to "累计应税金额", "atc93bg" to "补缴及退款个人所得税",
+        "atc93ad" to "本次个人所得税(工资部分)", "atc93z1" to "实发工资",
+        "atc93z2" to "税后扣除工会会费", "atc93z3" to "税后扣除费用",
+        "atc93c" to "本次实发金额(合计)")
+
+    /** form_8 四模糊域查询体(#33/#34 共用: 行集+导出同形同 cap)。 */
+    private fun feelistQuery(aab004: String?, aac002: String?, aac003: String?,
+                             atb931: String?): List<Map<String, Any?>> {
+        val conds = ArrayList<String>(); val args = ArrayList<Any?>()
+        mapOf("aab004" to aab004, "aac002" to aac002, "aac003" to aac003,
+            "atb931" to atb931).forEach { (c, v) ->
+            if (!v.isNullOrBlank()) { conds.add("$c LIKE ?"); args.add("%$v%") }
+        }
+        val where = if (conds.isEmpty()) "" else "WHERE " + conds.joinToString(" AND ")
+        return jdbcTemplate.queryForList(
+            """SELECT atb930, atb931, atc931, atc932, atc937, aae002,
+               aac003, aac002, aae00b,
+               atc93aa, atc93y1, bba200, atb90a, atc93bf, aaa301, aaa302, aaa303,
+               bba001, baa001, bba003, baa003, bba002, baa002, bba005, bba004,
+               caa001, caa002, atb90t, atc93ba, atc93be, atc93bc, atc93bd,
+               atc93y2, atc93y3, atc93bb, atc93x1, atc93x3, atc93yz, atc93ab,
+               atc93bg, atc93ad, atc93z1, atc93z2, atc93z3, atc93c
+               FROM tc93 $where ORDER BY atc930 LIMIT 200""",
+            *args.toTypedArray())
+    }
+
+    /** #34 网格导出(单541·grid_8 toolbar export="1" tdhy_cont.jsp :2581 verbatim·可用重建形)。
+     *  旧=unieap 网格客户端导出(comps-all.js 网格导出框架链): 空行集门文案 verbatim
+     *  「无可导出数据，请重新设置查询条件后再导出」(comps-all.js MessageBox 45 字段亲读,
+     *  全角逗号)→导出当前网格行集。新承载=同一查询(与 /feelist-rows 同 WHERE 同 cap 200
+     *  同序)=「当前网格行集」同形; .xlsx 表头=grid_8 40 列 JSP 序 verbatim(label=
+     *  tc93Store_grid.ds.js metaData·work/ddcp541/grid8_labels.log·含 cell28 atc93y1 重复
+     *  cell=旧网格双带头重复列 verbatim)。文件名自拟(旧客户端导出名不适用=可用重建申报)。
+     *  导出留痕(铁律 8·audit 同 roster-export 形)。 */
+    @GetMapping("/feelist-export")
+    fun feelistExport(@RequestParam(required = false) aab004: String?,
+                      @RequestParam(required = false) aac002: String?,
+                      @RequestParam(required = false) aac003: String?,
+                      @RequestParam(required = false) atb931: String?,
+                      @RequestParam(required = false) aae011: String?,
+                      response: jakarta.servlet.http.HttpServletResponse) {
+        val rows = feelistQuery(aab004, aac002, aac003, atb931)
+        audit.log(aae011, "export:feelist", "aab004=$aab004 aac002=$aac002 aac003=$aac003 atb931=$atb931",
+            mapOf("count" to rows.size))
+        val cols = FEELIST_GRID_COLS
+        org.apache.poi.xssf.usermodel.XSSFWorkbook().use { wb ->
+            val sh = wb.createSheet("tc93")
+            val font = wb.createFont(); font.fontName = "宋体"; font.fontHeightInPoints = 10
+            val hstyle = wb.createCellStyle(); hstyle.setFont(font)
+            val hr = sh.createRow(0)
+            cols.forEachIndexed { i, c -> hr.createCell(i).apply { setCellValue(c.second); cellStyle = hstyle } }
+            rows.forEachIndexed { r, row ->
+                val dr = sh.createRow(r + 1)
+                cols.forEachIndexed { i, c ->
+                    val v = row[c.first]
+                    dr.createCell(i).setCellValue(v?.toString() ?: "")
+                }
+            }
+            cols.indices.forEach { sh.autoSizeColumn(it) }
+            val bytes = java.io.ByteArrayOutputStream().also { wb.write(it) }.toByteArray()
+            sendFile(response, "费用清单查询.xlsx", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", bytes)
+        }
+    }
+
     /** 结算窗合计条(单301 T3·I028 P20): 旧 tddd_dialog_compute.js queryTc93 :535-537 查后合计
      *  =getValueByHql("select sum(nvl(atc93bf,0)),sum(nvl(atc93z1,0)) from TC93 where
      *  atc931=? and atc937='?' and atb930=?")——三键合计【不含】 aac002 行过滤(queryTc93 的
