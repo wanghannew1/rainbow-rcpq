@@ -11,7 +11,9 @@
       const api = window.WB.api;
       const rp = reactive({ busy: false, msg: "", q: "", contracts: [], cur: null, last: "",
                             districts: [], bgXz: "3", bgAaa020: "229900000000",
-                            tc08Q: "", tc08Rows: [], tc08Total: 0, tc08Busy: false, tc08Log: "" });
+                            tc08Q: "", tc08Rows: [], tc08Total: 0, tc08Busy: false, tc08Log: "",
+                            tc08Sel: null,
+                            md: { open: false, busy: false, row: null, aae000: "", aac003: "", aac002: "", aaa000: "", aaa300: "", snap: "" } });
 
       async function search() {
         if (!rp.q) { ElementPlus.ElMessage.warning("输入姓名/身份证/合同号"); return; }
@@ -116,6 +118,51 @@
         if (!rp.tc08Rows.length) { ElementPlus.ElMessage.warning(TC08_EMPTY); return; }
         api.csvDownload(rp.tc08Rows, TC08_COLS.map(c => c[0]), TC08_COLS.map(c => c[1]), "补收基数明细.csv");
       }
+
+      // ═══ 单544 C21 补收基数修改弹窗(旧 tdbr_dialog_modify.jsp+.js verbatim·tdbr_cont.js
+      //      doModify :97-122 开窗链): 行选门「请选择一条数据!」(:99-102 半角!)→REQ-d269453c
+      //      query atc080=X(:8-14)→form bind row0→修改 aaa300(唯一活域·余四域 readonly jsp
+      //      :41/:47/:53/:61 meta)→doSave isModifiedAndValidate([form_1])(:18)→REQ-03462994
+      //      save(:32-36)→「保存成功!」(半角! :34)→doClose(:40-44 setReturn(null)+close)→
+      //      onComplete→doQuery() 刷新网格(:118-119)。
+      //      死支不搬申报: dialog_modify.js :19-31 十三行注释(aa97Store_1 联动旧形全注释)+
+      //      cont doModify :105-109(checkIsHave TC9W 门注释)+:15-28 doSelectAa03Bz 注释。
+      //      isModified 同形承载=五域快照 diff(543 smSaveGen 同构); validate 恒过防御支不建
+      //      死门(aaa300 无 required meta=tc08Load 先例); 尺寸承载形差异(旧 1200×200→EP 弹窗)。
+      const MD_SNAP = m => JSON.stringify([m.aae000, m.aac003, m.aac002, m.aaa000, m.aaa300]);
+      async function tbrModify() {
+        if (!rp.tc08Sel || !rp.tc08Sel.atc080) { ElementPlus.ElMessage.warning("请选择一条数据!"); return; }
+        rp.md.busy = true;
+        try {
+          const r = await api.iquery("REQ-d269453cc5064652a730a6ca4cd57dde",
+            { store: "tc08Store_1", atc080: String(rp.tc08Sel.atc080) });
+          const row = (r.rows || [])[0];
+          if (!row) { ElementPlus.ElMessage.error("未查询到该记录"); return; }
+          rp.md.row = row;
+          rp.md.aae000 = row.aae000 != null ? String(row.aae000) : "";
+          rp.md.aac003 = row.aac003 != null ? String(row.aac003) : "";
+          rp.md.aac002 = row.aac002 != null ? String(row.aac002) : "";
+          rp.md.aaa000 = row.aaa000 != null ? String(row.aaa000) : "";
+          rp.md.aaa300 = row.aaa300 != null ? String(row.aaa300) : "";
+          rp.md.snap = MD_SNAP(rp.md);
+          rp.md.open = true;
+        } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.md.busy = false; }
+      }
+      async function tbrSave() {
+        if (MD_SNAP(rp.md) === rp.md.snap) return; // 旧 isModifiedAndValidate 假=静默零动作零消息(:18 if 门)
+        rp.md.busy = true;
+        try {
+          const v = rp.md.aaa300;
+          const row = Object.assign({}, rp.md.row, {
+            aaa300: (v !== "" && !isNaN(Number(v))) ? Number(v) : v, __state: "modified" });
+          await api.interaction("REQ-03462994dbd34a3ebaff8787e8c49e4c",
+            { store: "tc08Store_1", rows: [row], aae011: api.store.oper.aae011 });
+          ElementPlus.ElMessage.success("保存成功!");
+          rp.md.open = false;
+          tc08Load(); // 旧 onComplete→doQuery()(:118-119)
+        } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.md.busy = false; }
+      }
+      function tbrClose() { rp.md.open = false; } // 旧 doClose setReturn(null)+close(:40-44)
 
       // ═══ 409w4 批1②: TC10 退休审批台账写入腿(406 账面 5 行为收窄补齐·xa-metadata tc10Store
       // /tc10Store_1 在册·四 REQ Q/M 双型全注册 metadataValidate=true) ═══
@@ -223,7 +270,7 @@
 
       return { api, rp, tc, search, pick, sbStop, ybStop, bushou, biangeng, fmtCol,
         tcLoad, sbLeader, medLeader, sbPass, medPass, zh: WB.zh,
-        TC08_COLS, tc08Load, tc08ExpServer, tc08ExpClient };
+        TC08_COLS, tc08Load, tc08ExpServer, tc08ExpClient, tbrModify, tbrSave, tbrClose };
     },
     template: `
     <div class="page">
@@ -305,6 +352,12 @@
             <el-button type="primary" plain :loading="rp.tc08Busy" @click="tc08Load">查询明细</el-button>
           </el-form-item>
           <el-form-item>
+            <wb-dsf-tip menu="员工管理 · 保险补收基数" page="td/b/r 补收基数 (48)" area="查询结果" btn="修改"
+              note="东软 tdbr_cont.js:97-122 doModify: 行选门「请选择一条数据!」→DialogUtil 弹 tdbr_dialog_modify(title=补收基数修改·dialogData atc080)→弹窗 REQ-d269453c query bind 五域(补缴年份/姓名/公民身份号码/险种 readonly+补缴基数活域 jsp:41-67)→doSave isModifiedAndValidate→REQ-03462994 save→「保存成功!」→onComplete doQuery 刷新; 死支: dialog_modify.js:19-31 aa97Store_1 联动十三行注释+cont:105-109 checkIsHave 注释不搬; 快照 diff=isModified 承载同形(单543 smSaveGen 同构)">
+              <el-button @click="tbrModify">修改</el-button>
+            </wb-dsf-tip>
+          </el-form-item>
+          <el-form-item>
             <wb-dsf-tip menu="员工管理 · 保险补收基数" page="td/b/r 补收基数 (48)" area="查询结果" btn="导出"
               note="tdbr_cont.jsp:85 toolbar export=1 下拉两件(tdbp_cont.jsp:119 族·toolbar.js:278); 新: 服务端=/interaction/export-csv 全量(UTF-8 BOM 有意差异)·客户端=当前页 Blob; 九列 verbatim(grid_1 renderType 序 :73-83+tc08Store.ds.js label)">
               <el-dropdown split-button size="small" type="success" @click="tc08ExpServer" @command="c => c === 'c' ? tc08ExpClient() : tc08ExpServer()">
@@ -320,11 +373,28 @@
           </el-form-item>
         </el-form>
         <div v-if="rp.tc08Log" class="kv">{{ rp.tc08Log }}</div>
-        <el-table :data="rp.tc08Rows" size="small" border max-height="260" style="margin-top:4px">
+        <el-table :data="rp.tc08Rows" size="small" border max-height="260" style="margin-top:4px"
+          highlight-current-row @current-change="r => rp.tc08Sel = r">
           <el-table-column v-for="(cl, i) in TC08_COLS" :key="cl[0]" :prop="cl[0]" :label="cl[1]"
             :width="i < 2 ? 150 : (cl[0] === 'atb931' || cl[0] === 'aaa031' ? 170 : 110)"/>
         </el-table>
       </div>
+
+      <!-- ═══ 单544 C21: 补收基数修改弹窗(旧 tdbr_dialog_modify 1200×200 承载形差异;
+           五域 label=旧 jsp desc verbatim:41-67·四 readonly+aaa300 活域·保存/关闭两键) ═══ -->
+      <el-dialog title="补收基数修改" v-model="rp.md.open" width="720px" append-to-body>
+        <el-form inline @submit.prevent>
+          <el-form-item label="补缴年份"><el-input v-model="rp.md.aae000" readonly style="width:110px"/></el-form-item>
+          <el-form-item label="姓名"><el-input v-model="rp.md.aac003" readonly style="width:110px"/></el-form-item>
+          <el-form-item label="公民身份号码"><el-input v-model="rp.md.aac002" readonly style="width:180px"/></el-form-item>
+          <el-form-item label="险种"><el-input v-model="rp.md.aaa000" readonly style="width:110px"/></el-form-item>
+          <el-form-item label="补缴基数"><el-input v-model="rp.md.aaa300" style="width:110px"/></el-form-item>
+        </el-form>
+        <template #footer>
+          <el-button type="primary" :loading="rp.md.busy" @click="tbrSave">保存</el-button>
+          <el-button @click="tbrClose">关闭</el-button>
+        </template>
+      </el-dialog>
 
       <!-- ═══ 409w4 批1②: TC10 退休审批台账(旧 tdit 社保/tdiv 医保两独立页→工作台区段承载·
            406 账面 5 行为收窄补齐) ═══ -->

@@ -33,7 +33,10 @@
             // 单407 件1: 单位绑定(旧 qs_aab004 quicksearch→doSelectAb01 载 ab01Store·lv=1 一级单位)
             ab: { q: "", rows: [], busy: false, sel: null, open: false },
             atb904Opts: [], // atb904 表单下拉候选(AA10 ATB904·01-05·旧 FilteringSelect 同义)
-            tb93: { open: false, rows: [], sel: null, form: {}, busy: false } },
+            tb93: { open: false, rows: [], sel: null, form: {}, busy: false },
+            // 单544 C22 附件管理弹窗(旧 tdaa_cont.js doFile→azaa_dialog_filelist 只读列示腿):
+            // rows=sys_fileStore 列示·sel=行选预览源·上传/下载/删除三键不搬呈报注(见 openFl tip)
+            fl: { open: false, rows: [], sel: null, busy: false } },
     tdab: { rows: [], busy: false, sel: null,
             // 批A3: 查询条件 10 域补齐(旧 tdab_cont.jsp form_1 :45-:108·aab004 like 已在我,
             // 余 9 域批A3 补)——like 4 域挂 __like·码值 3 域等值·日期区间 d1/d2→__fx(loadTdab 剥离)
@@ -358,6 +361,50 @@
       loadTdaa(); // 单491 刀②: 删除后网格即刷(旧 tb90Store.deleteRow(0) 行即离 store=
                   // 网格即消; 新侧缺刷新=僵尸行留至重进页)
     } catch (e) { ElMessage.error("失败: " + e.message); }
+  }
+
+  /* 单544 C22 附件管理(官方锚 tdaa_cont.jsp:399 jsid_upload label=「附件管理」→tdaa_cont.js
+     :331-353 doFile verbatim): 门=tb90Store 行 atb900 空「无可操作数据!」(半角! :346·与
+     doDel :212 全角！字节分态 cat -A→机器直证亲核)→DialogUtil 弹 azaa_dialog_filelist.jsp
+     (title=""/600×900·dialogData={wx,keyValue:atb900,tableName:"TB90"})。
+     弹窗只读列示腿(单文⑩零写腿前提): REQ-azaa_dialog_filelist-query(:91-97·旧 setCondition
+     "tableid='TB90' and keyvalue='X' order by id"→新=tableid/keyvalue 等值键+sort:id
+     order:asc 承载形差异申报·网关 QueryExecutor sort/order 白名单参数)→grid 五列 verbatim
+     (jsp fixed fileup 150px/filestyle 75px codelist+header aae019/aae020/aae036 各 120px+
+     rowNumber 列·single 选择)。
+     不搬三键呈报(候裁): ①上传=doUpload→azaa_dialog_bdfj.jsp→azaaFileService.do?method=
+     uploadbdfj(servlet multipart·新侧无此端点=涉新后端写端点超刀面) ②下载=doDownload→
+     azaaFileAjax 文件体 printTemp 临时文件+RIA_DOWNLOAD_URL(文件体服务未迁=读腿承载缺)
+     ③删除=doDel 物理删 save(REQ-azaa_dialog_filelist-save 在役但写腿=单文零写腿前提候裁;
+     文案链「是否确认删除已选择信息？」→「删除成功」在档候裁后即接)。
+     图片预览腿承载缺申报: doShow filestyle='1'→azaaFileAjax 取图(:100-119)——文件体服务
+     未迁→新侧恒占位框(旧 decomentPhoto.jpg 默认占位同义)·上一条/下一条边界门文案 verbatim
+     (「已是第一条记录，无上一条记录！」「已是最后一条记录，无下一条记录！」全角！:76/:87)。 */
+  function openFl() {
+    const row = st.tdaa.sel;
+    if (!row || !row.atb900) { ElMessage.warning("无可操作数据!"); return; } // 半角! :346 verbatim
+    st.tdaa.fl.open = true;
+    loadFl();
+  }
+  async function loadFl() {
+    st.tdaa.fl.busy = true;
+    try {
+      const r = await iquery("REQ-azaa_dialog_filelist-query", { store: "sys_fileStore",
+        tableid: "TB90", keyvalue: String(st.tdaa.sel.atb900), sort: "id", order: "asc" });
+      st.tdaa.fl.rows = r.rows || [];
+      st.tdaa.fl.sel = null; // 旧 onBeforeRefresh→refreshDetail 复位(:15/:65-68 同义)
+    } catch (e) { ElMessage.error(e.message); } finally { st.tdaa.fl.busy = false; }
+  }
+  function pickFl(row) { st.tdaa.fl.sel = row; } // 旧 onAfterSelect→doShow(:16·预览支占位申报在模板注)
+  function flUp() {
+    const i = st.tdaa.fl.rows.indexOf(st.tdaa.fl.sel);
+    if (i - 1 >= 0) pickFl(st.tdaa.fl.rows[i - 1]);
+    else ElMessage.warning("已是第一条记录，无上一条记录！");
+  }
+  function flDown() {
+    const i = st.tdaa.fl.rows.indexOf(st.tdaa.fl.sel);
+    if (i >= 0 && i + 1 < st.tdaa.fl.rows.length) pickFl(st.tdaa.fl.rows[i + 1]);
+    else ElMessage.warning("已是最后一条记录，无下一条记录！");
   }
 
   async function loadTb93() {
@@ -734,6 +781,10 @@
               note="弹窗 tb93 查询/保存 + 同步结算单元名称=PROC PRC_变更结算单元名称(069 移植真门)">
               <el-button @click="loadTb93">结算单元</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip menu="人才派遣管理›单位协议管理›新签单位协议申请" page="td/a/a tdaa_cont" area="当前缴费比例" btn="附件管理"
+              note="东软 tdaa_cont.jsp:399 jsid_upload→tdaa_cont.js:331-353 doFile: 门=行 atb900 空「无可操作数据!」(半角!:346·与 doDel:212 全角！字节分态)→弹 azaa_dialog_filelist(600×900·keyValue=atb900/tableName=TB90); 新=只读列示腿先行(REQ-azaa_dialog_filelist-query+sort:id asc 承载形差异)·grid 五列 verbatim(fixed fileup/filestyle+aae019/020/036); 不搬三键呈报候裁: 上传=azaaFileService.do uploadbdfj 新端点缺/下载=azaaFileAjax 文件体 printTemp 未迁/删除=REQ-azaa_dialog_filelist-save 在役但写腿候裁(单文⑩零写腿前提); 预览支=doShow azaaFileAjax 取图文件体缺→恒占位框(旧 decomentPhoto 默认占位同义)">
+              <el-button @click="openFl">附件管理</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip menu="人才派遣管理›单位协议管理›新签单位协议申请" page="td/a/a tdaa_cont" area="当前缴费比例" btn="删除"
               note="东软 btn_del→tdaa_cont.jsp:404 →tdaa_cont.js:172-212 doDel: confirm「该操作不能回退，确定删除该派遣协议信息？」→tb90/tb91 deleteRow+tb93 条件查 saveWithOther 三 store 链→「删除成功!」+resetFormTb90; 新承载=REQ-tdaa_cont-tb90Store-Save 行 __state:deleted 三连发(tb93→tb91→tb90 主行殿后=可重入·承载形变申报)+newTdaa 归位+loadTdaa 网格即刷(单491 刀②)">
               <el-button type="danger" @click="tdaaDel">删除</el-button>
@@ -753,6 +804,33 @@
                 <el-button type="warning" @click="syncTb93">同步结算单元名称</el-button>
               </wb-dsf-tip>
             </el-form>
+          </el-dialog>
+          <!-- 单544 C22: 附件管理弹窗(旧 azaa_dialog_filelist.jsp 左 60% 材料列表+右 40% 图片预览
+               →EP 上下两段承载形差异; TitlePane title verbatim :25/:48; grid 五列 verbatim :27-35;
+               四键=删除/下载/上传三键不搬呈报候裁(入口键 tip 申报)·关闭+上一条/下一条落) -->
+          <el-dialog title="附件管理" v-model="st.tdaa.fl.open" width="860px" append-to-body>
+            <h4>上传附件材料列表</h4>
+            <el-table :data="st.tdaa.fl.rows" size="small" border max-height="300" v-loading="st.tdaa.fl.busy"
+              highlight-current-row @current-change="pickFl">
+              <el-table-column type="index" width="44" label="#"/>
+              <el-table-column prop="fileup" label="上传文件名" width="150"/>
+              <el-table-column prop="filestyle" label="文件类型" width="75"/>
+              <el-table-column prop="aae019" label="经办人" width="120"/>
+              <el-table-column prop="aae020" label="经办机构" width="120"/>
+              <el-table-column prop="aae036" label="经办日期" width="120"/>
+            </el-table>
+            <div style="margin-top:8px">
+              <el-button size="small" @click="flUp">上一条</el-button>
+              <el-button size="small" @click="flDown">下一条</el-button>
+              <el-button size="small" @click="st.tdaa.fl.open = false">关 闭</el-button>
+            </div>
+            <h4>上传附件图片预览</h4>
+            <div style="width:318px;height:450px;border:1px solid #dcdfe6;display:flex;align-items:center;justify-content:center;color:#909399;font-size:12px;text-align:center">
+              <div v-if="st.tdaa.fl.sel">
+                {{ st.tdaa.fl.sel.fileup }}<br/>预览通道候裁(旧 azaaFileAjax 文件体服务未迁·占位框=旧 decomentPhoto 默认同义)
+              </div>
+              <div v-else>无选中附件</div>
+            </div>
           </el-dialog>
           <!-- 单407 件1: 单位选择弹窗(V_AB01 一级单位候选=ab01Store parentid=48零根同义集;
                列=旧 QuickSearch 可检索三字段 aab004/aab00a/aab00e + 键 aab001) -->
@@ -911,7 +989,7 @@
       const tsAll = (k, base) => base.concat(TS_POOL[k] || []);
       const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base));
       const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
-      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, TB90_SEL, TB90_INP, TB92_SEL, TB92_INP, tdabCodeOpts, UOPTS, fmtCol, detVal, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onCellDet, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdaaDel, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api, TDAB_COLS, tsAll, tsCols, tsFmt };
+      return { st, zh: WB.zh, TB90COLS, TB92CHG, TB92COPY, TDAA_GUARDS, XQ_COPY, TB90_SEL, TB90_INP, TB92_SEL, TB92_INP, tdabCodeOpts, UOPTS, fmtCol, detVal, loadTb93, loadTdaa, loadTdab, loadTdac, newTdaa, onAtb904Change, onCellDet, onMountedAll, onTab, openDet, openXq, openZz, pickAb, pickTb93, pickTdaa, pickTdac, resetTdaq, saveTb93, searchAb, syncTb93, tdaaSave, tdaaDel, tdacCommit, tdacQueryDlg, tdbContinue, tdbTerminate, api, TDAB_COLS, tsAll, tsCols, tsFmt, openFl, loadFl, pickFl, flUp, flDown };
     },
   };
 })();
