@@ -79,7 +79,21 @@
       // 隐藏三键+btn_gycx/jsid_in(T9 另批)——票文边界勿自扩。
       axcb: true, xxb: true, zysb: true, xzzp: true, ado: true, aundo: true, knbja: true },
     { key: "b", label: "社保报减", page: "五险一金 tdcb_cont", flag: "3", param: "aaa020",
-      gen: "PRC_社保人员增减", emp: null },
+      gen: "PRC_社保人员增减", emp: null,
+      // 单548 T7 tdcb 报减七键(回执 606·旧锚 tdcb_cont.jsp:100/:119/:122/:123/:125/:126/:171
+      // 行号重拍全合): clr=清空条件(#1 doReset :372-391 户头清+名单网格清)+重置(#7 resetForm1
+      // :111-115·tab2 历史异议信息页签活键双证=静态 jsp:132 无隐藏+js:39 connect+:42-45 隐表
+      // (jsid_import/btn_gycx/btn_gy/jsid_commit 四件)不含 btn_reset1+8091 运行态
+      // probe548_tab2 点 tab2 vis 翻转 5/5)/mgexp=导出(#2 doExport :153-170 社保报减人员名册
+      // 6 列)/bjysb=减员申报表(#3 doPrint :171-183 M22 转译 c1bd90e4)/bexp2=新系统减员报盘
+      // (#4 doExport2 :202-220 exportCsv 6 列)/ado+aundo=已申报/未申报(#5/#6 两枚状态写
+      // atc9w2 翻转·REQ-49dcd4f738dd4d7a95017fa2ac69856d 勿从 tdca REQ-f9192e41 类推=票面令
+      // ·xml 实锚 applicationContext-tdcb_cont.jsp.xml name=提交审核 type=M)。同页不碰:
+      // jsid_create(:98)/btn_query(:99)=既有键零碰·jsid_import(:120)/jsid_commit(:121)/
+      // btn_gycx(:124)=T8/T10 另批零碰·btn_gy(:191 tab2 过月)=js:44 display:none 自隐键零碰·
+      // doExport1(:184-201)connect 已注释(js:19)=死函数不搬·tab2 历史异议信息面(查询 :170/
+      // 网格 :174/过月 :191)未建零碰——票文边界勿自扩。
+      clr: true, mgexp: true, bjysb: true, bexp2: true, ado: true, aundo: true },
     // 批C 乙一波(2026-12-18 观察席放行 19 键第一波=模板同形 10): af/ax/be 三叶扩——
     // clr=清空条件/重置两键(旧锚 af jsp:88/:160·ax jsp:92/:168·be jsp:88/:156);
     // q/store=名单表分立承载(铁证: PRC_市医保人员增减写 TC9W1·PRC_省医保写 TC9W2,
@@ -247,7 +261,11 @@
   function clrCond(k) {
     const d = new Date();
     st.aae002 = d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0");
-    if (k === "bo" || k === "be") st.aaa030 = null;
+    if (k === "bo" || k === "be" || k === "b") st.aaa030 = null;
+    // 单548 b=tdcb_cont.jsp:100 btn_reset→tdcb_cont.js:15→doReset :372-391: query store
+    // reset+addRow+form_1 rebind+doClearAa03Bz(:131-135 户头清 clearStateNoEvent+名单网格清
+    // getRS reset+grid_1 setDataStore(null))→b 支=户头清+名单网格清(同 bo 形·解禁注释族
+    // :379-389 不搬=ag/bo 同族申报)。
     // 批C 乙一波 af/ax/be 三支(旧锚 verbatim·官方册 23/24/25+cont.js 亲读):
     // af=tdcaf_cont.jsp:88 btn_reset→tdcaf_cont.js:335-350 doReset: form_1.reset(年月)+
     //   解禁 jsid_export+tc9w1Store_grid reset+grid_1 重挂(网格清·解禁族不搬=ag/bo 同族申报)。
@@ -294,14 +312,20 @@
     titles: ["医保个人编号","证件号码","姓名","所属单位","变更原因","变更时间"] };
   const MD_BE = { cols: ["aaa005","aac003","aac002","abp014","abp015","aab004"],
     titles: ["医保个人编号","姓名","公民身份号码","变更原因","变更时间","单位名称"] };
+  // 单548 #2 b=tdcb_cont.jsp:119 jsid_export→tdcb_cont.js:18→doExport :153-170: 行数门同文
+  // (:155 半角·无户头门)·hql 6 列 aaa001,abp001,aac002,aac003,abp014,abp015 where atc9w1='3'
+  // +aae002+aaa030+aaa100(:163 实条件·:162 注释行含 atc9w8='3' 死串=非实条件照录)·filename=
+  // 社保报减人员名册。
+  const MD_B = { cols: ["aaa001","abp001","aac002","aac003","abp014","abp015"],
+    titles: ["个人编号","证件类型","证件号码","姓名","变更原因","变更时间"] };
   function expMd(k) {
     const K = KINDS.find(x => x.key === k);
     const g = st.grids[k];
     if (!g.total) return ElMessage.warning("无可导出数据!");
-    const md = k === "af" ? MD_AF : MD_BE;
-    const cond = { store: K.store, aaa030: st.aaa030 || "", aae002: st.aae002 || "", atc9w1: "3" };
-    if (k === "af") cond.aaa100 = st.aaa020 || ""; // 旧 hql 属地条件唯 af 有(be hql 无 aaa100 verbatim)
-    return api.exportCsv(K.q, cond, md.cols, md.titles);
+    const md = k === "af" ? MD_AF : k === "b" ? MD_B : MD_BE;
+    const cond = { store: K.store || "tc9wStore_grid", aaa030: st.aaa030 || "", aae002: st.aae002 || "", atc9w1: "3" };
+    if (k === "af" || k === "b") cond.aaa100 = st.aaa020 || ""; // 旧 hql 属地条件 af/b 有(be hql 无 aaa100 verbatim)
+    return api.exportCsv(K.q || "REQ-tdca_cont-tc9wStore-Q", cond, md.cols, md.titles);
   }
   // 批C 乙二波曾落 af 撤销过月 gycx(k) 真键函数(门「请选择一条数据!」:89 半角→PROC
   // PKG_保险人员增减.PRC_医保过月撤销 {atc9w0}→catch errMsg/「撤销成功！」不可达守卫);
@@ -447,6 +471,33 @@
       ["aac002","aac003","abp109","abp102","abp103","abp104","abp105"],
       ["证件号码","姓名","本次劳动合同起始时间","申报缴费工资（月）","民族","岗位","农民工标识"]);
   }
+  // 单548 键③ 减员申报表(旧 jsid_export1→tdcb_cont.jsp:122→tdcb_cont.js:20 connect
+  // doPrint→doPrint :171-183): 门=仅户头门「请先选择险金户头名称!」(:175 半角)→window.open
+  // 报表窗(reportId=c1bd90e4·para &aaa030&aae002 直开无 PRC 前置)→新=M22 转译
+  // (ReportPilotTdcbLayout 10 列 11 带·写死值四处 0301000484/张英/张洪山/85611172 quirk
+  // 照录·ds3 报增条件复制残留 atc9w8='1' and atc9w1='1' 照录=减员表查报增数据·单页全量
+  // =分页 chrome 不复刻)。:19 doExport1(:184-201 8 列)connect 已注释=死函数不搬(死支申报)。
+  function bJysb() {
+    if (!st.aaa030) return ElMessage.warning("请先选择险金户头名称!");
+    const q = new URLSearchParams({ aaa030: String(st.aaa030), aae002: st.aae002 });
+    window.open("/wb/report-pilot/static?reportId=c1bd90e4-71c7-4f49-93b8-272819e74fff&" + q);
+  }
+  // 单548 键④ 新系统减员报盘(旧 jsid_export2→tdcb_cont.jsp:123→tdcb_cont.js:21→doExport2
+  // :202-220): 门序=仅行数门「无可导出数据!」(:204 半角·无户头门=与 a 叶 #4 户头门形差如实)
+  // →hqlTitle 6 列[个人编号,证件类型,证件号码,姓名,减少原因,减少时间]·hql 6 列(aaa001,abp001,
+  // aac002,aac003,ABP201,ABP202·where +allcon=面内全局变量依赖 doQuery :343 先跑的 quirk
+  // 照录→新=自带条件无此依赖=有意差异申报)·filename=新系统减员报盘→新=api.exportCsv 6 列
+  // verbatim(同 #2 申报形·REQ=本叶名单同源默认零回归)。
+  async function bExp2(k) {
+    const K = KINDS.find(x => x.key === k);
+    const g = st.grids[k];
+    if (!g.total) return ElMessage.warning("无可导出数据!");
+    return api.exportCsv(K.q || "REQ-tdca_cont-tc9wStore-Q",
+      { store: K.store || "tc9wStore_grid", aaa030: st.aaa030 || "", aae002: st.aae002 || "",
+        aaa100: st.aaa020 || "", atc9w1: "3" },
+      ["aaa001","abp001","aac002","aac003","abp201","abp202"],
+      ["个人编号","证件类型","证件号码","姓名","减少原因","减少时间"]);
+  }
   // 键⑤/⑥ 已申报/未申报(旧 jsid_do→jsp:146→doconfirm :621-658/jsid_undo→jsp:147→
   // undoconfirm :659-696 全同构): 门=多选空→「请至少选择一条数据!」(:656/:694 半角·旧
   // grid_1 selectType multiple=名单表 selection 多选承载)→confirm「确认申报？」「取消申报？」
@@ -464,7 +515,10 @@
     try {
       const body = { rows: g.selRows.map(r => ({ ...r, atc9w2: v, __state: "modified" })),
         store: "tc9wStore_grid", aae011: api.store.oper.aae011 };
-      await api.interaction("REQ-f9192e418a4e4b85978d45b03f3685a7", body);
+      // 单548: REQ 按 k 分流——b=REQ-49dcd4f738dd4d7a95017fa2ac69856d(tdcb 提交审核·xml 实锚
+      // applicationContext-tdcb_cont.jsp.xml name=提交审核 type=M·勿从 tdca REQ 类推=票面令)
+      await api.interaction(k === "b" ? "REQ-49dcd4f738dd4d7a95017fa2ac69856d"
+        : "REQ-f9192e418a4e4b85978d45b03f3685a7", body);
       ElMessage.success("保存成功"); // 无叹号 verbatim·不刷新=旧 doQuery 注释忠实照录
     } catch (e) { ElMessage.error(e.message); }
   }
@@ -658,12 +712,20 @@
               :note="'东软 jsid_export3→tdca_cont.jsp:144→tdca_cont.js:24→doExport3 :437-472: 门序=仅户头门「请先选择险金户头名称!」(:443 半角·无行数门)→specialExport2[hqlTitle 7 列+尾 token tdca_export1 同伪影形·hql aac002,aac003,ABP109,ABP102,ABP103,ABP104,ABP105 where allcon·filename=新系统增员报盘]; 新承载=api.exportCsv 7 列 verbatim(同导出续保申报形)'">
               <el-button @click="aXzZp(K.key)">新系统增员报盘</el-button>
             </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.bjysb" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="减员申报表"
+              :note="'东软 jsid_export1→tdcb_cont.jsp:122→tdcb_cont.js:20 connect doPrint→doPrint :171-183: 门=仅户头门「请先选择险金户头名称!」(:175 半角)→window.open 报表窗(reportId=c1bd90e4·para &amp;aaa030&amp;aae002 直开无 PRC 前置); :19 doExport1(:184-201 8 列)connect 已注释=死函数不搬(死支申报); 新承载=M22 转译(ReportPilotTdcbLayout 10 列 11 带·写死值四处 0301000484/张英/张洪山/85611172 quirk 照录·ds3 报增条件复制残留 atc9w8=1 and atc9w1=1 照录=减员表查报增数据·单页全量=分页 chrome 不复刻)'">
+              <el-button @click="bJysb()">减员申报表</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.bexp2" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="新系统减员报盘"
+              :note="'东软 jsid_export2→tdcb_cont.jsp:123→tdcb_cont.js:21→doExport2 :202-220: 门序=仅行数门「无可导出数据!」(:204 半角·无户头门=与 a 叶 #4 户头门形差如实)→specialExport2[hqlTitle 6 列(个人编号,证件类型,证件号码,姓名,减少原因,减少时间 半角逗号 verbatim)·hql aaa001,abp001,aac002,aac003,ABP201,ABP202 where +allcon(面内全局变量依赖 doQuery :343 先跑 quirk 照录→新自带条件无此依赖=有意差异申报)·filename=新系统减员报盘]; 新承载=api.exportCsv 6 列 verbatim·REQ=本叶名单同源默认零回归(同导出申报形)'">
+              <el-button @click="bExp2(K.key)">新系统减员报盘</el-button>
+            </wb-dsf-tip>
             <wb-dsf-tip v-if="K.ado" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="已申报"
-              :note="'东软 jsid_do→tdca_cont.jsp:146→tdca_cont.js:25→doconfirm :621-658: 门=多选空「请至少选择一条数据!」(:656 半角·旧 grid_1 selectType multiple jsp:106)=名单表 selection 多选承载→confirm「确认申报？」(全角问号)→循环 setItemValue(atc9w2,1)→REQ-f9192e41 save(LemisBusinessMgrPoJo.update 按主键 UPDATE TC9W·xml 实锚)→「保存成功」(:648 无叹号 verbatim·与 af「保存成功！」分立)·quirk: i 逃逸 if(i==rows.length) 恒真死条件+doQuery 被注释=保存后不刷新 verbatim 忠实(新同不刷新零顺改)'">
+              :note="'东软 jsid_do→' + (K.key === 'b' ? 'tdcb_cont.jsp:125→tdcb_cont.js:27 connect→doconfirm :392-422: 门=多选空「请至少选择一条数据!」(:419 半角·旧 grid_1 selectType:multiple jsp:103)=名单表 selection 多选承载→confirm「确认申报？」(全角问号)→循环 setItemValue(atc9w2,1)→REQ-49dcd4f7 save(LemisBusinessMgrPoJo.update 按主键 UPDATE TC9W·xml 实锚 applicationContext-tdcb_cont.jsp.xml name=提交审核)→「保存成功」(:408 无叹号 verbatim)·quirk: i 逃逸 if(i==rows.length) 恒真死条件+save 回调无 doQuery 调用亦无注释行=保存后不刷新(与 tdca 注释行形异同果如实注→新同不刷新零顺改)' : 'tdca_cont.jsp:146→tdca_cont.js:25→doconfirm :621-658: 门=多选空「请至少选择一条数据!」(:656 半角·旧 grid_1 selectType multiple jsp:106)=名单表 selection 多选承载→confirm「确认申报？」(全角问号)→循环 setItemValue(atc9w2,1)→REQ-f9192e41 save(LemisBusinessMgrPoJo.update 按主键 UPDATE TC9W·xml 实锚)→「保存成功」(:648 无叹号 verbatim·与 af「保存成功！」分立)·quirk: i 逃逸 if(i==rows.length) 恒真死条件+doQuery 被注释=保存后不刷新 verbatim 忠实(新同不刷新零顺改)')">
               <el-button type="success" @click="aDoConfirm(K.key, &quot;1&quot;)">已申报</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.aundo" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="未申报"
-              :note="'东软 jsid_undo→tdca_cont.jsp:147→tdca_cont.js:26→undoconfirm :659-696 与 doconfirm 全同构: confirm「取消申报？」(全角问号)→atc9w2=0→REQ-f9192e41 save→「保存成功」(:686 无叹号)·不刷新同已申报键(旧 doQuery 注释 verbatim 忠实)'">
+              :note="'东软 jsid_undo→' + (K.key === 'b' ? 'tdcb_cont.jsp:126→tdcb_cont.js:47 connect→undoconfirm :423-452 与 doconfirm 全同构: confirm「取消申报？」(全角问号)→atc9w2=0→REQ-49dcd4f7 save→「保存成功」(:438 无叹号 verbatim)·不刷新同已申报键(旧回调无 doQuery 亦无注释行·与 tdca 形异同果如实注)' : 'tdca_cont.jsp:147→tdca_cont.js:26→undoconfirm :659-696 与 doconfirm 全同构: confirm「取消申报？」(全角问号)→atc9w2=0→REQ-f9192e41 save→「保存成功」(:686 无叹号)·不刷新同已申报键(旧 doQuery 注释 verbatim 忠实)')">
               <el-button type="warning" @click="aDoConfirm(K.key, &quot;0&quot;)">未申报</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.knbja" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="跨年补缴名单"
@@ -687,7 +749,9 @@
               <el-button @click="expGrid(K.key)">网格导出</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.mgexp" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="导出"
-              :note="'东软 jsid_export→' + (K.key === 'af'
+              :note="'东软 jsid_export→' + (K.key === 'b'
+                ? 'tdcb_cont.jsp:119→tdcb_cont.js:18→doExport :153-170: 行数门「无可导出数据!」(:155 半角·无户头门)+specialExport2 6 列[个人编号,证件类型,证件号码,姓名,变更原因,变更时间]atc9w1=&quot;3&quot;+年月/户头/属地条件 无 order(:163 实条件·:162 注释行 atc9w8 死串照录=非实条件)·filename=社保报减人员名册·REQ=本叶名单同源默认零回归'
+                : K.key === 'af'
                 ? 'tdcaf_cont.jsp:109→tdcaf_cont.js:149-164 doExport: 行数门「无可导出数据!」+specialExport2 6 列[医保个人编号,证件号码,姓名,所属单位,变更原因,变更时间]atc9w1=&quot;3&quot;+年月/户头/属地条件 order by aae036·filename=医保报减人员名册(con 死变量 atc9w8 :156 建而未用=非实条件)'
                 : 'tdcbe_cont.jsp:108→tdcbe_cont.js:148-164 doExport: 行数门同文+specialExport2 6 列[医保个人编号,姓名,公民身份号码,变更原因,变更时间,单位名称]atc9w1=&quot;3&quot;+年月/户头条件 无 order·filename=医保报减人员名册——两叶列序 verbatim 分立')
                 + '; 新承载=api.exportCsv 6 列 verbatim·申报: 行序差(引擎无 order)+be 复用 REQ-tdcax_cont-tc9w2Store-Q(tc9w2 同 store·tdcbe 面零注册交互)'">
@@ -705,7 +769,8 @@
               <el-button disabled>过月撤销/批量修改/导入</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.clr" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="查询" btn="清空条件"
-              :note="'东软 btn_reset→' + (K.key === 'bo' ? 'tdcbo_cont.jsp:92 doReset: form_1.reset(年月)+名单网格清空+doClearAa03Bz 户头清空+解禁置灰键族(不搬); 新承载=年月恢复当前月+户头清空+名单网格清空回页 1'
+              :note="'东软 btn_reset→' + (K.key === 'b' ? 'tdcb_cont.jsp:100 btn_reset→tdcb_cont.js:15→doReset :372-391: query store reset+addRow+form_1 rebind+doClearAa03Bz(:131-135 户头清+名单网格清空 setDataStore(null))·解禁注释族(:379-389 不搬); 新承载=年月恢复当前月+户头清空+名单网格清空回页 1'
+                : K.key === 'bo' ? 'tdcbo_cont.jsp:92 doReset: form_1.reset(年月)+名单网格清空+doClearAa03Bz 户头清空+解禁置灰键族(不搬); 新承载=年月恢复当前月+户头清空+名单网格清空回页 1'
                 : K.key === 'a' ? 'tdca_cont.jsp:103 btn_reset→tdca_cont.js:18 resetForm: tc9wStore_query reset+addRow+form_1 rebind(查询区清空·名单网格不动=与 ag/bo 差异如实注); 新承载=年月恢复当前月·网格不动'
                 : K.key === 'af' ? 'tdcaf_cont.jsp:88 btn_reset→tdcaf_cont.js:335-350 doReset: form_1.reset(年月)+解禁 jsid_export(不搬)+tc9w1Store_grid reset+grid_1 重挂(网格清); 新承载=年月恢复当前月+名单网格清空回页 1'
                 : K.key === 'ax' ? 'tdcax_cont.jsp:92 btn_reset→tdcax_cont.js:152-174 resetForm: query reset+addRow+form_1 rebind+解禁三键(不搬)+grid reset+null+年月回当前+jsid_aaa100.setValue(&quot;229900000000&quot;)省直默认回填; 新承载=年月恢复当前月+属地恢复省直+名单网格清空'
@@ -714,7 +779,8 @@
               <el-button @click="clrCond(K.key)">清空条件</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.clr" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="重置"
-              :note="'东软 btn_reset1→' + (K.key === 'a' ? 'tdca_cont.jsp:184 btn_reset1→tdca_cont.js:44 resetForm1: v_tc90_xzsbStore_1 reset+addRow+form_2 rebind(报增员工名册查询域·网格不动); 域未随迁(403 账缺域)→新承载=合同(TC90)选择清空·网格不动'
+              :note="'东软 btn_reset1→' + (K.key === 'b' ? 'tdcb_cont.jsp:171 btn_reset1→tdcb_cont.js:39 connect→resetForm1 :111-115: form_2(历史异议信息查询 store=tc9wStore_q) reset+addRow+rebind(网格不动); tab2 页签活键双证(静态 jsp:132 ContentPane 无隐藏+js:39 connect+:42-45 隐表 jsid_import/btn_gycx/btn_gy/jsid_commit 四件不含+8091 运行态 probe548_tab2 点 tab2 vis 翻转 5/5 btn_reset1 可点零 pageerror)·历史异议信息查询域未随迁(面未建)→新承载=合同(TC90)选择清空·网格不动'
+                : K.key === 'a' ? 'tdca_cont.jsp:184 btn_reset1→tdca_cont.js:44 resetForm1: v_tc90_xzsbStore_1 reset+addRow+form_2 rebind(报增员工名册查询域·网格不动); 域未随迁(403 账缺域)→新承载=合同(TC90)选择清空·网格不动'
                 : K.key === 'af' ? 'tdcaf_cont.jsp:160 btn_reset1→tdcaf_cont.js:114-118 resetForm1: tc9w1Store_q reset+addRow+form_2 rebind(网格不动); 名册查询域未随迁(403 账缺域)→新承载=合同(TC90)选择清空·网格不动'
                 : K.key === 'ax' ? 'tdcax_cont.jsp:168 btn_reset1→tdcax_cont.js:129-133 resetForm1: v_tc90_xzyb_2Store_1 reset+addRow+form_2 rebind(网格不动); 名册查询域未随迁→新承载=合同(TC90)选择清空·网格不动'
                 : K.key === 'be' ? 'tdcbe_cont.jsp:156 btn_reset1→tdcbe_cont.js:113-118 resetForm1: tc9w2Store_q reset+addRow+form_2 rebind(网格不动); 名册查询域未随迁→新承载=合同(TC90)选择清空·网格不动'
@@ -741,8 +807,8 @@
           <wb-pager :page="st.tc90page" :page-size="st.tc90size" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
                               <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="tsAll('report|' + K.key + '#0', RPT_COLS)" :def="RPT_COLS"></wb-cols-panel>
-<el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)" :highlight-current-row="K.key === 'af'" @current-change="r => { if (K.key === 'af') st.grids[K.key].sel = r }" @selection-change="r => { if (K.key === 'a') st.grids[K.key].selRows = r }"><!-- 单547: a 叶 selection 多选承载旧 grid_1 selectType:multiple(jsp:106)·af current-change 单选零触碰 -->
-            <el-table-column v-if="K.key === 'a'" type="selection" width="42"/>
+<el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)" :highlight-current-row="K.key === 'af'" @current-change="r => { if (K.key === 'af') st.grids[K.key].sel = r }" @selection-change="r => { if (K.key === 'a' || K.key === 'b') st.grids[K.key].selRows = r }"><!-- 单547/548: a/b 叶 selection 多选承载旧 grid_1 selectType:multiple(tdca jsp:106/tdcb jsp:103)·af current-change 单选零触碰 -->
+            <el-table-column v-if="K.key === 'a' || K.key === 'b'" type="selection" width="42"/>
             <el-table-column v-for="c in colShow('report|' + K.key + '#0', RPT_COLS)" :key="c" :formatter="fmtCol" :prop="c" min-width="90"><!-- 单468 批3: fmtCol 前置形(493 课·:formatter 先于 :prop)=atc9w1/2/8 码表翻译·未登记列原值直显零触碰 -->
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
@@ -827,7 +893,7 @@
       const tsAll = (k, base) => base.concat(TS_POOL[k] || []); // 面板全集=原池+__ts 候选
       const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base)); // 勾选过滤(默认隐藏)
       const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; }; // iso_t→yyyy-MM-dd HH:mm:ss 空值安全
-      return { fmtCol: WB.fmtCol, st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, afJyExp, afJybg, axXcbExp, gzbPrint, aXcbExp, aXbExp, aZysb, aXzZp, aDoConfirm, knbjA, api, zh: WB.zh, RPT_COLS, tsAll, tsCols, tsFmt };
+      return { fmtCol: WB.fmtCol, st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, afJyExp, afJybg, axXcbExp, gzbPrint, aXcbExp, aXbExp, aZysb, aXzZp, bJysb, bExp2, aDoConfirm, knbjA, api, zh: WB.zh, RPT_COLS, tsAll, tsCols, tsFmt };
     },
   };
 })();
