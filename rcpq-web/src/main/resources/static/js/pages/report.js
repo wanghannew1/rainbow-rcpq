@@ -75,9 +75,14 @@
       // axcb=导出新参保(#1 模板承载)/xxb=导出续保(#2 specialExport2→exportCsv 等义·af/be
       // 先例回执 486)/zysb=增员申报表(#3 M22 转译 d5506e60)/xzzp=新系统增员报盘(#4 同 #2 形)/
       // ado=已申报+aundo=未申报(#5/#6 两枚状态写 atc9w2 翻转·REQ-f9192e41 多行 interaction)/
-      // knbja=跨年补缴名单(#7 弹窗 REQ-e6dbc1dc aaa000='1')。同页不碰: jsid_modify/:141/:142
-      // 隐藏三键+btn_gycx/jsid_in(T9 另批)——票文边界勿自扩。
-      axcb: true, xxb: true, zysb: true, xzzp: true, ado: true, aundo: true, knbja: true },
+      // knbja=跨年补缴名单(#7 弹窗 REQ-e6dbc1dc aaa000='1')。
+      // 单551 T10 C15: doina=转入(旧 jsid_in→tdca_cont.jsp:212→tdca_cont.js:51 connect
+      // doIn :580-617 活态·REQ-f9192e418a4e4b85978d45b03f3685a7 name=提交到审核 M update
+      // registry stores tc90Store+tc9wStore_grid 双归=与 doconfirm 同 REQ 异 store 复用怪形
+      // 如实注)。同页零碰: jsid_modify/:141/:142 隐藏三键+btn_gycx(:145 过月撤销·:37 connect
+      // 活线但票外=勿自扩)+jsid_commit(jsid_commit→doCommit :26 票外)。
+      axcb: true, xxb: true, zysb: true, xzzp: true, ado: true, aundo: true, knbja: true,
+      doina: true },
     { key: "b", label: "社保报减", page: "五险一金 tdcb_cont", flag: "3", param: "aaa020",
       gen: "PRC_社保人员增减", emp: null,
       // 单548 T7 tdcb 报减七键(回执 606·旧锚 tdcb_cont.jsp:100/:119/:122/:123/:125/:126/:171
@@ -118,7 +123,16 @@
       q: "REQ-tdcaf_cont-tc9w1Store-Q", store: "tc9w1Store_grid", mgexp: true, gridexp: true,
       save: true, jy: true, jybg: true },
     { key: "ag", label: "公积金报减", page: "派遣公积金 tdcag_cont", flag: "3", param: "aaa020",
-      gen: "PRC_公积金人员增减", emp: null, clr: true },
+      gen: "PRC_公积金人员增减", emp: null, clr: true,
+      // 单551 T10 C23: q/store=名单表分立承载(旧 doQuery tdcag_cont.js:276-290: 条件
+      // createCondition(form_1," atc9u1='3'")(:279)+REQ-tdcag_cont-tc9uStore-Q(:282)挂
+      // tc9uStore_grid=LemisBusinessMgrPoJo.query 查 TC9U·applicationContext-tc9uStore_grid
+      // .datastore.xml 实锚 59 列·registry Q 型在役 mv=True)——查错表缺陷同款修(af/ax/be
+      // 批C 族先例)+cols=TC9U 六列分面(RPT_COLS 系 atc9w 系列名 TC9U 无=网格列域差·
+      // atc9u0/aac003/atc9u1/aae002/atc9u2/atc9u8 六列 datastore 实拍)。承载形变申报:
+      // 旧=form_1 年月+atc9u1='3'+setPageSize(-1) 全量 vs 新=户头 aaa030+分页(批C 族同形)。
+      q: "REQ-tdcag_cont-tc9uStore-Q", store: "tc9uStore_grid",
+      cols: ["atc9u0", "aac003", "atc9u1", "aae002", "atc9u2", "atc9u8"] },
     { key: "ax", label: "省医保报增", page: "派遣市医保 tdcax_cont", flag: "1", param: "aaa110",
       gen: "PRC_省医保人员增减", emp: "PRC_省医保报增员工", clr: true,
       // 批C 乙二波: gzb=生成工资表键(旧 jsid_create1→tdcax_cont.jsp:89 doCreate1 :402-428)
@@ -152,7 +166,15 @@
       gen: "PRC_省医保人员增减", emp: null, clr: true,
       q: "REQ-tdcax_cont-tc9w2Store-Q", store: "tc9w2Store_grid", mgexp: true },
     { key: "bo", label: "省工伤报减", page: "省工伤 tdcbo_cont", flag: "3", param: "aaa110",
-      gen: "PRC_省工伤人员增减", emp: null, clr: true },
+      gen: "PRC_省工伤人员增减", emp: null, clr: true,
+      // 单551 T10 C24: q/store=名单表分立承载(旧 doQuery tdcbo_cont.js:279-293: 条件
+      // createCondition(form_1," atc9w1='3'")(:282)+REQ-3932abcb45d8416eb7cc1d2e38d9e633
+      // (:285)挂 tc9w3Store_grid=LemisBusinessMgrPoJo.query 查 TC9W3·applicationContext-
+      // tc9w3Store_grid.datastore.xml 实锚 55 列·registry Q 型在役 mv=True·REQ 独立核勿从
+      // ag 类推[606 课·tdcag 异前缀实证])——TC9W3 含 RPT_COLS 六列全(atc9w0/aac003/atc9w1/
+      // aae002/atc9w2/atc9w8 datastore 实拍)=网格列零改(K.cols 不设走默认)。承载形变申报
+      // 同 ag(旧=年月+atc9w1='3'+setPageSize(-1) 全量 vs 新=户头+分页·批C 族同形)。
+      q: "REQ-3932abcb45d8416eb7cc1d2e38d9e633", store: "tc9w3Store_grid" },
   ];
 
   const st = reactive({ tab: "a", aaa030: null, aae002: "", heads: [],
@@ -209,7 +231,8 @@
     try {
       // 批C 乙一波: 名单表分立承载(af=tc9w1/ax·be=tc9w2——PRC 写表铁证 TdInsuranceStaffCases
       // :589/:797+旧 doQuery 各 store·官方册 23/24/25 三册主网格 store 同证)——K.q/K.store
-      // 分面·无字段叶(a/b/ag/ay/bo)默认旧 tc9w REQ 零回归。
+      // 分面·单551 C23/C24 ag=tc9u(TC9U)+bo=tc9w3(TC9W3) 归入·无字段叶(a/b/ay)默认旧
+      // tc9w REQ 零回归。
       const K = KINDS.find(x => x.key === k);
       const r = await iquery(K.q || "REQ-tdca_cont-tc9wStore-Q",
         { store: K.store || "tc9wStore_grid", aaa030: st.aaa030 || "", page: String(st.grids[k].page),
@@ -614,6 +637,36 @@
       loadTc90();
     } catch (e) { ElMessage.error(e.message); }
   }
+  // 单551 T10 C15 a 叶转入(旧 jsid_in→tdca_cont.jsp:212→tdca_cont.js:51 connect→doIn
+  // :580-617): 门=「请至少选择一条数据!」(:617 半角 verbatim·旧 grid_2 jsp:187
+  // selectType:'multiple'=v_tc90_xzsbStore 视图多选→新 TC90 合同网格单选 st.tc90sel=
+  // 选择源承载差申报·ax doin 同形先例)→confirm「确认转入？」(:583 全角问号)→按 atc900
+  // 查 TC90(REQ-tdca_cont-tc90Store-Q store=tc90Store·LemisBusinessMgrPoJo 按 store 元
+  // 数据表操作 xml 实锚·registry stores tc90Store+tc9wStore_grid 双归)→首行 atc90p=""
+  // (TC90.atc90p varchar(3) information_schema 实拍·⚠ax 叶清 atc90pa 医保状态·a 叶清
+  // atc90p 两键异列分立如实·勿跨面类推[606 课])→POST REQ-f9192e418a4e4b85978d45b03f3685a7
+  // (name=提交到审核·applicationContext-tdca_cont.jsp.xml:24 实锚·M update)。旧 quirks
+  // 照录: i 逃逸 if(i==rows.length) 恒假死条件(:600·doQuery1 不可达)+alert 三行注释
+  // (:597-599)+「保存成功」(:608-610 无叹号)异步循环外立即弹=时序缺陷→新=完成后一次
+  // toast+loadTc90 刷新(有意差异申报·ax doInTc 同形)。
+  async function doInTd() {
+    if (!st.tc90sel) { ElMessage.warning("请至少选择一条数据!"); return; }
+    try {
+      await ElMessageBox.confirm("确认转入？", "提示", { type: "warning" });
+    } catch (e) { return; } // 取消支(旧 value!=true return 等义)
+    try {
+      const r = await iquery("REQ-tdca_cont-tc90Store-Q",
+        { store: "tc90Store", atc900: String(st.tc90sel.atc900) });
+      const row0 = (r.rows || [])[0];
+      if (!row0) { ElMessage.warning("无可操作数据！"); return; } // 旧 getRow(0) 越界引擎错→新跳过申报(ax 同形)
+      await api.interaction("REQ-f9192e418a4e4b85978d45b03f3685a7",
+        { rows: [{ ...row0, atc90p: "", __state: "modified" }], store: "tc90Store",
+          aae011: api.store.oper.aae011 });
+      st.log = `转入 atc900=${st.tc90sel.atc900} atc90p 已清空`;
+      ElMessage.success("保存成功");
+      loadTc90();
+    } catch (e) { ElMessage.error(e.message); }
+  }
   // 重置(旧 tdcag_cont.js:105-109/tdcbo_cont.js:113-117 resetForm1):
   // form_2 报增员工名册查询 store reset+addRow+form_2 rebind(grid_2 不动)——form_2 名册
   // 查询域未随迁(403 账缺域)=新承载=合同(TC90)选择清空(报增员工键的条件态)·网格不动同旧。
@@ -695,6 +748,10 @@
             <wb-dsf-tip v-if="K.doin" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="合同" btn="转入"
               :note="'东软 jsid_in→tdcax_cont.jsp:195→tdcax_cont.js:37→doIn :447-479 复杂流程: 门「请至少选择一条数据!」(半角叹号·grid_2 单选)+confirm「确认转入？」(全角问号)+按 atc900 查 TC90(REQ-tdcax_cont-tc9w2Store-Q 挂 tc90Store=LemisBusinessMgrPoJo 按 store 元数据表操作·xml 实锚——REQ 名带 tc9w2 系旧复用怪形如实注)→首行 atc90pa(TC90.atc90pa varchar3 医保状态)清空→REQ-…-Commit update; 「保存成功」(无叹号)=旧异步循环外立即弹时序缺陷照录→新=完成后一次刷新(有意差异申报); 旧选择源=v_tc90_xzyb_2 专用视图→新=通用 TC90 表(承载差申报·atc900 同源)'">
               <el-button type="success" @click="doInTc()">转入</el-button>
+            </wb-dsf-tip>
+            <wb-dsf-tip v-if="K.doina" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="转入"
+              :note="'东软 jsid_in→tdca_cont.jsp:212→tdca_cont.js:51→doIn :580-617: 门「请至少选择一条数据!」(半角叹号·旧 grid_2 jsp:187 selectType multiple=v_tc90_xzsbStore 视图多选→新 TC90 合同网格单选=选择源承载差申报·ax 同形)→confirm「确认转入？」(全角问号)→按 atc900 查 TC90(REQ-tdca_cont-tc90Store-Q·tc90Store)→首行 atc90p 清空(TC90.atc90p varchar3·⚠与 ax 清 atc90pa 异列分立勿类推)→REQ-f9192e418a4e4b85978d45b03f3685a7 save(name=提交到审核·xml 实锚·与 doconfirm 同 REQ 异 store 复用怪形如实注); i 逃逸死条件(:600)+「保存成功」(:608 无叹号)循环外立即弹=时序缺陷照录→新=完成后一次刷新'">
+              <el-button type="success" @click="doInTd()">转入</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.axcb" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="导出新参保"
               :note="'东软 jsid_export→tdca_cont.jsp:138→tdca_cont.js:20→doExport :337-368: 门序=仅行数门「无可导出数据!」(:341 半角·无户头门=#2-#4 才有如实分立)→39 列 hql(abp001..abp012·裸 null 第35列「是否参加商业意外险」恒空 quirk verbatim)where allcon(atc9w1=1+年月+户头·order atc9w0)→specialExport1→IOUtilTxt.object2ExcelTc9wHtjcbaexp(:1569): 模板 tdca_export_xcb.xls(md5 f48690ca… 字节级拷入)·createRow(i+1) 行0 表头保留·filename=社保新参保报盘(:416); 新承载=GET /wb/a-xcb-export(hql JS 拼→参数化注入面)+blob 同名.xls'">
@@ -806,10 +863,10 @@
 
           <wb-pager :page="st.tc90page" :page-size="st.tc90size" :total="st.tc90total" @change="(p, s) => loadTc90(p, s)" hint="主键升序同旧系统, 新提交行在尾页"/>
           <h4>名单(TC9W)</h4>
-                              <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="tsAll('report|' + K.key + '#0', RPT_COLS)" :def="RPT_COLS"></wb-cols-panel>
+                              <wb-cols-panel v-if="!legacyOn()" :k="'report|' + K.key + '#0'" :all="tsAll('report|' + K.key + '#0', K.cols || RPT_COLS)" :def="K.cols || RPT_COLS"></wb-cols-panel><!-- 单551 C23: K.cols 分面(ag=TC9U 六列·bo=TC9W3 全合走默认) -->
 <el-table v-if="!legSwap('report|' + K.key, 0)" :data="st.grids[K.key].rows" size="small" border :height="tH(400)" :highlight-current-row="K.key === 'af'" @current-change="r => { if (K.key === 'af') st.grids[K.key].sel = r }" @selection-change="r => { if (K.key === 'a' || K.key === 'b') st.grids[K.key].selRows = r }"><!-- 单547/548: a/b 叶 selection 多选承载旧 grid_1 selectType:multiple(tdca jsp:106/tdcb jsp:103)·af current-change 单选零触碰 -->
             <el-table-column v-if="K.key === 'a' || K.key === 'b'" type="selection" width="42"/>
-            <el-table-column v-for="c in colShow('report|' + K.key + '#0', RPT_COLS)" :key="c" :formatter="fmtCol" :prop="c" min-width="90"><!-- 单468 批3: fmtCol 前置形(493 课·:formatter 先于 :prop)=atc9w1/2/8 码表翻译·未登记列原值直显零触碰 -->
+            <el-table-column v-for="c in colShow('report|' + K.key + '#0', K.cols || RPT_COLS)" :key="c" :formatter="fmtCol" :prop="c" min-width="90"><!-- 单468 批3: fmtCol 前置形(493 课·:formatter 先于 :prop)=atc9w1/2/8 码表翻译·未登记列原值直显零触碰·单551 C23 K.cols 分面 -->
               <template #header>
                 <div style="line-height:1.15;padding:1px 0">
                   <div>{{ zh(c) }}</div>
@@ -817,7 +874,7 @@
                 </div>
               </template>
             </el-table-column>
-            <el-table-column v-for="c in tsCols('report|' + K.key + '#0', RPT_COLS)" :key="c" :formatter="tsFmt" :prop="c" min-width="150" :label="zh(c)"/>
+            <el-table-column v-for="c in tsCols('report|' + K.key + '#0', K.cols || RPT_COLS)" :key="c" :formatter="tsFmt" :prop="c" min-width="150" :label="zh(c)"/>
           </el-table>
                     <wb-legacy-table v-if="legSwap('report|' + K.key, 0)" :face="'report|' + K.key" :ti="0" :rows="st.grids[K.key].rows" :height="tH(400)"></wb-legacy-table>
 
@@ -893,7 +950,7 @@
       const tsAll = (k, base) => base.concat(TS_POOL[k] || []); // 面板全集=原池+__ts 候选
       const tsCols = (k, base) => (TS_POOL[k] || []).filter(c => WB.colsOn(k, c, base)); // 勾选过滤(默认隐藏)
       const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; }; // iso_t→yyyy-MM-dd HH:mm:ss 空值安全
-      return { fmtCol: WB.fmtCol, st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, afJyExp, afJybg, axXcbExp, gzbPrint, aXcbExp, aXbExp, aZysb, aXzZp, bJysb, bExp2, aDoConfirm, knbjA, api, zh: WB.zh, RPT_COLS, tsAll, tsCols, tsFmt };
+      return { fmtCol: WB.fmtCol, st, KINDS, loadTc90, gen, loadGrid, emp, yy, yyLoad, clrCond, rstCond, rstYy, expGrid, expMd, gzbGzt, loadAaa030, saveAf, knbj, knbjQuery, knbjReset, doInTc, doInTd, afJyExp, afJybg, axXcbExp, gzbPrint, aXcbExp, aXbExp, aZysb, aXzZp, bJysb, bExp2, aDoConfirm, knbjA, api, zh: WB.zh, RPT_COLS, tsAll, tsCols, tsFmt };
     },
   };
 })();

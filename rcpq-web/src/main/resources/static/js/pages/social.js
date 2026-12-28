@@ -70,7 +70,7 @@
       note: "旧 connect :195→doTab8Print :1497 四门 para 四参; ds5=aa03 AAA033 族+ds6 SUM(ATJ0E5)=数据驱动带(extraSingle)",
       id: "712a72fd-9cde-41ff-9ec9-f6ac60d44e64", atj: true },
     { k: "gongs", tab: "工伤月转款情况(tab11)", label: "省工伤转款汇总表",
-      note: "旧 connect :235→doTab11Print :1753 三门 para 三参无 atj000→新端可空 NULL 绑→ds1 atj000=? 恒零行=空骨架渲染忠实(带 atj000=\"2\" 的是邻键 doTab11Print1 :1775→e984ac68 基数调整不搬); ds5 非零行计数=死数据集不执行",
+      note: "旧 connect :235→doTab11Print :1753 三门 para 三参无 atj000→新端可空 NULL 绑→ds1 atj000=? 恒零行=空骨架渲染忠实; ds5 非零行计数=死数据集不执行; 邻键 doTab11Print1 :1775(基数调整转款→e984ac68)单551 C27 翻案已搬=同行第二键",
       id: "cfc84eb3-5289-4495-a815-13117441ff74", atj: false },
   ];
   const zp = reactive({ ym: new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0"),
@@ -88,6 +88,98 @@
     // para 序 verbatim(&aaa030&aae002&aaa020[&atj000])·年月预置当前月=旧 reset 族同语义(resetShiyibForm :177)
     window.open(`/wb/report-pilot/static?reportId=${d.id}&aaa030=${zp.aaa030}&aae002=${zp.ym}` +
       `&aaa020=${encodeURIComponent(zp.aaa020)}` + (d.atj ? `&atj000=${zp.atj000}` : ""));
+  }
+
+  // ── 单551 C27 基数调整转款(doTab11Print1 :1775-1796·tab11 工伤叶第二键·541 期普查
+  //    「不搬」翻案兑现): 三门同串 verbatim(:1780 请先录入业务年月/:1784 请先选择区划名称/
+  //    :1788 请先选择险金户头名称! 半角!)→para 序 verbatim(:1791 &aaa030&aae002&aaa020
+  //    &atj000="2" 字面量·非 zp.atj000=旧端写死)→Report-ResultAction.do→/wb/report-pilot/
+  //    static 同参替换(M22 静态复刻 e984ac68·tj0f 12 列+九 sum 合计带+省工伤×年月标题带)。
+  const ZK_JSTK_NOTE = "旧 connect :236→doTab11Print1 tdhy_cont.js:1775-1796: 三门(:1780/:1784/:1788 第三门半角!)→para &aaa030&aae002&aaa020&atj000=\"2\" 字面量(:1791·atj000=2 当月补缴非页域值)→M22 复刻 e984ac68(ds1 tj0f 12 列 order by xh/ds2 九 sum 裸数/ds3 标题「省工伤…月补缴明细」LIMIT 1)";
+  function zkmxJstk() {
+    if (!zp.ym) { ElementPlus.ElMessage.warning("请先录入业务年月"); return; }
+    if (!zp.aaa020) { ElementPlus.ElMessage.warning("请先选择区划名称"); return; }
+    if (!zp.aaa030) { ElementPlus.ElMessage.warning("请先选择险金户头名称!"); return; }
+    window.open(`/wb/report-pilot/static?reportId=e984ac68-21cc-4dac-b0f0-c86bfe562ee3&aaa030=${zp.aaa030}&aae002=${zp.ym}` +
+      `&aaa020=${encodeURIComponent(zp.aaa020)}&atj000=2`);
+  }
+
+  // ── 单551 C25/C26 市医保月异议反馈(tab6-5 pane jsp :1678-1743): form_4 三域(:1693
+  //    aae002 医保年月/:1699 aac002 身份证号码/:1705 aaa030 险金户名称 QuickSearch)+
+  //    doShiyibQuery4 :1096-1114(门=form validate else「请校验必录项!」半角! :1112·
+  //    isLeader 分支 con=" abp016='2' and zzz011='"+oper.aae011+"' order by atc900 "
+  //    非领导支在先/:1100 领导支=" abp016='2' order by atc900 "/:1102·REQ-tdhy_cont-
+  //    tc9w_bp04Store-query :1107·旧 order by atc900→新交互引擎无 order=行序漂移申报)+
+  //    resetShiyibForm4 :1115-1119(行集 reset+addRow+rebind+年月回当前月·不重查=清条件
+  //    承载)+doIn :1964-1997/undoIn :1998-2031(门 length==1 else「请选择一条信息！」
+  //    全角！→confirm「确认处理？」全角问号→getProcedure PRC_异议处理 paraIn=[atc9w0,
+  //    '3',flag] 第5参 sync=true(:274-282 typeof undefined→false 缺省·显 true=同步阻塞,
+  //    与 550 C10 缺省异步 quirk 异形分立·新 await=忠实)·PRM_AAE011 恒传字面量 '3'
+  //    (:1972-1974/:2006-2008 verbatim)→PRC 在役重建 Jishu6YiyiChuliProc loadUser('3')
+  //    PG sys_org_user_unit 零行=忠实报错腿「查询经办用户出错」(.60 备份库实拍 AAE011=
+  //    '3'=0 行·PKG_保险人员增减 PACKAGE+BODY 双 INVALID 550 四证)·成功支「确认成功！」
+  //    +resetForm+doShiyibQuery4=不可达守卫不搬(547 先例); err 支 appCode==-1 alert
+  //    errMsg→新 catch errMsg 弹错同位)。grid_4 十列 jsp :1721-1734 verbatim(fixed
+  //    aab004 175px/aac003 120px+header 八列·label=v_tc9w1_ab01Store.ds.js metaData
+  //    亲拍·abp016/abp017 codelist lemis_codelist_*→AA10 族接线=白名单单551 扩)。 */
+  const yy4 = reactive({ ym: new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0"),
+    aac002: "", aaa030: null, rows: [], row: null, busy: false });
+  const YY4_COLS = [
+    ["aab004", "单位名称", 175], ["aac003", "姓名", 120],
+    ["aac002", "身份证号码", 115], ["aae002", "医保年月", 75], ["zynum", "增员编号", 100],
+    ["aaa031", "险金户头名称", 120], ["abp016", "变更类型", 75], ["aae013", "备注", 100],
+    ["abp00d", "联系电话", 100], ["abp017", "前台反馈结果", 100],
+  ];
+  const YY4_NOTES = {
+    query: "旧 doShiyibQuery4 tdhy_cont.js:1096-1114: form_4 validate() 门(「请校验必录项!」半角! :1112)→isLeader 分支 con abp016='2'[ and zzz011=经办人](非领导支 :1100 在先/领导支 :1102)→REQ-tdhy_cont-tc9w_bp04Store-query :1107; 旧 order by atc900→新交互引擎无 order=行序漂移申报; aac002 可选域等义承载(knbj 先例)",
+    reset: "旧 resetShiyibForm4 :1115-1119: 行集 reset+addRow({})+rebind+年月回当前月(aae002_)·不重查=网格不动 verbatim→新清条件域+年月回当前月·网格不动同旧",
+    do: "旧 doIn :1964-1997 connect :140 btn_do: 单选门「请选择一条信息！」全角！(:1995)→confirm「确认处理？」(:1969 全角问号)→PRC_异议处理 paraIn=[atc9w0,'3','1'] 第5参 sync=true 同步(:1972-1974/:2006-2008·'3' 字面量)→err 支 appCode==-1 alert errMsg→新在役重建 Jishu6YiyiChuliProc(loadUser('3') 零行恒报错=忠实报错腿·成功支「确认成功！」不可达守卫不搬 547 先例)",
+    undo: "旧 undoIn :1998-2031 connect :141 btn_undo: 与 doIn 全同构异 flag='2'(paraIn 第3位·门/confirm/同步参/err 支逐字同)→新 doIn4('2') 同腿",
+  };
+  const YY4_CODEFMT = { abp016: "ABP016", abp017: "ABP017" }; // jsp :1727/:1734 codelist 同名录→AA10 族
+  const YY4_MAPS = {};
+  for (const f in YY4_CODEFMT) YY4_MAPS[f] = reactive({});
+  async function yy4LoadCodes() {  // 码表接线(yy.js loadYyCodes 同形·先注册后填 批7 课)
+    const _maps = YY4_MAPS; for (const f in _maps) WB.codeFmt[f] = _maps[f];
+    for (const cat of [...new Set(Object.values(YY4_CODEFMT))]) {
+      try {
+        const cs = await api.wb("/codes?category=" + cat);
+        if (!cs || !cs.length) continue;
+        for (const r of cs) for (const f in YY4_CODEFMT)
+          if (YY4_CODEFMT[f] === cat) YY4_MAPS[f][String(r.aaa102)] = r.aaa103;
+      } catch (e) { /* 拉取失败: 原码直显 */ }
+    }
+  }
+  const fmt4 = (row, column, cellValue) => WB.fmtCell(column.property, cellValue); // yy.js fmtCol 同形
+  async function load4() {  // doShiyibQuery4 承载: 门=年月非空(表单 validate 主录域等义)
+    if (!yy4.ym) { ElementPlus.ElMessage.warning("请校验必录项!"); return; }
+    yy4.busy = true;
+    const tag = api.seqTag(yy4); // 单452 M16 窄化: 序号令牌
+    try {
+      const p = { store: "v_tc9w1_ab01Store", aae002: yy4.ym, abp016: "2" };
+      if (!api.isLeader()) p.zzz011 = api.store.oper.aae011; // :1100 非领导支挂经办过滤
+      if (yy4.aaa030) p.aaa030 = yy4.aaa030;
+      if (yy4.aac002) p.aac002 = yy4.aac002; // 可选域等义(knbj 先例)
+      const r = await api.iquery("REQ-tdhy_cont-tc9w_bp04Store-query", p);
+      if (api.isStale(yy4, tag)) return; // 单452 硬序: stale 判置 await 返回体首行
+      yy4.rows = r.rows || [];
+    } catch (e) { if (api.isStale(yy4, tag)) return; ElementPlus.ElMessage.error(e.message); }
+    yy4.busy = false;
+  }
+  function reset4() {  // resetShiyibForm4 :1115-1119 承载: 清条件域+年月回当前月·网格不动不重查
+    yy4.aac002 = ""; yy4.aaa030 = null;
+    yy4.ym = new Date().getFullYear() + String(new Date().getMonth() + 1).padStart(2, "0");
+  }
+  async function doIn4(flag) {  // doIn/undoIn 承载(flag '1'/'2'·门→confirm→PROC 同步序)
+    if (!yy4.row) { ElementPlus.ElMessage.warning("请选择一条信息！"); return; } // 全角！:1995/:2029
+    try { await ElementPlus.ElMessageBox.confirm("确认处理？", "提示", { type: "warning" });
+    } catch (e) { return; } // 取消=零写
+    try {
+      await api.proc("PKG_保险人员增减.PRC_异议处理",
+        { id: yy4.row.atc9w0, aae011: "3", flag }); // aae011 字面量 '3' verbatim(:1972-1974)=忠实报错腿
+      // 成功支「确认成功！」+resetForm+doShiyibQuery4 不搬=不可达守卫(547 先例·
+      // loadUser('3') PG 零行恒 JishuErr「查询经办用户出错」)
+    } catch (e) { ElementPlus.ElMessage.error(e.message); } // err 支=alert errMsg 同位
   }
 
   // ── #33 派遣单位月费用结算查询(tdhy_cont.jsp tab10 :2482-:2594)+doView1 费用清单 ──
@@ -372,6 +464,11 @@
             :note="d.note">
             <el-button :type="d.atj ? 'primary' : 'default'" plain @click="zkmxPrint(d)">{{ d.label }}</el-button>
           </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/h/y 新增员工查询(tdhy)"
+            area="工伤月转款情况(tab11)" btn="基数调整转款(btn_tab11_print1→doTab11Print1)"
+            :note="ZK_JSTK_NOTE">
+            <el-button type="primary" plain @click="zkmxJstk">基数调整转款</el-button>
+          </wb-dsf-tip>
         </el-form-item>
       </el-form>
       <div class="kv">门序/文案 verbatim(tdhy_cont.js 六 print 函数): 请先录入业务年月→请先选择区划名称→
@@ -379,6 +476,58 @@
         与 tab11 省工伤三门无此门)。码值 atj000=1 当月转款/2 当月补缴(SYS_CODELIST 实拍)。
         市医保定义 quirk: 数据来源选补缴恒零行(ds1 atj000='1' AND atj000=? 双条件·忠实)。
         旧=六页签各自表单域组(六份年月/区划/户头重复录入)→新=共享域组+六按钮(承载形变申报)。</div>
+
+      <h4>市医保月异议反馈(tab6-5)</h4>
+      <el-form inline @submit.prevent>
+        <el-form-item label="医保年月">
+          <el-input v-model="yy4.ym" style="width:100px"/>
+        </el-form-item>
+        <el-form-item label="身份证号码">
+          <el-input v-model="yy4.aac002" clearable style="width:150px"/>
+        </el-form-item>
+        <el-form-item label="险金户名称">
+          <el-select v-model="yy4.aaa030" clearable filterable placeholder="险金户名称" style="width:160px">
+            <el-option v-for="h in zpHeads" :key="h.aaa030" :value="h.aaa030"
+                       :label="h.aaa030 + ' ' + (h.aaa031 || '')"/>
+          </el-select>
+        </el-form-item>
+        <el-form-item>
+          <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/h/y 新增员工查询(tdhy)"
+            area="市医保月异议反馈(tab6-5)" btn="查询(btn_tab_shiyib_query_4→doShiyibQuery4)"
+            :note="YY4_NOTES.query">
+            <el-button type="primary" :loading="yy4.busy" @click="load4">查询</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/h/y 新增员工查询(tdhy)"
+            area="市医保月异议反馈(tab6-5)" btn="重置(btn_tab_shiyib_reset_4→resetShiyibForm4)"
+            :note="YY4_NOTES.reset">
+            <el-button @click="reset4">重置</el-button>
+          </wb-dsf-tip>
+        </el-form-item>
+      </el-form>
+      <el-table :data="yy4.rows" size="small" border :height="tH(300)" highlight-current-row
+                @current-change="r => (yy4.row = r)">
+        <el-table-column v-for="(c, i) in YY4_COLS" :key="i" :prop="c[0]" :label="c[1]"
+                         :min-width="c[2]" :formatter="fmt4" show-overflow-tooltip/>
+      </el-table>
+      <el-form inline @submit.prevent>
+        <el-form-item>
+          <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/h/y 新增员工查询(tdhy)"
+            area="市医保月异议反馈 查询结果(grid_4 工具条)" btn="处理(btn_do→doIn)" :note="YY4_NOTES.do">
+            <el-button type="primary" @click="doIn4('1')">处理</el-button>
+          </wb-dsf-tip>
+          <wb-dsf-tip menu="员工异动/补退费管理(社保)" page="td/h/y 新增员工查询(tdhy)"
+            area="市医保月异议反馈 查询结果(grid_4 工具条)" btn="取消处理(btn_undo→undoIn)" :note="YY4_NOTES.undo">
+            <el-button type="danger" plain @click="doIn4('2')">取消处理</el-button>
+          </wb-dsf-tip>
+        </el-form-item>
+      </el-form>
+      <div class="kv">grid_4 十列=jsp :1721-1734 verbatim(fixed aab004 175px/aac003 120px+header 八列·
+        label=v_tc9w1_ab01Store.ds.js metaData 亲拍·abp016 变更类型/abp017 前台反馈结果 codelist→AA10 族
+        接线=白名单 单551 扩 ABP016/ABP017)。门序: 查询门「请校验必录项!」(半角!)→写腿门「请选择一条
+        信息！」(全角！)→confirm「确认处理？」(全角问号)→PRC_异议处理(id, aae011='3' 字面量, flag) 同步
+        (旧 getProcedure 第5参 true)。PRC 在役重建(Jishu6YiyiChuliProc·W6 同款)=loadUser('3') PG 零行恒
+        报「查询经办用户出错」=忠实报错腿(.60 实拍 AAE011='3'=0 行·成功支不可达守卫不搬 547 先例)。
+        旧 order by atc900→新交互引擎无 order=行序漂移申报; 非 leader 挂 zzz011=经办人(:1100 verbatim)。</div>
 
       <h4>派遣单位月费用结算查询(费用清单)</h4>
       <el-form inline @submit.prevent>
@@ -501,8 +650,10 @@
     setup() {
       loadUnits();  // 顶层 onMounted 无实例=永不触发, 放 setup 内直调
       loadZpBase();
+      yy4LoadCodes(); // 单551 C25/C26: abp016/abp017 族接线(白名单 单551 扩)
       return { rp, cols, rows, units, load, exportXls,
-        ZK, zp, zpHeads, zpDistricts, zkmxPrint,
+        ZK, zp, zpHeads, zpDistricts, zkmxPrint, zkmxJstk, ZK_JSTK_NOTE,
+        yy4, YY4_COLS, YY4_NOTES, load4, reset4, doIn4, fmt4,
         FL_COLS, fq, flRow, feeQuery, feeReset, feeExport, viewFee, feeChannel, fd, FEE_NOTES,
         GEN_LINK, sm, feeConfirm, feeCancle, openSm, smLoadGen, smClrDw, smPickDw, smSaveGen, smSaveDw };
     },

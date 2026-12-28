@@ -634,7 +634,13 @@ class WorkbenchController(private val jdbcTemplate: JdbcTemplate,
             // ATB934 2 行(01-是/02-否)/ATB935 3 行(1-增值税普通发票/2-增值税专用发票/3-收据)/
             // ATB90AD 4 行(1-独立核算/2-基金会冻结/3-计财处冻结/4-非冻结) 2026-12-21·
             // hire.js SETTLE_FMT→WB.codeFmt 注册显示译(settleInfo 原始值零改动)
-            "ATB934", "ATB935", "ATB90AD")
+            "ATB934", "ATB935", "ATB90AD",
+            // 单551 C25/C26: tdhy tab6-5 市医保月异议反馈网格 2 码表列(旧 tdhy_cont.jsp
+            // :1727 abp016/:1734 abp017 renderType meta codelist lemis_codelist_abp016/
+            // abp017 绑定亲读·同名录→AA10 族=468 批7 先例; PG aa10 在册实拍 ABP016 4 行
+            // 0-新参保/1-减员/2-参保异议/6-续保+ABP017 2 行 0-未处理/1-已处理 2026-12-28·
+            // social.js yy4LoadCodes 变更类型/前台反馈结果两列)
+            "ABP016", "ABP017")
         if (category !in allowed) return emptyList()
         return jdbcTemplate.queryForList(
             """SELECT aaa102, aaa103, aaa102||'-'||aaa103 AS item FROM aa10

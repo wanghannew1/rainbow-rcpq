@@ -119,10 +119,21 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
          *  同上反挂 quirk)。 */
         const val ZKMXXGJJ_REPORT_ID = "712a72fd-9cde-41ff-9ec9-f6ac60d44e64"
         /** cfc84eb3(省工伤转账明细 tj0f·#32 btn_tab11_print→connect :235→doTab11Print :1753·
-         *  三门 para 三参无 atj000→NULL 绑=ds1 'atj000=?' 恒零行=空骨架渲染忠实;
-         *  带 atj000="2" 的是邻键 doTab11Print1 :1775→e984ac68 基数调整不搬)。
+         *  三门 para 三参无 atj000→NULL 绑=ds1 'atj000=?' 恒零行=空骨架渲染忠实)。
          *  页签「工伤月转款情况」:2590+jsid tab_gongs+ds3'省工伤'。 */
         const val ZKMXGS_REPORT_ID = "cfc84eb3-5289-4495-a815-13117441ff74"
+        /** e984ac68(tdhy 基数调整转款表 tj0f·单551 C27=邻键分立 doTab11Print1 :1775-1794
+         *  活态 :236 connect btn_tab11_print1·三门同链(请先录入业务年月/请先选择区划名称/
+         *  请先选择险金户头名称! 半角!)·tab_gongs 三域 jsid_tab_gongs_aaa030/aae002/
+         *  aaa020→window.open 直开无 PRC 前置·atj000="2" 字面量 :1790=基数调整数据源
+         *  (tj0f atj000='2' 22 行真键 202108/229900000000 PG 实拍)。
+         *  ⭐翻案申报: 541 注「e984ac68 基数调整不搬」=当时票外记录非定谳禁令(引旧行为
+         *  断言必回源·新仓注释转述只作线索=铁律 10), 本票面 C27 令=搬。
+         *  定义 dump 74771B EXACT MATCH(work/ddcp551/report_define_e984ac68.xml·与 541
+         *  独立 dump work/ddcp541/ md5 e2bd8fd1 双拍同串互证)+逐格底稿 rdx_layout_extract_
+         *  e984ac68.txt·写死标题 quirk「市医保substr(aae002,1,4)年(substr(aae002,5,2)月
+         *  医疗保险明细」(括号未闭合原样·省工伤表写死市医保标题=模板复制残留照录)。 */
+        const val TDHY_JSTK_REPORT_ID = "e984ac68-21cc-4dac-b0f0-c86bfe562ee3"
         // ── 542 T3 杂项读腿四件(#35 tdce+C16/C17/C18 tdbo·读腿零业务写) ──
         // 四定义主键源=旧页 JS print 函数 window.open URL verbatim 运行态实拍
         // (work/ddcp542/probe542_legacy_r3/r4+rep_*.url.txt)+dump report_define_*.xml。
@@ -380,9 +391,17 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
                 aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for cfc84eb3"),
                 aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for cfc84eb3"),
                 // atj000 可空=旧 doTab11Print 三门形忠实(tdhy_cont.js:1753 亲读: para 三参无
-                // atj000·带 atj000="2" 的是 doTab11Print1→e984ac68 邻键不搬)→NULL 绑=零行
-                // 骨架(Oracle atj000=''≡NULL 同形·定义 Required=false 无默认值亲读)
+                // atj000)→NULL 绑=零行骨架(Oracle atj000=''≡NULL 同形·定义 Required=false
+                // 无默认值亲读)。带 atj000="2" 的是邻键 doTab11Print1→单551 C27 搬(见下支)
                 atj000, response)
+            // 单551 键C27: tdhy 基数调整转款表(旧 doTab11Print1 四参 &aaa030&aae002&aaa020
+            // &atj000="2" 字面量·必需参自校同形)
+            TDHY_JSTK_REPORT_ID -> return renderTdhyJstk(
+                aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for e984ac68"),
+                aae002 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aae002 required for e984ac68"),
+                aaa020 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa020 required for e984ac68"),
+                atj000 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "atj000 required for e984ac68"),
+                response)
             // 542 四件·必需参自校同形(String trim+数值归真·空/非数=400)
             YDFQK_REPORT_ID -> return renderYdfqk(
                 aaa030 ?: throw ResponseStatusException(HttpStatus.BAD_REQUEST, "aaa030 required for 38377d9d"),
@@ -966,6 +985,61 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
             response = response)
     }
 
+    /** e984ac68 支(tdhy 基数调整转款表 tj0f·单551 C27 M22 转译接线·renderZkmx 共用件
+     *  复用=同页面同模板族 cfc84eb3 先例)。调用面锚: tdhy_cont.js doTab11Print1
+     *  (:1775-1794 活态 :236 connect btn_tab11_print1·三门「请先录入业务年月」(:1779
+     *  无标点)/「请选择区划名称」(:1783 无标点)/「请选择险金户头名称!」(:1787 半角!
+     *  repr 直证)·tab_gongs 三域 jsid_tab_gongs_aaa030/aae002/aaa020→window.open
+     *  Report-ResultAction.do?reportId=e984ac68…&aaa030&aae002&aaa020&atj000="2" 字面量
+     *  (:1790 verbatim)直开无 PRC 前置)。邻键 doTab11Print(:1753 cfc84eb3 三参无 atj000)
+     *  =541 已承载; 541 注「e984ac68 不搬」=当时票外记录·本票面 C27 令=搬(翻案·见常量注)。
+     *  定义 verbatim(work/ddcp551/report_define_e984ac68.xml 双重反转义亲读):
+     *  ds1=tj0f 12 列 verbatim(ATJ0f2/ATJ0f6/ATJ0f5 小写 f 原样→PG 列名归一) where 四参
+     *      order by xh 直译(与 ZKMXGS 同形);
+     *  ds2=九列 sum(TO_CHAR(col)) 无 AS(alias 即列名 ATJ0B2/BAA002/BBA002/ATB90T/BBA004/
+     *      BBA005/DAA001/ATJ0B6/ATJ0B5)+order by xh 尾巴——
+     *      ⭐Oracle TO_CHAR 后 sum=隐式回数(quirk)→PG sum(col) 裸数+normRow/normVal
+     *      剥尾零同形(541 ZKMX 族 ds2 同形先例); 聚合+ORDER BY 非聚合列 PG=hard error
+     *      →去尾巴(542 38377d9d ds2 同形先例·有意差异申报·聚合恒单行排序无语义);
+     *      网格仅引四列(ATJ0B2/BBA004/ATJ0B6/ATJ0B5)其余五列无引用格照录在 SQL
+     *      (定义域宽·548 ds1 同形); tj0f 九列全 numeric(psql 551 实拍)→sum 无 nullif
+     *      需求(492 bp07 varchar 形不同族);
+     *  ds3='省工伤'||TO_CHAR(substr(AAE002,1,4))||'年'||TO_CHAR(add_months(
+     *      to_date(aae002,'YYYY-MM'),1),'MM')||'月补缴明细' AAE002,AAE019 同 where+
+     *      rownum='1'(→LIMIT 1·547 GZB 02c4dbaa 裁定⑩族)+order by xh 尾(去尾巴=
+     *      542 同形申报); ⭐to_date(aae002,'YYYY-MM')=旧 Oracle 非 FX 宽松形(格式标点
+     *      可省='202108' 可解·202108 真键实拍)→PG 严格形 to_date(aae002::text,'YYYYMM')
+     *      +interval '1 month'(541 ZkmxGs ds3 同族转译·dump 原文照录申报);
+     *      ⭐标题尾='月补缴明细'(非 cfc84eb3 '月转账明细'·dump 亲拍分立锚);
+     *  ds4=aa03 aaa031 where aaa030=$aaa030(首行取值=引擎数据集首行语义·68bcefbd ds2
+     *      同形)=R3 户头名。AAE019=ds3 首行经办人→R8 制表人 select('ds3','AAE019')。
+     *  写死标题 quirk(R1C3「市医保substr(aae002,1,4)年(substr(aae002,5,2)月医疗保险明细」
+     *  括号未闭合原样)=Layout BANDS verbatim 照录非 SQL(静态字面量)。 */
+    private fun renderTdhyJstk(aaa030: Long, aae002: String, aaa020: String,
+                               atj000: String, response: HttpServletResponse) {
+        val args = listOf<Any?>(aaa030, aae002.toBigDecimal(), aaa020, atj000)
+        renderZkmx(TDHY_JSTK_REPORT_ID, TDHY_JSTK_DEF, 6, 7,
+            """SELECT atb930 AS "ATB930", xh AS "XH", atb931 AS "ATB931", atj0f2 AS "ATJ0F2",
+               baa002 AS "BAA002", bba002 AS "BBA002", atb90t AS "ATB90T", bba004 AS "BBA004",
+               bba005 AS "BBA005", daa001 AS "DAA001", atj0f6 AS "ATJ0F6", atj0f5 AS "ATJ0F5"
+               FROM tj0f WHERE aaa030=?::numeric AND aae002=?::numeric AND aaa020=? AND atj000=?
+               ORDER BY xh""",
+            args,
+            """SELECT sum(atj0f2) AS "ATJ0B2", sum(baa002) AS "BAA002", sum(bba002) AS "BBA002",
+               sum(atb90t) AS "ATB90T", sum(bba004) AS "BBA004", sum(bba005) AS "BBA005",
+               sum(daa001) AS "DAA001", sum(atj0f6) AS "ATJ0B6", sum(atj0f5) AS "ATJ0B5"
+               FROM tj0f WHERE aaa030=?::numeric AND aae002=?::numeric AND aaa020=? AND atj000=?""",
+            args,
+            """SELECT '省工伤'||to_char(to_date(aae002::text,'YYYYMM') + interval '1 month','YYYY')
+               ||'年'||to_char(to_date(aae002::text,'YYYYMM') + interval '1 month','MM')
+               ||'月补缴明细' AS "AAE002", aae019 AS "AAE019"
+               FROM tj0f WHERE aaa030=?::numeric AND aae002=?::numeric AND aaa020=? AND atj000=?
+               LIMIT 1""",
+            args,
+            aaa030, "aae002=$aae002 aaa020=$aaa020 aaa030=$aaa030 atj000=$atj000",
+            response = response)
+    }
+
     /** 38377d9d 支(tdce 垫付汇总表 tj0z·#35·renderZkmx 复用形 dataBand=6/sumBand=7)。
      *  调用面锚: tdce_cont.js doPrint connect :143→活态 :143-159(para=&aaa030&aae002
      *  &ttype 三参 window.open 直开· CMP 基准 m22_ce_ydfqk.html 442 数据行)。
@@ -1459,6 +1533,12 @@ class ReportPilotController(private val jdbcTemplate: JdbcTemplate,
         "Report Pilot 541 (M22 静态复刻·cfc84eb3 省工伤转账明细)",
         ReportPilotZkmxGsLayout.COLS, ReportPilotZkmxGsLayout.BANDS,
         ReportPilotZkmxGsLayout.ROW_HEIGHTS, emptyMap(), null, true)
+
+    // 单551 C27 e984ac68(数据行带 6+合计行带 7 双扩展·ZKMXGS 同族形·底稿逐格机械直译)
+    private val TDHY_JSTK_DEF = GridDef(
+        "Report Pilot 551 (M22 静态复刻·e984ac68 tdhy 基数调整转款表)",
+        ReportPilotTdhyLayout.COLS, ReportPilotTdhyLayout.BANDS,
+        ReportPilotTdhyLayout.ROW_HEIGHTS, emptyMap(), null, true)
 
     // 542 四件(#35 垫付汇总表双扩展带 6/7+C16/C17/C18 单行表多扩展带·TddxPrint2 形)
     private val YDFQK_DEF = GridDef(
