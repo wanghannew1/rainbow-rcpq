@@ -646,7 +646,9 @@
   // (TC90.atc90p varchar(3) information_schema 实拍·⚠ax 叶清 atc90pa 医保状态·a 叶清
   // atc90p 两键异列分立如实·勿跨面类推[606 课])→POST REQ-f9192e418a4e4b85978d45b03f3685a7
   // (name=提交到审核·applicationContext-tdca_cont.jsp.xml:24 实锚·M update)。旧 quirks
-  // 照录: i 逃逸 if(i==rows.length) 恒假死条件(:600·doQuery1 不可达)+alert 三行注释
+  // 照录: i 逃逸 var i 闭包逃逸·回调时 i 终值恒=rows.length→if(i==rows.length) 恒真
+  // (609 勘微② 勘正: 非死支=doQuery1 每回调必触发重复刷新支·定性勘正 2026-12-28·
+  // 判闭包逃逸变量死支必判终值方向)+alert 三行注释
   // (:597-599)+「保存成功」(:608-610 无叹号)异步循环外立即弹=时序缺陷→新=完成后一次
   // toast+loadTc90 刷新(有意差异申报·ax doInTc 同形)。
   async function doInTd() {
@@ -750,7 +752,7 @@
               <el-button type="success" @click="doInTc()">转入</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.doina" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="转入"
-              :note="'东软 jsid_in→tdca_cont.jsp:212→tdca_cont.js:51→doIn :580-617: 门「请至少选择一条数据!」(半角叹号·旧 grid_2 jsp:187 selectType multiple=v_tc90_xzsbStore 视图多选→新 TC90 合同网格单选=选择源承载差申报·ax 同形)→confirm「确认转入？」(全角问号)→按 atc900 查 TC90(REQ-tdca_cont-tc90Store-Q·tc90Store)→首行 atc90p 清空(TC90.atc90p varchar3·⚠与 ax 清 atc90pa 异列分立勿类推)→REQ-f9192e418a4e4b85978d45b03f3685a7 save(name=提交到审核·xml 实锚·与 doconfirm 同 REQ 异 store 复用怪形如实注); i 逃逸死条件(:600)+「保存成功」(:608 无叹号)循环外立即弹=时序缺陷照录→新=完成后一次刷新'">
+              :note="'东软 jsid_in→tdca_cont.jsp:212→tdca_cont.js:51→doIn :580-617: 门「请至少选择一条数据!」(半角叹号·旧 grid_2 jsp:187 selectType multiple=v_tc90_xzsbStore 视图多选→新 TC90 合同网格单选=选择源承载差申报·ax 同形)→confirm「确认转入？」(全角问号)→按 atc900 查 TC90(REQ-tdca_cont-tc90Store-Q·tc90Store)→首行 atc90p 清空(TC90.atc90p varchar3·⚠与 ax 清 atc90pa 异列分立勿类推)→REQ-f9192e418a4e4b85978d45b03f3685a7 save(name=提交到审核·xml 实锚·与 doconfirm 同 REQ 异 store 复用怪形如实注); var i 闭包逃逸 if(i==rows.length) 回调时恒真(:600·doQuery1 每回调必触发重复刷新支·609 勘微② 勘正非死支)+「保存成功」(:608 无叹号)循环外立即弹=时序缺陷照录→新=完成后一次刷新'">
               <el-button type="success" @click="doInTd()">转入</el-button>
             </wb-dsf-tip>
             <wb-dsf-tip v-if="K.axcb" :menu="'人才派遣管理›员工异动/补退费管理›'+K.label" :page="K.page" area="名单" btn="导出新参保"
