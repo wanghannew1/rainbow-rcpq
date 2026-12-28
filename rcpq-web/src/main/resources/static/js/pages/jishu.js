@@ -103,7 +103,7 @@
       // Jishu5WsbCases.kt:190 同名同参+/jishu/dw+/jishu/gr 三链全通·列域面差承载形变申报不搬)
       // 两键本单不搬申报; jsid_vhd(#23)/jsid_view2(#26) 活键三证照搬如下。
       const vw = reactive({ v5: false, v5rows: [], v3: false, v3rows: [] });
-      async function vw5Open() { // 单549(#23): 旧 jsid_vhd(tdcq_cont.jsp:83 label=查看基数确认名单（无误后点击基数确认）全角括号·probe549_legacy C3 vis=True)→doView4(tdcq_cont.js:204-223): jsid_form.validate() 门「请校验必录项！」(:221 全角！)→DialogUtil.showDialog tdcq_dialog_view5.jsp title=基数确认名单(:211) dialogData{aae001,aaa030,aaa020}→弹窗 page_init 即 doQuery(tdcq_dialog_view5.js:14-23 con= aae214_1 in ('1','3') and aaa100/aaa030/aae001 order by aaa001 pageSize=100 REQ-baff55c78bf84c7097a4329af8217dc6)→onComplete doQuery→新: 门同文案→api.iquery 复合承载(__in+等值+sort·QueryExecutor __in 通道桥单120·旧 con 逐项对位)→el-dialog(title verbatim·列 2 列 label=aa97Store_view5.ds.js metaData 权威直证: aaa301=社保调整前缴费基数/aaa301_1=社保单位申报缴费基数; 弹窗内 TitlePane title=社保与医保基数不符(jsp:24)作分组标题)
+      async function vw5Open() { // 单549(#23): 旧 jsid_vhd(tdcq_cont.jsp:83 label=查看基数确认名单（无误后点击基数确认）全角括号·probe549_legacy C3 vis=True)→doView4(tdcq_cont.js:199-220·607 勘微①函数体内锚重拍勘正): jsid_form.validate() 门「请校验必录项！」(:217 全角！)→DialogUtil.showDialog tdcq_dialog_view5.jsp title=基数确认名单(:206) dialogData{aae001,aaa030,aaa020}→弹窗 page_init 即 doQuery(tdcq_dialog_view5.js:14-23 con= aae214_1 in ('1','3') and aaa100/aaa030/aae001 order by aaa001 pageSize=100 REQ-baff55c78bf84c7097a4329af8217dc6)→onComplete doQuery→新: 门同文案→api.iquery 复合承载(__in+等值+sort·QueryExecutor __in 通道桥单120·旧 con 逐项对位)→el-dialog(title verbatim·列 2 列 label=aa97Store_view5.ds.js metaData 权威直证: aaa301=社保调整前缴费基数/aaa301_1=社保单位申报缴费基数; 弹窗内 TitlePane title=社保与医保基数不符(jsp:24)作分组标题)
         if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("请校验必录项！"); return; }
         rp.busy = true;
         try {
@@ -114,7 +114,7 @@
           vw.v5rows = (r && r.rows) || []; vw.v5 = true;
         } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.busy = false; }
       }
-      async function vw3Open() { // 单549(#26): 旧 jsid_view2(tdcq_cont.jsp:108 label=查看未生效·probe549_legacy C3 vis=True)→doView2(tdcq_cont.js:158-183): validate 门「请校验必录项！」(:180)→DialogUtil.showDialog tdcq_dialog_view3.jsp title=未生效基数名单(:165)→弹窗 doQuery(tdcq_dialog_view3.js:14-23 con= aae214_1 in ('0') and aaa301_1>0 and aaa100/aaa030/aae001 order by aaa001 pageSize=100 REQ-02d53b42e9e34e939c8b1ffda9227b1d)→新: api.iquery(__in+__fx gt 固定过滤组承载 aaa301_1>0·等值三件同上)→el-dialog 列 5 列 label=aa97Store_view3.ds.js 权威: aac002=公民身份号码/aaa001=社保个人编号/atc90p=社保状态(codelist ATC90P·jsp:33 lemis_codelist_atc90p 实锚)/aaa301=保险征缴社保缴费基数/aaa301_1=单位申报社保缴费基数
+      async function vw3Open() { // 单549(#26): 旧 jsid_view2(tdcq_cont.jsp:108 label=查看未生效·probe549_legacy C3 vis=True)→doView2(tdcq_cont.js:155-176·607 勘微①函数体内锚重拍勘正): validate 门「请校验必录项！」(:173)→DialogUtil.showDialog tdcq_dialog_view3.jsp title=未生效基数名单(:162)→弹窗 doQuery(tdcq_dialog_view3.js:14-23 con= aae214_1 in ('0') and aaa301_1>0 and aaa100/aaa030/aae001 order by aaa001 pageSize=100 REQ-02d53b42e9e34e939c8b1ffda9227b1d)→新: api.iquery(__in+__fx gt 固定过滤组承载 aaa301_1>0·等值三件同上)→el-dialog 列 5 列 label=aa97Store_view3.ds.js 权威: aac002=公民身份号码/aaa001=社保个人编号/atc90p=社保状态(codelist ATC90P·jsp:33 lemis_codelist_atc90p 实锚)/aaa301=保险征缴社保缴费基数/aaa301_1=单位申报社保缴费基数
         if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("请校验必录项！"); return; }
         rp.busy = true;
         try {
@@ -237,7 +237,7 @@
         sx.aae002 = ""; sx.aae114 = ""; sx.rejectReason = "";
         sx.audits = []; sx.sel = [];
       }
-      async function sxDel() { // 单549 T8(#39): 旧 btn_del(tdcc_cont.jsp:110 grid_1 toolbar label=删除·probe549_legacy C4 vis=True+grid_1 selectType:multiple :81)→doDel(tdcc_cont.js:62-95): 多选门(:91-92「请至少选择一条数据!」半角! repr 直证)→confirm「请确认是否删除选中信息?」(:66 半角? repr 直证)→循环审核门 getCountByHql("select count(*) from TC0A  WHERE aae114='1' and atc0a0 = "+atc0a0)(:71)→「被选中的信息有的已审核通过，无法批量删除!」(:74 全角，+半角! repr 直证)→deleteSelectedRows+REQ-e5f86c34651a49168cf82ea00971509a save(:78-80)→「保存成功!」(:81)→doQuery 刷新→新: 同门序→api.interaction POST rows __state:"deleted" 按主键(fees.js:485 同款物理删忠实·TC0A 无逻辑删标记列 45 列实拍·铁律8 改造清单候选不顺手改)→审核门承载=选中行 aae114 行集快照值检查(/jishu/tc0a 27 列含 aae114·旧=删除时逐行查库·并发窗口防御弱化=548 aDoConfirm client 行数据同形承载·如实申报)→loadAudit() 刷新
+      async function sxDel() { // 单549 T8(#39): 旧 btn_del(tdcc_cont.jsp:110 grid_1 toolbar label=删除·probe549_legacy C4 vis=True+grid_1 selectType:multiple :81)→doDel(tdcc_cont.js:62-95): 多选门(:91-92「请至少选择一条数据!」半角! repr 直证)→confirm「请确认是否删除选中信息?」(:66 半角? repr 直证)→循环审核门 getCountByHql("select count(*) from TC0A  WHERE aae114='1' and atc0a0 = "+atc0a0)(:71)→「被选中的信息有的已审核通过，无法批量删除!」(:74 全角，+半角! repr 直证)→deleteSelectedRows+REQ-e5f86c34651a49168cf82ea00971509a save(:78-80)→「保存成功!」(:81)→doQuery 刷新→新: 同门序→api.interaction POST rows __state:"deleted" 按主键(fees.js:485 同款物理删忠实·TC0A 无逻辑删标记列 42 列双端实测=607 勘微②勘正·铁律8 改造清单候选不顺手改)→审核门承载=选中行 aae114 行集快照值检查(/jishu/tc0a 27 列含 aae114·旧=删除时逐行查库·并发窗口防御弱化=548 aDoConfirm client 行数据同形承载·如实申报)→loadAudit() 刷新
         if (!sx.sel.length) { ElementPlus.ElMessage.warning("请至少选择一条数据!"); return; }
         try {
           await ElementPlus.ElMessageBox.confirm("请确认是否删除选中信息?", "提示", { type: "warning" });
@@ -369,12 +369,12 @@
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'员工异动/补退费管理'" :page="LINES.find(l => l.key === rp.line).page"
                 area="缴费基数核对" btn="查看基数确认名单（无误后点击基数确认）"
-                note="旧 jsid_vhd(tdcq_cont.jsp:83·四核对工作台同族 tdcab:83/tdcac:83/tdch:83·单549 #23): doView4(tdcq_cont.js:204-223) validate 门→DialogUtil.showDialog view5.jsp title=基数确认名单:211→弹窗即查 con= aae214_1 in ('1','3') and aaa100/aaa030/aae001 order by aaa001 pageSize=100(REQ-baff55c7)→新: 同门同弹(api.iquery __in+等值复合承载·桥单120 __in 通道)·2 列 label=ds.js 权威">
+                note="旧 jsid_vhd(tdcq_cont.jsp:83·四核对工作台同族 tdcab:83/tdcac:83/tdch:83·单549 #23): doView4(tdcq_cont.js:199-220·607 勘微①勘正) validate 门→DialogUtil.showDialog view5.jsp title=基数确认名单:206→弹窗即查 con= aae214_1 in ('1','3') and aaa100/aaa030/aae001 order by aaa001 pageSize=100(REQ-baff55c7)→新: 同门同弹(api.iquery __in+等值复合承载·桥单120 __in 通道)·2 列 label=ds.js 权威">
                 <el-button type="success" plain @click="vw5Open">基数确认名单</el-button>
               </wb-dsf-tip>
               <wb-dsf-tip :menu="'员工异动/补退费管理'" :page="LINES.find(l => l.key === rp.line).page"
                 area="缴费基数核对" btn="查看未生效"
-                note="旧 jsid_view2(tdcq_cont.jsp:108·四核对工作台同族 tdcab:108/tdcac:108/tdch:108·单549 #26): doView2(tdcq_cont.js:158-183) validate 门→DialogUtil.showDialog view3.jsp title=未生效基数名单:165→弹窗即查 con= aae214_1 in ('0') and aaa301_1>0 and aaa100/aaa030/aae001 order by aaa001(REQ-02d53b42)→新: 同门同弹(api.iquery __in+__fx gt 承载)·5 列 label=ds.js 权威·同族三键 jsid_view(超上下限 display:none 自隐)/jsid_view1(未申报=wsb 页签已承载)不搬申报">
+                note="旧 jsid_view2(tdcq_cont.jsp:108·四核对工作台同族 tdcab:108/tdcac:108/tdch:108·单549 #26): doView2(tdcq_cont.js:155-176·607 勘微①勘正) validate 门→DialogUtil.showDialog view3.jsp title=未生效基数名单:162→弹窗即查 con= aae214_1 in ('0') and aaa301_1>0 and aaa100/aaa030/aae001 order by aaa001(REQ-02d53b42)→新: 同门同弹(api.iquery __in+__fx gt 承载)·5 列 label=ds.js 权威·同族三键 jsid_view(超上下限 display:none 自隐)/jsid_view1(未申报=wsb 页签已承载)不搬申报">
                 <el-button type="success" plain @click="vw3Open">未生效名单</el-button>
               </wb-dsf-tip>
             </el-form-item>
@@ -585,7 +585,7 @@
           </el-table>
         </el-tab-pane>
       </el-tabs>
-      <!-- 单549 T8 核对名单弹窗×2: title=旧 DialogUtil.showDialog verbatim(tdcq_cont.js:211/:165)·append-to-body -->
+      <!-- 单549 T8 核对名单弹窗×2: title=旧 DialogUtil.showDialog verbatim(tdcq_cont.js:206/:162·607 勘微①勘正)·append-to-body -->
       <el-dialog v-model="vw.v5" title="基数确认名单" width="860px" append-to-body>
         <div class="kv">社保与医保基数不符</div>
         <el-table :data="vw.v5rows" size="small" border max-height="380">
