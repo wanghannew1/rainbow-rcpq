@@ -97,6 +97,36 @@
         rows.value = [];
       }
 
+      // ---- 核对名单弹窗(单549 T8·#23/#26) ----
+      // 旧 tdcq hd 四名单键形貌(539 census R9·probe549_legacy 三证定谳): jsid_view(超上下限
+      // #24 display:none 自隐)/jsid_view1(未申报 #25·同链已由 wsb 页签承载=PROC PRC_社保未申报
+      // Jishu5WsbCases.kt:190 同名同参+/jishu/dw+/jishu/gr 三链全通·列域面差承载形变申报不搬)
+      // 两键本单不搬申报; jsid_vhd(#23)/jsid_view2(#26) 活键三证照搬如下。
+      const vw = reactive({ v5: false, v5rows: [], v3: false, v3rows: [] });
+      async function vw5Open() { // 单549(#23): 旧 jsid_vhd(tdcq_cont.jsp:83 label=查看基数确认名单（无误后点击基数确认）全角括号·probe549_legacy C3 vis=True)→doView4(tdcq_cont.js:204-223): jsid_form.validate() 门「请校验必录项！」(:221 全角！)→DialogUtil.showDialog tdcq_dialog_view5.jsp title=基数确认名单(:211) dialogData{aae001,aaa030,aaa020}→弹窗 page_init 即 doQuery(tdcq_dialog_view5.js:14-23 con= aae214_1 in ('1','3') and aaa100/aaa030/aae001 order by aaa001 pageSize=100 REQ-baff55c78bf84c7097a4329af8217dc6)→onComplete doQuery→新: 门同文案→api.iquery 复合承载(__in+等值+sort·QueryExecutor __in 通道桥单120·旧 con 逐项对位)→el-dialog(title verbatim·列 2 列 label=aa97Store_view5.ds.js metaData 权威直证: aaa301=社保调整前缴费基数/aaa301_1=社保单位申报缴费基数; 弹窗内 TitlePane title=社保与医保基数不符(jsp:24)作分组标题)
+        if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("请校验必录项！"); return; }
+        rp.busy = true;
+        try {
+          const r = await api.iquery("REQ-baff55c78bf84c7097a4329af8217dc6", {
+            store: "aa97Store_view5", aae214_1__in: "1,3", aaa100: rp.aaa020,
+            aaa030: rp.aaa030, aae001: rp.aae001, sort: "aaa001", order: "asc",
+            page: "1", pageSize: "100" });
+          vw.v5rows = (r && r.rows) || []; vw.v5 = true;
+        } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.busy = false; }
+      }
+      async function vw3Open() { // 单549(#26): 旧 jsid_view2(tdcq_cont.jsp:108 label=查看未生效·probe549_legacy C3 vis=True)→doView2(tdcq_cont.js:158-183): validate 门「请校验必录项！」(:180)→DialogUtil.showDialog tdcq_dialog_view3.jsp title=未生效基数名单(:165)→弹窗 doQuery(tdcq_dialog_view3.js:14-23 con= aae214_1 in ('0') and aaa301_1>0 and aaa100/aaa030/aae001 order by aaa001 pageSize=100 REQ-02d53b42e9e34e939c8b1ffda9227b1d)→新: api.iquery(__in+__fx gt 固定过滤组承载 aaa301_1>0·等值三件同上)→el-dialog 列 5 列 label=aa97Store_view3.ds.js 权威: aac002=公民身份号码/aaa001=社保个人编号/atc90p=社保状态(codelist ATC90P·jsp:33 lemis_codelist_atc90p 实锚)/aaa301=保险征缴社保缴费基数/aaa301_1=单位申报社保缴费基数
+        if (!rp.aaa030 || !rp.aaa020) { ElementPlus.ElMessage.warning("请校验必录项！"); return; }
+        rp.busy = true;
+        try {
+          const r = await api.iquery("REQ-02d53b42e9e34e939c8b1ffda9227b1d", {
+            store: "aa97Store_view3", aae214_1__in: "0",
+            __fx: JSON.stringify([{ c: "aaa301_1", o: "gt", v: "0" }]),
+            aaa100: rp.aaa020, aaa030: rp.aaa030, aae001: rp.aae001,
+            sort: "aaa001", order: "asc", page: "1", pageSize: "100" });
+          vw.v3rows = (r && r.rows) || []; vw.v3 = true;
+        } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.busy = false; }
+      }
+
       // ---- 导入校验/提交 ----
       const imp = reactive({ ace100: null, rows: [], ts: false }); // ts=单475 批2 可选时刻列开关(会话级·固定栅无面板)
       async function loadBp() {
@@ -207,6 +237,24 @@
         sx.aae002 = ""; sx.aae114 = ""; sx.rejectReason = "";
         sx.audits = []; sx.sel = [];
       }
+      async function sxDel() { // 单549 T8(#39): 旧 btn_del(tdcc_cont.jsp:110 grid_1 toolbar label=删除·probe549_legacy C4 vis=True+grid_1 selectType:multiple :81)→doDel(tdcc_cont.js:62-95): 多选门(:91-92「请至少选择一条数据!」半角! repr 直证)→confirm「请确认是否删除选中信息?」(:66 半角? repr 直证)→循环审核门 getCountByHql("select count(*) from TC0A  WHERE aae114='1' and atc0a0 = "+atc0a0)(:71)→「被选中的信息有的已审核通过，无法批量删除!」(:74 全角，+半角! repr 直证)→deleteSelectedRows+REQ-e5f86c34651a49168cf82ea00971509a save(:78-80)→「保存成功!」(:81)→doQuery 刷新→新: 同门序→api.interaction POST rows __state:"deleted" 按主键(fees.js:485 同款物理删忠实·TC0A 无逻辑删标记列 45 列实拍·铁律8 改造清单候选不顺手改)→审核门承载=选中行 aae114 行集快照值检查(/jishu/tc0a 27 列含 aae114·旧=删除时逐行查库·并发窗口防御弱化=548 aDoConfirm client 行数据同形承载·如实申报)→loadAudit() 刷新
+        if (!sx.sel.length) { ElementPlus.ElMessage.warning("请至少选择一条数据!"); return; }
+        try {
+          await ElementPlus.ElMessageBox.confirm("请确认是否删除选中信息?", "提示", { type: "warning" });
+        } catch (e) { return; }
+        if (sx.sel.some(r => String(r.aae114) === "1")) {
+          ElementPlus.ElMessage.warning("被选中的信息有的已审核通过，无法批量删除!");
+          return;
+        }
+        rp.busy = true;
+        try {
+          await api.interaction("REQ-e5f86c34651a49168cf82ea00971509a", {
+            store: "tc0aStore_1", aae011: api.store.oper.aae011,
+            rows: sx.sel.map(r => ({ __state: "deleted", atc0a0: r.atc0a0 })) });
+          ElementPlus.ElMessage.success("保存成功!");
+          await loadAudit();
+        } catch (e) { ElementPlus.ElMessage.error(e.message); } finally { rp.busy = false; }
+      }
 
       // ---- 未申报 ----
       const wsb = reactive({ line: "gjj", rows: [], detail: [], cur: null });
@@ -232,7 +280,7 @@
       //    tdcc_cont.jsp:93 lemis_codelist_atc0a1 亲读, tdcd:129@dstatus 错配锚不采;
       //    aa97_gr bxzt⊆ATC90P 键域→接线·旧锚 4 view2@lemis_codelist_atc90p;
       //    ATC0A1 新类=PG+Oracle 备份库 aa10 双侧 2 行全同 2026-12-19·ATC90P 已在册) ──
-      const JISHU_CODEFMT = { atc0a1: "ATC0A1", bxzt: "ATC90P" };
+      const JISHU_CODEFMT = { atc0a1: "ATC0A1", bxzt: "ATC90P", atc90p: "ATC90P" }; // atc90p=单549 view3 弹窗列(旧锚 tdcq_dialog_view3.jsp:33 lemis_codelist_atc90p·同族 ATC90P 已在册)
       const JISHU_MAPS = {};
       for (const f in JISHU_CODEFMT) JISHU_MAPS[f] = reactive({});
       async function loadJishuCodes() { // AA10 正本拉取(逐族成功才覆写·失败保原码直显·批4 同形)
@@ -264,9 +312,9 @@
       const stLabel = s => ST_LABEL[s] || (s || "未校验");
       // 单475 批2 可选时刻列: 行源批次表全行 ISO T 串→tsFmt 剥 T 取 19 位(批1 同形)
       const tsFmt = (row, column) => { const v = row[String(column.property).slice(0, -4)]; return v ? String(v).replace("T", " ").slice(0, 19) : ""; };
-      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, hdReset, stLabel, fmtCol, tsFmt, zh: WB.zh,
+      return { api, tab, rp, rows, LINES, hd, qr, load, hdExp, hdGridExp, hdReset, vw, vw5Open, vw3Open, stLabel, fmtCol, tsFmt, zh: WB.zh,
                imp, loadBp, impCheck, impCommit, loadBatches, impExp, impReset,
-               sx, sxTemplate, loadSxBp, sxCheck, sxCommit, loadAudit, audit, sxBpExp, sxAuditExp, sxClear, sxReset,
+               sx, sxTemplate, loadSxBp, sxCheck, sxCommit, loadAudit, audit, sxBpExp, sxAuditExp, sxClear, sxReset, sxDel,
                wsb, wsbGen, wsbLoad, wsbDetail };
     },
     template: `
@@ -318,6 +366,16 @@
                 area="缴费基数核对" btn="重置"
                 note="旧 jsid_reset(tdcq_cont.jsp:85·四核对工作台同族 tdcab:85/tdcac:85/tdch:85): doReset(tdcq_cont.js:106-110)=doClearAa03 户头清+网格置空+form reset+年恢复当前年(aae002_=dateFormat(getCurrentDBTime,'yyyy') :1)→新: 年=当前年/户头/属地/生效月份清+网格清(承载形变: 旧四页各自表单=新共享条件域·险种 line 为新工作台参数不动)">
                 <el-button @click="hdReset">重置</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip :menu="'员工异动/补退费管理'" :page="LINES.find(l => l.key === rp.line).page"
+                area="缴费基数核对" btn="查看基数确认名单（无误后点击基数确认）"
+                note="旧 jsid_vhd(tdcq_cont.jsp:83·四核对工作台同族 tdcab:83/tdcac:83/tdch:83·单549 #23): doView4(tdcq_cont.js:204-223) validate 门→DialogUtil.showDialog view5.jsp title=基数确认名单:211→弹窗即查 con= aae214_1 in ('1','3') and aaa100/aaa030/aae001 order by aaa001 pageSize=100(REQ-baff55c7)→新: 同门同弹(api.iquery __in+等值复合承载·桥单120 __in 通道)·2 列 label=ds.js 权威">
+                <el-button type="success" plain @click="vw5Open">基数确认名单</el-button>
+              </wb-dsf-tip>
+              <wb-dsf-tip :menu="'员工异动/补退费管理'" :page="LINES.find(l => l.key === rp.line).page"
+                area="缴费基数核对" btn="查看未生效"
+                note="旧 jsid_view2(tdcq_cont.jsp:108·四核对工作台同族 tdcab:108/tdcac:108/tdch:108·单549 #26): doView2(tdcq_cont.js:158-183) validate 门→DialogUtil.showDialog view3.jsp title=未生效基数名单:165→弹窗即查 con= aae214_1 in ('0') and aaa301_1>0 and aaa100/aaa030/aae001 order by aaa001(REQ-02d53b42)→新: 同门同弹(api.iquery __in+__fx gt 承载)·5 列 label=ds.js 权威·同族三键 jsid_view(超上下限 display:none 自隐)/jsid_view1(未申报=wsb 页签已承载)不搬申报">
+                <el-button type="success" plain @click="vw3Open">未生效名单</el-button>
               </wb-dsf-tip>
             </el-form-item>
           </el-form>
@@ -467,6 +525,10 @@
                 note="旧 btn_reset「重置」(tdcd_cont.jsp:111): resetForm(tdcd_cont.js:36-44)=form_1 重绑+审核网格置空+起止时间恢复当前+户头清(doClearAa03 :27-33)→新: 调整年月/审核标识/驳回原因清+审核网格清(旧 form_1 其余域 aaa030/aaa020/aac002/aac003/atb931/atc0a1/aae036_b/e 新面未随迁=缺域候用户)">
                 <el-button @click="sxReset">重置</el-button>
               </wb-dsf-tip>
+              <wb-dsf-tip menu="员工异动/补退费管理" page="td/c/c 上下限调整 (20)" area="审核列表" btn="删除"
+                note="旧 btn_del(tdcc_cont.jsp:110 grid_1 toolbar·grid_1 selectType:multiple :81·单549 #39): doDel(tdcc_cont.js:62-95) 多选门「请至少选择一条数据!」:92→confirm「请确认是否删除选中信息?」:66→循环审核门 getCountByHql aae114='1' :71→「被选中的信息有的已审核通过，无法批量删除!」:74→deleteSelectedRows+REQ-e5f86c34 save:78-80→「保存成功!」:81→doQuery→新: 同门序 api.interaction __state:deleted 按主键物理删忠实(fees.js:485 同款·TC0A 无逻辑删标记列=铁律8 改造清单候选)·审核门=行集快照 aae114 检查(承载形变申报)·刷新">
+                <el-button type="danger" @click="sxDel">删除</el-button>
+              </wb-dsf-tip>
             </el-form-item>
           </el-form>
           <wb-cols-panel v-if="!legacyOn()" :k="'jishu|sx#1'" :all="['atc0a0','aae002','aac003','aaa303','aaa303_1','atc0a1','abp00d','abp00e','aae113']"></wb-cols-panel>
@@ -523,6 +585,23 @@
           </el-table>
         </el-tab-pane>
       </el-tabs>
+      <!-- 单549 T8 核对名单弹窗×2: title=旧 DialogUtil.showDialog verbatim(tdcq_cont.js:211/:165)·append-to-body -->
+      <el-dialog v-model="vw.v5" title="基数确认名单" width="860px" append-to-body>
+        <div class="kv">社保与医保基数不符</div>
+        <el-table :data="vw.v5rows" size="small" border max-height="380">
+          <el-table-column prop="aaa301" label="社保调整前缴费基数" min-width="150"/>
+          <el-table-column prop="aaa301_1" label="社保单位申报缴费基数" min-width="150"/>
+        </el-table>
+      </el-dialog>
+      <el-dialog v-model="vw.v3" title="未生效基数名单" width="980px" append-to-body>
+        <el-table :data="vw.v3rows" size="small" border max-height="380">
+          <el-table-column prop="aac002" label="公民身份号码" width="170"/>
+          <el-table-column prop="aaa001" label="社保个人编号" width="110"/>
+          <el-table-column prop="atc90p" label="社保状态" width="90" :formatter="fmtCol"/>
+          <el-table-column prop="aaa301" label="保险征缴社保缴费基数" min-width="150"/>
+          <el-table-column prop="aaa301_1" label="单位申报社保缴费基数" min-width="150"/>
+        </el-table>
+      </el-dialog>
     </div>`,
   };
 })();
