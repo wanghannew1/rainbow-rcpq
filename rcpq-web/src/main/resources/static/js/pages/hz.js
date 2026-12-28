@@ -301,6 +301,46 @@
   const yyCheck = () => procPair("异议校验", "异议回盘校验", gjBody(), r => `通过 ${r.pass ?? "-"} / 拒绝 ${r.reject ?? "-"}`);
   const yyCommit = () => procPair("异议提交", "异议回盘提交",
     { ...gjBody(), aae011: api.store.oper.aae011 }, r => `启封 ${r.hfApplied ?? 0} / 异议 ${r.yyApplied ?? 0}`);
+  /* 单550 T9(C10/C11) 名册区两写键: 旧 tdcae tab1 grid_1 toolbar(jsp :129 jsid_commit「确认可报盘」/
+     :130 btn_gycx「过月撤销」·connect js :34→doCommit / :49→doRevoke·两树 md5 同串亲拍):
+     C10 doCommit(tdcae_cont.js:652-714 函数体内锚同拍): 空选门「无可操作数据！」(:713 全角！repr 直证)
+     →逐行状态门 atc9u8!='1'暂存→「只有【暂存】状态下的数据可以进行提交,请核查!」(:659 半角逗号+半角!
+     repr 直证·写目标 TC9U.atc9u8 varchar(3) information_schema 实拍)→置 atc9u8='3'(:662)→
+     PROC PRC_公积金增减确认(aae002,aaa100,'1')(:666-670)与 REQ-tdcae_cont-tc9uStore-Commit save(:680-681)
+     并发(getProcedure sync 缺省 false=异步·lemis/util/Util.js:282 实文·save 同步先发·PROC err 弹窗后到
+     不拦截 save=旧端 quirk·「提交审核成功！」:683 全角！与 PROC 结果无关)→doQuery(:685)。
+     新承载: PROC=忠实报错腿(TdcgjGjjQrProc·铁律 1 四证 dump+DbProcCall work/ddcp550)不 await catch 弹错
+     =并发形; save 腿=api.interaction rows {atc9u0(主键·roster P1 别名 atc9w0), atc9u8:"3", __state:"modified"}
+     (UpdateExecutor modified 语义=载荷须含主键域+updateValue 只覆盖提供域·543 smSaveGen 同构)→
+     ElMessage.success→loadRoster()。
+     C11 doRevoke(:497-524 同拍): 空选门「请选择一条数据!」(:500 半角! repr 直证)→单行 atc9u0
+     (:503-504·旧 grid_1 selection single jsp:92·getRow([i]) 数组下标隐式 toString=getRow(i))→
+     PROC PRC_公积金过月撤销([atc9u0])(:505-506)→err errMsg(:509-513); 成功支「撤销成功！」(:517-519)
+     +doQuery(:520)=不可达守卫(忠实报错腿 TdcgjGjjGycxProc·PRC_医保过月撤销 TdInsGycxProc 先例同形)。
+     新承载: selRows[0](旧 single→新多选集首行=承载形变申报)·参名自拟=残骸无形参声明可考如实申报。 */
+  async function confirmBp() { // C10 确认可报盘: 写腿主体=REQ Commit save(TC9U.atc9u8 '1'→'3')·PROC 腿=报错并发
+    if (!isHf()) return;
+    if (!selRows.value.length) { ElementPlus.ElMessage.warning("无可操作数据！"); return; }
+    const bad = selRows.value.find(r => (r.atc9w8 ?? "") !== "1"); // atc9u8 别名 atc9w8(HzController roster P1)
+    if (bad) { ElementPlus.ElMessage.warning("只有【暂存】状态下的数据可以进行提交,请核查!"); return; }
+    api.proc("PKG_保险人员增减.PRC_公积金增减确认",
+      { aae002: rp.ym, aaa100: rp.aaa020, flg: "1" })
+      .catch(e => ElementPlus.ElMessage.error(e.message)); // 旧异步并发形: PROC err 不拦截 save 腿(Util.js:282)
+    try {
+      await api.interaction("REQ-tdcae_cont-tc9uStore-Commit", { store: "tc9uStore_grid",
+        rows: selRows.value.map(r => ({ atc9u0: r.atc9w0, atc9u8: "3", __state: "modified" })) });
+      ElementPlus.ElMessage.success("提交审核成功！");
+      loadRoster();
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
+  async function gycxMonth() { // C11 过月撤销: 单腿 PROC=忠实报错腿·成功支不可达不搬
+    if (!isHf()) return;
+    if (!selRows.value.length) { ElementPlus.ElMessage.warning("请选择一条数据!"); return; }
+    try {
+      await api.proc("PKG_保险人员增减.PRC_公积金过月撤销", { atc9u0: selRows.value[0].atc9w0 });
+      // 旧「撤销成功！」(:517-519)=不可达守卫忠实不加(handler 恒 appCode=-1)
+    } catch (e) { ElementPlus.ElMessage.error(e.message); }
+  }
   /* 单540 T1 tdck 2b 六票读腿(东软 tdcae 员工公积金报增申请·页签折叠伪影组活键=539 课·
      全读腿零写·connect jsid_export3/export4/print1/knbj/query_tab4/export6 :21-:45 全证活态):
      逐键 verbatim 亲读(rainbowpq 实文铁律10): #8 doExport3(:803-826) #9 doExport4(:828-850)
@@ -375,6 +415,27 @@
   }
   function knbjReset() { // 旧 doReset verbatim: form_1.reset()+tc08Store.reset()=清表单+清行零重查
     knbjDlg.aac003 = ""; knbjDlg.aac002 = ""; knbjDlg.rows = [];
+  }
+  // C14 跨年补缴名单弹窗网格导出(单550 T9): 旧 tdcae_dialog_knbj.jsp:76 <toolbar individual="true"
+  // export="1">=网格框架 CSV 导出(484 裁④静态锚·605 勘微: LemisGridExportMgr export.csv 定谳)
+  // →新 api.exportCsv 同 REQ-72d644ba35b44b8e9c2247778e8d5549 同参 9 列(600/541 已签成例形·
+  // fees.js expServer 同款)。列集=弹窗 9 列 verbatim(jsp grid_1 :64-74 renderType 九件·
+  // aac003/aac002/aae000/ksny/jsny/aaa300 fixed+atb931/aaa031/aaa021 header·HzController /hz/knbj
+  // SELECT 九域同源)。空数据门前端拦(rpc.js:770 文案逐字「无可导出数据，请重新设置查询条件后再导出」
+  // 全角逗号 repr 直证·fees EXPORT_EMPTY 同形)。
+  function knbjExport() {
+    if (!knbjDlg.rows.length) { ElementPlus.ElMessage.warning("无可导出数据，请重新设置查询条件后再导出"); return; }
+    const cols = ["aac003", "aac002", "aae000", "ksny", "jsny", "aaa300", "atb931", "aaa031", "aaa021"];
+    // titles=tdcae_dialog_knbj.jsp grid_1 :64-74 label verbatim(与弹窗网格列头同源); 禁 WB.zh——
+    // 全局词典 aaa300=上年度平均工资 与本弹窗 aaa300=补缴基数 碰撞(r1 UI 探针实拍 2026-12-28)。
+    // 参数=物理列名 aae002(交互引擎 QueryExecutor 按列名匹配, 非物理列名静默弃——ym 是 /hz/knbj
+    // 控制器映射名非 tc08 列, r2 UI 探针实拍 25 真域行泄入 2026-12-28; 旧端导出 con=createCondition
+    // +dialogData 同物理名 aae002)
+    api.exportCsv("REQ-72d644ba35b44b8e9c2247778e8d5549",
+      { aae002: rp.ym, aaa030: rp.aaa030, aaa020: rp.aaa020,
+        aac003: knbjDlg.aac003, aac002: knbjDlg.aac002 },
+      cols, ["姓名", "公民身份号码", "补缴年份", "补缴开始年月", "补缴结束年月",
+        "补缴基数", "结算单元名称", "险金户头名称", "区划名称"]);
   }
   // #12 查看启封名单(:1044-1060): 三件齐门(aaa030&&aaa100&&aae002 :1049)否则全角！文案
   // 「请先选择险金户头和所属地！」; selectChild(tab1) 页签跳转=承载形变不搬; 条件 ace10a='1'
@@ -606,6 +667,19 @@
           <el-button size="small" type="success" @click="gyHf">公积金报增员工(勾选)</el-button>
         </wb-dsf-tip>
         <span class="kv">勾选名册行后点键=按行 atc900 调 PRC_公积金报增员工(省/市分派由过程按属地 SUBSTR(,3,2) 判)。</span>
+      </div>
+      <div v-if="isHf()" style="margin-bottom:6px">
+        <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+          area="报增人员(tab1 grid_1 toolbar)" btn="确认可报盘(jsid_commit jsp:129·connect js:34)"
+          note="单550 C10: doCommit(tdcae_cont.js:652-714) 空选门「无可操作数据！」:713→atc9u8 暂存门(非'1'→「只有【暂存】状态下的数据可以进行提交,请核查!」:659)→置 atc9u8='3'→PROC PRC_公积金增减确认(aae002,aaa100,'1')(:666-670 库中不存在=忠实报错腿 work/ddcp550 四证)与 REQ-tdcae_cont-tc9uStore-Commit save(:680-681)并发(getProcedure 异步 Util.js:282·save 不被 PROC err 拦截=旧端 quirk)→「提交审核成功！」:683→doQuery; 新=PROC 报错腿并发+save 腿 TC9U.atc9u8 '1'→'3'(modified 行集)→loadRoster">
+          <el-button size="small" type="primary" @click="confirmBp">确认可报盘</el-button>
+        </wb-dsf-tip>
+        <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+          area="报增人员(tab1 grid_1 toolbar)" btn="过月撤销(btn_gycx jsp:130·connect js:49)"
+          note="单550 C11: doRevoke(tdcae_cont.js:497-524) 空选门「请选择一条数据!」:500→单行 atc9u0(:503-504 旧 grid_1 selection single jsp:92)→PROC PRC_公积金过月撤销([atc9u0])(:505-506 库中不存在=忠实报错腿·errMsg PLS-00302 实文直出·PRC_医保过月撤销 TdInsGycxProc 先例同形); 成功支「撤销成功！」:517-519+doQuery=不可达守卫不搬; 新=selRows[0](旧单选→新多选集首行承载形变申报)">
+          <el-button size="small" type="warning" @click="gycxMonth">过月撤销</el-button>
+        </wb-dsf-tip>
+        <span class="kv">确认可报盘=勾选行 TC9U.atc9u8 暂存'1'→'3'(REQ-tdcae_cont-tc9uStore-Commit)+增减确认过程腿(库中不存在·报错弹窗); 过月撤销=过程腿(库中不存在·报错弹窗)。</span>
       </div>
       <el-table ref="ckGrid" :data="rows" size="small" border :height="tH(330)"
                 @selection-change="s => selRows = s">
@@ -858,6 +932,11 @@
           <el-form-item>
             <el-button type="primary" @click="knbjQuery">查询</el-button>
             <el-button @click="knbjReset">重置</el-button>
+            <wb-dsf-tip menu="员工异动/补退费管理(公积金)" page="td/c/ae 员工公积金报增申请(15)"
+              area="跨年补缴名单弹窗" btn="网格导出(dialog_knbj.jsp:76 toolbar export=&quot;1&quot;)"
+              note="单550 C14: 旧=网格框架 CSV 导出钮(toolbar individual export=1·LemisGridExportMgr export.csv·605 勘微定谳); 新=api.exportCsv 同 REQ-72d644ba35b44b8e9c2247778e8d5549 同参 9 列(弹窗 9 列 verbatim·600/541 已签成例形); 空数据门「无可导出数据，请重新设置查询条件后再导出」(rpc.js:770 文案逐字)">
+              <el-button type="warning" plain @click="knbjExport">导出</el-button>
+            </wb-dsf-tip>
           </el-form-item>
         </el-form>
         <el-table :data="knbjDlg.rows" size="small" border max-height="420">
@@ -903,7 +982,8 @@
         isMed, isHf, fileInput, pickFile, uploadBp, push, pushLocked,
         loadHeads, loadRoster, openOk, saveOk, confirmNo, nextMonth, pass, loadBp, check,
         commit, loadBj, stTag, fcCheck, fcCommit, yyCheck, yyCommit, bjCheck, bjCommit, buchaQueRen, gzb, isSm, isGs, isMg, gsJmCheck, gsJmCommit, gsBcCheck, gsBcCommit, gyHf, ckClear, ckReset,
-        knbjDlg, qfDlg, bjsm, expSheng, expShi, expJs, openKnbj, knbjQuery, knbjReset, openQf };
+        knbjDlg, qfDlg, bjsm, expSheng, expShi, expJs, openKnbj, knbjQuery, knbjReset, knbjExport, openQf,
+        confirmBp, gycxMonth };
     },
   };
 })();

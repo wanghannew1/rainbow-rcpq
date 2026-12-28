@@ -472,3 +472,35 @@ class TdcgjYyCommitProc(private val c: TdcgjCases) : ProcHandler {
             "hfApplied" to r["hfApplied"], "yyApplied" to r["yyApplied"])
     }
 }
+
+/**
+ * 单550 T9(C10/C11) 忠实报错腿(铁律 1 四证·2026-12-28): PRC_公积金增减确认/PRC_公积金过月撤销
+ * 在 .60 备份库不存在——①user_procedures 三名全包零命中 ②all_source 包体提及行双 PROC 零命中
+ * ③PKG_保险人员增减 PACKAGE+BODY 双 INVALID(work/ddcp550/proc_gjj_550_dump.txt 实拍·勘微③
+ * 恒行=dump 备案必须文件实存) ④DbProcCall 直调实弹 PLS-00302 列 24/7 与过程名无关恒同位
+ * (work/ddcp550/dbproccall_550_evidence.log·零副作用 autocommit off+rollback)。
+ * 先例=PRC_医保过月撤销 TdInsGycxProc 同库态同形(errMsg=实文直出·比旧通用弹窗更具体=承载
+ * 形变申报); 旧前端成功支文案 verbatim 保留为不可达守卫——C11 doRevoke「撤销成功！」
+ * (tdcae_cont.js:517-519)不搬; C10 save 回调「提交审核成功！」(:683)与 PROC 结果无关
+ * (getProcedure sync 缺省 false=异步 Util.js:282·REQ-tdcae_cont-tc9uStore-Commit save 同步
+ * 先发两腿并发=旧端 quirk·PROC err 弹窗后到不拦截 save)由前端承载。
+ * 接口参: 旧 paraIn 位置参(C10 doCommit :667-670 三参 aae002/aaa100/'1'·C11 doRevoke
+ * :505-506 一参 atc9u0)——形参名库中无声明可考(残骸), 键名自拟如实申报。
+ */
+@Component
+class TdcgjGjjQrProc : ProcHandler {
+    override fun procName() = "PKG_保险人员增减.PRC_公积金增减确认"
+    override fun handle(params: Map<String, Any?>): Map<String, Any?> = mapOf(
+        "appCode" to -1,
+        "errMsg" to ("ORA-06550: 第 1 行, 第 24 列: \nPLS-00302: 必须声明 'PRC_公积金增减确认' 组件\n" +
+            "ORA-06550: 第 1 行, 第 7 列: \nPL/SQL: Statement ignored\n")) // 尾 \n=Oracle 实文组成部分(evidence log 逐字合)
+}
+
+@Component
+class TdcgjGjjGycxProc : ProcHandler {
+    override fun procName() = "PKG_保险人员增减.PRC_公积金过月撤销"
+    override fun handle(params: Map<String, Any?>): Map<String, Any?> = mapOf(
+        "appCode" to -1,
+        "errMsg" to ("ORA-06550: 第 1 行, 第 24 列: \nPLS-00302: 必须声明 'PRC_公积金过月撤销' 组件\n" +
+            "ORA-06550: 第 1 行, 第 7 列: \nPL/SQL: Statement ignored\n")) // 尾 \n=Oracle 实文组成部分(evidence log 逐字合)
+}
