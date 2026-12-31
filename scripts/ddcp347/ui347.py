@@ -31,10 +31,13 @@
       (md5=6a95477d422adf9a67a1f7988f3ff6e7)·diff 随回执。
 运行: python3 scripts/ddcp347/ui347.py (自仓根可复跑·stdout-only)
 """
-import json, pathlib, re, subprocess, urllib.parse, urllib.request
+import json, pathlib, re, subprocess, sys, urllib.parse, urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:18080"   # 单570 责令恒行随动勘形: 本地罐=18080 双旗(2026-12-25 起)·8080 旧形废
+# 单575 勘形: argv[1] 可选 BASE 覆盖(缺省 18080 行为不变)——守卫开实例下本探针会被 302 登录页
+# 假红(电池575 本地分支传 18081 守卫关实例; 无参沿用=既有电池 437 形不变)
+if len(sys.argv) > 1 and sys.argv[1].startswith("http"): BASE = sys.argv[1]
 S, errs, CAP = {}, [], {}
 
 def psql(sql):

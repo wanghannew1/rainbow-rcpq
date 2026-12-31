@@ -10,8 +10,10 @@
 批次号(ace100)圈定(冒烟铁律: 禁跨 run LIKE 计数); 费用开始年月恒下月(AA95 时限守卫)。
 """
 import datetime
+import http.cookiejar
 import io
 import json
+import os
 import subprocess
 import urllib.parse
 import urllib.request
@@ -19,6 +21,16 @@ import urllib.request
 import openpyxl
 
 BASE = "http://localhost:18080"   # 单570 责令恒行随动勘形: 本地罐=18080 双旗(2026-12-25 起)·8080 旧形废
+
+# 单575 登录会话: RCPQ575_PW 设了才登录(守卫开实例必需); 守卫关实例不设 env=行为零变化。
+_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+_PW575 = os.environ.get("RCPQ575_PW") or ""
+if _PW575:
+    _lr = _OPENER.open(urllib.request.Request(
+        BASE + "/auth/login", data=json.dumps({"username": "jiaq", "password": _PW575}).encode(),
+        headers={"Content-Type": "application/json"}), timeout=20)
+    _lb = json.load(_lr)
+    assert _lb.get("account") == "jiaq", f"e2e 登录失败: {_lb}"
 UNIT, AGREEMENT, SETTLE = 151, 58332, 37312
 UNIT_NAME = "（减员）吉林大学国际交流服务中心"
 
@@ -62,7 +74,7 @@ def band_backup_delete(table: str, where: str, tag: str) -> int:
 def post_json(path: str, body: dict) -> dict:
     req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(),
                                  headers={"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=120))
+    return json.load(_OPENER.open(req, timeout=120))
 
 
 def proc(name: str, body: dict) -> dict:
@@ -80,11 +92,11 @@ def multipart_upload(import_id: str, filename: str, data: bytes, params: dict) -
     parts.append(f"--{boundary}--\r\n".encode())
     req = urllib.request.Request(BASE + "/import/sys/" + import_id, data=b"".join(parts),
                                  headers={"Content-Type": f"multipart/form-data; boundary={boundary}"})
-    return json.load(urllib.request.urlopen(req, timeout=120))
+    return json.load(_OPENER.open(req, timeout=120))
 
 
 def get_template(import_id: str) -> bytes:
-    return urllib.request.urlopen(BASE + "/import/sys/" + import_id + "/template", timeout=60).read()
+    return _OPENER.open(BASE + "/import/sys/" + import_id + "/template", timeout=60).read()
 
 
 
@@ -519,7 +531,7 @@ for a030 in ("2", "4", "3", "1"):
     print(f"  户头 {a030}: appCode={r.get('appCode')} rows={r.get('rows')} {str(r.get('errMsg'))[:50]}")
     if r.get("appCode") == 1:
         check(f"§10 应缴费生成 appCode=1(户头 {a030})", True)
-        req = urllib.request.urlopen(BASE + "/wb/yue/tj0c2?ym=" + _ym
+        req = _OPENER.open(BASE + "/wb/yue/tj0c2?ym=" + _ym
                                      + "&aaa030=" + a030 + "&aaa020=220100000000", timeout=60)
         rows06 = json.load(req)
         break

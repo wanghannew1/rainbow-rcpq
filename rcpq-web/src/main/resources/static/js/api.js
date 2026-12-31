@@ -79,6 +79,29 @@ WB.ui = WB.ui || {};
     return codeCache[category];
   }
 
+  // ── 登录会话(单575): /auth/session 恒 200(auth:true=守卫形态 WB.session=me·经办人=
+  //    登录身份·候否决点 C-甲形: 经办人下拉保留可切; auth:false=守卫关/未登录→
+  //    WB.session=null·DEFAULT_OPER 原行为零变=既有探针电池零回归面)。
+  //    走 /auth/session 而非 /auth/me 的原因: 每次进页自检在守卫关实例不得产生 401
+  //    (电池「零 4xx」毯式腿兼容·r1 电池 ui497/ui494 Z 腿假红课); /auth/me 保留严格
+  //    401 形供 API 消费者。AuthController 旗关时仍在册, 两形态同形工作。 ──
+  async function loadSession() {
+    try {
+      const b = await get("/auth/session");
+      if (b && b.auth) {
+        WB.session = b;
+        if (b.oper && b.oper.aae011) store.oper = b.oper;
+      } else WB.session = null;
+    } catch (e) { WB.session = null; }
+    return WB.session;
+  }
+  /** 登出: 销毁会话→回登录页(LG-001 对照: 旧 /login.do;method=logout terminal_redirect
+   *  404 缺陷不复刻·新侧合法销毁) */
+  function logout() {
+    return post("/auth/logout", {}).catch(() => { /* 会话已失效同视作登出 */ })
+      .finally(() => { location.replace("/login.html"); });
+  }
+
   async function loadOpers() {
     try {
       const rows = await wb("/opers");
@@ -172,7 +195,7 @@ WB.ui = WB.ui || {};
     downloadBlob(await resp.blob(), "export.csv");
   }
 
-  WB.api = { store, post, get, proc, wb, interaction, iquery, iqueryGuard, seqTag, isStale, codes, loadOpers, operBae, operAae, isLeader,
+  WB.api = { store, post, get, proc, wb, interaction, iquery, iqueryGuard, seqTag, isStale, codes, loadSession, logout, loadOpers, operBae, operAae, isLeader,
     batchLabel, batchType, contractState, contractStateType, nowLocal, fmtDT, fmtD,
     csvText, csvDownload, downloadBlob, exportCsv,
     // 单511: 修前 `YMD: new Date().toISOString().slice(0,10)` =模块载入一次性求值 UTC 日期

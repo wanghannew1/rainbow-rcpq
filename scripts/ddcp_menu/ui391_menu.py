@@ -16,6 +16,9 @@ import json, re, sys
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:18080"   # 单570 责令恒行随动勘形: 本地罐=18080 双旗(2026-12-25 起)·8080 旧形废
+# 单575 勘形: argv[1] 可选 BASE 覆盖(缺省 18080 行为不变)——守卫开实例下本探针会被 302 登录页
+# 假红(电池575 本地分支传 18081 守卫关实例; 无参沿用=既有电池 437 形不变)
+if len(sys.argv) > 1 and sys.argv[1].startswith("http"): BASE = sys.argv[1]
 MAP = json.load(open("/home/ubuntu/github/rainbowpq/work/ddcp388_dir/legacy_menu_map_391_v2.json", encoding="utf-8"))["leaves"]  # 单393: v1→v2(组序=gseq asc·首组错位缺陷修正)
 fails, errs, badresp, toasts_bad, toasts_guid = [], [], [], [], []
 

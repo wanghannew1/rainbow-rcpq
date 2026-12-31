@@ -67,6 +67,10 @@ fuser -k 8080/tcp; nohup /usr/lib/jvm/java-21-openjdk-amd64/bin/java \
 - POST /proc/{包名.过程名} — 48 个业务过程（校验/提交/计算，appCode=1 成功）
 - POST /interaction/{REQ-编号} — 行编辑保存（**传改好状态的整行**，非增量指令）
 - POST /import/tddc、/import/sys/{importId} — Excel 导入
+- POST /auth/login、GET /auth/me|/auth/session、POST /auth/logout — 登录会话（单575；守卫
+  `wb.auth.enabled` **缺省 false 关**=既有探针零回归；开=API 五族 401+页面 302 /login.html+
+  越权 tab 拒绝卡；/auth/session 恒 200=前端进页自检·/auth/me 严格 401=API 契约；
+  电池舰队走守卫关实例，e2e 用 RCPQ575_PW env 登录腿双态兼容）
 - GET  /proc、/interaction/registry — 清单
 - POST /sync/run、GET /sync/status|tables — Oracle→PG 每日同步（并行运行期，2026-11-12）：
   **全量自动发现 ~172 表**（sync_daily.sh 无参；OracleSyncJob 静态 specs=21 主要表子集；

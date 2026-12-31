@@ -28,3 +28,11 @@ ora:
 sync:
   enabled: false      # 生产置 true 后按 sync.cron 每日定时; 开发用 POST /sync/run 手动
   cron: "0 30 1 * * *"
+
+# 单575 登录守卫旗(服务端守卫=有意差异·候否决点 B): true=未登录 /proc /interaction /import
+# /sync /wb 401 + 页面 302 登录页 + 深链页组校验(deny 卡); false=零守卫(既有探针电池兼容态,
+# 前端 /auth/me 401 自动退回无守卫行为=零回归)。AuthFilter 恒不注册时=回落仅菜单可见性过滤。
+# 部署形态: scripts/deploy_oneclick.sh 与 .70 换装显式 --wb.auth.enabled=true(见 docs/deployment.md)。
+wb:
+  auth:
+    enabled: false

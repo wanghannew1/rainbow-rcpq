@@ -9,6 +9,8 @@
 用法: python3 scripts/e2e_business.py
 """
 import json
+import os
+import http.cookiejar
 import urllib.request
 import urllib.parse
 import subprocess
@@ -17,6 +19,17 @@ import datetime
 BASE = "http://localhost:18080"   # 单570 责令勘形随动: 本地罐恒行=SERVER_PORT=18080 TZ 双旗(2026-12-25 单492 班次起)·8080 旧形废(battery437.sh :11 同形先例)
 OPER = {"aae011": "jiaq", "aae017": "4101", "aae019": "贾悫",
         "aae020": "吉林省彩虹人才开发咨询服务有限公司", "aae022": "410100000000"}
+
+# 单575 登录会话: RCPQ575_PW 设了才登录(守卫开实例必需); 守卫关实例不设 env=行为零变化。
+# /auth/login 控制器双态常驻(ConditionalOnProperty 只挂守卫 Filter 不挂 Controller), 故 env+守卫关亦可登录。
+_OPENER = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+_PW575 = os.environ.get("RCPQ575_PW") or ""
+if _PW575:
+    _lr = _OPENER.open(urllib.request.Request(
+        BASE + "/auth/login", data=json.dumps({"username": "jiaq", "password": _PW575}).encode(),
+        headers={"Content-Type": "application/json"}), timeout=20)
+    _lb = json.load(_lr)
+    assert _lb.get("account") == "jiaq", f"e2e 登录失败: {_lb}"
 import datetime
 _ym = datetime.date.today().strftime("%Y%m")
 _y = int(_ym[:4]); _m = int(_ym[4:])
@@ -36,7 +49,7 @@ def sql(q: str):
 def post(path: str, body: dict) -> dict:
     req = urllib.request.Request(BASE + path, data=json.dumps(body).encode(),
                                 headers={"Content-Type": "application/json"})
-    return json.load(urllib.request.urlopen(req, timeout=120))
+    return json.load(_OPENER.open(req, timeout=120))
 
 
 def proc(name: str, body: dict) -> dict:
@@ -237,6 +250,12 @@ try:
         pg.on("response", lambda r: cap.append(r.status) if "REQ-047bd90c" in r.url else None)
         pg.goto(f"{BASE}/?tab=emplq", wait_until="domcontentloaded")
         pg.wait_for_timeout(3500)
+        if _PW575 and "login.html" in pg.url:   # 单575 守卫开实例: 浏览器会话补登录(守卫关=零变化)
+            pg.fill("[data-testid=login-account]", "jiaq")
+            pg.fill("[data-testid=login-password]", _PW575)
+            pg.click("[data-testid=login-submit]")
+            pg.wait_for_url("**tab=emplq*", timeout=15000)
+            pg.wait_for_timeout(3500)
         src = pg.evaluate("async () => await (await fetch('/js/pages/emplq.js')).text()")
         check("UI 腿·服执源含 lxNow 定义(修刀载罐证)", "function lxNow()" in src, f"len={len(src)}")
         pbl = pg.locator("div[id='pane-bl']")

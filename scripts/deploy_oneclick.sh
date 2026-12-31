@@ -22,6 +22,8 @@
 #          PGSU_CMD               超级用户执行形, 默认 "sudo -u postgres psql"
 #          APP_PORT               默认 8080
 #          APP_OPTS               透传给 java -jar 的附加参数(如 "-Dserver.port=8081")
+#          WB_AUTH_ENABLED        true=启动带 --wb.auth.enabled=true(单575 登录守卫·缺省 false 守卫关)
+#          WB_AUTH_USER/WB_AUTH_PW 守卫开时验证阶段登录凭据(一并作 e2e 登录口令·单575)
 #   --with-sync 另需:
 #          OJDBC14                ojdbc14.jar 绝对路径(就绪门探针用)
 #          SYNC_ORA_URL/SYNC_ORA_USER/SYNC_ORA_PASS   备份库连接(172.16.0.60:1521:orcl ccrcpq/ccrc)
@@ -192,6 +194,8 @@ if [ "$DB_FRESH" = 1 ] || [ "$APPLY_PATCHES" = 1 ]; then
   psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/seq_sweep.sql           # 通用序列地板只抬不降
   psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/migration_102_perf_indexes.sql  # 单454: 性能索引 10 枚(桥单102/104·IF NOT EXISTS 幂等·册头「重建库后须重跑」——454 课: .70 漏跑=v_tb96 24s 主因)
   psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/idx_perf.sql                    # 单454: 结算/工资域性能索引 3 枚(桥单146·feeSettle -78%·同步引擎不落索引故持久)
+  psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/575_auth_tables.sql     # 单575: 权限面四表 wb_auth_*(IF NOT EXISTS 幂等)
+  psql_app -v ON_ERROR_STOP=1 -q -f scripts/db/575_auth_seed.sql       # 单575: 29 角色页组+43 账号 seed(ON CONFLICT 幂等·口令=pbkdf2 哈希列非明文)
   echo "  补丁册完成"
 else
   echo "  补丁册跳过(库已初始化; 重放加 --apply-patches)"
@@ -227,12 +231,17 @@ command -v fuser >/dev/null || { echo "✗ 缺 fuser(psmisc)"; exit 66; }
 fuser -k "${APP_PORT}/tcp" 2>/dev/null || true
 sleep 2
 APP_OUT="work/deploy/app_${TS}.log"
-nohup "$JAVA21_HOME/bin/java" ${APP_OPTS:-} -jar "$APP_JAR" > "$APP_OUT" 2>&1 &
+# 单575: WB_AUTH_ENABLED=true 时带 --wb.auth.enabled=true 程序参(守卫 Filter 挂载);
+# 缺省 false=守卫关(代码默认·电池舰队/既有探针兼容形态)。
+AUTH_ARGS=""
+if [ "${WB_AUTH_ENABLED:-false}" = "true" ]; then AUTH_ARGS="--wb.auth.enabled=true"; fi
+nohup "$JAVA21_HOME/bin/java" ${APP_OPTS:-} -jar "$APP_JAR" ${AUTH_ARGS} > "$APP_OUT" 2>&1 &
 APP_PID=$!
-echo "  PID=$APP_PID·日志 $APP_OUT"
+echo "  PID=$APP_PID·日志 $APP_OUT·auth=${WB_AUTH_ENABLED:-false}"
 echo -n "  等待 HTTP 就绪"
 for i in $(seq 1 60); do
-  if curl -sf -o /dev/null "http://localhost:${APP_PORT}/proc"; then
+  # /login.html 双态恒 200(守卫开时 /proc 401 不可作就绪门——单575 改形)
+  if curl -sf -o /dev/null "http://localhost:${APP_PORT}/login.html"; then
     echo " OK(${i}×2s)"; break
   fi
   echo -n "."; sleep 2
@@ -273,7 +282,30 @@ fi
 if [ "$STAGE_VERIFY" = 1 ]; then
 banner "阶段5 验证"
 VRC=0
-N_PROC=$(curl -sf "http://localhost:${APP_PORT}/proc" | python3 -c "import json,sys; print(json.load(sys.stdin)['count'])")
+# 单575: 守卫开时 API 验证需会话——WB_AUTH_USER/WB_AUTH_PW 供凭据则登录取 cookie;
+# 未供则 API 两项跳过(如实申报, VRC 不置 1——验证主体=结构四数)。
+VERIFY_CURL=(curl -sf)
+if [ "${WB_AUTH_ENABLED:-false}" = "true" ]; then
+  if [ -n "${WB_AUTH_USER:-}" ] && [ -n "${WB_AUTH_PW:-}" ]; then
+    curl -sf -c "work/deploy/auth_cookie_${TS}.txt" -H "Content-Type: application/json" \
+      -d "{\"username\":\"${WB_AUTH_USER}\",\"password\":\"${WB_AUTH_PW}\"}" \
+      "http://localhost:${APP_PORT}/auth/login" > /dev/null \
+      || { echo "  ⚠ 验证登录失败(账号/口令)"; VRC=1; }
+    VERIFY_CURL=(curl -sf -b "work/deploy/auth_cookie_${TS}.txt")
+    echo "  验证会话: ${WB_AUTH_USER}(守卫开·cookie 借用)"
+  else
+    echo "  ⚠ 守卫开启且未供 WB_AUTH_USER/WB_AUTH_PW——API 两项跳过(结构四数照跑)"
+    VERIFY_CURL=()
+  fi
+fi
+if [ ${#VERIFY_CURL[@]} -eq 3 ]; then
+N_PROC=$("${VERIFY_CURL[@]}" "http://localhost:${APP_PORT}/proc" | python3 -c "import json,sys; print(json.load(sys.stdin)['count'])")
+echo "  /proc 清单端点: ${N_PROC} 项(参考 ≥200·UAT 期 211→现役 217 随波次增长)"
+N_INT=$("${VERIFY_CURL[@]}" "http://localhost:${APP_PORT}/interaction/registry" | python3 -c "import json,sys; print(json.load(sys.stdin)['count'])")
+echo "  /interaction/registry: ${N_INT} 项(参考 >0·现役 687)"
+[ "$N_PROC" -ge 200 ] || { echo "  ⚠ /proc 项数异常"; VRC=1; }
+[ "$N_INT" -gt 0 ] || { echo "  ⚠ /interaction 清单空"; VRC=1; }
+fi
 echo "  /proc 清单端点: ${N_PROC} 项(参考 ≥200·UAT 期 211→现役 217 随波次增长)"
 N_INT=$(curl -sf "http://localhost:${APP_PORT}/interaction/registry" | python3 -c "import json,sys; print(json.load(sys.stdin)['count'])")
 echo "  /interaction/registry: ${N_INT} 项(参考 >0·现役 687)"
@@ -284,11 +316,9 @@ SNAP=$(psql_app -tAc "
          (SELECT count(*) FROM pg_views WHERE schemaname='public')")
 echo "  结构冻结参考(列/PK-UK/序列/视图)=24582/523/676/80 · 实测=${SNAP}"
 [ "$SNAP" = "24582/523/676/80" ] || { echo "  ⚠ 结构四数与参考不符——对照 docs/deployment.md §7 差异表逐段核"; VRC=1; }
-[ "$N_PROC" -ge 200 ] || { echo "  ⚠ /proc 项数异常"; VRC=1; }
-[ "$N_INT" -gt 0 ] || { echo "  ⚠ /interaction 清单空"; VRC=1; }
 if [ "$WITH_E2E" = 1 ]; then
   echo "  e2e_business.py(21 断言·需 jiaq 经办人在册)…"
-  python3 scripts/e2e_business.py || { echo "✗ e2e_business FAIL"; VRC=1; }
+  RCPQ575_PW="${WB_AUTH_PW:-}" python3 scripts/e2e_business.py || { echo "✗ e2e_business FAIL"; VRC=1; }
 fi
 [ "$VRC" = 0 ] && echo "  验证 PASS" || { echo "✗ 验证存在告警项(见上)"; exit 74; }
 else

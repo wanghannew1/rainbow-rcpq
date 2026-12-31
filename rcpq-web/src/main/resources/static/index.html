@@ -120,9 +120,27 @@
                          :label="o.aae011 + ' ' + (o.aae019 || '')"/>
             </el-select>
           </span>
+          <!-- 单575 登录身份+退出(守卫形态可见; 守卫关=原 header 零变化) -->
+          <span v-if="session" style="font-size:13px;color:#606266">
+            {{ session.account }}<span v-if="session.aae019"> {{ session.aae019 }}</span>
+            <el-button link type="danger" size="small" style="margin-left:6px"
+                       data-testid="logout-btn" @click="doLogout">退出</el-button>
+          </span>
         </span>
       </el-header>
-      <el-main><component :is="current"/></el-main>
+      <el-main v-if="!booted" style="display:flex;align-items:center;justify-content:center;color:#909399">
+        载入中…
+      </el-main>
+      <!-- 单575 服务端守卫深链 deny 卡: /index.html?denied=<tab>(AuthFilter 重定向落此) -->
+      <el-main v-else-if="deniedTab">
+        <el-result icon="warning" title="无权访问该页"
+                   :sub-title="'「' + deniedLabel + '」不在您的角色页组内（角色分权限·单575）'">
+          <template #extra>
+            <el-button type="primary" data-testid="deny-back" @click="backHome">返回工作台</el-button>
+          </template>
+        </el-result>
+      </el-main>
+      <el-main v-else><component :is="current"/></el-main>
     </el-container>
   </el-container>
 </div>
@@ -195,6 +213,24 @@
       const layoutMode = computed(() => WB.layoutState.mode);
       const setLayout = WB.setLayout;
       const legacyTree = WB.legacyMenu.tree();
+      // 单575 页组过滤(仿旧模式): 守卫形态下仅保留授权页组的有落点叶(旧侧菜单=按角色
+      // 生成的子树同语义; disabled/dead 无落点叶维持 391 置灰原样)。守卫关=树原样零变化。
+      const session = ref(null);
+      const pageSet = computed(() => new Set(session.value && session.value.pages ? session.value.pages : []));
+      const legacyTreeF = computed(() => {
+        const ps = pageSet.value;
+        return legacyTree.map(r => ({
+          ...r, groups: r.groups.map(g => ({
+            ...g, leaves: g.leaves.filter(lf => !session.value || !lf.target || ps.has(lf.target.tab)),
+          })) })).filter(r => r.groups.some(g => g.leaves.length));
+      });
+      // 简洁菜单页组过滤(同上; 守卫关=MENU 原样)
+      const menu = computed(() => {
+        const ps = pageSet.value;
+        if (!session.value) return MENU;
+        return MENU.map(g => ({ group: g.group, items: g.items.filter(it => ps.has(it.key)) }))
+          .filter(g => g.items.length);
+      });
       const legacyCurrent = ref("");
       const azaaLive = computed(() => WB.legacyMenu.azaaOn()); // reactive 镜像(WB.azaaState=unitfile st.az)→azaaOn 复活联动
       const legacyTip = (lf) => WB.legacyMenu.tip(lf);
@@ -209,8 +245,36 @@
         history.replaceState(null, "", url);
         tab.value = t.tab; // 重挂载页组件→其 onMountedAll 读 sub=精确页签(389 守卫族已就位)
       }
-      onMounted(() => WB.api.loadOpers());
-      return { tab, current, menu: MENU, store, menuMode, layoutMode, setLayout, legacyTree, legacyCurrent, azaaLive, legacyTip, legacyGo };
+      // ── 单575 会话引导(登录守卫形态): 先 /auth/me(经办人=登录身份·未登录=null 原行为)
+      //    → 深链 tab 未授权无 denied 参时回落首个授权页(服务端 deny 重定向已拦授权外 tab,
+      //    此为无 tab 参落地兜底) → /wb/opers → booted 开门(页面组件延后挂载=其 onMounted
+      //    查询持正确经办人, 消 DEFAULT_OPER 竞态) ──
+      const booted = ref(false);
+      const deniedTab = ref(new URLSearchParams(location.search).get("denied") || "");
+      const deniedLabel = computed(() =>
+        (MENU.flatMap(g => g.items).find(i => i.key === deniedTab.value) || {}).label || deniedTab.value);
+      const firstAuthorized = () => {
+        const ps = pageSet.value;
+        return (MENU.flatMap(g => g.items).find(i => !session.value || ps.has(i.key)) || {}).key || "hire";
+      };
+      const backHome = () => location.replace("/index.html?tab=" + firstAuthorized());
+      const doLogout = () => WB.api.logout();
+      onMounted(async () => {
+        session.value = await WB.api.loadSession();
+        if (session.value && !deniedTab.value) {
+          const ps = pageSet.value;
+          if (!ps.has(tab.value)) {
+            const first = firstAuthorized();
+            if (first && first !== tab.value) {
+              tab.value = first;
+              history.replaceState(null, "", "/index.html?tab=" + first);
+            }
+          }
+        }
+        WB.api.loadOpers();
+        booted.value = true;
+      });
+      return { tab, current, menu, store, menuMode, layoutMode, setLayout, legacyTree: legacyTreeF, legacyCurrent, azaaLive, legacyTip, legacyGo, session, booted, deniedTab, deniedLabel, backHome, doLogout };
     },
   });
   app.use(ElementPlus, { locale: ElementPlusLocaleZhCn }); // 中文文案(分页 总共/条/页/前往, 弹窗 确定/取消)

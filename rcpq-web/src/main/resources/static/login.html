@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>登录 · 彩虹人才管理系统</title>
+<link rel="icon" href="/icon/jlrc.ico">
+<link rel="stylesheet" href="/vendor/element-plus.css">
+<script src="/vendor/vue.global.prod.js"></script>
+<script src="/vendor/element-plus.full.min.js"></script>
+<script src="/vendor/element-plus-zh-cn.min.js"></script>
+<script src="/js/api.js"></script> <!-- WB 基座先于 components.js(dsfTip 依赖 WB.ui·api.js 仅定义零副作用) -->
+<script src="/js/components.js"></script>
+<style>
+  body { margin: 0; background: #f5f7fa; font-family: system-ui, "Microsoft YaHei", sans-serif; }
+  .wrap { display: flex; align-items: center; justify-content: center; height: 100vh; }
+  .card { width: 360px; background: #fff; border-radius: 10px; padding: 34px 38px 26px;
+          box-shadow: 0 4px 24px rgba(0,0,0,.10); }
+  .title { font-size: 19px; font-weight: 700; color: #2c3e50; text-align: center; }
+  .sub { font-size: 12px; color: #909399; text-align: center; margin: 6px 0 22px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="wrap">
+    <div class="card">
+      <div class="title">彩虹人才管理系统</div>
+      <div class="sub">业务员工作台 · 账号登录（单575 登录会话）</div>
+      <el-alert v-if="err" :title="err" type="error" show-icon :closable="false" style="margin-bottom:14px"></el-alert>
+      <el-form @submit.prevent="submit">
+        <el-form-item>
+          <el-input v-model="f.account" placeholder="账号" size="large" autofocus
+                    @keyup.enter="submit" data-testid="login-account"></el-input>
+        </el-form-item>
+        <el-form-item>
+          <el-input v-model="f.password" type="password" placeholder="口令" size="large"
+                    show-password @keyup.enter="submit" data-testid="login-password"></el-input>
+        </el-form-item>
+        <el-form-item style="margin-bottom:6px">
+          <!-- 东软对应位置: 旧登录页 unieap/pages/login/login.jsp:178 logonform
+               POST /j_unieap_security_check.do(acegi 认证), :256 hidden_logonform 同址。
+               新侧=POST /auth/login 会话直建(形变申报·AuthController 头注)。 -->
+          <wb-dsf-tip menu="系统登录" page="login 登录页" area="登录表单" btn="登 录"
+                      note="旧 POST /j_unieap_security_check.do·新 /auth/login">
+            <el-button type="primary" size="large" style="width:100%" :loading="busy"
+                       data-testid="login-submit" @click="submit">登 录</el-button>
+          </wb-dsf-tip>
+        </el-form-item>
+      </el-form>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const { createApp, reactive, ref, onMounted } = Vue;
+  const app = createApp({
+    setup() {
+      const f = reactive({ account: "", password: "" });
+      const busy = ref(false);
+      const err = ref("");
+      const next = (() => {
+        const n = new URLSearchParams(location.search).get("next") || "/index.html";
+        return n.startsWith("/") ? n : "/index.html"; // 防外域跳转
+      })();
+      async function submit() {
+        if (busy.value) return;
+        if (!f.account || !f.password) { err.value = "请输入账号与口令"; return; }
+        busy.value = true; err.value = "";
+        try {
+          const r = await fetch("/auth/login", { method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: f.account, password: f.password }) });
+          const b = await r.json().catch(() => null);
+          if (r.ok && b && b.ok !== false) { location.replace(next); return; }
+          err.value = (b && b.error) || ("登录失败 HTTP " + r.status);
+        } catch (e) { err.value = "网络异常: " + e.message; }
+        busy.value = false;
+      }
+      onMounted(async () => {
+        try { // 已有会话直接进(登录页回访不重复登录)——/auth/session 恒 200 零 401 噪声
+          const r = await fetch("/auth/session");
+          const b = await r.json().catch(() => null);
+          if (r.ok && b && b.auth === true) { location.replace(next); return; }
+        } catch (e) { /* 未登录常态 */ }
+      });
+      return { f, busy, err, submit };
+    },
+  });
+  app.use(ElementPlus, { locale: ElementPlusLocaleZhCn });
+  app.component("wb-dsf-tip", WB.ui.dsfTip);
+  app.mount("#app");
+})();
+</script>
+</body>
+</html>
