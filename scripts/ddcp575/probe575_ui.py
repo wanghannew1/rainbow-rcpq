@@ -7,7 +7,7 @@
   U1 错口令 → 错误 alert「账号或口令不正确」
   U2 UI 登录 jiaq → 落 /index.html(tab=hire 默认落点·经办人=登录身份)
   U3 简洁菜单页组过滤: jiaq 18 项精确(hire/report 在·unitagr/yue/tax/tdla/fees/tddy/approval/hz 缺席)
-  U4 header 登录身份+退出键; 经办人 select 默认=登录身份 jiaq
+  U4 header 登录身份+退出键; 经办人=登录账号锁定显示(单579 C 落裁)
   U5 越权深链 /index.html?tab=tax → deny 卡「无权访问该页」+ 返回工作台落 hire
   U6 仿旧模式树过滤: jiaq 无 tdla 叶(工资发放叶隐·树组收缩)
   U7 UI 退出 → login.html; 重访 index 再被拦
@@ -134,8 +134,11 @@ with sync_playwright() as p:
     hdr = pg.locator(".el-header").inner_text()
     ok("U4", "header 显示 jiaq+贾悫", "jiaq" in hdr and "贾悫" in hdr, f"hdr={hdr[:60]}")
     ok("U4", "退出键在", pg.locator("[data-testid=logout-btn]").is_visible())
-    oper_txt = pg.locator(".el-header .el-select").inner_text()
-    ok("U4", "经办人默认=登录身份 jiaq", "jiaq" in oper_txt, f"sel={oper_txt[:40]}")
+    # 单579 勘形随动(C 候否决点落裁·用户 2027-01-01 令): 守卫开经办人面=登录账号锁定不可切
+    # (oper-locked 显示·43 册 select 移除)——原 U4「select 默认=登录身份」断言随落裁翻新。
+    oper_txt = pg.locator('[data-testid=oper-locked]').inner_text()
+    ok("U4", "经办人=登录账号锁定显示 jiaq(单579 C 落裁)", "jiaq" in oper_txt.replace(" ", ""), f"locked={oper_txt[:40]}")
+    ok("U4", "守卫开 header 经办人 select 0(43 册选择面移除)", pg.locator(".el-header .el-select").count() == 0)
     shot("u4")
 
     # ── U5 越权 deny 卡 ──

@@ -103,6 +103,11 @@ WB.ui = WB.ui || {};
   }
 
   async function loadOpers() {
+    // 单579(候否决点 C 落裁·用户 2027-01-01 当面令): 守卫开(WB.session 非空)=经办人锁定
+    // 登录身份(loadSession 已绑 store.oper)——跳发 /wb/opers 省一发, 且下方 :109 reset 兜底
+    // 不得覆盖 session 绑定(登录 oper 不在 DEFAULT_OPER 册时兜底会覆盖成 jiaq=锁显穿帮)。
+    // 守卫关=原形保留(43 册自由选=电池 OPER=jiaq 零回归面)。
+    if (WB.session) return;
     try {
       const rows = await wb("/opers");
       if (rows && rows.length) store.opers = rows;

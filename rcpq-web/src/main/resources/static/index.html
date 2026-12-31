@@ -114,11 +114,20 @@
               <el-radio-button value="legacy">仿旧</el-radio-button>
             </el-radio-group>
           </span>
-          <span style="font-size:13px;color:#606266">经办人
+          <!-- 单579(候否决点 C 落裁·用户 2027-01-01 当面令「经办人下拉改成显示登录账号」·
+               否决 646 §C 甲形保留可切): 守卫关(无 session)=下拉原形保留(43 册自由选+
+               DEFAULT_OPER 兜底=电池 OPER=jiaq 零回归面); 守卫开=经办人面显示登录账号
+               锁定不可切(显示主键=aae011=account 同值·姓名辅注=微形申报·与旧下拉 label
+               同构 aae011+' '+aae019; store.oper=loadSession 登录绑定零改动·isleader 随行
+               leader 活过滤零回归·署名面 /proc·/interaction aae011=登录身份恒定)。 -->
+          <span v-if="!session" style="font-size:13px;color:#606266">经办人
             <el-select v-model="store.oper" value-key="aae011" size="small" style="width:220px">
               <el-option v-for="o in store.opers" :key="o.aae011" :value="o"
                          :label="o.aae011 + ' ' + (o.aae019 || '')"/>
             </el-select>
+          </span>
+          <span v-else style="font-size:13px;color:#606266">经办人
+            <span data-testid="oper-locked" style="font-weight:600;color:#303133">{{ store.oper.aae011 }}<span v-if="store.oper.aae019"> {{ store.oper.aae019 }}</span></span>
           </span>
           <!-- 单575 登录身份+退出(守卫形态可见; 守卫关=原 header 零变化) -->
           <span v-if="session" style="font-size:13px;color:#606266">
