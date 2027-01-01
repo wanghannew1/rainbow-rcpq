@@ -31,6 +31,8 @@ import requests
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:18080"
 RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
 PGMODE = sys.argv[3] if len(sys.argv) > 3 else "local"
+if PGMODE not in ("local", "ssh70"):  # 单587: fail-fast 在任何腿前(540 param-guard 律族·ui409w3 同形)——未知值原静默走 sql() 本地 DSN=.70 腿假红(585 §五.7 手跑 argv["70"] 缩写之祸源型)
+    sys.exit(f"PGMODE 非法({PGMODE!r}): 只收 local|ssh70·否则静默回落本地 DSN=.70 腿假红")
 PW = os.environ.get("RCPQ575_PW") or ""
 if not PW:
     print("FATAL: env RCPQ575_PW 未设(统一初始口令)"); sys.exit(3)

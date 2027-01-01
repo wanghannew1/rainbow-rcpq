@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """probe585_api.py — 单585 加固批 API 探针(改①会话固定/改②缺省旗/改③自助改密).
 
-用法: probe585_api.py [BASE] [RUN] [MODE=local|70]
+用法: probe585_api.py [BASE] [RUN] [MODE=local|ssh70]
   local  = 18080(守卫开)主靶 + 18081(显式 false)+ 18082(缺旗)+ 日志行亲拍(②四态)
   70     = .70 18080 守卫开主靶(②本地三罐腿跳过·如实标注)
 凭据: env RCPQ575_PW fail-fast 零落盘(585 红线)。
@@ -30,6 +30,8 @@ import hashlib
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:18080"
 RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
 MODE = sys.argv[3] if len(sys.argv) > 3 else "local"
+if MODE not in ("local", "ssh70"):  # 单587: fail-fast 在任何腿前(540 param-guard 律族·ui409w3 同形)——未知值原静默走 sql() 本地 DSN=.70 腿假红
+    sys.exit(f"MODE 非法({MODE!r}): 只收 local|ssh70·否则静默回落本地 DSN=.70 腿假红")
 
 ACC = "probe585"
 OLD_PW = "585Probe0ld!"
@@ -49,7 +51,7 @@ def chk(name, cond, detail=""):
 
 
 def sql(q):
-    if MODE == "70":
+    if MODE == "ssh70":  # 单587: 字面量统一 local|ssh70(多数派形·与 575/583 同口径——原 "70" 缩写漂移=585 §五.7 手跑误传之祸源·指导方链 575 误传 70 假红 44/2 同源)
         args = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "vodserver@172.16.0.70",
                 "PGPASSWORD=rcpq_dev psql -h localhost -U rcpq -d rainbow_rcpq -tAc " + __import__("shlex").quote(q)]
     else:
@@ -123,8 +125,8 @@ st5b, sid5b = login_sessid("jiaq", PW, cookie="JSESSIONID=" + FIXATED)
 chk("A5 失败重试旁路(401 后成功登录换发)", st5a == 401 and st5b == 200 and sid5b != FIXATED,
     f"st5a={st5a} st5b={st5b}")
 
-# ══ 改② 缺省旗翻转(仅 local: 三罐+两日志行) ══
-if MODE != "70":
+# ══ 改② 缺省旗翻转(仅 local: 三罐+两日志行·单587 字面量统一随动: B 段=local 专属腿(18082/18081 本地罐+本地 app8*.log)·.70 即跳·语义与原 "70" 判等价) ══
+if MODE != "ssh70":
     st = http("GET", "http://localhost:18082/proc")[0]
     chk("B1 缺旗罐 18082 /proc=401(secure-by-default 活证)", st == 401, f"st={st}")
     st = http("GET", "http://localhost:18081/proc")[0]

@@ -46,7 +46,9 @@ from playwright.sync_api import sync_playwright
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
 RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
 PGMODE = sys.argv[3] if len(sys.argv) > 3 else "local"
-SSH70 = PGMODE == "70"
+if PGMODE not in ("local", "ssh70"):  # 单587: fail-fast 在任何腿前(540 param-guard 律族·ui409w3 同形)——原 SSH70 判 "70" 缩写漂移字面量(传 ssh70 反落 False→.70 腿静默读本地 DSN·全仓字面量普查 587 收敛)
+    sys.exit(f"PGMODE 非法({PGMODE!r}): 只收 local|ssh70·否则静默回落本地 DSN=.70 腿假红")
+SSH70 = PGMODE == "ssh70"  # 单587: 字面量统一 local|ssh70(多数派形·原 "70" 缩写=与 585 probe 同病)
 print(f"== ui492 {RUN} base={BASE} pg={PGMODE} ==")
 fails, errs, badresp, posts, wb_gets, dlgs, pops = [], [], [], [], [], [], []
 NTOT = 0
