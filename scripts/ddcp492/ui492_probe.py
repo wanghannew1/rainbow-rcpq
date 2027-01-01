@@ -139,6 +139,8 @@ def fixture_dn():
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_page(viewport={"width": 1700, "height": 1400})
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单589: 登录腿补齐(585 改④形残余面收口·658 leg9 定谳守卫开罐 302 超时之祸·凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单589: 登录腿(context 注 cookie·守卫开罐形·.70 双态活证)
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
     pg.on("console", lambda m: errs.append("console: " + m.text[:160])
           if re.search(r"not defined|Cannot read|is not a function|(undefined|null)[^.]*properties", m.text) else None)
