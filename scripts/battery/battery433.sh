@@ -16,9 +16,11 @@
 # (持有者 PID 存活或 age<7200s)拒跑报持有者; TESTBED_HOLDER 重入(部署重启整段一把锁·外层
 # 持有者负责删锁); 无锁写入(持有者会话·套件·PID·起时)跑完(含失败)删锁·trap 保底。
 # 用法: battery433.sh <local|70>   (stdout 建议 tee work/ddcp433/battery433_<tag>_summary.log=436 勘微① 两侧落盘恒行)
+#   SERIES=NNN 必须预置续号(local 缺省 2·.70 缺省 1——历史 run-2.. 档仍在, 直跑=覆档事故 591 r1 三件实证)
 ENV="$1"
 if [ "$ENV" = "70" ]; then BASE="http://172.16.0.70:18080"; PG="ssh70"; TAG="70"; RUNPFX="run70"; SERIES=${SERIES:-1}
-else BASE="http://localhost:8080"; PG="local"; TAG="local"; RUNPFX="run"; SERIES=${SERIES:-2}; fi
+else BASE="http://localhost:18081"; PG="local"; TAG="local"; RUNPFX="run"; SERIES=${SERIES:-2}; fi
+# 单591 件①: 本地 BASE 8080→18081(583 课死端口·守卫关罐形=18081; .70 分支不动)
 cd /home/ubuntu/github/rainbow-rcpq || exit 9
 LOCK=/home/ubuntu/github/rewrite-bridge/testbed.lock
 LOCK_ACQ=0
@@ -116,22 +118,32 @@ declare -a SUITES=(
   "scripts/ddcp505/probe_l43_whitelist.py|l43_wl|RUN441"
 )
 fi
+# 单591: 逐套账号轨(照 battery575.sh ZH map 语义扩面——zhanghsh 轨=菜单/树全序类+页键缺席类,
+#   缺省 jiaq 轨=业务写腿/经办人域数据套·585 双账号轨; battery433 成员∩575 ZH map=下 9 键)
+declare -A ZH=(
+  [ui397]=1 [ui402]=1 [ui388]=1 [ui391]=1 [ui413_azaa]=1 [ui407]=1
+  [ui411w3q]=1 [ui409w3]=1 [ui409w4]=1
+)
 for row in "${SUITES[@]}"; do
   script="${row%%|*}"; rest="${row#*|}"; name="${rest%%|*}"; args_spec="${rest#*|}"
   run="$RUNPFX-$((SERIES++))"
+  if [ -n "${ZH[$name]:-}" ]; then export BAUTH_ACCT=zhanghsh; else export BAUTH_ACCT=jiaq; fi
   log="work/ddcp433/${name}_433_${TAG}_${run}.log"
   ENV441=""
   case "$args_spec" in
     "BASE RUN")    args="$BASE $run" ;;
     "BASE RUN PG") args="$BASE $run $PG" ;;
     "BASE")        args="$BASE" ;;
-    "RUN441")      args="$run"; [ "$TAG" = "70" ] && ENV441="REG_BASE=$BASE REG_SSH=1" ;;
+    "RUN441")      args="$run"; ENV441="REG_BASE=$BASE"; [ "$TAG" = "70" ] && ENV441="$ENV441 REG_SSH=1" ;;
     *)             args="" ;;
   esac
+  # 单591 件①随带: RUN441 族本地分支原不传 REG_BASE→探针内缺省 localhost:8080 死端口(583 课同病)
+  #   →双态恒传 REG_BASE=$BASE(sh BASE 单源). 腿间 sleep 2(写腿串行恒形·票面复跑口径).
   env $ENV441 timeout 900 python3 -u "$script" $args 2>&1 | tee "$log" | tail -1 > /tmp/bat_last_$$
   rc=${PIPESTATUS[0]}
   last=$(cat /tmp/bat_last_$$)
   echo "BATTERY ${name} ${run} rc=${rc} :: ${last}"
   rm -f /tmp/bat_last_$$
+  sleep 2
 done
 echo "BATTERY DONE $TAG"

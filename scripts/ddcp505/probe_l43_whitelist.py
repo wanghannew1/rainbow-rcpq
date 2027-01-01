@@ -38,6 +38,8 @@ else:
     BASE = os.environ.get("REG_BASE", "http://localhost:8080")
     PGMODE = "ssh70" if os.environ.get("REG_SSH") == "1" else "local"
     PHASE = os.environ.get("L43_PHASE", "post")
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ urllib 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单591: cookie-jar 默认 opener——守卫开罐 /interaction POST 401 面收口
 DSN = "postgresql://rcpq:rcpq_dev@localhost:5432/rainbow_rcpq"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "vodserver@172.16.0.70"]
 MARK = "探针505l43"

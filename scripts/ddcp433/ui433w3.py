@@ -73,6 +73,8 @@ if len(sys.argv) < 4 or sys.argv[3] not in ("local", "ssh70"):
     print("用法: ui433w3.py [BASE] [RUN] local|ssh70")
     sys.exit(4)
 PGMODE = sys.argv[3]
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单591: cookie-jar 默认 opener——B8b urllib 直取真值腿+码表真值腿守卫开罐 401 面收口
 DSN = "postgresql://rcpq:rcpq_dev@localhost:5432/rainbow_rcpq"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "vodserver@172.16.0.70"]
 MARK = "探针433w3"
@@ -293,7 +295,6 @@ try:
     s0 = seq98()
     chk("SEQ0 seq_tb98_atb980 批始 ≥1e7(411 恒行①)", s0 is not None and s0 >= 10000000, f"s0={s0}")
     fix()
-    audit_pre = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
     capA, capB = "", ""   # 交互保存落库捕获键(atb980)
 
     with sync_playwright() as pw:
@@ -302,6 +303,10 @@ try:
         pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');"
                            "window.addEventListener('unhandledrejection', function(e) {"
                            " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
+        bauth.bpage(pg, BASE)  # 单591: 登录腿(context 注 cookie·守卫开罐 302→/login.html 面收口)
+        # 单591 随动: audit 基线置登录腿后——auth:login 自身留痕(585 改③)=腿基建非业务动作,
+        #   窗口还原 S2 断言原语义(Δ==interaction POST 数==4), 断言字面零动。
+        audit_pre = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
         pg.on("console", lambda m: errs.append("console: " + m.text[:160])
               if re.search(r"not defined|Cannot read|is not a function|(undefined|null)[^.]*properties", m.text) else None)
@@ -317,8 +322,15 @@ try:
         pg.on("request", lambda r: req_gets.append(r.url)
               if r.method == "GET" and "/interaction/" in r.url else None)
 
+        # 单591 期望动态化(585 形·ui413_azaa/ui391 FM 同构): 登录账号页组实取(/auth/me·context
+        #   cookie 随行)——FM=页组过滤后叶列(DOM 序=FM 过滤序·index.html legacyTreeF 同语义),
+        #   leaf() 位置锚改枚举 FM(匿名全树 MAP 位置锚在登录树收缩下 nth 越界=589 ui433w1 试装课)
+        _me = pg.context.request.get(BASE.rstrip("/") + "/auth/me").json()
+        PAGES591 = set(_me.get("pages") or [])
+        FM = [x for x in MAP if not x.get("target") or (x["target"].get("tab") in PAGES591)]
+
         def leaf(code):
-            i = next(i for i, x in enumerate(MAP) if x["code"] == code)
+            i = next(i for i, x in enumerate(FM) if x["code"] == code)
             return pg.locator(".el-aside .el-menu-item").nth(i)
 
         # ═══ A. 仿旧菜单两叶复活态+落点 ═══

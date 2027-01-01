@@ -81,6 +81,8 @@ with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_context(viewport={"width": 1600, "height": 1100}).new_page()
     pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');")
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐+改造(589 试装定谳匿名复合锚不可单腿服务→期望动态化+套内换装·ui413_azaa 585 形·凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单591: 登录腿(context 注 cookie·择轨=jiaq 业务轨——五叶宿主 tab∈jiaq 页组+D3/D5 经办域数据锚=非 leader 固定过滤 jiaq 面存活·zhanghsh 轨 589 试装六 FAIL 证不可服务)
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
     pg.on("console", lambda m: errs.append("console: " + m.text[:160])
           if re.search(r"not defined|Cannot read|is not a function|(undefined|null)[^.]*properties", m.text) else None)
@@ -91,13 +93,21 @@ with sync_playwright() as pw:
     pg.on("request", lambda r: posts.append(uurl(r.url)[-70:])
           if r.method == "POST" and ("/proc/" in r.url or "/interaction/" in r.url) else None)
 
+    # 单591 期望动态化(585 形·ui413_azaa/ui391 FM 同构): 登录账号页组实取(/auth/me·context
+    #   cookie 随行)——FM=页组过滤后叶列(DOM 序=FM 过滤序·index.html legacyTreeF 同语义),
+    #   五叶位置锚改枚举 FM(匿名全树 MAP 位置锚在登录树收缩下 nth 越界=589 试装 jiaq 轨 rc=1 病灶)。
+    #   五叶复活落点宿主 unitfile/query/matters ∈ jiaq 页组(双端 /auth/me 实拍)→FM 中恒保留。
+    _me = pg.context.request.get(BASE.rstrip("/") + "/auth/me").json()
+    PAGES591 = set(_me.get("pages") or [])
+    FM = [x for x in MAP if not x.get("target") or (x["target"].get("tab") in PAGES591)]
+
     def leaf(code):
-        i = next(i for i, x in enumerate(MAP) if x["code"] == code)
+        i = next(i for i, x in enumerate(FM) if x["code"] == code)
         return pg.locator(".el-aside .el-menu-item").nth(i)
 
     def click_leaf(code, expect_url, tag):
         lf = leaf(code)
-        title = next(x["title"] for x in MAP if x["code"] == code)
+        title = next(x["title"] for x in FM if x["code"] == code)
         if lf.locator("span").first.inner_text().split("(")[0].strip() != title:
             chk(f"{tag} 叶位置锚(title={title})", False, f"got={lf.locator('span').first.inner_text()!r}")
             return False

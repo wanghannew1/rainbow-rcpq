@@ -70,6 +70,8 @@ BASE = os.environ.get("REG_BASE", "http://localhost:8080")
 SSH70 = os.environ.get("REG_SSH") == "1"
 ORA = os.environ.get("ORA492", "work/ddcp492")
 RUN = sys.argv[1] if len(sys.argv) > 1 else "r1"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ urllib 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘·/wb 五族守卫开罐 401 面含 M22 report-pilot 导出)
+bauth.burllib(BASE)  # 单591: cookie-jar 默认 opener——后续 urlopen 全带会话
 
 # ── 夹具域(1e7 外三池互不相交) ──
 W1_KEYS = (10210001, 10210002, 10210003)          # tc9w1.atc9w0

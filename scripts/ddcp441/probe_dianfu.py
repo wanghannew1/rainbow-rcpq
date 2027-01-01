@@ -21,6 +21,8 @@ SSH70 = os.environ.get("REG_SSH") == "1"
 P96, P98B, P8M = 10100001, 10100002, 10100003
 YM912, UNITP = 209912, 10000001
 RUN = sys.argv[1] if len(sys.argv) > 1 else "ddcp441-r1"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ urllib 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单591: cookie-jar 默认 opener——守卫开罐(/proc 五族 401 面)实弹腿带会话
 PASS, FAIL = [], []
 
 

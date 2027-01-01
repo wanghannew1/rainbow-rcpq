@@ -48,6 +48,8 @@ K4, K5, K6, K7, K8A, K8B = "PA4", "PA5", "PA6", "PA7", "PA8", "PA9"
 # atb930 探针域（tc8m INSERT 行继承·清场键）
 B4, B5, B6, B7, B8A, B8B = 10200431, 10200531, 10200631, 10200731, 10200831, 10200841
 RUN = sys.argv[1] if len(sys.argv) > 1 else "ddcp469-r1"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ urllib 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单591: cookie-jar 默认 opener——守卫开罐(/proc 五族 401 面)实弹腿带会话
 PASS, FAIL = [], []
 
 

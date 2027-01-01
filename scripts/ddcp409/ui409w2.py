@@ -265,6 +265,15 @@ try:
         pg = br.new_context(accept_downloads=True, viewport={"width": 1600, "height": 1100}).new_page()
         __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
         bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
+        # 单591 套内换装件(585 ui397 K 段 canonical 形·主轨=jiaq A-H 数据锚=经办域 jiaq 行):
+        #   I/J 段切 zhanghsh 轨——fees 页∈领导页组(/auth/me 双拍 2027-01-01: jiaq 19 页无
+        #   fees·zhanghsh 26 页含 fees), 575 越权 tab 拒卡后 jiaq 深链 ?tab=fees&sub=dag 不渲染
+        #   →w2 I/J 25 断言哑死(585 落地后电池双端 54/0 clean=False 实拍·12-28 匿名时代 79/0
+        #   =存量随动非 591 引入)。J 段毕换回主轨, 换装下一 goto 生效。凭据 env RCPQ575_PW 零落盘。
+        JID_MAIN = next(c["value"] for c in pg.context.cookies(BASE) if c["name"] == "JSESSIONID")
+        JID_ZH = bauth.login_cookie(BASE, "zhanghsh")
+        def _swap591(jid):
+            pg.context.add_cookies([{"name": "JSESSIONID", "value": jid, "url": BASE}])
         pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');"
                            "window.addEventListener('unhandledrejection', function(e) {"
                            " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
@@ -504,6 +513,7 @@ try:
         db = sql(f"SELECT COUNT(1) FROM tc93 WHERE atb930={UNIT_JD}") + sql(f"SELECT COUNT(1) FROM tc94 WHERE atb930={UNIT_JD}")
         chk("H9 37427 过程后零行(空游标零插)", db == "00", f"got={db!r}")
 
+        _swap591(JID_ZH)  # 单591: I/J 段换 zhanghsh 轨(fees 页∈领导页组·详 :268 注)
         # ═══ I: J① 险金计算器(tddag_cont doCreate :24-47) ═══
         pg.goto(f"{BASE}/?tab=fees&sub=dag", wait_until="networkidle", timeout=30000)
         pg.wait_for_timeout(800)
@@ -644,6 +654,7 @@ try:
         da.get_by_role("button", name="工资细项调整").click()
         chk("J21 已维护拦 verbatim 半角(旧 :75)", wait_msg(pg, "该结算单元已经维护了工资细项信息,请单独进行操作!", bs)
             and dlg(pg).count() == 0)
+        _swap591(JID_MAIN)  # 单591: J 段毕换回主轨(jiaq·585 canonical 形)
 
 except Exception as ex:
     import traceback

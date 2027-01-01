@@ -139,6 +139,8 @@ try:
     with sync_playwright() as pw:
         browser = pw.chromium.launch(args=["--no-sandbox"])
         pg = browser.new_page()
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ bpage 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pg, BASE)  # 单591: 登录腿(context 注 cookie·守卫开罐形)
         pg.on("request", lambda r: (iurls.append(r.url) if r.method == "GET" else None,
                                     posts_all.append(r.url) if r.method == "POST" else None,
                                     proc_posts.append((r.url, r.post_data)) if

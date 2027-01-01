@@ -23,6 +23,8 @@ import json, re, sys, urllib.parse, urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单591: cookie-jar 默认 opener——/wb/codes 直取腿守卫开罐 401 面收口
 fails, errs, badresp, posts_all, reqs_azad_q = [], [], [], [], []
 NTOT = 0
 
@@ -66,6 +68,7 @@ def labels_present(got, want, tag):
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_page(viewport={"width": 1700, "height": 1200})
+    bauth.bpage(pg, BASE)  # 单591: 登录腿(context 注 cookie·守卫开罐 302→/login.html 面收口)
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
     pg.on("console", lambda m: errs.append("console: " + m.text[:160])
           if re.search(r"not defined|Cannot read|is not a function|(undefined|null)[^.]*properties", m.text) else None)

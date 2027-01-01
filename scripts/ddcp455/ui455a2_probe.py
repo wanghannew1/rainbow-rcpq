@@ -26,6 +26,8 @@ import json, re, sys, urllib.parse, urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单591: cookie-jar 默认 opener——模块级 /wb 直取腿(codes/blacklist/contract-search/settle-units)守卫开罐 401 面收口
 fails, errs, badresp, posts_all = [], [], [], []
 posts_wb = []  # S8: /wb/ POST 追踪(hire-batch 在 /wb/ 不入 posts_all 口径)
 NTOT = 0
@@ -38,9 +40,14 @@ def chk(name, cond, detail=""):
         fails.append(name)
 
 def form_labels(scope):
+    # 单591 勘误随动(484 码降 title 形·2026-12-26 hire 13 处 label 改造后 textContent 不再含码
+    # ·a2 电池基线 2026-12-19 早于 484→S1 锚过时=run-591 试装三态定谳)——label 读面重构
+    # 「名 码」串(码取 span[title])·期望清单字面零动=断言面零删减。
     return pg.evaluate(
         """(sel) => [...document.querySelectorAll(sel + ' .el-form-item__label')]
-             .filter(e => e.offsetParent !== null).map(e => e.textContent.trim())""", scope)
+             .filter(e => e.offsetParent !== null)
+             .map(e => { const ti = e.querySelector('span[title]');
+                 return e.textContent.trim() + (ti ? ' ' + ti.getAttribute('title') : ''); })""", scope)
 
 # ══ H1 码表 18 类 HTTP ══
 CATS = ["AAC005", "AAC011", "AAC012", "AAC009", "AAC013", "ATC907", "ATC909", "ATB90C",
@@ -96,6 +103,7 @@ chk("H2.5 /settle-units 15 列 key 集实拍(批A2 扩列裁②认)", su and SU_
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_page(viewport={"width": 1700, "height": 1400})
+    bauth.bpage(pg, BASE)  # 单591: 登录腿(context 注 cookie·守卫开罐 302→/login.html 面收口)
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
     pg.on("console", lambda m: errs.append("console: " + m.text[:160])
           if re.search(r"not defined|Cannot read|is not a function|(undefined|null)[^.]*properties", m.text) else None)
@@ -116,6 +124,15 @@ with sync_playwright() as pw:
     # ══ S1 域 label 在页 ══
     pg.goto(BASE + "/?tab=hire", wait_until="networkidle", timeout=30000)
     pg.wait_for_timeout(1500)
+    # 单591 勘误随动(482 补令①② 2026-12-2x: ②d 退休三方组默认收起+「1-」前缀条件显形——
+    #   a2 电池基线 2026-12-19 早于 482=存量陈旧定谳·run-591 试装三态)——真通路驱动腿:
+    #   展开组(retireOpen)+ATC90AH 置「1-」前缀值(retireShow)·零 POST(选项预载纯本地·S7 零 POST 断言不破)
+    pg.locator("button", has_text="退休三方协议").first.click()
+    pg.wait_for_timeout(400)
+    _ah = pg.locator('.page .el-form-item:has(span[title="ATC90AH"])').locator(".el-select").first
+    _ah.click(); pg.wait_for_timeout(600)
+    pg.locator(".el-select-dropdown:visible .el-select-dropdown__item", has_text="1-是").first.click()
+    pg.wait_for_timeout(600)
     got = form_labels(".page")
     LABELS = (
         ["工时制度 ATC907", "岗位 ATC908", "部门 AAB004_1", "用工方式 ATC909", "是否个人社保单位承担 ATB90C"]
@@ -142,18 +159,21 @@ with sync_playwright() as pw:
     ro_n = pg.evaluate("""(labels) => [...document.querySelectorAll('.page .el-form-item')]
       .filter(it => { const lb = it.querySelector('.el-form-item__label');
         const inp = it.querySelector('input');
-        return lb && inp && inp.readOnly && labels.includes(lb.textContent.trim()); }).length""",
+        if (!(lb && inp && inp.readOnly)) return false;
+        const ti = lb.querySelector('span[title]');
+        const key = lb.textContent.trim() + (ti ? ' ' + ti.getAttribute('title') : '');
+        return labels.includes(key); }).length""",
         RO_LABELS)
     chk("S1.3 ②f 结算带出回显 readonly 12 件(input.readOnly attr·精确 label 清单)",
         ro_n == 12, f"ro_n={ro_n}")
 
     # ══ S2 码表挂接实拍 ══
-    sel = pg.locator(".page .el-form-item", has_text="民族 AAC005").first.locator(".el-select")
+    sel = pg.locator('.page .el-form-item:has(span[title="AAC005"])').locator(".el-select").first
     sel.click(); pg.wait_for_timeout(700)
     n_opt = pg.locator(".el-select-dropdown:visible .el-select-dropdown__item").count()
     chk("S2.1 民族 select option>=50 实拍(AAC005=56 行)", n_opt >= 50, f"n_opt={n_opt}")
     pg.keyboard.press("Escape"); pg.wait_for_timeout(300)
-    sel = pg.locator(".page .el-form-item", has_text="是否参加工会 ATC90ZB").first.locator(".el-select")
+    sel = pg.locator('.page .el-form-item:has(span[title="ATC90ZB"])').locator(".el-select").first
     sel.click(); pg.wait_for_timeout(600)
     n_opt = pg.locator(".el-select-dropdown:visible .el-select-dropdown__item").count()
     chk("S2.2 是否参加工会 select option>=2 实拍(ATC90ZB)", n_opt >= 2, f"n_opt={n_opt}")
@@ -167,12 +187,12 @@ with sync_playwright() as pw:
         pg.locator(".el-select-dropdown:visible .el-select-dropdown__item",
                    has_text=str(u0["aab001"])).first.click()
         pg.wait_for_timeout(700)
-        ssel = pg.locator(".page .el-form-item", has_text="结算单元 ATB930").first.locator(".el-select")
+        ssel = pg.locator('.page .el-form-item:has(span[title="ATB930"])').locator(".el-select").first
         ssel.click(); pg.wait_for_timeout(600)
         pg.locator(".el-select-dropdown:visible .el-select-dropdown__item",
                    has_text=str(u0["atb930"])).first.click()
         pg.wait_for_timeout(700)
-        v = pg.locator(".page .el-form-item", has_text="结算单元名称 ATB931").first.locator("input").input_value()
+        v = pg.locator('.page .el-form-item:has(span[title="ATB931"])').locator("input").input_value()
         ro = pg.evaluate("""() => { const it = [...document.querySelectorAll('.page .el-form-item')]
           .find(x => x.querySelector('.el-form-item__label')?.textContent.includes('结算单元名称'));
           return it ? it.querySelector('input').readOnly : null; }""")
@@ -180,7 +200,7 @@ with sync_playwright() as pw:
             bool(v) and ro is True, f"v={v!r} ro={ro}")
 
     # ══ S4 黑名单弹窗 ══
-    pg.locator(".page .el-form-item", has_text="身份证 AAC002").first.locator("input") \
+    pg.locator('.page .el-form-item:has(span[title="AAC002"])').locator("input") \
         .fill("220105196801012340")
     pg.get_by_role("button", name="黑名单", exact=True).click()
     pg.wait_for_timeout(1200)
@@ -197,7 +217,7 @@ with sync_playwright() as pw:
     chk("S5.1 未登记人→门文案 verbatim 半角叹号(doHistory :620)", msg.count() >= 1)
     pg.wait_for_timeout(2500)
     if reg.get("aac002"):
-        pg.locator(".page .el-form-item", has_text="身份证 AAC002").first.locator("input") \
+        pg.locator('.page .el-form-item:has(span[title="AAC002"])').locator("input") \
             .fill(reg["aac002"])
         pg.get_by_role("button", name="历史合同信息", exact=True).click()
         pg.wait_for_timeout(1500)
@@ -219,14 +239,14 @@ with sync_playwright() as pw:
         pg.locator(".el-select-dropdown:visible .el-select-dropdown__item",
                    has_text=str(su_y1["aab001"])).first.click()
         pg.wait_for_timeout(700)
-        ssel = pg.locator(".page .el-form-item", has_text="结算单元 ATB930").first.locator(".el-select")
+        ssel = pg.locator('.page .el-form-item:has(span[title="ATB930"])').locator(".el-select").first
         ssel.click(); pg.wait_for_timeout(600)
         pg.locator(".el-select-dropdown:visible .el-select-dropdown__item",
                    has_text=str(su_y1["atb930"])).first.click()
         pg.wait_for_timeout(700)
-        yv = pg.locator(".page .el-form-item", has_text="是否代发工资 ATB90Y").first.locator("input").input_value()
-        pg.locator(".page .el-form-item", has_text="身份证 AAC002").first.locator("input").fill("220105196801012340")
-        pg.locator(".page .el-form-item", has_text="姓名 AAC003").first.locator("input").fill("门测姓名")
+        yv = pg.locator('.page .el-form-item:has(span[title="ATB90Y"])').locator("input").input_value()
+        pg.locator('.page .el-form-item:has(span[title="AAC002"])').locator("input").fill("220105196801012340")
+        pg.locator('.page .el-form-item:has(span[title="AAC003"])').locator("input").fill("门测姓名")
         pg.locator(".page .el-form-item", has_text="联系电话").first.locator("input").fill("13000000000")
         dax = pg.locator(".page .el-form-item", has_text="身份证有效期").first.locator("input")
         dax.fill("2030-12-31"); pg.keyboard.press("Enter"); pg.wait_for_timeout(400)

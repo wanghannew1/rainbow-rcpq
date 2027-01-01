@@ -51,6 +51,8 @@ if len(sys.argv) < 4 or sys.argv[3] not in ("local", "ssh70"):
     print("用法: ui433w2.py [BASE] [RUN] local|ssh70")
     sys.exit(4)
 PGMODE = sys.argv[3]
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单591: 登录腿补齐(585 改④ 形·battery433 sweep 残余 11 成员收口·凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单591: cookie-jar 默认 opener——D1b/E3b urllib 直取真值腿守卫开罐 401 面收口
 DSN = "postgresql://rcpq:rcpq_dev@localhost:5432/rainbow_rcpq"
 SSH = ["ssh", "-o", "BatchMode=yes", "-o", "ConnectTimeout=10", "vodserver@172.16.0.70"]
 MARK = "探针433w2"
@@ -305,7 +307,6 @@ try:
     s0 = seq97()
     chk("SEQ0 seq_tb97_atb970 批始 ≥1e7(411 恒行①)", s0 is not None and s0 >= 10000000, f"s0={s0}")
     PAR = fix()
-    audit_pre = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
     cap_keys = []
 
     with sync_playwright() as pw:
@@ -314,6 +315,10 @@ try:
         pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');"
                            "window.addEventListener('unhandledrejection', function(e) {"
                            " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
+        bauth.bpage(pg, BASE)  # 单591: 登录腿(context 注 cookie·守卫开罐 302→/login.html 面收口)
+        # 单591 随动: audit 基线置登录腿后——auth:login 自身留痕(585 改③)=腿基建非业务动作,
+        #   窗口还原 S2 断言原语义(Δ==interaction POST 数), 断言字面零动。
+        audit_pre = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
         pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
         pg.on("console", lambda m: errs.append("console: " + m.text[:160])
               if re.search(r"not defined|Cannot read|is not a function|(undefined|null)[^.]*properties", m.text) else None)
@@ -330,8 +335,15 @@ try:
         pg.on("request", lambda r: req_gets.append(r.url)
               if r.method == "GET" and "/interaction/" in r.url else None)
 
+        # 单591 期望动态化(585 形·ui413_azaa/ui391 FM 同构): 登录账号页组实取(/auth/me·context
+        #   cookie 随行)——FM=页组过滤后叶列(DOM 序=FM 过滤序·index.html legacyTreeF 同语义),
+        #   leaf() 位置锚改枚举 FM(匿名全树 MAP 位置锚在登录树收缩下 nth 越界=589 ui433w1 试装课)
+        _me = pg.context.request.get(BASE.rstrip("/") + "/auth/me").json()
+        PAGES591 = set(_me.get("pages") or [])
+        FM = [x for x in MAP if not x.get("target") or (x["target"].get("tab") in PAGES591)]
+
         def leaf(code):
-            i = next(i for i, x in enumerate(MAP) if x["code"] == code)
+            i = next(i for i, x in enumerate(FM) if x["code"] == code)
             return pg.locator(".el-aside .el-menu-item").nth(i)
 
         # ═══ A. 仿旧菜单四叶复活态+落点 ═══
@@ -494,6 +506,31 @@ try:
             ("store=v_tb96Store" in gu or "store=v_tb96Store" in gu_req)
             and ("atb96z" in (gu + gu_req)),
             f"u={gu[-150:] if gu else gu_req[-150:] if gu_req else ''}")
+        # 单591 随动(月锚活数据漂移定谳 2027-01-01·540 课 M0 锚形): tab1 月滤默认当前月
+        #   (重置钮 aae002=_ym() 页面初值同源)——12-19 基线月=202612 恰有欠费行而现月 202701
+        #   月初零行→.70 D1b replay total=0+D3 网格空无行可点(.70 库手维护时点差: 本地 03:30
+        #   sync 已收 12-31 sunshd 202701/202702 生产行而 .70 未收=双端数据状态互异实证)。
+        #   D1b/D3 改锚真域有行月: /auth/session 取 oper(isleader 同源·非 leader 补 zzz011=
+        #   aae011 同参=前端 zzFx funds.js:374 活过滤同形)→SQL max(aae002) 动态取最新有行月,
+        #   填费用清单月(纯 el-input·481 课月显形不涉)重查询→D1b/D3 锚有行月(动态自愈非硬码)。
+        _op591 = {}
+        try:
+            _op591 = json.loads(urllib.request.urlopen(BASE + "/auth/session", timeout=10).read().decode()).get("oper") or {}
+        except Exception:
+            pass
+        _a11 = str(_op591.get("aae011") or "").replace("'", "")
+        _w591 = "" if str(_op591.get("isleader") or "0") == "1" else " AND zzz011='" + _a11 + "'"
+        _m591 = sql("SELECT COALESCE(max(aae002)::text,'') FROM v_tb96 WHERE atb96z::numeric>=1" + _w591)  # aae002=numeric(441 课同名异型门·::text 归一)
+        if _m591:
+            _n_vt = len([u for u in req_gets if REQ_W in u and "store=v_tb96Store&" in u])
+            pn.locator(".el-form-item", has_text="费用清单月").locator("input").first.fill(_m591)
+            pn.get_by_role("button", name="查询").first.click()
+            for _ in range(16):
+                _hits = [u for u in req_gets if REQ_W in u and "store=v_tb96Store&" in u]
+                if len(_hits) > _n_vt:
+                    break
+                pg.wait_for_timeout(250)
+            gu_req = _hits[-1] if _hits else gu_req
         if PGMODE == "ssh70" and "store=v_tb96Store" in gu_req:
             # 442 缺陷单(.70 特有·非应用缺陷): V_TB96 族查询 ~24s(视图 24 相关子查询列+JIT+
             # 计划器变形, 性能单挂账候裁) × 本机 WSL2/Windows NAT 中继对「浏览器发起+服务端
