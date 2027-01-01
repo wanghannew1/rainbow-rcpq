@@ -65,7 +65,7 @@ def snap():
     for s in ("seq_tc93_atc930", "seq_tc94_atc940", "seq_aa90_aaa900"):
         v = sql(f"SELECT last_value FROM {s}")
         out[s] = v if v else "NULL"
-    out["audit"] = sql("SELECT COUNT(1) FROM wb_audit_log")
+    out["audit"] = sql("SELECT COUNT(1) FROM wb_audit_log WHERE action NOT LIKE 'auth:%'")  # 单585 改④: 排除登录腿 auth 行(登录留痕非业务写腿·Δ 互恰=业务 POST 数)
     return out
 
 def fix():
@@ -263,6 +263,8 @@ try:
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         pg = br.new_context(accept_downloads=True, viewport={"width": 1600, "height": 1100}).new_page()
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
         pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');"
                            "window.addEventListener('unhandledrejection', function(e) {"
                            " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")

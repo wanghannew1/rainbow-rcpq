@@ -28,6 +28,8 @@ import json, os, subprocess, sys, time, zipfile, urllib.request
 from datetime import datetime, timedelta
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单585 改④: 混合形补 urllib opener 登录(直连受保护 API 腿带会话)
 RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
 PGMODE = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else "local"
 RED = "--red" in sys.argv
@@ -104,6 +106,8 @@ try:
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         pg = b.new_page()
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
         # Spring 静态映射 classpath:/static/ 挂根=URL /index.html(/static/index.html=404·r1 自伤课)
         pg.goto(BASE + "/index.html", wait_until="load", timeout=30000)
         pg.wait_for_timeout(2500)

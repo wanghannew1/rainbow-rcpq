@@ -207,11 +207,13 @@ errs, badresp = [], []
 try:
     seq_pre = seq10()
     PAR = fix()
-    audit_pre = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
+    audit_pre = int(sql("SELECT COUNT(1) FROM wb_audit_log WHERE action NOT LIKE 'auth:%'") or 0)  # 单585 改④: 排除登录腿 auth 行(登录留痕非业务写腿·Δ 互恰=业务 POST 数)
 
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         pg = br.new_context(viewport={"width": 1600, "height": 1100}).new_page()
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
         pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');"
                            "window.addEventListener('unhandledrejection', function(e) {"
                            " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
@@ -437,7 +439,7 @@ try:
     cap = tc10_cap = sql(f"SELECT atc100 FROM tc10 WHERE aac002='{ID_FULL}'")
     clean = unfix(tc10_cap)
     s_end = seq10()
-    audit_post = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
+    audit_post = int(sql("SELECT COUNT(1) FROM wb_audit_log WHERE action NOT LIKE 'auth:%'") or 0)  # 单585 改④: 排除登录腿 auth 行(登录留痕非业务写腿·Δ 互恰=业务 POST 数)
     chk("S1 seq_tc10_atc100 净 delta=+1(插 1 删不耗)",
         seq_pre is not None and s_end == seq_pre + 1, f"pre={seq_pre} end={s_end}")
     chk("S2 audit Δ==interaction POST 数(321 课机械互恰)", audit_post - audit_pre == len(posts_all) == 2,

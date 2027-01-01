@@ -31,6 +31,8 @@ WANT = ["派遣协议流水号", "单位名称", "协议编号", "协议类别",
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_page(viewport={"width": 1600, "height": 1100})
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
     pg.add_init_script("window.addEventListener('unhandledrejection', function(e) {"
                        " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))

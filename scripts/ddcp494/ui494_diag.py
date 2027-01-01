@@ -26,6 +26,9 @@ import urllib.parse
 from datetime import datetime
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单585 改④: 混合形补 urllib opener 登录(直连受保护 API 腿带会话)
+ACCT585 = bauth._acct()  # 单585 改④: U 腿经办断言动态化(UI 载荷 aae011=登录账号·579 落裁语义·电池 zhanghsh 轨自适)
 RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
 PGMODE = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else "local"
 RED = "--red" in sys.argv
@@ -154,6 +157,8 @@ try:
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         pgx = b.new_page(viewport={"width": 1440, "height": 900})
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pgx, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
         pgx.set_default_timeout(9000)
         errors, console_errs, bad_resp = [], [], []
         pgx.on("pageerror", lambda e: errors.append(str(e)[:200]))
@@ -224,7 +229,7 @@ try:
         body_keys = sorted(body.keys())
         tb91_keys = sorted((body.get("tb91") or {}).keys())
         ok("U2", "UI REQ 载荷形状(顶层 aae011 键在+tb91 行内无 aae011=病灶形状·两模式同断)",
-           "aae011" in body_keys and "aae011" not in tb91_keys and body.get("aae011") == "jiaq",
+           "aae011" in body_keys and "aae011" not in tb91_keys and body.get("aae011") == ACCT585,
            f"top_keys={body_keys} tb91_has_aae011={'aae011' in tb91_keys} aae011={body.get('aae011')!r}")
         ok("U3", "暂存 toast(真通路·UI 层提交腿)", any("已暂存" in t for t in tS), f"toasts={tS}")
 
@@ -237,7 +242,7 @@ try:
                 ok("U4", f"红腿·UI save 行经办未落库(病灶在证·tb91 行号={z910})",
                    row.endswith("<NULL>"), f"row={row}", "🚨预期红")
             else:
-                ok("U4", f"UI save 行 aae011='jiaq'(硬门③·tb91 行号={z910})", "|jiaq" in row, f"row={row}")
+                ok("U4", f"UI save 行 aae011='{ACCT585}'(硬门③·tb91 行号={z910})", f"|{ACCT585}" in row, f"row={row}")
         else:
             ok("U4", "UI save 行库证(行缺失=FAIL)", False, "z910 空")
 
@@ -269,7 +274,7 @@ try:
         if len(commit_bodies) > n0c:
             cb = json.loads(commit_bodies[-1] or "{}")
             ok("U8", "UI commit 载荷顶层 aae011+tb91 行内无(形状两模式同断)",
-               cb.get("aae011") == "jiaq" and "aae011" not in sorted((cb.get("tb91") or {}).keys()),
+               cb.get("aae011") == ACCT585 and "aae011" not in sorted((cb.get("tb91") or {}).keys()),
                f"top_keys={sorted(cb.keys())}")
 
         zc = pg(f"SELECT atb910 FROM tb91 WHERE atb91z IN (SELECT atb900 FROM tb90 WHERE aab001={UNIT_B}) "
@@ -280,7 +285,7 @@ try:
                 ok("U9", f"红腿·UI commit 行经办未落库(病灶在证·tb91 行号={zc})",
                    row.endswith("<NULL>") , f"row={row}", "🚨预期红")
             else:
-                ok("U9", f"UI commit 行 aae011='jiaq'+atb912='2'(硬门④·tb91 行号={zc})", "|jiaq" in row, f"row={row}")
+                ok("U9", f"UI commit 行 aae011='{ACCT585}'+atb912='2'(硬门④·tb91 行号={zc})", f"|{ACCT585}" in row, f"row={row}")
         else:
             ok("U9", "UI commit 行库证(行缺失=FAIL·红腿亦须 atb912='2' 行在)", False, "zc 空")
 

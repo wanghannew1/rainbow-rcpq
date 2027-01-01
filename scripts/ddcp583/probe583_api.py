@@ -58,7 +58,7 @@ def sql(q):
                        capture_output=True, text=True, env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
     return (r.stdout or "").strip()
 
-T0 = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+T0 = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")  # 单585 改⑤: 微秒窗——aae036 秒粒度串窗(652/654 两度同秒 bleed 伪影课)在 T0 带微秒后字典序/::timestamp 比较均天然排除同秒前跑漏行
 
 def audit_rows(action, target, since=None):
     q = ("SELECT count(*) FROM wb_audit_log WHERE action='" + action + "'"

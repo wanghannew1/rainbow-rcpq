@@ -136,6 +136,10 @@
             <el-button link type="danger" size="small" style="margin-left:6px"
                        data-testid="logout-btn" @click="doLogout">退出</el-button>
           </span>
+          <!-- 单585 改③ 自助改密入口: 双态恒在(守卫开=登录身份旁·守卫关=经办人下拉旁)——
+               自助面不涉页键域不受 MENU 页键过滤(票面申报确认形); 提交须已登录会话
+               (POST /auth/password 端点自管 401)。 -->
+          <el-button link type="primary" size="small" data-testid="pwd-btn" @click="pwdOpen">改密</el-button>
         </span>
       </el-header>
       <el-main v-if="!booted" style="display:flex;align-items:center;justify-content:center;color:#909399">
@@ -153,6 +157,29 @@
       <el-main v-else><component :is="current"/></el-main>
     </el-container>
   </el-container>
+  <!-- 单585 改③ 自助改密弹窗: 三字段+客户端一致性校验(两次输入一致+≥8)→POST /auth/password;
+       成功 el-alert「下次登录生效」(583 v1 语义同形·当前会话不失效)。in-DOM 模板禁自闭合
+       (单575 课: el-input 必显式收口否则吞兄弟节点零报错)。 -->
+  <el-dialog v-model="pwdDlg" title="修改口令" width="420px">
+    <el-form label-width="88px" @submit.prevent>
+      <el-form-item label="旧口令">
+        <el-input v-model="pwdForm.old" type="password" show-password data-testid="pwd-old"></el-input>
+      </el-form-item>
+      <el-form-item label="新口令">
+        <el-input v-model="pwdForm.nw" type="password" show-password data-testid="pwd-new"
+                  placeholder="不少于 8 字符"></el-input>
+      </el-form-item>
+      <el-form-item label="确认新口令">
+        <el-input v-model="pwdForm.nw2" type="password" show-password data-testid="pwd-new2"></el-input>
+      </el-form-item>
+    </el-form>
+    <el-alert v-if="pwdMsg" :title="pwdMsg" :type="pwdOk ? 'success' : 'error'"
+              :closable="false" data-testid="pwd-msg"></el-alert>
+    <template #footer>
+      <el-button size="small" data-testid="pwd-cancel" @click="pwdDlg=false">取消</el-button>
+      <el-button type="primary" size="small" data-testid="pwd-submit" @click="pwdSubmit">确认修改</el-button>
+    </template>
+  </el-dialog>
 </div>
 
 <script>
@@ -276,6 +303,28 @@
       };
       const backHome = () => location.replace("/index.html?tab=" + firstAuthorized());
       const doLogout = () => WB.api.logout();
+
+      // ── 单585 改③ 自助改密: 入口双态恒在; 守卫关态点确认=401(端点须已登录会话·
+      //    错误提示照显=如实形)。成功后 alert「下次登录生效」, 当前会话不失效(583 v1)。
+      const pwdDlg = ref(false);
+      const pwdForm = ref({ old: "", nw: "", nw2: "" });
+      const pwdMsg = ref("");
+      const pwdOk = ref(false);
+      const pwdOpen = () => {
+        pwdForm.value = { old: "", nw: "", nw2: "" };
+        pwdMsg.value = ""; pwdOk.value = false; pwdDlg.value = true;
+      };
+      const pwdSubmit = async () => {
+        pwdMsg.value = ""; pwdOk.value = false;
+        if (!pwdForm.value.old || !pwdForm.value.nw) { pwdMsg.value = "旧口令与新口令均必填"; return; }
+        if (pwdForm.value.nw !== pwdForm.value.nw2) { pwdMsg.value = "两次输入的新口令不一致"; return; }
+        if (pwdForm.value.nw.length < 8) { pwdMsg.value = "新口令下限 8 字符"; return; }
+        try {
+          await WB.api.changePassword(pwdForm.value.old, pwdForm.value.nw);
+          pwdOk.value = true;
+          pwdMsg.value = "口令已修改——下次登录生效";
+        } catch (e) { pwdMsg.value = (e && e.message) || "修改失败"; }
+      };
       onMounted(async () => {
         session.value = await WB.api.loadSession();
         if (session.value && !deniedTab.value) {
@@ -291,7 +340,8 @@
         WB.api.loadOpers();
         booted.value = true;
       });
-      return { tab, current, menu, store, menuMode, layoutMode, setLayout, legacyTree: legacyTreeF, legacyCurrent, azaaLive, legacyTip, legacyGo, session, booted, deniedTab, deniedLabel, backHome, doLogout };
+      return { tab, current, menu, store, menuMode, layoutMode, setLayout, legacyTree: legacyTreeF, legacyCurrent, azaaLive, legacyTip, legacyGo, session, booted, deniedTab, deniedLabel, backHome, doLogout,
+               pwdDlg, pwdForm, pwdMsg, pwdOk, pwdOpen, pwdSubmit };
     },
   });
   app.use(ElementPlus, { locale: ElementPlusLocaleZhCn }); // 中文文案(分页 总共/条/页/前往, 弹窗 确定/取消)

@@ -22,7 +22,8 @@
 #          PGSU_CMD               超级用户执行形, 默认 "sudo -u postgres psql"
 #          APP_PORT               默认 8080
 #          APP_OPTS               透传给 java -jar 的附加参数(如 "-Dserver.port=8081")
-#          WB_AUTH_ENABLED        true=启动带 --wb.auth.enabled=true(单575 登录守卫·缺省 false 守卫关)
+#          WB_AUTH_ENABLED        缺省=true 守卫开(单585 改② secure-by-default·yml 同步真);
+#                                 显式 false=启动带 --wb.auth.enabled=false(守卫关·启动 WARN 行)
 #          WB_AUTH_USER/WB_AUTH_PW 守卫开时验证阶段登录凭据(一并作 e2e 登录口令·单575)
 #   --with-sync 另需:
 #          OJDBC14                ojdbc14.jar 绝对路径(就绪门探针用)
@@ -231,13 +232,13 @@ command -v fuser >/dev/null || { echo "✗ 缺 fuser(psmisc)"; exit 66; }
 fuser -k "${APP_PORT}/tcp" 2>/dev/null || true
 sleep 2
 APP_OUT="work/deploy/app_${TS}.log"
-# 单575: WB_AUTH_ENABLED=true 时带 --wb.auth.enabled=true 程序参(守卫 Filter 挂载);
-# 缺省 false=守卫关(代码默认·电池舰队/既有探针兼容形态)。
+# 单585 改②(secure-by-default): WB_AUTH_ENABLED 缺省=true=守卫开(yml enabled: true·缺省不传参
+# 即守卫开); 显式 false 才带 --wb.auth.enabled=false(守卫关·启动 WARN 行=AuthDisabledWarn)。
 AUTH_ARGS=""
-if [ "${WB_AUTH_ENABLED:-false}" = "true" ]; then AUTH_ARGS="--wb.auth.enabled=true"; fi
+if [ "${WB_AUTH_ENABLED:-true}" = "false" ]; then AUTH_ARGS="--wb.auth.enabled=false"; fi
 nohup "$JAVA21_HOME/bin/java" ${APP_OPTS:-} -jar "$APP_JAR" ${AUTH_ARGS} > "$APP_OUT" 2>&1 &
 APP_PID=$!
-echo "  PID=$APP_PID·日志 $APP_OUT·auth=${WB_AUTH_ENABLED:-false}"
+echo "  PID=$APP_PID·日志 $APP_OUT·auth=${WB_AUTH_ENABLED:-true}"
 echo -n "  等待 HTTP 就绪"
 for i in $(seq 1 60); do
   # /login.html 双态恒 200(守卫开时 /proc 401 不可作就绪门——单575 改形)
@@ -282,10 +283,10 @@ fi
 if [ "$STAGE_VERIFY" = 1 ]; then
 banner "阶段5 验证"
 VRC=0
-# 单575: 守卫开时 API 验证需会话——WB_AUTH_USER/WB_AUTH_PW 供凭据则登录取 cookie;
-# 未供则 API 两项跳过(如实申报, VRC 不置 1——验证主体=结构四数)。
+# 单585 改②: 守卫开=缺省形——WB_AUTH_USER/WB_AUTH_PW 供凭据则登录取 cookie;
+# 未供则 API 两项跳过(如实申报, VRC 不置 1——验证主体=结构四数)。显式 false=守卫关免会话。
 VERIFY_CURL=(curl -sf)
-if [ "${WB_AUTH_ENABLED:-false}" = "true" ]; then
+if [ "${WB_AUTH_ENABLED:-true}" != "false" ]; then
   if [ -n "${WB_AUTH_USER:-}" ] && [ -n "${WB_AUTH_PW:-}" ]; then
     curl -sf -c "work/deploy/auth_cookie_${TS}.txt" -H "Content-Type: application/json" \
       -d "{\"username\":\"${WB_AUTH_USER}\",\"password\":\"${WB_AUTH_PW}\"}" \
@@ -306,9 +307,6 @@ echo "  /interaction/registry: ${N_INT} 项(参考 >0·现役 687)"
 [ "$N_PROC" -ge 200 ] || { echo "  ⚠ /proc 项数异常"; VRC=1; }
 [ "$N_INT" -gt 0 ] || { echo "  ⚠ /interaction 清单空"; VRC=1; }
 fi
-echo "  /proc 清单端点: ${N_PROC} 项(参考 ≥200·UAT 期 211→现役 217 随波次增长)"
-N_INT=$(curl -sf "http://localhost:${APP_PORT}/interaction/registry" | python3 -c "import json,sys; print(json.load(sys.stdin)['count'])")
-echo "  /interaction/registry: ${N_INT} 项(参考 >0·现役 687)"
 SNAP=$(psql_app -tAc "
   SELECT (SELECT count(*) FROM information_schema.columns WHERE table_schema='public')||'/'||
          (SELECT count(*) FROM information_schema.table_constraints WHERE table_schema='public' AND constraint_type IN ('PRIMARY KEY','UNIQUE'))||'/'||

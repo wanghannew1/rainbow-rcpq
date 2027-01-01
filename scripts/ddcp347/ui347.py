@@ -35,6 +35,8 @@ import json, pathlib, re, subprocess, sys, urllib.parse, urllib.request
 from playwright.sync_api import sync_playwright
 
 BASE = "http://localhost:18080"   # 单570 责令恒行随动勘形: 本地罐=18080 双旗(2026-12-25 起)·8080 旧形废
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单585 改④: 混合形补 urllib opener 登录(直连受保护 API 腿带会话)
 # 单575 勘形: argv[1] 可选 BASE 覆盖(缺省 18080 行为不变)——守卫开实例下本探针会被 302 登录页
 # 假红(电池575 本地分支传 18081 守卫关实例; 无参沿用=既有电池 437 形不变)
 if len(sys.argv) > 1 and sys.argv[1].startswith("http"): BASE = sys.argv[1]
@@ -66,7 +68,11 @@ check("S0-read-baseline", "PGERR" not in json.dumps(T0),
 with sync_playwright() as p:
     br = p.chromium.launch()
     ctx = br.new_context(viewport={"width": 1600, "height": 1000})
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(ctx, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
     pg = ctx.new_page()
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:200]))
     def on_req(r):   # 345 课: Request 本体 r.method 判 POST
         try:
@@ -138,7 +144,7 @@ with sync_playwright() as p:
 # ══ S9 SWEEP 只读不变式+seq 账平全零+audit 段内 0 ══
 SEQ9 = {s: seqsnap(s) for s in SEQS}
 T9 = {t: int(psql(f"SELECT count(*) FROM {t}")) for t in ["ab01", "ab01_child"]}
-aud_n = int(psql(f"SELECT count(*) FROM wb_audit_log WHERE id>{MAXID0}"))
+aud_n = int(psql(f"SELECT count(*) FROM wb_audit_log WHERE id>{MAXID0} AND action NOT LIKE 'auth:%'"))  # 单585 改④: 排除登录腿 auth 行(纯读面断言=业务 POST 数)
 check("S9-sweep-readonly", T9 == T0,
       f"只读不变式 ab01 {T0['ab01']}→{T9['ab01']}·ab01_child {T0['ab01_child']}→{T9['ab01_child']}"
       f"(前后等=零自产域·零写面·SWEEP 无夹具域可清=纯读面 319 先例申报)")

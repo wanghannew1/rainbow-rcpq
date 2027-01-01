@@ -44,6 +44,8 @@ import urllib.parse, urllib.request
 from datetime import datetime
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+bauth.burllib(BASE)  # 单585 改④: 混合形补 urllib opener 登录(直连受保护 API 腿带会话)
 RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
 PGMODE = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else "local"
 RED = "--red" in sys.argv
@@ -94,6 +96,8 @@ try:
     with sync_playwright() as pw:
         b = pw.chromium.launch()
         pgp = b.new_page()
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pgp, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
         pgp.set_default_timeout(9000)
         cap = []
         pgp.on("response", lambda r: cap.append(r.status) if "REQ-047bd90c" in r.url else None)

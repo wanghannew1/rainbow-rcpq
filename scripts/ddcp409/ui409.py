@@ -153,7 +153,7 @@ def unfix():
 
 clean = True
 pre = {s: sql(f"SELECT last_value FROM {s}") for s in SQ}
-audit0 = sql("SELECT COUNT(1) FROM wb_audit_log")
+audit0 = sql("SELECT COUNT(1) FROM wb_audit_log WHERE action NOT LIKE 'auth:%'")  # 单585 改④: 排除登录腿 auth 行(登录留痕非业务写腿·Δ 互恰=业务 POST 数)
 n4, n10 = fix()
 chk("FIX tc04 夹具在", n4 == "1", f"n={n4}")
 chk("FIX tc10 夹具两行在", n10 == "2", f"n={n10}")
@@ -162,6 +162,8 @@ try:
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         pg = br.new_page(viewport={"width": 1600, "height": 1100})
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
         pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');"
                            "window.addEventListener('unhandledrejection', function(e) {"
                            " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
@@ -324,7 +326,7 @@ except Exception as e:
     clean = False
 
 post = {s: sql(f"SELECT last_value FROM {s}") for s in SQ}
-audit1 = sql("SELECT COUNT(1) FROM wb_audit_log")
+audit1 = sql("SELECT COUNT(1) FROM wb_audit_log WHERE action NOT LIKE 'auth:%'")  # 单585 改④: 排除登录腿 auth 行(登录留痕非业务写腿·Δ 互恰=业务 POST 数)
 deltas = {s: (int(post[s]) - int(pre[s]) if post[s] is not None and pre[s] is not None and post[s].strip() != "" and pre[s].strip() != "" else "n/a") for s in SQ}
 print(f"S9 发号器 delta 分记(如实·夹具显式键预期零耗): {deltas}")
 chk("S9 发号器 delta=0(显式键零耗)", all(d == 0 for d in deltas.values()), str(deltas))

@@ -35,6 +35,8 @@ SKIP_LEGS = []
 def psql_args(q):
     if PGMODE == "ssh70":
         return SSH + ["PGPASSWORD=rcpq_dev psql -h localhost -U rcpq -d rainbow_rcpq -tAc " + shlex.quote(q)]
+    if PGMODE != "local":  # 单585: 未知 PGMODE fail-fast(540 param-guard 律族)——argv["70"] 缩写
+        sys.exit(f"PGMODE 非法({PGMODE!r}): 只收 local|ssh70·否则静默回落本地 DSN=.70 腿假红")  # 曾致 D5/Δseq/audit 三腿假红(手跑缩写 argv 之祸)
     return ["psql", DSN, "-tAc", q]
 
 def sql(q):
@@ -57,7 +59,7 @@ def snap():
     for s in ("seq_tc95_id", "seq_tc93_atc930", "seq_tc94_atc940", "seq_aa90_aaa900"):
         v = sql(f"SELECT last_value FROM {s}")
         out[s] = int(v) if v and v != "NULL" else None
-    out["audit"] = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
+    out["audit"] = int(sql("SELECT COUNT(1) FROM wb_audit_log WHERE action NOT LIKE 'auth:%'") or 0)  # 单585 改④: 排除登录腿 auth 行(登录留痕非业务写腿·Δ 互恰=业务 POST 数)
     return out
 
 def fix():
@@ -227,6 +229,8 @@ try:
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         pg = br.new_context(accept_downloads=True, viewport={"width": 1600, "height": 1100}).new_page()
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
         pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');"
                            "window.addEventListener('unhandledrejection', function(e) {"
                            " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
@@ -346,8 +350,10 @@ try:
         dg = pg.locator("#pane-tddg")
         chk("D0 结算单元选项在", pick_opt(pg, dg, 0), "settleUnits 空")
         tpl_audits += 1  # 模板端点每次拉取=import:template 留痕 1(SysImportController:333·35612 实锚)
-        tpl = subprocess.run(["curl", "-s", f"{BASE}/import/sys/tc95_bp/template"],
-                             capture_output=True, timeout=30).stdout
+        # 单585 改④ 漏点修形(.70 run70-12/b585w-70w3 两度 BadZipFile 定谳): 裸 curl 子进程
+        # 不带会话 cookie——守卫开罐(/import 恒 401)模板腿拿到 401 报文→openpyxl BadZipFile。
+        # 改走 pg.context.request(随 context cookie·bpage 登录腿同罐)·本地守卫关形同参兼容。
+        tpl = pg.context.request.get(f"{BASE}/import/sys/tc95_bp/template").body()
         import openpyxl
         fixpath = f"/home/ubuntu/github/rainbow-rcpq/work/ddcp409/ui409w3_tpl_{RUN}.xlsx"
         with open(fixpath, "wb") as f:

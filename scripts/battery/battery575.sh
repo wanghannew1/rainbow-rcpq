@@ -1,14 +1,16 @@
 #!/bin/bash
 # battery575.sh — 单575 电池(守卫关实例回归电池): 池=battery437.sh 全套(549 后 42 套)·
-# 本地分支 BASE=http://localhost:18081(wb.auth.enabled=false 守卫关罐——电池舰队 29 探针
-# 无登录腿, 守卫开罐 18080 由 probe575_api/ui+e2e 登录腿覆盖; 两实例分治=575 验收矩阵)。
-# .70 分支保持 18080(本票 .70 电池跳过·如实申报: 换装后跑 probe575+e2e, 舰队补装登录腿候裁)。
+# 单585 改④: 舰队 42 套全数补登录腿(scripts/battery/bauth.py 共享件·凭据 env RCPQ575_PW
+# fail-fast 零落盘)——battery 双态可跑: local=18081(守卫关·须显式 --wb.auth.enabled=false
+# 启动·585 改② secure-by-default 翻转后缺省=守卫开)·70=172.16.0.70:18080(守卫开罐·
+# 登录腿在·**575 §139 .70 停批口径 585 改④ 解除**)。两态探针代码同形(登录腿幂等)。
 # 逐套 timeout+tee+PIPESTATUS·日志实名 work/ddcp575/(375 立制)·532 恒行=BASE 回显首行。
-# 用法: battery575.sh local|70($1 必带)
+# 用法: battery575.sh local|70($1 必带·RCPQ575_PW env 必带=登录腿 fail-fast)
 : "${1:?用法: battery575.sh local|70}"
 ENV="$1"
 if [ "$ENV" = "70" ]; then BASE="http://172.16.0.70:18080"; PG="ssh70"; TAG="70"; RUNPFX="run70"; SERIES=1
 else BASE="http://localhost:18081"; PG="local"; TAG="local"; RUNPFX="run"; SERIES=1; fi
+: "${RCPQ575_PW:?env RCPQ575_PW 必填(电池登录腿凭据 fail-fast·零落盘)}"
 cd /home/ubuntu/github/rainbow-rcpq || exit 9
 if [ "$ENV" = "70" ]; then
 declare -a SUITES=(
@@ -102,9 +104,19 @@ declare -a SUITES=(
 fi
 echo "BATTERY BASE=$BASE TAG=$TAG start=$(date '+%F %T')"
 mkdir -p work/ddcp575
+# 单585 改④ 逐套账号轨(r1 电池 17 套假红→双账号实证定谳):
+#   zhanghsh 轨=菜单/树全序类+页键缺席类+其下绿证套(ui397/ui402/ui407/ui413/ui491/ui494/
+#   ui497/ui500/ui411w3q); 缺省 jiaq 轨=业务写腿/经办人域数据套(bc 网格 jiaq 10 行/zhanghsh
+#   0 行·bl units 领导过滤 jiaq 51/zhanghsh 0·双拍实锚)。套内换装见 ui397 K 段/ui388 emplq 段。
+declare -A ZH=(
+  [ui397]=1 [ui402]=1 [ui388]=1 [ui391]=1 [ui413_azaa]=1 [ui407]=1
+  [ui491]=1 [ui494]=1 [ui497]=1 [ui500]=1 [ui411w3q]=1
+  [ui409w3]=1 [ui409w4]=1
+)
 for row in "${SUITES[@]}"; do
   script="${row%%|*}"; rest="${row#*|}"; name="${rest%%|*}"; args_spec="${rest#*|}"
   run="$RUNPFX-$((SERIES++))"
+  if [ -n "${ZH[$name]:-}" ]; then export BAUTH_ACCT=zhanghsh; else export BAUTH_ACCT=jiaq; fi
   log="work/ddcp575/${name}_575_${TAG}_${run}.log"
   case "$args_spec" in
     "BASE RUN")    args="$BASE $run" ;;

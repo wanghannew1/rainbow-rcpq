@@ -32,6 +32,8 @@ n7_ran = False   # med 池 158 行首页 50 行可见性实测(run6 课: 夹具 
 def psql_args(q):
     if PGMODE == "ssh70":
         return SSH + ["PGPASSWORD=rcpq_dev psql -h localhost -U rcpq -d rainbow_rcpq -tAc " + shlex.quote(q)]
+    if PGMODE != "local":  # 单585: 未知 PGMODE fail-fast(540 param-guard 律族·同 ui409w3)
+        sys.exit(f"PGMODE 非法({PGMODE!r}): 只收 local|ssh70·否则静默回落本地 DSN")
     return ["psql", DSN, "-tAc", q]
 
 def sql(q):
@@ -54,7 +56,7 @@ def snap():
     for s in ("seq_tc95_id", "seq_tc93_atc930", "seq_aa90_aaa900"):
         v = sql(f"SELECT last_value FROM {s}")
         out[s] = int(v) if v and v != "NULL" else None
-    out["audit"] = int(sql("SELECT COUNT(1) FROM wb_audit_log") or 0)
+    out["audit"] = int(sql("SELECT COUNT(1) FROM wb_audit_log WHERE action NOT LIKE 'auth:%'") or 0)  # 单585 改④: 排除登录腿 auth 行(登录留痕非业务写腿·Δ 互恰=业务 POST 数)
     return out
 
 def fix():
@@ -155,6 +157,8 @@ try:
     with sync_playwright() as pw:
         br = pw.chromium.launch()
         pg = br.new_context(viewport={"width": 1600, "height": 1100}).new_page()
+        __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+        bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
         pg.add_init_script("window.localStorage.setItem('rcpq_menu_mode','legacy');"
                            "window.addEventListener('unhandledrejection', function(e) {"
                            " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")

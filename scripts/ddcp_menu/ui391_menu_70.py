@@ -39,6 +39,13 @@ TXT_JS = """() => document.querySelector('.el-main').textContent.trim().length""
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_page(viewport={"width": 1600, "height": 1100})
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
+    # 单585 改④(r1 电池课·本地版同刀移植): legacyTreeF(index.html :262-267)=叶按 ps.has
+    # (target.tab) 过滤——登录态仿旧树=过滤形·位置锚/期望账同步走 /auth/me 页组过滤后 FM。
+    _me = pg.context.request.get(BASE.rstrip("/") + "/auth/me").json()
+    PAGES585 = set(_me.get("pages") or [])
+    FM = [lf for lf in MAP if not lf.get("target") or (lf["target"].get("tab") in PAGES585)]
     pg.add_init_script("window.addEventListener('unhandledrejection', function(e) {"
                        " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
@@ -61,7 +68,9 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(900)
     simple_items = [re.sub(r"\s*\(建设中\)$", "", t.strip())
                     for t in pg.locator(".el-menu-item").all_inner_texts()]
-    chk("A1 默认简洁模式: 现行菜单 26 项在册", len(simple_items) == 26, f"got={len(simple_items)}")
+    _exp_simple = 26 - (0 if "tddy" in PAGES585 else 1)  # 单585 改④: 页组过滤期望(zhanghsh 轨 tddy 缺席=25)
+    chk("A1 默认简洁模式: 现行菜单项=页组过滤期望", len(simple_items) == _exp_simple,
+        f"got={len(simple_items)} exp={_exp_simple} pages={len(PAGES585)}")
     chk("A2 默认简洁模式: legacy 树不渲染", pg.locator(".el-aside .el-menu").count() == 1,
         f"menu blocks={pg.locator('.el-aside .el-menu').count()}")
     chk("A3 localStorage 默认 simple", pg.evaluate("localStorage.getItem('rcpq_menu_mode')") is None)
@@ -99,14 +108,20 @@ with sync_playwright() as pw:
       }
       return out; }""")
     # 期望快照自 MAP 重建(tree() 保序=map 序: 根题→组题→叶名交织)
+    # 单585 改④: 过滤形重建——根按 FM 保留根集(legacyTreeF 空根摘除 :267)·组题照发(空组仍渲染
+    # :92-93 结构)·叶仅发页组在册者(叶过滤 :266)。
     exp = []
     cur_r = cur_g = None
+    roots_kept = set(lf["root"] for lf in FM)
     for lf in MAP:
+        if lf["root"] not in roots_kept:
+            continue
         if lf["root"] != cur_r:
             cur_r = lf["root"]; exp.append(("g", cur_r)); cur_g = None
         if (cur_r, lf["group"]) != cur_g:
             cur_g = (cur_r, lf["group"]); exp.append(("g", lf["group"]))
-        exp.append(("l", lf["title"]))
+        if not lf.get("target") or lf["target"].get("tab") in PAGES585:
+            exp.append(("l", lf["title"]))
     got = [(x["kind"], x["t"]) for x in flat]
     chk("C1 仿旧树快照 vs map 全等(根/组/叶 150+题序)", got == exp,
         f"len={len(got)}≠{len(exp)} 首异={[i for i,(a,b) in enumerate(zip(got,exp)) if a!=b][:3]}")
@@ -149,9 +164,9 @@ with sync_playwright() as pw:
 
     # ══ D. 可点 122 逐项真点击落点 ══
     lis = pg.locator(".el-aside .el-menu-item")
-    chk("D0 仿旧叶 li 总数=150", lis.count() == 150, f"got={lis.count()}")
+    chk("D0 仿旧叶 li 总数=150", lis.count() == len(FM), f"got={lis.count()} exp={len(FM)}")
     ok = 0
-    for i, lf in enumerate(MAP):
+    for i, lf in enumerate(FM):  # 单585 改④: 渲染列=FM(页组过滤后)·nth 位序随 FM 自适
         st_, t = lf["state"], lf["target"]
         if st_ in ("disabled", "dead", "hidden"):
             continue
@@ -180,14 +195,15 @@ with sync_playwright() as pw:
         toast_cls(f"D {lf['title']}")
         assert_clean(f"D {lf['title']}", e0, r0)
         ok += 1
-    chk(f"D 总账: 可点逐项真点击 {ok}/122", ok == 122)
+    exp_click = sum(1 for lf in FM if lf["state"] in ("tab", "page"))  # 单585 改④: 可点账随页组过滤 FM 自适(122=匿名全树)
+    chk(f"D 总账: 可点逐项真点击 {ok}/{exp_click}", ok == exp_click)
 
     # ══ E. azaa 联动 ══
     pg.goto(BASE + "/", wait_until="domcontentloaded", timeout=30000)
     pg.wait_for_timeout(700)
     RB("仿旧模式").click()
     pg.wait_for_timeout(300)
-    az_i = next(i for i, x in enumerate(MAP) if x["code"] == "azaa")
+    az_i = next(i for i, x in enumerate(FM) if x["code"] == "azaa")  # 单585 改④: FM 过滤序(MAP 序=zhanghsh 形下恰同=侥幸, 不作依凭)
     az = pg.locator(".el-aside .el-menu-item").nth(az_i)  # 位置锚(run2 课同源: EP 不落 index 属性)
     assert az.locator("span").first.inner_text() == "单位基本信息维护", "azaa 位置锚漂移(叶名=旧树叶名 非页签名)"
     # 单413 复活后 E 段重写(原 E1 门关置灰/E2 瞬态翻转已随 azaaOn=true 常态化失效):

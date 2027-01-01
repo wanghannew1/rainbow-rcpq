@@ -29,7 +29,11 @@ import java.net.URLEncoder
  */
 @Component
 @Order(0)
-@ConditionalOnProperty(name = ["wb.auth.enabled"], havingValue = "true")
+// 单585 改②(secure by default): 缺省旗翻转——配置缺席(matchIfMissing=true)即守卫开,
+// 显式 wb.auth.enabled=false 才守卫关(回落仅菜单可见性过滤形态)。575 形(缺省关)
+// 曾以 18081 形靠缺省; 翻转后守卫关实例(18081/电池)须显式传 --wb.auth.enabled=false
+// (deploy_oneclick.sh WB_AUTH_ENABLED=false·启动 WARN 行=AuthDisabledWarn 自证)。
+@ConditionalOnProperty(name = ["wb.auth.enabled"], havingValue = "true", matchIfMissing = true)
 class AuthFilter : OncePerRequestFilter() {
 
     private fun user(r: HttpServletRequest): AuthUser? =

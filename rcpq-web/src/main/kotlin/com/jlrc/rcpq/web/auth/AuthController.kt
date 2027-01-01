@@ -62,7 +62,14 @@ class AuthController(
             roles = roles,
             pages = pages,
         )
-        val session: HttpSession = request.session // 登录时换发新会话(Tomcat 默认 30min 超时)
+        // 单585 改①(会话固定防护): 认证成功处换发会话 ID——认证前客户端可自报 JSESSIONID
+        // (Tomcat 对不存在会话按来件 ID 建会话), 不换发则攻击者可预置 ID 固定会话。
+        // request.session 先建/取会话, 再 HttpServletRequest.changeSessionId()(servlet 3.1+
+        // 标准形——方法在 request 上非 HttpSession): 首登(无会话)新建筑后即换、登出→登录
+        // (invalidate 后)与失败重试旁路同形覆盖; 属性迁移由容器承担, 响应 Set-Cookie 即新
+        // ID(零 API 形状变更·探针全兼容)。
+        val session: HttpSession = request.session
+        request.changeSessionId() // 认证后新 ID(须先有 session——上一行已建/取)
         session.setAttribute(AuthFilter.SESSION_KEY, u)
         audit.log(account, "auth:login", account,
             mapOf("ok" to true, "roles" to roles, "pages" to pages.size, "ip" to ip), ip)
@@ -97,6 +104,46 @@ class AuthController(
         if (u != null) audit.log(u.account, "auth:logout", u.account,
             mapOf("ip" to request.remoteAddr), request.remoteAddr)
         return mapOf("ok" to true)
+    }
+
+    data class PasswordChangeReq(val oldPassword: String?, val newPassword: String?)
+
+    /**
+     * 自助改密(单585·改③): POST /auth/password, 须已登录会话(端点自管 401——/auth 族
+     * 在 AuthFilter 放行面, 守卫关态同样走本端点=自助面不涉页键域)。
+     * 门序: 旧口令 PBKDF2 验证(错=old_wrong)→ 新口令 ≥8(too_short)→ 新≠旧(same_as_old)。
+     * 落库 UPDATE wb_auth_user.password_hash; audit action=auth:password_change,
+     * detail 只含 hash_head 形 24 字符**零明文**(583 管理面 authadmin:password 同形);
+     * 明文仅请求体一次性消费, 响应不含。REQUIRES_NEW=AuditLog.log 自身(2026-11-20 制)。
+     * 当前会话不失效(583 v1「下次登录生效」语义同形)。
+     */
+    @PostMapping("/auth/password")
+    fun changePassword(
+        @RequestBody req: PasswordChangeReq, request: HttpServletRequest
+    ): ResponseEntity<Map<String, Any?>> {
+        val u = request.getSession(false)?.getAttribute(AuthFilter.SESSION_KEY) as? AuthUser
+            ?: return ResponseEntity.status(401).body(mapOf("error" to "未登录", "code" to -401))
+        val oldPw = req.oldPassword.orEmpty()
+        val newPw = req.newPassword.orEmpty()
+        val row = jdbcTemplate.queryForList(
+            "SELECT password_hash FROM wb_auth_user WHERE account = ?", u.account).firstOrNull()
+            ?: return ResponseEntity.status(400).body(mapOf("error" to "账号不存在", "code" to -400))
+        if (!PasswordHash.verify(oldPw, row["password_hash"].toString()))
+            return ResponseEntity.status(400)
+                .body(mapOf("error" to "旧口令不正确", "code" to -400, "reason" to "old_wrong"))
+        if (newPw.length < 8)
+            return ResponseEntity.status(400)
+                .body(mapOf("error" to "新口令下限 8 字符", "code" to -400, "reason" to "too_short"))
+        if (newPw == oldPw)
+            return ResponseEntity.status(400)
+                .body(mapOf("error" to "新口令不得与旧口令相同", "code" to -400, "reason" to "same_as_old"))
+        val stored = PasswordHash.hash(newPw)
+        jdbcTemplate.update(
+            "UPDATE wb_auth_user SET password_hash = ? WHERE account = ?", stored, u.account)
+        audit.log(u.account, "auth:password_change", u.account,
+            mapOf("hash_head" to stored.take(24), "op" to u.account,
+                  "ip" to request.remoteAddr), request.remoteAddr)
+        return ResponseEntity.ok(mapOf("updated" to 1))
     }
 
     private fun meOf(u: AuthUser): Map<String, Any?> = mapOf(

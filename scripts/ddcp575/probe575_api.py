@@ -65,7 +65,7 @@ def sql(q):
                        capture_output=True, text=True, env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
     return (r.stdout or "").strip()
 
-T0 = datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+T0 = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")  # 单585 改⑤: 微秒窗——aae036 秒粒度串窗(652/654 两度同秒 bleed 伪影课)在 T0 带微秒后字典序/::timestamp 比较均天然排除同秒前跑漏行
 
 def auth_audit_rows(flag):
     """auth:login 留痕计数(flag='true'/'false' 对 detail JSON ok 键)"""

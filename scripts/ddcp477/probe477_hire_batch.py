@@ -12,6 +12,8 @@ import re, json, shlex, subprocess, sys
 import requests
 
 BASE = sys.argv[1] if len(sys.argv) > 1 else "http://localhost:8080"
+__import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+requests.post = bauth.brequests(BASE).post  # 单585 改④: 模块级重绑已登录 Session(调用形零变)
 RUN = sys.argv[2] if len(sys.argv) > 2 else "run1"
 PGMODE = sys.argv[3] if len(sys.argv) > 3 and not sys.argv[3].startswith("--") else "local"
 RED = "--red" in sys.argv

@@ -101,6 +101,19 @@ WB.ui = WB.ui || {};
     return post("/auth/logout", {}).catch(() => { /* 会话已失效同视作登出 */ })
       .finally(() => { location.replace("/login.html"); });
   }
+  /** 自助改密(单585·改③): POST /auth/password {oldPassword,newPassword}——须已登录会话;
+   *  错误=Error(b.error)可读面(reason 原因码 old_wrong/too_short/same_as_old 挂 err.reason 形);
+   *  audit 零明文恒行(服务端只记 hash_head·客户端不落任何存储)。 */
+  async function changePassword(oldPw, newPw) {
+    try {
+      return await post("/auth/password", { oldPassword: oldPw, newPassword: newPw });
+    } catch (e) {
+      const m = /^(旧口令不正确|新口令下限 8 字符|新口令不得与旧口令相同)$/.exec(e && e.message || "");
+      if (m) e.reason = m[1] === "旧口令不正确" ? "old_wrong"
+                     : m[1] === "新口令下限 8 字符" ? "too_short" : "same_as_old";
+      throw e;
+    }
+  }
 
   async function loadOpers() {
     // 单579(候否决点 C 落裁·用户 2027-01-01 当面令): 守卫开(WB.session 非空)=经办人锁定
@@ -200,7 +213,7 @@ WB.ui = WB.ui || {};
     downloadBlob(await resp.blob(), "export.csv");
   }
 
-  WB.api = { store, post, get, proc, wb, interaction, iquery, iqueryGuard, seqTag, isStale, codes, loadSession, logout, loadOpers, operBae, operAae, isLeader,
+  WB.api = { store, post, get, proc, wb, interaction, iquery, iqueryGuard, seqTag, isStale, codes, loadSession, logout, changePassword, loadOpers, operBae, operAae, isLeader,
     batchLabel, batchType, contractState, contractStateType, nowLocal, fmtDT, fmtD,
     csvText, csvDownload, downloadBlob, exportCsv,
     // 单511: 修前 `YMD: new Date().toISOString().slice(0,10)` =模块载入一次性求值 UTC 日期

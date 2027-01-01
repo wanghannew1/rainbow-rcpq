@@ -139,15 +139,15 @@ nohup /usr/lib/jvm/java-21-openjdk-amd64/bin/java \
   `SPRING_DATASOURCE_URL=jdbc:postgresql://<dbhost>:5432/rainbow_rcpq SPRING_DATASOURCE_USERNAME=... SPRING_DATASOURCE_PASSWORD=... SERVER_PORT=8081`。
 - 同步功能在应用内默认关（`sync.enabled=false`）；定时同步走 §6 的**外挂进程**，退役时业务包零改动。
 
-### 5.1 登录守卫（单575，`wb.auth.enabled`，**缺省 false=守卫关**）
+### 5.1 登录守卫（单575 建制；单585 改② **secure-by-default：缺省=守卫开**）
 
-- **守卫关（缺省）**：现行形态零变化——无登录页拦截、API 匿名可用（电池舰队 42 探针/既有探针无需登录）。前端 `/auth/me` 401 自动退回无守卫行为。
-- **守卫开**：启动带 `--wb.auth.enabled=true`（一键工具用 `WB_AUTH_ENABLED=true`）。生效面：
+- **守卫开（缺省，配置缺席即生效）**：生效面：
   - API 五族 `/proc /interaction /import /sync /wb` 未登录 401 JSON `{"error":"未登录或会话已过期","code":-401}`；
   - 页面 `/`、`/index.html` 未登录 302 `/login.html?next=<原URL>`；已登录但 tab 不在角色页组 302 `/index.html?denied=<tab>`（前端拒绝卡）；
   - `/auth` 端点族与 `/login.html`、静态资源放行。
   - 登录=POST `/auth/login` `{username,password}`；43 账号来自 sys_org_user_unit 宇宙（t_* 测试号不入册）；角色页组映射=wb_auth_role/wb_auth_role_page seed（scripts/db/575_auth_seed.sql，推导=scripts/ddcp575/derive_role_pages.py·.60 菜单树×legacy-menu.js 双证）。
-  - **验证阶段**：守卫开时一键工具需 `WB_AUTH_USER`/`WB_AUTH_PW`（登录取 cookie 后跑 /proc 两项）；未供则 API 两项跳过（结构四数照跑，如实申报）。
+  - **验证阶段**：守卫开（缺省）时一键工具需 `WB_AUTH_USER`/`WB_AUTH_PW`（登录取 cookie 后跑 /proc 两项）；未供则 API 两项跳过（结构四数照跑，如实申报）。
+- **守卫关（显式 opt-out）**：启动带 `--wb.auth.enabled=false` 或 env `WB_AUTH_ENABLED=false`（一键工具同语义）——零守卫形态，API 匿名可用，启动日志打 WARN 行（含实例端口·AuthDisabledWarn）便于识别。**本地 18081/电池实例一律显式 false**（585 后守卫关不再靠缺省）；前端 `/auth/me` 401 自动退回无守卫行为不变。
 - 初始口令不经仓库传递（凭据纪律）：seed 只含 PBKDF2 哈希（`pbkdf2$120000$<saltB64>$<hashB64>`·120000 轮/16B 盐/32B 键），口令明文仅交付通道。
 
 ## §6 旧系统数据库导入（Oracle→PG 同步，= 工具阶段4）

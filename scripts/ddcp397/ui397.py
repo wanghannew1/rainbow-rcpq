@@ -61,6 +61,16 @@ def has_headers(pg, want):
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_page(viewport={"width": 1600, "height": 1100})
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
+    # 单585 改④ 套内双会话换装件: K 段两腿均经办人域过滤面(bl units 领导过滤
+    # /settle-units?zzz011=登录账号·jiaq 51/zhanghsh 0 r1 双拍; tdhaa2 非 leader 固定过滤
+    # zzz011=本经办人 query.js fixed oper:true·diag 双拍 zhanghsh 0 行/jiaq 10 行)——整段
+    # 切 jiaq 业务轨, 段后换回主轨(=bpage 所注会话)。换装下一 goto 生效。
+    JID_MAIN = next(c["value"] for c in pg.context.cookies(BASE) if c["name"] == "JSESSIONID")
+    JID_JQ = bauth.login_cookie(BASE, "jiaq")
+    def _swap585(jid):
+        pg.context.add_cookies([{"name": "JSESSIONID", "value": jid, "url": BASE}])
     pg.add_init_script("window.addEventListener('unhandledrejection', function(e) {"
                        " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
@@ -283,6 +293,7 @@ with sync_playwright() as pw:
             pg.wait_for_timeout(500)
         return False
 
+    _swap585(JID_JQ)  # 单585 改④: K 段整段切 jiaq 业务轨(两腿均经办人域过滤面)
     for tabk, face in (("bl", "emplq|bl"), ("tdhaa2", "query|tdhaa2")):
         goto_tab("emplq" if tabk == "bl" else "query")
         pg.wait_for_timeout(800)
@@ -312,6 +323,7 @@ with sync_playwright() as pw:
         set_mode("new")
 
     # ══ L. approval tdga aa93 网格(ti1·colOrder 特形) ══
+    _swap585(JID_MAIN)  # 单585 改④: K 段毕换回主轨(L/M 段=全量授权面)
     goto_tab("approval")
     pg.locator(".el-tabs__item#pane-tdga, .el-tabs__item", has_text="所得税").first.click()
     pg.wait_for_timeout(600)

@@ -24,6 +24,8 @@ console_errs, errors = [], []
 with sync_playwright() as pw:
     b = pw.chromium.launch()
     pg = b.new_page()
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
     pg.set_default_timeout(9000)
     pg.on("pageerror", lambda e: errors.append(str(e)[:200]))
     pg.on("console", lambda m: console_errs.append(m.text[:180]) if m.type == "error" else None)

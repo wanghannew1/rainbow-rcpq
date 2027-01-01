@@ -42,6 +42,13 @@ TXT_JS = """() => document.querySelector('.el-main').textContent.trim().length""
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_page(viewport={"width": 1600, "height": 1100})
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
+    # 单585 改④: 仿旧树页组过滤形(ui391 FM 同构)——legacyTreeF(index.html :262-267)=叶按
+    # ps.has(target.tab) 过滤·位置锚/置灰账期望同步走过滤后 FM(/auth/me 实拍页组)。
+    _me = pg.context.request.get(BASE.rstrip("/") + "/auth/me").json()
+    PAGES585 = set(_me.get("pages") or [])
+    FM = [lf for lf in MAP if not lf.get("target") or (lf["target"].get("tab") in PAGES585)]
     pg.add_init_script("window.addEventListener('unhandledrejection', function(e) {"
                        " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
@@ -75,15 +82,20 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(900)
     simple_items = [re.sub(r"\s*\(建设中\)$", "", t.strip())
                     for t in pg.locator(".el-menu-item").all_inner_texts()]
-    chk("D1 简洁模式 26 项零变化(无 azaa 叶=仿旧独有)", len(simple_items) == 26
+    # 单585 改④: 简洁菜单=页组过滤形(menu computed :272-277)·期望项数=/auth/me 页组∩MENU 26 键
+    KEYS26 = ["unitagr", "audit", "unitfile", "hire", "imports", "emplq", "change", "report",
+              "social", "hz", "insure", "jishu", "yue", "yy", "tax", "special", "salary",
+              "fees", "tddy", "calc", "money", "finq", "tdla", "approval", "query", "matters"]
+    exp_simple = len([k for k in KEYS26 if k in PAGES585])
+    chk("D1 简洁模式页组过滤形(无 azaa 叶=仿旧独有·单585)", len(simple_items) == exp_simple
         and not any("单位基本信息维护" in t for t in simple_items),
-        f"got={len(simple_items)} azaa_in_simple={any('单位基本信息维护' in t for t in simple_items)}")
+        f"got={len(simple_items)} exp={exp_simple} azaa_in_simple={any('单位基本信息维护' in t for t in simple_items)}")
 
     # ══ A. 仿旧模式 azaa 叶复活态 ══
     RB("仿旧模式").click()
     pg.wait_for_timeout(400)
-    az_i = next(i for i, x in enumerate(MAP) if x["code"] == "azaa")
-    az = pg.locator(".el-aside .el-menu-item").nth(az_i)  # 位置锚(DOM 序=map 序·391 C1 同源)
+    az_i = next(i for i, x in enumerate(FM) if x["code"] == "azaa")
+    az = pg.locator(".el-aside .el-menu-item").nth(az_i)  # 位置锚(DOM 序=FM 过滤序·单585 页组过滤形)
     assert az.locator("span").first.inner_text() == "单位基本信息维护", "azaa 位置锚漂移"
     chk("A1 复活叶可见+非置灰(azaaOn=true 常态)", az.is_visible()
         and not az.evaluate("el => el.classList.contains('is-disabled')"))
@@ -100,10 +112,10 @@ with sync_playwright() as pw:
     dis = pg.evaluate("""() => [...document.querySelectorAll('.el-aside .el-menu-item.is-disabled > span')]
         .filter(s => s.previousElementSibling === null)
         .map(s => s.textContent.trim())""")
-    exp_dis = [lf["title"] for lf in MAP if (lf["state"] in ("disabled", "dead") and lf["code"] not in REVIVED)
-               or (lf["state"] == "hidden" and lf["code"] != "azaa")]
-    chk("D2 仿旧置灰 16 账(14 未迁移+2 旧侧停用·azaa 移出=单413·复活十一叶递减=单433 子波1五+子波2四+子波3二)",
-        len(dis) == 16 and dis == exp_dis, f"got={len(dis)} exp={len(exp_dis)} diff={set(dis) ^ set(exp_dis)}")
+    exp_dis = [lf["title"] for lf in FM if (lf["state"] in ("disabled", "dead") and lf["code"] not in REVIVED)
+               or (lf["state"] == "hidden" and lf["code"] != "azaa")]  # 单585 改④: FM 过滤形(页组缺席叶不渲染不置灰)
+    chk("D2 仿旧置灰账序(页组过滤形·单585·14 未迁移+2 旧侧停用-页组缺席叶)",
+        dis == exp_dis, f"got={len(dis)} exp={len(exp_dis)} diff={set(dis) ^ set(exp_dis)}")
 
     # ══ B. 叶点击落点+loadAz 通道+数据面 ══
     e0, r0 = errsnap()

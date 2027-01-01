@@ -3,7 +3,8 @@
 """ui388_menu.py — 单388 菜单重组+页面拆分+裸码普查 UI 级实弹(playwright·本地 8080 新 jar).
 
 断言面:
-  A. 侧栏菜单快照: 9 组标题(旧树 ORDERID 序) + 26 菜单项全序
+  A. 侧栏菜单快照: 组标题+菜单项全序(单585 起=页组过滤动态期望·/auth/me 实拍页组+
+     index.html MENU 结构镜像; 守卫关匿名基线 GROUPS/ITEMS 常量留档作参照)
   B. 26 页逐页挂载: ?tab=<key> 直达, 零 pageerror 零 Vue 未定义属性警告 零 API ≥400
   C. 8 个重组页(approval/unitagr/unitfile/query/matters/emplq/fees/finq)全部页签逐一真点击:
      页签面渲染+零渲染错误; 网格行数如实申报(信息项不硬断, 数据面以零失败请求为准)
@@ -70,6 +71,32 @@ def chk(name, cond, detail=""):
 with sync_playwright() as pw:
     br = pw.chromium.launch()
     pg = br.new_page(viewport={"width": 1600, "height": 1000})
+    __import__("sys").path.insert(0, __import__("os").path.join(__import__("os").path.dirname(__import__("os").path.abspath(__file__)), "..", "battery")); import bauth  # 单585 改④ 登录腿(凭据 env RCPQ575_PW fail-fast 零落盘)
+    bauth.bpage(pg, BASE)  # 单585 改④: 登录腿(context 注 cookie·守卫开罐形)
+    # 单585 改④(r1 电池课·本地版同刀移植): 登录态菜单=页组过滤渲染(menu computed
+    # index.html :272-277: 叶按 ps.has(key) 过滤+空组整组摘除)。结构镜像=组→键序
+    # (index.html MENU :188-243 实文转写)·标签取 PAGES 表(键序与 ITEMS 逐位对齐)。
+    _me = pg.context.request.get(BASE.rstrip("/") + "/auth/me").json()
+    PAGES585 = set(_me.get("pages") or [])
+    MENU585 = [
+        ("单位协议管理", ["unitagr", "audit"]),
+        ("单位与个人档案", ["unitfile"]),
+        ("员工管理", ["hire", "imports", "emplq", "change"]),
+        ("员工异动/补退费管理", ["report", "social", "hz", "insure", "jishu", "yue", "yy", "tax", "special"]),
+        ("派遣费用管理", ["salary", "fees", "tddy", "calc"]),
+        ("资金管理", ["money", "finq", "tdla"]),
+        ("参数管理", ["approval"]),
+        ("统计查询", ["query"]),
+        ("事项与提醒", ["matters"]),
+    ]
+    EXP_GROUPS = [g for g, keys in MENU585 if any(k in PAGES585 for k in keys)]
+    EXP_ITEMS = [PAGES[k][0] for g, keys in MENU585 for k in keys if k in PAGES585]
+    # 套内双会话换装件: bc 网格=经办人域过滤面(.70 实拍 v_tc90_tc90list zzz011=jiaq 5904 行/
+    # zhanghsh 0 行)——emplq 段切 jiaq 业务轨跑, 跑完换回主轨。换装下一 goto 生效。
+    JID_MAIN = next(c["value"] for c in pg.context.cookies(BASE) if c["name"] == "JSESSIONID")
+    JID_JQ = bauth.login_cookie(BASE, "jiaq")
+    def _swap585(jid):
+        pg.context.add_cookies([{"name": "JSESSIONID", "value": jid, "url": BASE}])
     pg.add_init_script("window.addEventListener('unhandledrejection', function(e) {"
                        " console.error('UNHANDLED-REJECTION: ' + ((e.reason && e.reason.message) || e.reason)); });")
     pg.on("pageerror", lambda e: errs.append("pageerror: " + str(e)[:160]))
@@ -96,10 +123,10 @@ with sync_playwright() as pw:
     pg.wait_for_timeout(1000)
     gt = pg.locator(".el-menu-item-group__title").all_inner_texts()
     gt = [t.strip() for t in gt if t.strip()]
-    chk("A1 菜单 9 组标题全序", gt == GROUPS, f"got={gt}")
+    chk("A1 菜单组标题全序(页组过滤形·单585)", gt == EXP_GROUPS, f"got={gt} exp={EXP_GROUPS}")
     it = [t.strip() for t in pg.locator(".el-menu-item").all_inner_texts()]
     it = [re.sub(r"\s*\(建设中\)$", "", t) for t in it]
-    chk("A2 菜单 26 项全序", it == ITEMS, f"got={it}")
+    chk("A2 菜单项全序(页组过滤形·单585)", it == EXP_ITEMS, f"got={it} exp={EXP_ITEMS}")
 
     # ══ B. 26 页逐页挂载(+默认页签表头裸码并入 F 全覆镜·指导方 2026-12-14 验收总纲②) ══
     for key, (label, dtab) in PAGES.items():
@@ -118,6 +145,8 @@ with sync_playwright() as pw:
 
     # ══ C. 8 重组页全页签点击 + D.azaa + F.零裸码 ══
     for key in REORG:
+        if key == "emplq":  # 单585 改④: emplq 段切 jiaq 业务轨(bc 网格经办人域数据面)
+            _swap585(JID_JQ)
         pg.goto(f"{BASE}/?tab={key}", wait_until="domcontentloaded", timeout=30000)
         pg.wait_for_timeout(1000)
         # 388 run5 课: [role=tab] 全采会撞隐藏页签(嵌套 el-tabs/弹窗遗留=element not
@@ -150,6 +179,8 @@ with sync_playwright() as pw:
         for pane in ({"unitfile": ["azab"], "emplq": ["bc"]}.get(key) or []):
             n = pg.locator(f"#pane-{pane} .el-table__row").count()
             chk(f"C+ {key}#{pane} 数据面 rows>0(主档正面断言·单389)", n > 0, f"rows={n}")
+        if key == "emplq":  # 单585 改④: 换回主轨(F/E2/E 段沿用主会话页组全量授权面)
+            _swap585(JID_MAIN)
         # D. azaa 复活在册(unitfile·单413)
         if key == "unitfile":
             n_tab = pg.get_by_role("tab", name="单位维护").count()
