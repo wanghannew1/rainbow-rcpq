@@ -19,6 +19,12 @@ spring:
           no-cache: true   # 静态资源协商缓存(304), 防 jar 更新后浏览器吃旧 JS
 server:
   port: 8080
+  servlet:
+    session:
+      # 单581(646 §七.4 候裁落裁·用户 2027-01-01 令「改60」): 会话无操作超时对齐旧侧
+      # web.xml:24 <session-timeout>60</session-timeout>(60 分钟)。⚠单位坑: Spring Boot
+      # Duration 属性裸数字按秒解析(60=60 秒!)——必带 m 后缀; 写错单位症状=登录 1 分钟即掉线。
+      timeout: 60m
 
 # Oracle→PG 每日同步(并行运行期; 表集合=OracleSyncJob.specs, 规则见该类注释)
 ora:
