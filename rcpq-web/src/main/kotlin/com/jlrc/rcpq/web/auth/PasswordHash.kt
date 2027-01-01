@@ -14,11 +14,14 @@ import javax.crypto.spec.PBEKeySpec
  * 与种子生成端 scripts/ddcp575/seed_accounts_575.py(hashlib.pbkdf2_hmac)同规约——
  * 跨语言标准算法规约互洽, 无自研加密。
  *
- * 不复刻旧侧: .60 UP_ORG_USER.PASSWORD 63 账号全同 24 字符值、无盐
- * (scripts/db/work/ddcp575/auth_probe_575.txt §3 实拍), 运行态形态未证
- * (acegi 0.8.3 daoAuthenticationProvider 无 passwordEncoder 属性=缺省
- * PlaintextPasswordEncoder 仅静态证据 applicationContext.xml:117-121)——
- * 复刻即引入未知明文, 不采。
+ * 不复刻旧侧: .60 UP_ORG_USER.PASSWORD 63 账号全同 24 字符值——**实形=无盐 MD5·base64**
+ * (单575 候否决点 A 考据勘误·2027-01-01 用户落裁+桥 646 验收补注三: 库值
+ * ISGMyneATSuhkiwz4BURBQ== 与 MD5("888888") base64 逐位吻合·指导方 hashlib 亲算+执行方
+ * 复证; 根因锚=旧源 src/main/java/com/neusoft/lemis/apps/lemis_ext/security/
+ * WTSOrgDaoImpl.java:54 开户硬编码 CrytogramUtil.encrypt("888888", CRYPTOGRAM_ALGORITHM)
+ * + EAPConfig.xml:188 <CRYPTOGRAM_ALGORITHM>MD5</>, unieap 包装层配置驱动·acegi provider
+ * 本体无 passwordEncoder 句仍对; 63 全同值=全体共享初始口令 888888 的哈希非明文)。复刻即
+ * 引入已被用户否决的弱哈希形, 不采——PBKDF2WithHmacSHA256 追认=A 落裁(零代码改)。
  */
 object PasswordHash {
     private const val ALG = "PBKDF2WithHmacSHA256"

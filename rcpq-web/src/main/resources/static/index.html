@@ -42,6 +42,7 @@
 <script src="/js/pages/change.js"></script>
 <script src="/js/pages/special.js"></script>
 <script src="/js/pages/tax.js"></script>
+<script src="/js/pages/authadmin.js"></script> <!-- 单583 权限管理页(第 28 页键·系统管理组) -->
 <style>
   body { margin: 0; background: #f5f7fa; font-family: system-ui, "Microsoft YaHei", sans-serif; }
   .brand { color: #fff; padding: 18px 16px 10px; }
@@ -207,6 +208,11 @@
     { group: "事项与提醒", items: [
       { key: "matters", label: "事项与提醒" },
     ]},
+    // 单583 权限管理页(第 28 页键·新侧新增无旧叶对应——第 10 组「系统管理」尾项;
+    // 仅守卫开会话持权可见: 见下方 menu computed 守卫关原形门)
+    { group: "系统管理", items: [
+      { key: "authadmin", label: "权限管理" },
+    ]},
   ];
   const app = createApp({
     setup() {
@@ -233,10 +239,12 @@
             ...g, leaves: g.leaves.filter(lf => !session.value || !lf.target || ps.has(lf.target.tab)),
           })) })).filter(r => r.groups.some(g => g.leaves.length));
       });
-      // 简洁菜单页组过滤(同上; 守卫关=MENU 原样)
+      // 简洁菜单页组过滤(同上; 守卫关=MENU 原样)。单583: authadmin 组仅守卫开持权会话
+      // 可见——守卫关分支摘「系统管理」组=菜单渲染原形 26 项(ui391/ui388 A1 26 项硬断
+      // 电池零回归面; 守卫关下管理端点本就控制器 401/403 拒, 菜单不挂管理项同语义)
       const menu = computed(() => {
         const ps = pageSet.value;
-        if (!session.value) return MENU;
+        if (!session.value) return MENU.filter(g => g.group !== "系统管理");
         return MENU.map(g => ({ group: g.group, items: g.items.filter(it => ps.has(it.key)) }))
           .filter(g => g.items.length);
       });
