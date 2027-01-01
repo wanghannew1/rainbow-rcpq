@@ -236,12 +236,25 @@ class TdSettleCalc(
                     rTc93["atc93bd"] = r.daa001; rTc93["caa002"] = r.caa002
                     rTc93["bba200"] = r.bba200; rTc93["baa200"] = r.baa200
                 }
+                // 单553 改② 新员工出表清零门(2027-01-01·业务变更令): 追加合取项 P_ATC931 < 202701
+                // —— 年中新参保(ATC9WC 10-16)非12月出表旧一律清零(防重收闸); 202701 起新员工
+                // 从入职当月起月月体现(业务已确认)。≤202612 旧形状逐字节保持。
+                // 原(202701 前)三合取: ATC9WC IN 10-16 + SUBSTR(AAE002,5,2)<>'12' + SUBSTR(P_ATC931,5,2)<>'12'
+                // ——前两合取原样在位(下), 末合取 SUBSTR(P_ATC931,5,2)<>'12' 保留于条件行。
+                // 旧源(PKG_费用结算 包体 pre-dump :1285-1289 verbatim):
+                //   IF R_TC90.ATC9WC IN ('10', '11', '12', '13', '14', '15', '16') AND
+                //      SUBSTR(R_TC90.AAE002, 5, 2) <> '12' AND
+                //      SUBSTR(P_ATC931, 5, 2) <> '12' THEN
+                //     R_TC93.ATC93BC := 0; --大病险（单位承担）
+                //     R_TC93.ATC93BD := 0; --大病险（个人承担）
+                //   END IF;
                 if (listOf("10", "11", "12", "13", "14", "15", "16")
                         .contains(s.str(tc90["atc9wc"])) &&
                     // 单445 批2 M67/A5: 裸 != 直译三值坍缩——旧端 SUBSTR(AAE002,5,2)<>'12' 对 NULL
                     // 归 UNKNOWN 不清零(费用结算包体 :1285-1290·非 INVALID 在册), null!="12"→true
                     // 误清零大病险 BC/BD——NULL→不清零(?.let{…}==true 三值形)=旧 UNKNOWN 归宿。
-                    s.str(tc90["aae002"])?.let { it.takeLast(2) != "12" } == true && atc931.takeLast(2) != "12") {
+                    s.str(tc90["aae002"])?.let { it.takeLast(2) != "12" } == true && atc931.takeLast(2) != "12" &&
+                    atc931L < 202701L) {
                     rTc93["atc93bc"] = BigDecimal.ZERO; rTc93["atc93bd"] = BigDecimal.ZERO
                 }
                 // 生成当月补缴(源 L1306)

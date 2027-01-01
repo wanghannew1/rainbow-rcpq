@@ -342,6 +342,21 @@ class InsuranceCalcEngine(
                 nDaa = jdbcTemplate.query(
                     "SELECT aaa945 FROM aa94 WHERE aaa100=? AND aaa941='11' AND aaa946=? AND aaa947=?",
                     { rs, _ -> rs.getBigDecimal("aaa945") }, tc90.s("aaa110"), ym, ym).firstOrNull() ?: BigDecimal.ZERO
+            } else if (ym >= 202701L) {
+                // 单553 改④ 市医保取数列(2027-01-01·业务变更令): 市医保 202701 起读月额列
+                // AAA945(区间形 AAA946<=/AAA947>=, 8.33/月); 202110~202612 维持读年额列
+                // AAA944(年征), <202110 历史精确月形不动。纯插支——原两分支原文零动,
+                // 不改参数数据(AA94 2027 两行 AAA945=8.33 经办人已在界面改妥)。
+                // 旧源(PKG_人才派遣公共 包体 pre-dump :725-750 verbatim):
+                //   IF PRM_AAE002 < 202110 THEN
+                //     SELECT AAA945 ... AND AAA946 = PRM_AAE002 AND AAA947 = PRM_AAE002(精确单月)
+                //   ELSE
+                //     SELECT AAA944 ... AND AAA946 <= PRM_AAE002 AND AAA947 >= PRM_AAE002(区间)
+                //   新于 ELSE 前插: ELSIF PRM_AAE002 >= 202701 THEN SELECT AAA945 ... 区间形
+                // (AAA944=大病年缴费额/AAA945=大病月缴费额=AA94 官方列注释语义)
+                nDaa = jdbcTemplate.query(
+                    "SELECT aaa945 FROM aa94 WHERE aaa100=? AND aaa941='11' AND aaa946<=? AND aaa947>=?",
+                    { rs, _ -> rs.getBigDecimal("aaa945") }, tc90.s("aaa110"), ym, ym).firstOrNull() ?: BigDecimal.ZERO
             } else {
                 nDaa = jdbcTemplate.query(
                     "SELECT aaa944 FROM aa94 WHERE aaa100=? AND aaa941='11' AND aaa946<=? AND aaa947>=?",
@@ -352,7 +367,15 @@ class InsuranceCalcEngine(
                 Int::class.java, ym, tc90.s("aaa005"))
             if (nCnt == 0 && xjblJslb == "2") nDaa = BigDecimal.ZERO
         }
-        if ((tc90.n("aae002")?.toLong() ?: Long.MIN_VALUE) > ym && ymStr.substring(4, 6) != "11") nDaa = BigDecimal.ZERO
+        // 单553 改③ 11月豁免怪癖停用(2027-01-01·业务变更令): 跨月补算时旧规则除11月外
+        // 一律清零; 202701 起停用该怪癖(追加合取项 prm_aae002 < 202701)——补算月正常
+        // 体现(业务已确认补算按 8.33/月补)。≤202612 旧形状逐字节保持。
+        // 原(202701 前): (aae002 > ym && substr(ym,5,2) <> "11") 即清零——单行原样保留于下条件:
+        // 旧源(PKG_人才派遣公共 包体 pre-dump :763-765 verbatim):
+        //   IF REC_TC90.aae002>prm_aae002 AND substr(prm_aae002,5,2)<>11 THEN
+        //      N_DAA001 := 0;
+        //   END IF;
+        if ((tc90.n("aae002")?.toLong() ?: Long.MIN_VALUE) > ym && ymStr.substring(4, 6) != "11" && ym < 202701L) nDaa = BigDecimal.ZERO
         val unitBear = if (tc90.hasNonNull("aaa803")) tc90.s("aaa803") == "1" else tb93Aaa803 == "1"
         return if (unitBear) Pair(BigDecimal.ZERO, nDaa) else Pair(nDaa, BigDecimal.ZERO)
     }
@@ -445,10 +468,24 @@ class InsuranceCalcEngine(
             out.caa001 = gjR(out.aaa303, out.atb90sDw)
             out.caa002 = gjR(out.aaa303, out.atb90sGr)
             // 大额
+            // 单553 改① 月征门(2027-01-01·用户 2026-12-28 大病月征业务变更令): 202701 起
+            // 大病按月征收(省直+市全开), 末条件追加一项 PRM_AAE002 >= 202701; ≤202612
+            // 旧路径逐字节保持(12月年征形不变)。
+            // 原(202701 前)末条件: ymStr.substring(4, 6) == "12"   —— 单行保留见下注
+            // 旧源(PKG_人才派遣公共 包体 pre-dump work/ddcp_dabing/pre :692-697 verbatim):
+            //   IF REC_TC90.AAA402 = '1' AND ((REC_TC90.ATC90PA IN ('0', '2') AND
+            //      REC_TC90.AAE002 = TO_NUMBER(PRM_AAE002) AND
+            //      REC_TC90.AAA608 = PRM_AAE002) OR
+            //      (REC_TC90.ATC90PA IS NULL AND
+            //      REC_TC90.AAE002 = TO_NUMBER(PRM_AAE002)) OR
+            //      SUBSTR(PRM_AAE002, 5, 2) = '12') THEN
+            // .60 补丁形(改末行为 SUBSTR(...) = '12' OR PRM_AAE002 >= 202701)勿复刻——
+            // 本侧按承载形等义实现。
             if (tc90.s("aaa402") == "1" && (
                 (((tc90.s("atc90pa") == "0" || tc90.s("atc90pa") == "2") && tc90.n("aae002")?.toLong() == ym && tc90.n("aaa608")?.toLong() == ym)) ||
                     (tc90.s("atc90pa") == null && tc90.n("aae002")?.toLong() == ym) ||
-                    ymStr.substring(4, 6) == "12")
+                    ymStr.substring(4, 6) == "12" ||
+                    ym >= 202701L)
             ) {
                 val (d1, d2) = bigAmount(tc90, ym, ymStr, tb93Aaa803, xjbl?.jslb)
                 out.daa001 = d1; out.daa002 = d2
@@ -501,7 +538,20 @@ class InsuranceCalcEngine(
                 out.bba004 = BigDecimal.ZERO; out.bba005 = BigDecimal.ZERO
                 out.caa001 = BigDecimal.ZERO; out.caa002 = BigDecimal.ZERO
                 val a110sub = tc90.s("aaa110")?.let { it.substring(2, 4) }
-                if (a110sub != null && a110sub != "99") out.daa001 = BigDecimal.ZERO // P7.3: NULL 不清
+                if (a110sub != null && a110sub != "99") {
+                    out.daa001 = BigDecimal.ZERO // P7.3: NULL 不清
+                    // 单553 改⑤ 市退休单位承担口子(2027-01-01·业务变更令): "市退休不收取大额"
+                    // 旧实现只清个人承担列 DAA001, 承担方=单位的市退休被照收(实弹: 夏遵 202512
+                    // 被收 100); 202701 起单位承担列一并清零, ≤202612 旧形状照旧(用户明令)。
+                    // 原(202701 前)无此支——旧源(PKG_人才派遣公共 包体 pre-dump :883-885 verbatim):
+                    //   --市医保退休不收取大额
+                    //   IF SUBSTR(REC_TC90.AAA110, 3, 2) <> '99' THEN
+                    //     REC_TC01.DAA001 := 0;
+                    //   end if;
+                    // 新(DAA001 清零后插一支, 原三行原文不动):
+                    //   IF PRM_AAE002 >= 202701 THEN REC_TC01.DAA002 := 0; END IF;
+                    if (ym >= 202701L) out.daa002 = BigDecimal.ZERO
+                }
             }
             if (out.atc900 == 18934L) {
                 out.bba002 = BigDecimal.ZERO; out.bba005 = BigDecimal.ZERO; out.baa002 = BigDecimal.ZERO
