@@ -67,12 +67,21 @@ def sql(q):
                        capture_output=True, text=True, env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
     return (r.stdout or "").strip()
 
-T0 = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")  # 单585 改⑤: 微秒窗——aae036 秒粒度串窗(652/654 两度同秒 bleed 伪影课)在 T0 带微秒后字典序/::timestamp 比较均天然排除同秒前跑漏行
+# 单595 B: 窗门 id 化(490 课形·probe583 同刀双修)——原 T0 时戳窗(585 改⑤微秒形)对 aae036
+# 反序无免疫: 单593 r39 l10 实锤(WSL2 guest 钟回拨 chronic·656 全仓扫描仅 583:63+575:70
+# 两探针具时戳窗·同病同刀刃)。id=bigserial 单调递增(seq wb_audit_log_id_seq cache_size=1
+# 实拍 pg_sequences)独立于时钟, 对回拨构造性免疫。窗语义等价置换: 本跑新增 audit 行 =
+# id > T0_ID(T0_ID=探针启动时只读 SELECT max(id))。捕获失败=窗语义破缺, fail-fast
+# (同 PW/PGMODE 纪律)不降级。
+_t0v = sql("SELECT max(id) FROM wb_audit_log")
+T0_ID = int(_t0v) if (_t0v or "").isdigit() else -1
+if T0_ID < 0:
+    w(f"FATAL: T0_ID 捕获失败(got={_t0v!r})——窗门 id 化前置腿不可降级"); sys.exit(4)
 
 def auth_audit_rows(flag):
     """auth:login 留痕计数(flag='true'/'false' 对 detail JSON ok 键)"""
     v = sql("SELECT count(*) FROM wb_audit_log WHERE action='auth:login'"
-            f" AND detail LIKE '%\"ok\":{flag}%' AND aae036 >= '{T0}'::timestamp")
+            f" AND detail LIKE '%\"ok\":{flag}%' AND id > {T0_ID}")
     return int(v) if (v or "").isdigit() else -1
 
 JIAQ_PAGES = sorted(["insure", "money", "matters", "hire", "funds", "social", "report", "change",

@@ -60,12 +60,22 @@ def sql(q):
                        capture_output=True, text=True, env={"PGPASSWORD": "rcpq_dev", "PATH": "/usr/bin:/bin"})
     return (r.stdout or "").strip()
 
-T0 = datetime.now().strftime("%Y-%m-%d %H:%M:%S.%f")  # 单585 改⑤: 微秒窗——aae036 秒粒度串窗(652/654 两度同秒 bleed 伪影课)在 T0 带微秒后字典序/::timestamp 比较均天然排除同秒前跑漏行
+# 单595 B: 窗门 id 化(490 课「跨端时窗断言必 id 门」形)——原 T0 时戳窗(585 改⑤微秒形)对
+# aae036 反序无免疫: 单593 r39 l10 实锤(WSL2 guest 钟回拨 chronic·systemd-resolved Clock
+# change detected 全程 ~31s 周期在册+dmesg journald Time jumped backwards 晨段 25 处+
+# wb_audit_log 反序普查 169 对/幅度≤3.518s·r39 复原行 aae036 回拨 ~1.1s 落 T0 刀刃下被
+# 合法裁出=假红停链)。id=bigserial 单调递增(seq wb_audit_log_id_seq cache_size=1 实拍
+# pg_sequences)独立于时钟, 对回拨构造性免疫。窗语义等价置换: 本跑新增 audit 行 =
+# id > T0_ID(T0_ID=探针启动时只读 SELECT max(id))。捕获失败=窗语义破缺, fail-fast
+# (同 PW/PGMODE 纪律)不降级。
+_t0v = sql("SELECT max(id) FROM wb_audit_log")
+T0_ID = int(_t0v) if (_t0v or "").isdigit() else -1
+if T0_ID < 0:
+    w(f"FATAL: T0_ID 捕获失败(got={_t0v!r})——窗门 id 化前置腿不可降级"); sys.exit(4)
 
-def audit_rows(action, target, since=None):
+def audit_rows(action, target):
     q = ("SELECT count(*) FROM wb_audit_log WHERE action='" + action + "'"
-         " AND target='" + target.replace("'", "''") + "' AND aae036 >= '"
-         + (since or T0) + "'::timestamp")
+         " AND target='" + target.replace("'", "''") + "' AND id > " + str(T0_ID))
     v = sql(q)
     return int(v) if (v or "").isdigit() else -1
 
@@ -260,7 +270,7 @@ ok("N6", "未知角色 400", r.status_code == 400 and "未知或停用角色" in
    f"http={r.status_code} body={r.text[:80]}")
 
 # ── Z1 留痕族+明文零落库 ──
-v = sql(f"SELECT count(*) FROM wb_audit_log WHERE action LIKE 'authadmin:%' AND aae036 >= '{T0}'::timestamp")
+v = sql(f"SELECT count(*) FROM wb_audit_log WHERE action LIKE 'authadmin:%' AND id > {T0_ID}")
 ok("Z1", "authadmin:* 留痕 ≥8(bind2+enable2+password2+page2)",
    (v or "0").isdigit() and int(v) >= 8, f"n={v}")
 ok("Z1", "audit 明文零落库(新口令不入 detail)",
